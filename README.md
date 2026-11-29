@@ -241,4 +241,6 @@ TuneTable is an independent, community-driven third-party audio player and clien
 
 This project is licensed under the **GNU General Public License v3.0 (GPLv3)**, as is BitChord, which it is based on. See the [LICENSE](LICENSE) file for details, and [NOTICE.md](NOTICE.md) for what was changed and how.
 
+TuneTable's [privacy policy](https://darkvoidz.github.io/TuneTable/privacy.html) and [terms of use](https://darkvoidz.github.io/TuneTable/terms.html) are on its [website](https://darkvoidz.github.io/TuneTable/).
+
 </div>
