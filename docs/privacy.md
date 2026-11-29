@@ -14,8 +14,9 @@ explains what the app keeps, where it sends things, and what you control.
 
 Your settings, library, listening history, downloads, playlists and the
 accounts you sign in to are stored on your phone. Passwords, tokens and other
-sign-in details are kept in Android's encrypted storage and are left out of
-Android's own device backups.
+sign-in details are kept in Android's encrypted storage. On the few phones
+where that isn't available, they're kept in storage only TuneTable can read.
+Either way, they're left out of Android's own device backups.
 
 TuneTable does not collect analytics, does not track you, and does not sell or
 share your data with anyone.
