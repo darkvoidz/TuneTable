@@ -44,8 +44,18 @@ internal object NeonGlyphs {
     val Repeat by lazy {
         line("neon_repeat", "M4 11V9.5A2.5 2.5 0 0 1 6.5 7H19l-2.5-2.5M20 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5l2.5 2.5")
     }
-    val AirPlay by lazy { line("neon_airplay", "M7.5 16.5a6.5 6.5 0 1 1 9 0M9.6 14.2a3.6 3.6 0 1 1 4.8 0M8 21h8l-4-4.5z") }
-    val Lyrics by lazy { line("neon_lyrics", "M4 5h16v11H9l-4 3.5V16H4zM9.5 9v2M14 9v2") }
+    // Three rings over the triangle, as the solid AirPlay glyph has.
+    val AirPlay by lazy {
+        line(
+            "neon_airplay",
+            "M5.5 17.4a9.2 9.2 0 1 1 13 0M7.76 15.14a6 6 0 1 1 8.48 0M10 12.9a2.9 2.9 0 1 1 4 0M7.6 21h8.8L12 15.6z",
+        )
+    }
+    // The speech bubble with two quote marks in it, as the solid lyrics glyph
+    // has — not two bars, which read as a face.
+    val Lyrics by lazy {
+        line("neon_lyrics", "M4 5h16v11H9l-4 3.5V16H4zM8.6 9.4a.9.9 0 1 0 1.8 0a.9.9 0 1 0 -1.8 0M10.4 9.4q0 2.2-2 3.1M13.6 9.4a.9.9 0 1 0 1.8 0a.9.9 0 1 0 -1.8 0M15.4 9.4q0 2.2-2 3.1")
+    }
     val Queue by lazy { line("neon_queue", "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01") }
 
     private fun line(name: String, path: String): ImageVector =
