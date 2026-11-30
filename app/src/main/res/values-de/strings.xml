@@ -1471,8 +1471,6 @@
     <string name="hide_lyrics_preview_subtitle">Blendet die Songtextzeile im Player aus</string>
     <string name="show_total_duration">Gesamtdauer anzeigen</string>
     <string name="show_total_duration_subtitle">Zeigt die volle Länge des Songs statt der Restzeit</string>
-    <string name="sleep_timer_fade_out">Vor dem Pausieren ausblenden</string>
-    <string name="sleep_timer_fade_out_subtitle">Senkt die Lautstärke in den letzten 30 Sekunden langsam ab</string>
     <string name="disable_spotify_canvas">Spotify Canvas deaktivieren</string>
     <string name="disable_spotify_canvas_subtitle">Spotify Canvas nie verwenden. Animierte Cover kommen dann aus den anderen Quellen</string>
     <plurals name="queue_removed_count">
@@ -1705,4 +1703,15 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="share_now_spinning">Teilen, was sich dreht</string>
+    <string name="share_now_spinning_subtitle">Ein Bild dieses Songs für deine Story</string>
+    <string name="share_link_instead">Stattdessen Link teilen</string>
+    <string name="sleep_timer_ending">Wie es endet</string>
+    <string name="sleep_timer_ending_subtitle">Was die Musik tut, wenn der Sleep-Timer abläuft</string>
+    <string name="sleep_timer_ending_fade">Ausblenden</string>
+    <string name="sleep_timer_ending_spin">Auslaufen</string>
+    <string name="sleep_timer_ending_stop">Einfach stoppen</string>
+    <string name="sleep_timer_ending_fade_detail">Die Lautstärke sinkt in den letzten 30 Sekunden</string>
+    <string name="sleep_timer_ending_spin_detail">Wird langsamer und tiefer, wie ein ausgeschalteter Plattenspieler</string>
+    <string name="sleep_timer_ending_stop_detail">Pausiert sofort</string>
 </resources>

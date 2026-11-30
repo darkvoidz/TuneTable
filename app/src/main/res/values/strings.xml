@@ -726,8 +726,6 @@
     <string name="sleep_timer">Sleep timer</string>
     <string name="sleep_timer_custom">Custom</string>
     <string name="start_sleep_timer">Start timer</string>
-    <string name="sleep_timer_fade_out">Fade out before pausing</string>
-    <string name="sleep_timer_fade_out_subtitle">Gradually lowers volume over the last 30 seconds</string>
     <string name="sources_no_lossless">No enabled source can provide lossless audio. Add an addon to play lossless files without transcoding.</string>
     <string name="sources_order_footer">If a source does not have a track or cannot be reached, TuneTable tries the next one. Sources above YouTube can replace its recording when they return a better version.</string>
     <string name="sources_order_header">Sources, tried in this order</string>
@@ -1558,4 +1556,15 @@
     <string name="now_spinning">Now spinning</string>
     <string name="vinyl_slowed">Slowed + reverb</string>
     <string name="vinyl_slowed_short">Slowed</string>
+    <string name="share_now_spinning">Share what\'s spinning</string>
+    <string name="share_now_spinning_subtitle">A picture of this song for your story</string>
+    <string name="share_link_instead">Share link instead</string>
+    <string name="sleep_timer_ending">How it ends</string>
+    <string name="sleep_timer_ending_subtitle">What the music does when the sleep timer runs out</string>
+    <string name="sleep_timer_ending_fade">Fade out</string>
+    <string name="sleep_timer_ending_spin">Spin down</string>
+    <string name="sleep_timer_ending_stop">Just stop</string>
+    <string name="sleep_timer_ending_fade_detail">The volume falls over the last 30 seconds</string>
+    <string name="sleep_timer_ending_spin_detail">Slows down and drops in pitch, like a turntable switched off</string>
+    <string name="sleep_timer_ending_stop_detail">Pauses straight away</string>
 </resources>

@@ -309,7 +309,8 @@ object AppSettings {
     val smartFadeEnabled = MutableStateFlow(false)
     private val _autoMixArtwork = MutableStateFlow(AutoMixArtworkPreferences())
     val autoMixArtwork = _autoMixArtwork.asStateFlow()
-    val sleepTimerFadeOut = MutableStateFlow(true)
+    /** How the sleep timer ends playback: see [com.darkvoidz.tunetable.playback.SleepTimerEnding]. */
+    val sleepTimerEnding = MutableStateFlow(com.darkvoidz.tunetable.playback.SleepTimerEnding.SPIN)
 
     /** The CPU budget used by Beat This! and vocal analysis for Automix. */
     val automixPerformanceMode = MutableStateFlow(AutomixPerformanceMode.BALANCED)
@@ -1082,7 +1083,16 @@ object AppSettings {
             artTransition = prefs.getBoolean(KEY_AUTOMIX_ART_TRANSITION, false),
             miniPlayerTransition = prefs.getBoolean(KEY_AUTOMIX_MINI_ART_TRANSITION, false),
         )
-        sleepTimerFadeOut.value = prefs.getBoolean(KEY_SLEEP_TIMER_FADE_OUT, true)
+        // Before 2.0 this was one on/off "fade out" switch. Someone who had
+        // turned it off chose a plain stop, and keeps it; everyone else gets
+        // 2.0's spin-down.
+        sleepTimerEnding.value = prefs.getString(KEY_SLEEP_TIMER_ENDING, null)
+            ?.let { name -> runCatching { com.darkvoidz.tunetable.playback.SleepTimerEnding.valueOf(name) }.getOrNull() }
+            ?: if (prefs.getBoolean(KEY_SLEEP_TIMER_FADE_OUT, true)) {
+                com.darkvoidz.tunetable.playback.SleepTimerEnding.SPIN
+            } else {
+                com.darkvoidz.tunetable.playback.SleepTimerEnding.STOP
+            }
         automixPerformanceMode.value = runCatching {
             AutomixPerformanceMode.valueOf(
                 prefs.getString(KEY_AUTOMIX_PERFORMANCE_MODE, null) ?: AutomixPerformanceMode.BALANCED.name,
@@ -1444,9 +1454,9 @@ object AppSettings {
     private fun artworkCutoff(previous: Long): Long =
         maxOf(previous, AutoMixVisualFeed.state.value?.generation ?: 0L)
 
-    fun setSleepTimerFadeOut(value: Boolean) {
-        sleepTimerFadeOut.value = value
-        prefs.edit().putBoolean(KEY_SLEEP_TIMER_FADE_OUT, value).apply()
+    fun setSleepTimerEnding(value: com.darkvoidz.tunetable.playback.SleepTimerEnding) {
+        sleepTimerEnding.value = value
+        prefs.edit().putString(KEY_SLEEP_TIMER_ENDING, value.name).apply()
     }
 
     fun setAutomixPerformanceMode(value: AutomixPerformanceMode) {
@@ -2453,7 +2463,9 @@ object AppSettings {
     private const val KEY_SMART_FADE = "smart_fade_enabled"
     private const val KEY_AUTOMIX_ART_TRANSITION = "automix_art_transition"
     private const val KEY_AUTOMIX_MINI_ART_TRANSITION = "automix_mini_art_transition"
+    /** The old on/off switch, read only to carry its choice over to [KEY_SLEEP_TIMER_ENDING]. */
     private const val KEY_SLEEP_TIMER_FADE_OUT = "sleep_timer_fade_out"
+    private const val KEY_SLEEP_TIMER_ENDING = "sleep_timer_ending"
     private const val KEY_AUTOMIX_PERFORMANCE_MODE = "automix_performance_mode"
     private const val KEY_SKIP_SILENCE = "skip_silence"
     private const val KEY_OUTPUT_PCM_MODE = "output_pcm_mode"

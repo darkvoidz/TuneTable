@@ -1449,8 +1449,6 @@
     <string name="hide_lyrics_preview_subtitle">プレーヤーの歌詞の行を非表示にします</string>
     <string name="show_total_duration">合計時間を表示</string>
     <string name="show_total_duration_subtitle">残り時間の代わりに曲の長さを表示します</string>
-    <string name="sleep_timer_fade_out">一時停止前にフェードアウト</string>
-    <string name="sleep_timer_fade_out_subtitle">最後の30秒で音量を徐々に下げます</string>
     <string name="disable_spotify_canvas">Spotify Canvasを無効にする</string>
     <string name="disable_spotify_canvas_subtitle">Spotify Canvasを使用しません。アニメーションアートワークは他のソースから取得します</string>
     <plurals name="queue_removed_count">
@@ -1677,4 +1675,15 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="share_now_spinning">回っている曲をシェア</string>
+    <string name="share_now_spinning_subtitle">ストーリー用のこの曲の画像</string>
+    <string name="share_link_instead">代わりにリンクをシェア</string>
+    <string name="sleep_timer_ending">終わり方</string>
+    <string name="sleep_timer_ending_subtitle">スリープタイマーが終わったときの音楽の止まり方</string>
+    <string name="sleep_timer_ending_fade">フェードアウト</string>
+    <string name="sleep_timer_ending_spin">スピンダウン</string>
+    <string name="sleep_timer_ending_stop">すぐに停止</string>
+    <string name="sleep_timer_ending_fade_detail">最後の30秒で音量が下がります</string>
+    <string name="sleep_timer_ending_spin_detail">電源を切ったターンテーブルのように、遅く低くなっていきます</string>
+    <string name="sleep_timer_ending_stop_detail">すぐに一時停止します</string>
 </resources>

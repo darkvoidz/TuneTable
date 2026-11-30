@@ -1472,8 +1472,6 @@
     <string name="hide_lyrics_preview_subtitle">Masque la ligne de paroles dans le lecteur</string>
     <string name="show_total_duration">Afficher la durée totale</string>
     <string name="show_total_duration_subtitle">Affiche la durée complète du titre au lieu du temps restant</string>
-    <string name="sleep_timer_fade_out">Fondu avant la pause</string>
-    <string name="sleep_timer_fade_out_subtitle">Baisse progressivement le volume pendant les 30 dernières secondes</string>
     <string name="disable_spotify_canvas">Désactiver Spotify Canvas</string>
     <string name="disable_spotify_canvas_subtitle">Ne jamais utiliser Spotify Canvas. Les pochettes animées viennent des autres sources</string>
     <plurals name="queue_removed_count">
@@ -1711,4 +1709,15 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="share_now_spinning">Partager ce qui tourne</string>
+    <string name="share_now_spinning_subtitle">Une image de ce titre pour ta story</string>
+    <string name="share_link_instead">Partager le lien</string>
+    <string name="sleep_timer_ending">Comment ça se termine</string>
+    <string name="sleep_timer_ending_subtitle">Ce que fait la musique quand la minuterie se termine</string>
+    <string name="sleep_timer_ending_fade">Fondu</string>
+    <string name="sleep_timer_ending_spin">Ralentir le disque</string>
+    <string name="sleep_timer_ending_stop">Arrêt net</string>
+    <string name="sleep_timer_ending_fade_detail">Le volume baisse pendant les 30 dernières secondes</string>
+    <string name="sleep_timer_ending_spin_detail">Ralentit et devient plus grave, comme une platine qu\'on éteint</string>
+    <string name="sleep_timer_ending_stop_detail">Met en pause tout de suite</string>
 </resources>

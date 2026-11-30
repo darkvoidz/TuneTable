@@ -1471,8 +1471,6 @@
     <string name="hide_lyrics_preview_subtitle">प्लेयर पर लिरिक्स की लाइन छिपाता है</string>
     <string name="show_total_duration">कुल अवधि दिखाएँ</string>
     <string name="show_total_duration_subtitle">बचे हुए समय की जगह गाने की पूरी अवधि दिखाता है</string>
-    <string name="sleep_timer_fade_out">रोकने से पहले आवाज़ धीमी करें</string>
-    <string name="sleep_timer_fade_out_subtitle">आख़िरी 30 सेकंड में आवाज़ धीरे-धीरे कम करता है</string>
     <string name="disable_spotify_canvas">Spotify Canvas बंद करें</string>
     <string name="disable_spotify_canvas_subtitle">Spotify Canvas कभी इस्तेमाल न करें। एनिमेटेड कवर बाकी स्रोतों से आएँगे</string>
     <plurals name="queue_removed_count">
@@ -1705,4 +1703,15 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="share_now_spinning">जो घूम रहा है उसे शेयर करें</string>
+    <string name="share_now_spinning_subtitle">आपकी स्टोरी के लिए इस गाने की तस्वीर</string>
+    <string name="share_link_instead">इसके बजाय लिंक शेयर करें</string>
+    <string name="sleep_timer_ending">कैसे खत्म हो</string>
+    <string name="sleep_timer_ending_subtitle">स्लीप टाइमर खत्म होने पर संगीत क्या करे</string>
+    <string name="sleep_timer_ending_fade">फ़ेड आउट</string>
+    <string name="sleep_timer_ending_spin">धीमा होकर रुकना</string>
+    <string name="sleep_timer_ending_stop">सीधे रुकना</string>
+    <string name="sleep_timer_ending_fade_detail">आखिरी 30 सेकंड में आवाज़ धीरे-धीरे कम होती है</string>
+    <string name="sleep_timer_ending_spin_detail">बंद किए गए टर्नटेबल की तरह धीमा और भारी होता जाता है</string>
+    <string name="sleep_timer_ending_stop_detail">तुरंत रुक जाता है</string>
 </resources>

@@ -172,6 +172,8 @@ import com.darkvoidz.tunetable.data.settings.BitPerfectMode
 import com.darkvoidz.tunetable.playback.AudioOutputStatus
 import com.darkvoidz.tunetable.playback.audio.bitperfect.BitPerfectOutput
 import com.darkvoidz.tunetable.data.settings.AutomixPerformanceMode
+import com.darkvoidz.tunetable.playback.SleepTimerEnding
+import com.darkvoidz.tunetable.ui.components.label
 import com.darkvoidz.tunetable.playback.smart.AutomixModels
 import com.darkvoidz.tunetable.R
 import com.darkvoidz.tunetable.data.sources.DeviceCodecs
@@ -247,7 +249,7 @@ fun SettingsScreen(
     val automixModels by AutomixModels.state.collectAsStateWithLifecycle()
     val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
-    val sleepTimerFadeOut by AppSettings.sleepTimerFadeOut.collectAsStateWithLifecycle()
+    val sleepTimerEnding by AppSettings.sleepTimerEnding.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
     val directSourceStream by AppSettings.directSourceStream.collectAsStateWithLifecycle()
     // A property of the hardware, so it is read once rather than remembered
@@ -942,19 +944,14 @@ fun SettingsScreen(
                     )
                 }
             }
-            val sleepTimerFadeOutTitle = stringResource(R.string.sleep_timer_fade_out)
-            row(sleepTimerFadeOutTitle, "sleep", "timer", "fade") {
+            val sleepTimerEndingTitle = stringResource(R.string.sleep_timer_ending)
+            row(sleepTimerEndingTitle, "sleep", "timer", "fade", "spin") {
                 SettingsRow(
                     icon = SfIcons.SleepTimer,
-                    title = sleepTimerFadeOutTitle,
-                    subtitle = stringResource(R.string.sleep_timer_fade_out_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = sleepTimerFadeOut,
-                            onCheckedChange = AppSettings::setSleepTimerFadeOut,
-                        )
-                    },
-                    onClick = { AppSettings.setSleepTimerFadeOut(!sleepTimerFadeOut) },
+                    title = sleepTimerEndingTitle,
+                    subtitle = stringResource(R.string.sleep_timer_ending_subtitle),
+                    value = stringResource(sleepTimerEnding.label),
+                    onClick = { onOpenChoice(SettingsChoiceKind.SLEEP_TIMER_ENDING) },
                 )
             }
             val spatialAudioTitle = stringResource(R.string.spatial_audio)
@@ -3110,6 +3107,7 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     AUDIO_QUALITY_CELLULAR(R.string.on_mobile_data),
     DOWNLOAD_QUALITY(R.string.download_quality),
     AUTOMIX_PERFORMANCE(R.string.automix_performance),
+    SLEEP_TIMER_ENDING(R.string.sleep_timer_ending),
     BIT_PERFECT(R.string.bit_perfect_output),
     FONT(R.string.font),
 }
@@ -3252,6 +3250,28 @@ fun SettingsChoicePage(
                     footer = stringResource(R.string.automix_performance_warning),
                 ) { mode ->
                     AppSettings.setAutomixPerformanceMode(mode)
+                    onChosen()
+                }
+            }
+
+            SettingsChoiceKind.SLEEP_TIMER_ENDING -> {
+                val selected by AppSettings.sleepTimerEnding.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = SleepTimerEnding.entries,
+                    selected = selected,
+                    label = { stringResource(it.label) },
+                    detail = {
+                        stringResource(
+                            when (it) {
+                                SleepTimerEnding.FADE -> R.string.sleep_timer_ending_fade_detail
+                                SleepTimerEnding.SPIN -> R.string.sleep_timer_ending_spin_detail
+                                SleepTimerEnding.STOP -> R.string.sleep_timer_ending_stop_detail
+                            },
+                        )
+                    },
+                    footer = stringResource(R.string.sleep_timer_ending_subtitle),
+                ) { ending ->
+                    AppSettings.setSleepTimerEnding(ending)
                     onChosen()
                 }
             }

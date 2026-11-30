@@ -1312,8 +1312,6 @@
     <string name="hide_lyrics_preview_subtitle">플레이어의 가사 줄을 숨깁니다</string>
     <string name="show_total_duration">전체 재생 시간 표시</string>
     <string name="show_total_duration_subtitle">남은 시간 대신 곡의 전체 길이를 표시합니다</string>
-    <string name="sleep_timer_fade_out">일시정지 전 페이드 아웃</string>
-    <string name="sleep_timer_fade_out_subtitle">마지막 30초 동안 볼륨을 서서히 줄입니다</string>
     <string name="disable_spotify_canvas">Spotify Canvas 사용 안 함</string>
     <string name="disable_spotify_canvas_subtitle">Spotify Canvas를 사용하지 않습니다. 움직이는 아트워크는 다른 소스에서 가져옵니다</string>
     <plurals name="queue_removed_count">
@@ -1540,4 +1538,15 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="share_now_spinning">돌아가는 곡 공유</string>
+    <string name="share_now_spinning_subtitle">스토리용 이 곡의 이미지</string>
+    <string name="share_link_instead">대신 링크 공유</string>
+    <string name="sleep_timer_ending">끝나는 방식</string>
+    <string name="sleep_timer_ending_subtitle">수면 타이머가 끝날 때 음악이 멈추는 방식</string>
+    <string name="sleep_timer_ending_fade">페이드 아웃</string>
+    <string name="sleep_timer_ending_spin">스핀 다운</string>
+    <string name="sleep_timer_ending_stop">바로 정지</string>
+    <string name="sleep_timer_ending_fade_detail">마지막 30초 동안 볼륨이 줄어듭니다</string>
+    <string name="sleep_timer_ending_spin_detail">전원을 끈 턴테이블처럼 느려지고 음이 낮아집니다</string>
+    <string name="sleep_timer_ending_stop_detail">바로 일시정지합니다</string>
 </resources>

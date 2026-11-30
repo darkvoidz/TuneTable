@@ -1480,8 +1480,6 @@
     <string name="hide_lyrics_preview_subtitle">מסתיר את שורת מילות השיר בנגן</string>
     <string name="show_total_duration">הצגת משך כולל</string>
     <string name="show_total_duration_subtitle">מציג את האורך המלא של השיר במקום הזמן שנותר</string>
-    <string name="sleep_timer_fade_out">עמעום לפני השהיה</string>
-    <string name="sleep_timer_fade_out_subtitle">מנמיך את עוצמת הקול בהדרגה ב־30 השניות האחרונות</string>
     <string name="disable_spotify_canvas">השבתת Spotify Canvas</string>
     <string name="disable_spotify_canvas_subtitle">לעולם לא להשתמש ב־Spotify Canvas. עטיפות מונפשות יגיעו מהמקורות האחרים</string>
     <string name="queue_removed_song">הוסר %1$s</string>
@@ -1715,4 +1713,15 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="share_now_spinning">שתפו מה מסתובב</string>
+    <string name="share_now_spinning_subtitle">תמונה של השיר הזה לסטורי שלכם</string>
+    <string name="share_link_instead">שתפו קישור במקום</string>
+    <string name="sleep_timer_ending">איך זה נגמר</string>
+    <string name="sleep_timer_ending_subtitle">מה המוזיקה עושה כשטיימר השינה נגמר</string>
+    <string name="sleep_timer_ending_fade">דעיכה</string>
+    <string name="sleep_timer_ending_spin">האטה</string>
+    <string name="sleep_timer_ending_stop">עצירה מיידית</string>
+    <string name="sleep_timer_ending_fade_detail">עוצמת הקול יורדת במשך 30 השניות האחרונות</string>
+    <string name="sleep_timer_ending_spin_detail">מאט ויורד בגובה הצליל, כמו פטיפון שכובה</string>
+    <string name="sleep_timer_ending_stop_detail">עוצר מיד</string>
 </resources>

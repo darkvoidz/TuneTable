@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.withLock
 import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.DeviceInfo
 import androidx.media3.common.FlagSet
 import androidx.media3.common.ForwardingPlayer
@@ -158,6 +159,7 @@ import com.darkvoidz.tunetable.data.sources.StreamFormat
 import com.darkvoidz.tunetable.data.sources.TrackMatcher
 import com.darkvoidz.tunetable.playback.smart.AutomixAnalysisSource
 import com.darkvoidz.tunetable.playback.smart.VersionAudioAligner
+import com.darkvoidz.tunetable.ui.player.PlatterSpeed
 import com.darkvoidz.tunetable.ui.player.discardBlockedAutoMixAmbient
 import com.darkvoidz.tunetable.ui.player.prefetchAutoMixArtwork
 import com.darkvoidz.tunetable.widget.MediaWidget
@@ -7510,7 +7512,14 @@ class PlaybackService : MediaLibraryService() {
                 // cancelled or reset would cut into a fade it is running.
                 var faded: ExoPlayer? = null
                 try {
-                    val fadeDurationMs = if (AppSettings.sleepTimerFadeOut.value) SleepTimer.FADE_OUT_DURATION_MS else 0L
+                    val ending = AppSettings.sleepTimerEnding.value
+                    if (ending == SleepTimerEnding.SPIN) {
+                        val wait = deadline - SystemClock.elapsedRealtime() - SleepTimer.SPIN_DOWN_MS
+                        if (wait > 0) delay(wait)
+                        spinDownForSleep()
+                        return@collectLatest
+                    }
+                    val fadeDurationMs = if (ending == SleepTimerEnding.FADE) SleepTimer.FADE_OUT_DURATION_MS else 0L
                     val totalRemaining = deadline - SystemClock.elapsedRealtime()
                     val waitBeforeFade = (totalRemaining - fadeDurationMs).coerceAtLeast(0L)
                     if (waitBeforeFade > 0) delay(waitBeforeFade)
@@ -7536,6 +7545,88 @@ class PlaybackService : MediaLibraryService() {
                 } finally {
                     faded?.volume = 1f
                 }
+            }
+        }
+        // "End of this song" with the spin-down: wind the record down over the
+        // song's last few seconds, so it comes to rest where the song ends.
+        // The song moving on by itself still pauses it (see the transition
+        // handler) if this never gets the chance — on a speaker, say.
+        scope.launch {
+            SleepTimer.afterTrack.collectLatest { armed ->
+                if (!armed) return@collectLatest
+                while (true) {
+                    val p = player
+                    if (p != null && p.isPlaying && !speakers.active &&
+                        AppSettings.sleepTimerEnding.value == SleepTimerEnding.SPIN
+                    ) {
+                        val duration = p.duration
+                        if (duration != C.TIME_UNSET && duration > 0) {
+                            // In the song's own time: at 1.5x the last four
+                            // seconds of sound are six seconds of song.
+                            val speed = p.playbackParameters.speed.coerceAtLeast(0.1f)
+                            val leftMs = (duration - p.currentPosition) / speed
+                            if (leftMs <= SleepTimer.SPIN_DOWN_MS) {
+                                spinDownForSleep()
+                                return@collectLatest
+                            }
+                        }
+                    }
+                    delay(100L)
+                }
+            }
+        }
+    }
+
+    /**
+     * The spin-down: the record winds down like a turntable switched off,
+     * then playback pauses and the timer is retired.
+     *
+     * Speed and pitch fall together, as they do when a platter loses power —
+     * the "slowed and lower" sound is the whole effect, so this is the one
+     * place the pitch is deliberately not held. Starts from whatever the
+     * player was set to (the listener's speed, Lo-fi's slowing) and puts
+     * exactly that back afterwards, paused, so the next play sounds as it did.
+     *
+     * On a speaker (Cast, the watch) the phone's own player is held silent
+     * and has no say over the receiver's speed, so it pauses on the dot
+     * instead. Cancelled midway (the timer reset or turned off), it is put
+     * back at once and keeps playing.
+     */
+    private suspend fun spinDownForSleep() {
+        val p = player
+        if (p == null || speakers.active || !p.isPlaying) {
+            pauseActiveForSleep()
+            SleepTimer.cancel()
+            return
+        }
+        val base = p.playbackParameters
+        val baseVolume = p.volume
+        val start = SystemClock.elapsedRealtime()
+        try {
+            while (true) {
+                val progress = (SystemClock.elapsedRealtime() - start).toFloat() / SleepTimer.SPIN_DOWN_MS
+                if (progress >= 1f) break
+                val rate = SleepTimer.spinDownRate(progress)
+                p.playbackParameters = PlaybackParameters(
+                    (base.speed * rate).coerceAtLeast(SleepTimer.SPIN_DOWN_FLOOR / 2),
+                    (base.pitch * rate).coerceAtLeast(SleepTimer.SPIN_DOWN_FLOOR),
+                )
+                p.volume = baseVolume * SleepTimer.spinDownGain(progress)
+                PlatterSpeed.factor.value = rate
+                delay(SPIN_DOWN_STEP_MS)
+            }
+            p.volume = 0f
+            pauseActiveForSleep()
+            SleepTimer.cancel()
+        } finally {
+            p.playbackParameters = base
+            p.volume = baseVolume
+            // The record on screen coasts the rest of the way to a stop once
+            // paused; hand its speed back only after that has run out, so it
+            // doesn't jump up before it settles.
+            scope.launch {
+                delay(PLATTER_SETTLE_MS)
+                PlatterSpeed.factor.value = 1f
             }
         }
     }
@@ -10572,6 +10663,12 @@ class PlaybackService : MediaLibraryService() {
 
         /** How often played-seconds are sampled off the player. */
         const val PROGRESS_SAMPLE_MS = 5_000L
+
+        /** One step of the sleep timer's spin-down: smooth to the ear, a handful of changes a second to the audio path. */
+        const val SPIN_DOWN_STEP_MS = 40L
+
+        /** How long the player's record takes to coast to a stop once paused, plus a little. */
+        const val PLATTER_SETTLE_MS = 1_600L
 
         /** How often [driveDirectWindow] checks whether the next track's window has opened. */
         const val DIRECT_WINDOW_STEP_MS = 500L

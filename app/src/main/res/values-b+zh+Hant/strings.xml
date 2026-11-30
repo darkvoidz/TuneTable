@@ -1448,8 +1448,6 @@
     <string name="hide_lyrics_preview_subtitle">隱藏播放器上的歌詞行</string>
     <string name="show_total_duration">顯示總時長</string>
     <string name="show_total_duration_subtitle">顯示歌曲的完整長度，而非剩餘時間</string>
-    <string name="sleep_timer_fade_out">暫停前淡出</string>
-    <string name="sleep_timer_fade_out_subtitle">在最後 30 秒內逐漸降低音量</string>
     <string name="disable_spotify_canvas">停用 Spotify Canvas</string>
     <string name="disable_spotify_canvas_subtitle">永不使用 Spotify Canvas。動態封面會改由其他來源提供</string>
     <plurals name="queue_removed_count">
@@ -1676,4 +1674,15 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="share_now_spinning">分享正在播放的唱片</string>
+    <string name="share_now_spinning_subtitle">為你的限時動態產生這首歌的圖片</string>
+    <string name="share_link_instead">改為分享連結</string>
+    <string name="sleep_timer_ending">結束方式</string>
+    <string name="sleep_timer_ending_subtitle">睡眠定時結束時音樂如何停止</string>
+    <string name="sleep_timer_ending_fade">淡出</string>
+    <string name="sleep_timer_ending_spin">唱盤減速</string>
+    <string name="sleep_timer_ending_stop">直接停止</string>
+    <string name="sleep_timer_ending_fade_detail">最後 30 秒內音量逐漸降低</string>
+    <string name="sleep_timer_ending_spin_detail">像關掉電源的唱機一樣逐漸變慢、音調變低</string>
+    <string name="sleep_timer_ending_stop_detail">立即暫停</string>
 </resources>

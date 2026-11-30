@@ -68,4 +68,34 @@ class SleepTimerTest {
     fun `sleep pause tolerates a torn-down service`() {
         assertEquals(null, sleepPauseTarget(null, null))
     }
+
+    @Test
+    fun spinDownStartsAtFullSpeedAndWindsDownToTheFloor() {
+        assertEquals(1f, SleepTimer.spinDownRate(0f), 1e-6f)
+        val end = SleepTimer.spinDownRate(1f)
+        assert(end >= SleepTimer.SPIN_DOWN_FLOOR) { "never below the floor: $end" }
+        assert(end < 0.3f) { "close to the floor by the end: $end" }
+        // Out-of-range progress stays on the curve's ends.
+        assertEquals(1f, SleepTimer.spinDownRate(-1f), 1e-6f)
+        assertEquals(end, SleepTimer.spinDownRate(2f), 1e-6f)
+    }
+
+    @Test
+    fun spinDownOnlyEverSlows() {
+        var last = Float.MAX_VALUE
+        for (i in 0..100) {
+            val rate = SleepTimer.spinDownRate(i / 100f)
+            assert(rate < last) { "rate rose at $i%" }
+            last = rate
+        }
+    }
+
+    @Test
+    fun spinDownHoldsTheVolumeUntilTheTailThenEndsSilent() {
+        assertEquals(1f, SleepTimer.spinDownGain(0f), 0f)
+        assertEquals(1f, SleepTimer.spinDownGain(0.6f), 0f)
+        val mid = SleepTimer.spinDownGain(0.85f)
+        assert(mid > 0f && mid < 1f) { "falling in the tail: $mid" }
+        assertEquals(0f, SleepTimer.spinDownGain(1f), 0f)
+    }
 }
