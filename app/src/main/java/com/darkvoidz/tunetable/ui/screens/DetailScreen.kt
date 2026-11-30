@@ -52,6 +52,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -610,16 +612,51 @@ fun DetailScreen(
                     )
                 }
 
+                // Sideways, a release's sleeve, title and buttons hold still on
+                // the left while its tracks scroll on the right.
+                val sideHeader = !isArtist && reorder == null && maxWidth > maxHeight
+                val sideWidth = maxWidth * SIDE_HEADER_FRACTION
+                val sideSleeve = minOf(sideWidth * 0.5f, maxHeight * 0.36f)
+                if (sideHeader) {
+                    Column(
+                        Modifier
+                            .width(sideWidth)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(bottom = contentPadding.calculateBottomPadding()),
+                    ) {
+                        ReleaseHeader(
+                            page = page,
+                            palette = palette,
+                            sleeveSize = sideSleeve,
+                            fullBleed = false,
+                            canvas = visibleCanvas,
+                            songs = songs,
+                            onPlay = { onPlay(songs) },
+                            onShuffle = { onShuffle(songs) },
+                            onArtistClick = onArtistClick.takeIf { folder == null },
+                            onToggleLibrary = onToggleLibrary,
+                            onDownloadAll = folder?.onDownload?.let { download -> { download(songs) } },
+                        )
+                    }
+                }
+
                 if (reorder != null) {
                     reorder(palette)
                 } else LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(start = if (sideHeader) sideWidth else 0.dp),
                     // The artist photo runs edge-to-edge up under the glass bar;
                     // a release header clears the bar itself, see [ReleaseHeader].
-                    contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                    // Sideways the tracks start clear of the bar instead.
+                    contentPadding = PaddingValues(
+                        top = if (sideHeader) contentPadding.calculateTopPadding() else 0.dp,
+                        bottom = contentPadding.calculateBottomPadding(),
+                    ),
                 ) {
-            item(key = "header") {
+            if (!sideHeader) item(key = "header") {
                 if (isArtist) {
                     ArtistHeader(page = page, palette = palette, artHeight = artHeight, appleArt = appleArt, signature = signature)
                 } else {
@@ -2657,3 +2694,6 @@ private fun pageCardEdgeWidth(): Dp = if (Accent.style == AccentStyle.NEON) Acce
 private val PAGE_CARD_RADIUS = 20.dp
 private val PAGE_CARD_SHAPE = RoundedCornerShape(PAGE_CARD_RADIUS)
 private val PAGE_CARD_INSET = 14.dp
+
+/** Landscape: how much of the width a release's sleeve and title take, beside its tracks. */
+private const val SIDE_HEADER_FRACTION = 0.4f
