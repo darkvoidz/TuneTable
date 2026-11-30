@@ -1,5 +1,11 @@
 # TuneTable roadmap
 
+## Next up
+
+- **Tidy up Home** — the page has grown busy. Review its layout (greeting,
+  filters, Your playlists, Recently played, Top picks, the Crate and Shelf
+  cards, the feed's shelves) and mock up a cleaner version first.
+
 Ideas for after the current 2.0 features are finished. Each gets a detailed
 mockup before it is built.
 
