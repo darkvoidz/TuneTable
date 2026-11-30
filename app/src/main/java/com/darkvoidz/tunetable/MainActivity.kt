@@ -3222,6 +3222,11 @@ private fun TuneTableApp(
                                     } else {
                                         null
                                     },
+                                    onAddFromLink = if (shelf.title == YtMusicRepository.PLAYLISTS_SHELF) {
+                                        { showSpotifyImportDialog = true }
+                                    } else {
+                                        null
+                                    },
                                     contentPadding = listPadding,
                                 )
                             }
