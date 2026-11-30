@@ -430,6 +430,8 @@ fun LibraryGridPage(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onNewPlaylist: (() -> Unit)? = null,
+    /** Add from link, beside New playlist — see [PlaylistShelf]. */
+    onAddFromLink: (() -> Unit)? = null,
 ) {
     // Re-read live rather than trusting [shelf] to already be sorted: this page
     // is opened from a snapshot (see `AppRoute.LibraryShowAll`), and a
@@ -458,6 +460,17 @@ fun LibraryGridPage(
                         label = stringResource(Res.string.new_playlist),
                         subtitle = stringResource(Res.string.saved_to_youtube_music),
                         onClick = onNewPlaylist,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            if (onAddFromLink != null) {
+                item(key = "add-from-link") {
+                    NewShelfCard(
+                        icon = androidx.compose.material.icons.Icons.Rounded.Link,
+                        label = stringResource(Res.string.import_spotify),
+                        subtitle = stringResource(Res.string.import_spotify_subtitle),
+                        onClick = onAddFromLink,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
