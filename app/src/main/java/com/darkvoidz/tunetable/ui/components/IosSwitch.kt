@@ -95,6 +95,11 @@ fun IosSwitch(
     // Neon draws in lines, so its switch is an outline with a lit dot; every
     // other style fills the track with the accent's gradient.
     val outlined = Accent.style == AccentStyle.NEON
+    // Deep's switch takes its icon circles' colours — the accent's dark fill
+    // with a pale accent thumb — rather than the bright gradient.
+    val deep = Accent.style == AccentStyle.DEEP
+    val deepFill = Accent.Fill
+    val deepThumb = Accent.Icon
     val start = Accent.Start
     val end = Accent.End
     val ink = MaterialTheme.colorScheme.onSurface
@@ -149,7 +154,9 @@ fun IosSwitch(
                         cornerRadius = r,
                         style = Stroke(1.dp.toPx()),
                     )
-                    if (on > 0f) {
+                    if (deep) {
+                        if (on > 0f) drawRoundRect(deepFill, cornerRadius = r, alpha = on)
+                    } else if (on > 0f) {
                         val halo = 3.dp.toPx()
                         drawRoundRect(
                             Brush.horizontalGradient(listOf(start, end)),
@@ -181,11 +188,10 @@ fun IosSwitch(
                     val on = position.coerceIn(0f, 1f)
                     val radius = size.minDimension / 2f
                     if (outlined) {
-                        // The lit dot: the accent, with a soft glow once on.
-                        if (on > 0f) drawCircle(start.copy(alpha = 0.30f * on), radius = radius * 1.7f)
+                        // The lit dot: plain accent, no glow around it.
                         drawCircle(lerp(ink.copy(alpha = 0.45f), start, on), radius = radius)
                     } else {
-                        drawCircle(lerp(offThumb, Color.White, on), radius = radius)
+                        drawCircle(lerp(offThumb, if (deep) deepThumb else Color.White, on), radius = radius)
                     }
                 },
         )
