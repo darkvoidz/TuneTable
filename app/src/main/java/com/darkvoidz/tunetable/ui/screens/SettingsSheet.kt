@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.material.icons.rounded.HighQuality
 import com.darkvoidz.tunetable.data.listentogether.listenTogetherAvailable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.border
@@ -554,7 +555,7 @@ fun SettingsScreen(
                     SettingsRow(
                         // The HQ badge: what the page is about, rather than the
                         // Wi-Fi glyph it inherited from the row it replaced.
-                        icon = androidx.compose.material.icons.Icons.Rounded.HighQuality,
+                        icon = Icons.Rounded.HighQuality,
                         title = audioQualityTitle,
                         subtitle = stringResource(
                             R.string.audio_quality_summary,
