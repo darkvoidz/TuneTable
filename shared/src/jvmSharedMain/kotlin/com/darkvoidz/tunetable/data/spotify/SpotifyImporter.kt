@@ -56,12 +56,17 @@ object SpotifyImporter {
         host == "spotify.com" || host.endsWith(".spotify.com")
 
     /** Parses a raw user string or link into a Spotify playlist ID if valid. */
-    fun extractPlaylistId(input: String): String? {
+    fun extractPlaylistId(input: String): String? = extractId(input, "playlist")
+
+    /** The same for an album link: an album's songs import as a playlist does. */
+    fun extractAlbumId(input: String): String? = extractId(input, "album")
+
+    private fun extractId(input: String, kind: String): String? {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return null
 
-        if (trimmed.startsWith("spotify:playlist:")) {
-            val id = trimmed.removePrefix("spotify:playlist:").substringBefore("?").substringBefore("/")
+        if (trimmed.startsWith("spotify:$kind:")) {
+            val id = trimmed.removePrefix("spotify:$kind:").substringBefore("?").substringBefore("/")
             return id.takeIf { PLAYLIST_ID.matches(it) }
         }
 
@@ -69,7 +74,7 @@ object SpotifyImporter {
         if (uri.scheme?.lowercase() !in setOf("http", "https")) return null
         if (!isSpotifyHost(uri.host?.lowercase().orEmpty())) return null
         val segments = uri.path.orEmpty().split('/').filter { it.isNotEmpty() }
-        val playlistIdx = segments.indexOf("playlist")
+        val playlistIdx = segments.indexOf(kind)
         if (playlistIdx == -1 || playlistIdx + 1 >= segments.size) return null
         return segments[playlistIdx + 1].takeIf { PLAYLIST_ID.matches(it) }
     }
@@ -77,9 +82,13 @@ object SpotifyImporter {
     /**
      * Fetches public Spotify playlist details from Spotify's embed endpoint.
      */
-    suspend fun fetchPlaylistTracks(playlistId: String): Pair<String, List<SpotifyImportTrack>> =
+    suspend fun fetchPlaylistTracks(
+        playlistId: String,
+        /** "playlist", or "album" for an album's id — see [extractAlbumId]. */
+        kind: String = "playlist",
+    ): Pair<String, List<SpotifyImportTrack>> =
         withContext(Dispatchers.IO) {
-            val url = "https://open.spotify.com/embed/playlist/$playlistId"
+            val url = "https://open.spotify.com/embed/$kind/$playlistId"
             val request = Request.Builder()
                 .url(url)
                 .header("User-Agent", USER_AGENT)
@@ -140,7 +149,7 @@ object SpotifyImporter {
             // The embed page stops at its first 100 tracks. The web player's
             // own query, with the anonymous token the embed hands out, pages
             // through the rest; if it refuses, the 100 already read stand.
-            if (tracks.size >= EMBED_TRACK_LIMIT) {
+            if (kind == "playlist" && tracks.size >= EMBED_TRACK_LIMIT) {
                 val token = props?.get("state")?.jsonObject
                     ?.get("settings")?.jsonObject
                     ?.get("session")?.jsonObject

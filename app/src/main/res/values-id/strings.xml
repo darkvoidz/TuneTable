@@ -1279,8 +1279,8 @@
     <string name="song_cache_unlimited_subtitle">Tanpa batas. Audio dalam cache bisa terus bertambah hingga penyimpanan penuh.</string>
     <string name="clear_song_cache_title">Hapus cache lagu?</string>
     <string name="clear_song_cache_warning">Semua lagu dalam cache akan dihapus dan folder lagu dalam cache akan dikosongkan. Lagu akan di-streaming lagi saat diputar berikutnya.</string>
-    <string name="import_spotify">Impor dari Spotify</string>
-    <string name="import_spotify_subtitle">Dari tautan playlist</string>
+    <string name="import_spotify">Tambah dari tautan</string>
+    <string name="import_spotify_subtitle">Spotify, YouTube Music, atau YouTube</string>
     <string name="local_playlist_subtitle">%1$d lagu · Di perangkat ini</string>
     <string name="lossless_output_permission_denied">Izin perangkat terdekat nonaktif</string>
     <string name="lossless_output_permission_denied_detail">Ketuk untuk membuka Pengaturan dan mengizinkan perangkat terdekat — tanpa itu codec Bluetooth Anda tidak bisa dibaca</string>
@@ -1293,18 +1293,18 @@
     <string name="spotify_empty_playlists">Tidak ada playlist di akun ini</string>
     <string name="spotify_empty_tracks">Playlist ini tidak punya lagu</string>
     <string name="spotify_import_button">Impor</string>
-    <string name="spotify_import_description">Tempelkan tautan playlist publik. Lagu dicocokkan di YouTube Music.</string>
-    <string name="spotify_import_description_local">Tempelkan tautan playlist publik. Lagu dicocokkan di YouTube Music dan disimpan di perangkat ini.</string>
+    <string name="spotify_import_description">Tempel tautan playlist Spotify, YouTube Music, atau YouTube. Lagu Spotify dicocokkan di YouTube Music.</string>
+    <string name="spotify_import_description_local">Tempel tautan playlist Spotify, YouTube Music, atau YouTube. Lagu Spotify dicocokkan di YouTube Music dan disimpan di perangkat ini.</string>
     <string name="spotify_import_done">‘%1$s’ diimpor</string>
     <string name="spotify_import_empty_playlist">Tidak ada lagu di playlist ini</string>
     <string name="spotify_import_failed">Gagal mengimpor playlist: %1$s</string>
     <string name="spotify_import_fetching">Membaca playlist Spotify…</string>
-    <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
-    <string name="spotify_import_invalid">Itu bukan tautan playlist Spotify.</string>
+    <string name="spotify_import_hint">Tautan playlist</string>
+    <string name="spotify_import_invalid">Itu bukan tautan playlist.</string>
     <string name="spotify_import_local_fallback">Tidak bisa dibuat di YouTube Music, jadi ‘%1$s’ disimpan di perangkat ini.</string>
     <string name="spotify_import_matching">Mencocokkan lagu %1$d dari %2$d</string>
     <string name="spotify_import_none">Tidak ada lagu itu yang ditemukan di YouTube Music.</string>
-    <string name="spotify_import_title">Impor playlist Spotify</string>
+    <string name="spotify_import_title">Tambah playlist dari tautan</string>
     <string name="spotify_import_unmatched">%1$d lagu tidak ditemukan di YouTube Music</string>
     <string name="spotify_library_subtitle">Playlist Spotify Anda</string>
     <string name="spotify_sign_in">Masuk dengan Spotify</string>
@@ -1705,4 +1705,6 @@
     <string name="turntable_home_cards_subtitle">Dua kartu piringan di Beranda</string>
     <string name="turntable_share_card">Kartu Sedang diputar</string>
     <string name="turntable_share_card_subtitle">Bagikan dari pemutar sebagai gambar untuk story kamu</string>
+    <string name="link_import_looking">Mencari tautan…</string>
+    <string name="link_import_added">\'%1$s\' ditambahkan ke koleksimu</string>
 </resources>

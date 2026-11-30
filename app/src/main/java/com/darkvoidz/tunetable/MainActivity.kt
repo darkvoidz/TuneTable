@@ -5581,28 +5581,11 @@ private fun TuneTableApp(
 
         if (showSpotifyImportDialog) {
             BackHandler { showSpotifyImportDialog = false }
-            SpotifyImportAlert(
+            LinkImportRoute(
+                viewModel = viewModel,
                 hazeState = hazeState,
                 signedIn = signedIn,
-                onImported = { title, privacy, songs ->
-                    viewModel.createPlaylistWithVideoIds(
-                        title,
-                        privacy,
-                        songs.map { it.videoId },
-                        songs,
-                    ) { browseId, pTitle, savedLocally ->
-                        showQueueNotice(
-                            context.getString(
-                                if (savedLocally && signedIn) R.string.spotify_import_local_fallback
-                                else R.string.spotify_import_done,
-                                pTitle,
-                            ),
-                        )
-                        browseId?.let { id ->
-                            viewModel.openDetail(id, pTitle, "${songs.size} songs", songs.firstOrNull()?.thumbnailUrl)
-                        }
-                    }
-                },
+                showNotice = showQueueNotice,
                 onDismiss = { showSpotifyImportDialog = false },
             )
         }
@@ -7109,4 +7092,56 @@ private fun playRadioAs(playRadio: (Song, QueueSource) -> Unit, song: Song, sour
         if (asVideo) MusicOnlyPlayback.keep(song.videoId) else MusicOnlyPlayback.letGo(song.videoId)
     }
     playRadio(song, source)
+}
+
+/**
+ * Add from link — a Spotify playlist matched and kept, or a YouTube Music or
+ * YouTube playlist or album opened or saved. Set up out here rather than
+ * inline in [TuneTableApp], whose body is at the JVM's limit for one method.
+ */
+@Composable
+private fun LinkImportRoute(
+    viewModel: MainViewModel,
+    hazeState: HazeState,
+    signedIn: Boolean,
+    showNotice: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    SpotifyImportAlert(
+        hazeState = hazeState,
+        signedIn = signedIn,
+        onImported = { title, privacy, songs ->
+            viewModel.createPlaylistWithVideoIds(
+                title,
+                privacy,
+                songs.map { it.videoId },
+                songs,
+            ) { browseId, pTitle, savedLocally ->
+                showNotice(
+                    context.getString(
+                        if (savedLocally && signedIn) R.string.spotify_import_local_fallback
+                        else R.string.spotify_import_done,
+                        pTitle,
+                    ),
+                )
+                browseId?.let { id ->
+                    viewModel.openDetail(id, pTitle, "${songs.size} songs", songs.firstOrNull()?.thumbnailUrl)
+                }
+            }
+        },
+        onOpen = { browseId, title -> viewModel.openDetail(browseId, title) },
+        onSaveToLibrary = { playlistId, title ->
+            scope.launch {
+                val saved = YtMusicRepository.setSaved(playlistId, true).isSuccess
+                showNotice(
+                    if (saved) context.getString(R.string.link_import_added, title)
+                    else context.getString(R.string.spotify_import_failed, ""),
+                )
+                if (saved) viewModel.loadLibrary()
+            }
+        },
+        onDismiss = onDismiss,
+    )
 }

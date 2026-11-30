@@ -4,29 +4,28 @@ Paste this file (or its link) into a new session to carry on.
 
 ## About the user and how we work
 - Not a coder: tests by installing APKs sent to them. Wants a **mockup before any design change**.
-- Never push to `kushagrasinghx/BitChord` (upstream). Push to `main` only with the user's OK.
+- Never push to `kushagrasinghx/BitChord` (upstream). Never press "Sync fork". Push to `main` only with the user's OK.
 - The user runs releases: Actions → Release, tag `vX.Y.Z`, branch `main`. Release notes come from `docs/releases/<tag>.md` **on main**.
 - Commit trailer:
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and a `Claude-Session:` line.
 - Only push after a build/test **actually succeeds** (check the exit code).
+- The user sometimes works on the same branches from another session — fetch before pushing.
 
 ## Repo
 - `darkvoidz/TuneTable`, a fork of BitChord. Package `com.darkvoidz.tunetable`. KMP: app, shared, sharedUi, tv, wearos.
-- Branches:
+- Branches (the only three on GitHub):
   - `main` — released **v1.0.6** (code 7).
-  - `turntable-2.0` — the 2.0 work; has everything from main.
-  - `spin-down-and-share-card` — built on `turntable-2.0`: Turntable mode, the spin-down sleep timer and the Now spinning card. Not merged into 2.0 yet; merge only with the user's OK.
-  - `release-1.0.7` — small fixes for the next update; so far the Neon output icon (three rings) and lyrics icon (quote marks). Fixes go on **both** this and 2.0.
-- Website: GitHub Pages from `docs/` (`index.html`, `privacy.md`, `terms.md`, `_layouts`, `assets/site.css`) → darkvoidz.github.io/TuneTable.
-- `ROADMAP.md` (2.0 branch): Next up = tidy up Home; Later = Record of the day, Worn sleeves, Mixtapes, Needle drop on the shelf.
+  - `release-1.0.7` — **1.0.7 is ready to release** (code 8, notes in `docs/releases/v1.0.7.md`). Not on `main` yet: see "To release 1.0.7".
+  - `turntable-2.0` — the 2.0 work; has everything from main and from release-1.0.7.
+- Fixes go on **both** release-1.0.7 and 2.0 (merge release-1.0.7 into 2.0).
+- Website: GitHub Pages from `docs/` → darkvoidz.github.io/TuneTable.
+- `ROADMAP.md` (2.0 branch): Next up = tidy up Home; parked ideas listed there.
 
-## Building in a fresh cloud session
-Nothing is preinstalled; this worked:
-- SDK: download the command-line tools from dl.google.com into `/opt/android-sdk`, then `sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "platform-tools"`. The NDK installs itself on the first build. `local.properties`: `sdk.dir=/opt/android-sdk`.
-- Oboe: `git clone --depth 1 --branch 1.11.0 https://github.com/google/oboe /opt/deps/oboe` (the GitHub archive download is blocked, git clone works).
-- If Gradle says "Could not find ….jar" for files that do exist, it cached a failed download: run once with `--refresh-dependencies`.
-- No release key here, so test builds are `:app:assembleDevBenchmark` (send `app-dev-arm64-v8a-benchmark.apk`). It installs next to the real app as **TuneTable Dev**, signed with that session's debug key — a build from a new session can't update it without uninstalling first.
-- Undo the TEMP lines below before committing: delete the oboe line and set compileSdk back to 37.
+## To release 1.0.7
+1. Put `release-1.0.7` on `main` (it is main plus commits, so a fast-forward): on GitHub, open a pull request from `release-1.0.7` into `main` and merge it — or ask a session to push it with the user's OK.
+2. Actions → Release → tag `v1.0.7`, branch `main`.
+
+1.0.7 contains: Add from link (Spotify playlists/albums without a Spotify login, YouTube Music/YouTube playlists and albums), landscape album page (sleeve left, tracks right, Play/Shuffle/+ in the top bar via `TopBarExtras`), Home hides videos and plays audio by default, the player's heart level with the title, Neon output/lyrics icons, and a build fix.
 
 ## Building locally (this sandbox)
 Add to `app/build.gradle.kts`, never commit:
@@ -40,36 +39,25 @@ Then:
 - `kotlin_module ... incompatible version` lines are harmless noise.
 - Undo with `sed -i '/\/\/ TEMP local build$/d'` and set compileSdk back to 37.
 - `local.properties` and `keystore.properties` live in the main checkout; copy them into worktrees and remove after.
+- open.spotify.com can't be reached from the sandbox: Spotify parsing is covered by `SpotifyLibraryTest`, the fetch only on the phone.
 
 Gotchas:
-- `MainActivity.TuneTableApp` is at the JVM 64KB method limit. Keep new code in helper functions or `Isolated { }`.
+- **`MainActivity.TuneTableApp` is at the JVM 64KB method limit** ("Method too large"). Every new val/lambda in it counts. Put new code in top-level helper functions/composables (see `RecordRoomRoute`, `LinkImportRoute`, `playRadioAs`, `SideBySideBarsInLandscape`).
+- Anything a page draws under the top bar's row is blurred. To put a button there, lend it to the bar with `TopBarExtras.Lend { … }` (FrostedTopBar.kt).
 - Material icons need their own import, e.g. `import androidx.compose.material.icons.rounded.HighQuality`.
 
 ## 2.0 so far (on turntable-2.0)
-- Turntable player.
-- Crate digging with three styles to try — Classic / Crate / Carousel, picker at the top. The **user hasn't picked one yet**.
+- Turntable player, the ☕ knob sheet, Vinyl Sound (rebuilt engine; presets Light / Classic / Worn / Lo-fi / Slowed / Custom; speeds 16⅔ 0.8×, 33⅓ 0.91×, 45, 78 1.15×; Lo-fi 0.91×). Turning Vinyl Sound off and on brings back the preset that was on.
+- Turntable switch at the top of Settings, sleep timer spin-down, Now spinning share card (merged from the user's own branch).
+- Crate digging: one style (Classic), heart / Play / shuffle, sleeve opens the album; source chips For you / Made for vinyl / New releases / Your library / Your artists / Mixed with ↻; "Made for vinyl" follows the Vinyl Sound preset and has a Sound row; "Dig for new records" at the end; one-time Vinyl Sound hint.
 - Record shelf (12 spines per shelf).
-- Vinyl Sound + Lo-fi (0.9×; Classic has light reverb), the ☕ knob sheet (option B), earphone warning.
-- Audio quality page.
-- Switches by style:
-  - Neon: outlined, no glow.
-  - Deep: Deep's icon colours.
-  - Others: gradient.
+- Landscape: tabs and mini player side by side in one row (scrolling doesn't fold them); Crate digging and Your shelf two-column; album page as in 1.0.7.
+- Audio quality page; style-aware switches.
 - 2.0 text translated into 19 languages.
-- Latest test APK: **test10**.
-
-## Turntable mode (spin-down-and-share-card)
-- Settings → **Turntable** (its own card at the top) → **Turntable mode** switch. Under it: Record on the player, ☕ Lo-fi button, Vinyl Sound, Crate digging and Record shelf, Sleep timer ending, Now spinning card.
-- Off: none of them show or sound (Vinyl Sound preset kept but silent; sleep timer offers only Fade out / Just stop; Share sends the link). Starts on for anyone who already had the record on the player.
-- Code: `AppSettings.turntableOn` plus one setting per feature; read the combined flags (`turntableMode`, `lofiButtonShown`, `recordRoomShown`, `nowSpinningShown`), and `SleepTimer.ending()` for the timer.
-- Spin-down: `PlaybackService.spinDownForSleep`, curve in `SleepTimer`; the player's record follows `PlatterSpeed`.
-- Share card: `ui/player/NowSpinningCard.kt` (drawing) and `NowSpinningShareSheet.kt`.
-- Vinyl Sound presets use the ☕ sheet's icons (`presetIcon` in `VinylQuickSheet.kt`).
-- Latest test APK: **test12** (TuneTable Dev).
+- Latest test APK: **test21**.
 
 ## Open items
-- User testing test10: pick a crate style; report fixes.
+- User testing test21 and 1.0.7 test4 (Add from link with real Spotify links).
+- Release 1.0.7 (see above).
 - Tidy up Home (mockup first).
-- Four parked ideas in ROADMAP.md.
-- Merge `spin-down-and-share-card` into `turntable-2.0` once the user is happy with test12.
-- Upstream BitChord: only a SECURITY.md change since 1.10.1 — nothing to bring in. Never press "Sync fork".
+- Parked ideas in ROADMAP.md.

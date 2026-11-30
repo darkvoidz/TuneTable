@@ -37,6 +37,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.darkvoidz.tunetable.R
+import com.darkvoidz.tunetable.playback.MusicLink
+import com.darkvoidz.tunetable.playback.LinkRequest
+import com.darkvoidz.tunetable.data.YtMusicRepository
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.size
+import android.net.Uri
 import com.darkvoidz.tunetable.data.model.PlaylistPrivacy
 import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.data.spotify.SpotifyImportTrack
@@ -75,6 +82,10 @@ fun SpotifyImportAlert(
     /** Called once the songs are matched; [privacy] is meaningful only when signed in. */
     onImported: (title: String, privacy: PlaylistPrivacy, songs: List<Song>) -> Unit,
     onDismiss: () -> Unit,
+    /** A YouTube Music or YouTube link's page, opened. */
+    onOpen: (browseId: String, title: String) -> Unit = { _, _ -> },
+    /** A YouTube Music playlist or album saved to the library, by its playlist id. */
+    onSaveToLibrary: (playlistId: String, title: String) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -86,12 +97,42 @@ fun SpotifyImportAlert(
     var status by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     var unmatched by remember { mutableStateOf<List<SpotifyImportTrack>?>(null) }
+    var found by remember { mutableStateOf<LinkedRelease?>(null) }
 
     fun start() {
-        val id = SpotifyImporter.extractPlaylistId(link)
+        val albumId = SpotifyImporter.extractAlbumId(link)
+        val id = SpotifyImporter.extractPlaylistId(link) ?: albumId
         if (id == null) {
-            status = context.getString(R.string.spotify_import_invalid)
-            failed = true
+            // Not Spotify: a YouTube Music or YouTube playlist or album link,
+            // looked up so it can be shown before it is opened or saved.
+            val browseId = youTubeReleaseId(link)
+            if (browseId == null) {
+                status = context.getString(R.string.spotify_import_invalid)
+                failed = true
+                return
+            }
+            working = true
+            failed = false
+            status = context.getString(R.string.link_import_looking)
+            scope.launch {
+                try {
+                    val page = YtMusicRepository.browseSongs(browseId).getOrThrow()
+                    found = LinkedRelease(
+                        browseId = browseId,
+                        title = page.header?.title.orEmpty().ifBlank { context.getString(R.string.playlist) },
+                        subtitle = page.header?.subtitle.orEmpty(),
+                        artworkUrl = page.header?.thumbnailUrl ?: page.songs.firstOrNull()?.thumbnailUrl,
+                        playlistId = page.library?.playlistId,
+                    )
+                    status = null
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    status = context.getString(R.string.spotify_import_failed, e.message.orEmpty())
+                    failed = true
+                }
+                working = false
+            }
             return
         }
         val effectiveLanguage = if (selectedLanguage == "Manual / Other") {
@@ -104,7 +145,7 @@ fun SpotifyImportAlert(
         status = context.getString(R.string.spotify_import_fetching)
         scope.launch {
             try {
-                val (name, tracks) = SpotifyImporter.fetchPlaylistTracks(id)
+                val (name, tracks) = SpotifyImporter.fetchPlaylistTracks(id, if (id == albumId) "album" else "playlist")
                 val (songs, missed) = SpotifyImporter.resolveToSongs(tracks, effectiveLanguage) { done, total ->
                     status = context.getString(R.string.spotify_import_matching, done, total)
                 }
@@ -137,7 +178,50 @@ fun SpotifyImportAlert(
                 textAlign = TextAlign.Center,
             )
             val missed = unmatched
-            if (missed != null) {
+            val release = found
+            if (release != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 14.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AsyncImage(
+                        model = release.artworkUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)),
+                    )
+                    Column(Modifier.padding(start = 12.dp)) {
+                        Text(
+                            text = release.title,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.W600),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                        )
+                        if (release.subtitle.isNotBlank()) {
+                            Text(
+                                text = release.subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                            )
+                        }
+                    }
+                }
+                status?.let {
+                    Text(
+                        text = it,
+                        modifier = Modifier.padding(top = 10.dp),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                        color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            } else if (missed != null) {
                 Text(
                     text = stringResource(R.string.spotify_import_unmatched, missed.size),
                     modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
@@ -279,7 +363,49 @@ fun SpotifyImportAlert(
             }
         }
         AlertRule()
-        if (unmatched != null) {
+        val release = found
+        if (release != null) {
+            AlertAction(
+                label = stringResource(R.string.add_to_library),
+                emphasised = true,
+                enabled = !working,
+                onClick = {
+                    val playlistId = release.playlistId
+                    if (signedIn && playlistId != null) {
+                        onSaveToLibrary(playlistId, release.title)
+                        onDismiss()
+                    } else {
+                        // Signed out: a copy kept on this device, the way a
+                        // Spotify playlist is.
+                        working = true
+                        status = context.getString(R.string.spotify_import_fetching)
+                        scope.launch {
+                            val songs = YtMusicRepository.allSongs(release.browseId).getOrNull().orEmpty()
+                            working = false
+                            if (songs.isEmpty()) {
+                                status = context.getString(R.string.spotify_import_empty_playlist)
+                                failed = true
+                            } else {
+                                onImported(release.title, privacy, songs)
+                                onDismiss()
+                            }
+                        }
+                    }
+                },
+            )
+            AlertRule()
+            AlertAction(
+                label = stringResource(R.string.open),
+                emphasised = false,
+                enabled = !working,
+                onClick = {
+                    onOpen(release.browseId, release.title)
+                    onDismiss()
+                },
+            )
+            AlertRule()
+            AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss, enabled = !working)
+        } else if (unmatched != null) {
             AlertAction(label = stringResource(R.string.done), emphasised = true, onClick = onDismiss)
         } else {
             AlertAction(
@@ -297,4 +423,26 @@ fun SpotifyImportAlert(
             )
         }
     }
+}
+
+/** A YouTube Music release a pasted link pointed at. */
+private data class LinkedRelease(
+    val browseId: String,
+    val title: String,
+    val subtitle: String,
+    val artworkUrl: String?,
+    /** What saving it to the library is done by; null when it can't be saved. */
+    val playlistId: String?,
+)
+
+/**
+ * The playlist or album a YouTube Music or YouTube link points at, as the
+ * browse id its page is fetched by — or null for anything else. A link pasted
+ * without its https:// is read as if it had one.
+ */
+private fun youTubeReleaseId(input: String): String? {
+    val raw = input.trim().takeIf { it.isNotEmpty() } ?: return null
+    val url = if ("://" in raw) raw else "https://$raw"
+    val page = runCatching { MusicLink.parse(Uri.parse(url)) }.getOrNull() as? LinkRequest.Page ?: return null
+    return page.browseId.takeIf { it.startsWith("VL") || it.startsWith("MPREb") }
 }

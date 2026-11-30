@@ -64,5 +64,16 @@ class SpotifyLibraryTest {
         assertNull(SpotifyImporter.extractPlaylistId("ftp://open.spotify.com/playlist/$id"))
         assertNull(SpotifyImporter.extractPlaylistId("https://open.spotify.com/playlist/short"))
         assertNull(SpotifyImporter.extractPlaylistId(""))
+        assertEquals(id, SpotifyImporter.extractAlbumId("https://open.spotify.com/album/$id?si=Rk6yMvZ3TrGXJATqKkPYTA&utm_source=copy-link"))
+        assertEquals(id, SpotifyImporter.extractAlbumId("spotify:album:$id"))
+        assertNull(SpotifyImporter.extractAlbumId("https://open.spotify.com/playlist/$id"))
+        assertEquals(
+            "2FXhw6mxEMq5Ba1qSXYHw8",
+            SpotifyImporter.extractPlaylistId("https://open.spotify.com/playlist/2FXhw6mxEMq5Ba1qSXYHw8?si=CSIIMsTSQF-wUmYfT8wGAQ&utm_source=copy-link&pi=_BfVJvG_S-W0P"),
+        )
+        assertEquals(
+            "1KZLMbAsjPPk5uojUQHs5x",
+            SpotifyImporter.extractAlbumId("https://open.spotify.com/album/1KZLMbAsjPPk5uojUQHs5x?si=Rk6yMvZ3TrGXJATqKkPYTA&utm_source=copy-link&sci=spotify%3Acard-config%3A1461cfBttRLqvNUAm5tZmy"),
+        )
     }
 }

@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.material.icons.rounded.Link
 import com.darkvoidz.tunetable.sharedui.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -323,12 +324,13 @@ private fun PlaylistShelf(
                 onClick = onNewPlaylist,
             )
             if (onImportSpotifyPlaylist != null) {
+                // Any playlist link: Spotify's, matched song by song, or
+                // YouTube Music's and YouTube's, opened or saved as they are.
                 NewShelfCard(
-                    icon = TuneTableIcons.Download,
+                    icon = androidx.compose.material.icons.Icons.Rounded.Link,
                     label = stringResource(Res.string.import_spotify),
                     subtitle = stringResource(Res.string.import_spotify_subtitle),
                     onClick = onImportSpotifyPlaylist,
-                    logo = Res.drawable.spotify_logo,
                 )
             }
         }

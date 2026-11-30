@@ -1280,13 +1280,13 @@
     <string name="song_cache_unlimited_subtitle">No limit. Cached audio can keep growing until your storage is full.</string>
     <string name="clear_song_cache_title">Clear song cache?</string>
     <string name="clear_song_cache_warning">All cached songs will be deleted and the Cached songs folder will be emptied. They will stream again the next time you play them.</string>
-    <string name="import_spotify">Import Spotify</string>
-    <string name="import_spotify_subtitle">From a playlist link</string>
-    <string name="spotify_import_title">Import Spotify playlist</string>
-    <string name="spotify_import_description">Paste a public playlist link. Songs are matched on YouTube Music.</string>
-    <string name="spotify_import_description_local">Paste a public playlist link. Songs are matched on YouTube Music and saved on this device.</string>
-    <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
-    <string name="spotify_import_invalid">That isn\'t a Spotify playlist link.</string>
+    <string name="import_spotify">Add from link</string>
+    <string name="import_spotify_subtitle">Spotify, YouTube Music or YouTube</string>
+    <string name="spotify_import_title">Add a playlist from a link</string>
+    <string name="spotify_import_description">Paste a Spotify, YouTube Music or YouTube playlist link. Spotify songs are matched on YouTube Music.</string>
+    <string name="spotify_import_description_local">Paste a Spotify, YouTube Music or YouTube playlist link. Spotify songs are matched on YouTube Music and saved on this device.</string>
+    <string name="spotify_import_hint">Playlist link</string>
+    <string name="spotify_import_invalid">That isn\'t a playlist link.</string>
     <string name="spotify_import_fetching">Reading the Spotify playlist…</string>
     <string name="spotify_import_matching">Matching songs %1$d of %2$d</string>
     <string name="spotify_import_none">None of those songs were found on YouTube Music.</string>
@@ -1587,4 +1587,6 @@
     <string name="turntable_home_cards_subtitle">The two record cards on Home</string>
     <string name="turntable_share_card">Now spinning card</string>
     <string name="turntable_share_card_subtitle">Share from the player as a picture for your story</string>
+    <string name="link_import_looking">Looking up the link…</string>
+    <string name="link_import_added">Added \'%1$s\' to your library</string>
 </resources>
