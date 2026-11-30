@@ -1622,6 +1622,14 @@
     <string name="direct_source_stream_subtitle">पहले सुर से ही अपने ऐड-ऑन से चलाएँ</string>
     <string name="direct_source_stream_footer">बंद: गाना YouTube पर शुरू होता है और बीच में आपके ऐड-ऑन की बेहतर कॉपी पर बदल जाता है। चालू: पहले ऐड-ऑन से पूछा जाता है और पूरा गाना उसी से चलता है; अगला गाना बस शुरू होने से थोड़ा पहले लाया जाता है। गाना शुरू होने में थोड़ा ज़्यादा समय लग सकता है।</string>
     <string name="crate_shuffle">क्रेट फेंटें</string>
+    <string name="crate_source_for_you">आपके लिए</string>
+    <string name="crate_source_new">नई रिलीज़</string>
+    <string name="crate_source_library">आपकी लाइब्रेरी</string>
+    <string name="crate_source_artists">आपके कलाकार</string>
+    <string name="crate_source_mixed">मिला-जुला</string>
+    <string name="crate_refresh">नया क्रेट</string>
+    <string name="crate_dig_more">नए रिकॉर्ड खोजें</string>
+    <string name="crate_source_empty">अभी यहाँ खोजने को कुछ नहीं है।</string>
     <string name="audio_quality_summary">वाई-फ़ाई: %1$s · मोबाइल डेटा: %2$s · डाउनलोड: %3$s</string>
     <string name="audio_quality_note">बदलाव अगले गाने से लागू होते हैं। डाउनलोड किए गए गाने उसी क्वालिटी में रहते हैं जिसमें वे सेव हुए थे।</string>
     <string name="turntable_mode">टर्नटेबल मोड</string>

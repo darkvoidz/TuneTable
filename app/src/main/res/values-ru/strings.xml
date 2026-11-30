@@ -1666,6 +1666,14 @@
     <string name="direct_source_stream_subtitle">Играть через дополнение с первой ноты</string>
     <string name="direct_source_stream_footer">Выкл.: песня начинается на YouTube и посередине переключается на лучшую копию из дополнения. Вкл.: сначала спрашивается дополнение, и песня целиком играет из него; следующая загружается только незадолго до начала. Запуск может занять чуть больше времени.</string>
     <string name="crate_shuffle">Перемешать ящик</string>
+    <string name="crate_source_for_you">Для вас</string>
+    <string name="crate_source_new">Новинки</string>
+    <string name="crate_source_library">Ваша медиатека</string>
+    <string name="crate_source_artists">Ваши исполнители</string>
+    <string name="crate_source_mixed">Микс</string>
+    <string name="crate_refresh">Новый ящик</string>
+    <string name="crate_dig_more">Искать новые пластинки</string>
+    <string name="crate_source_empty">Здесь пока нечего перебирать.</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Мобильные данные: %2$s · Загрузки: %3$s</string>
     <string name="audio_quality_note">Изменения применяются со следующей песни. Загруженные песни сохраняют качество, в котором были сохранены.</string>
     <string name="turntable_mode">Режим проигрывателя</string>

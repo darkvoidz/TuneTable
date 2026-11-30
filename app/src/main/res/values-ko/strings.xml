@@ -1457,6 +1457,14 @@
     <string name="direct_source_stream_subtitle">처음부터 애드온으로 재생</string>
     <string name="direct_source_stream_footer">끔: 곡이 YouTube에서 시작해 중간에 애드온의 더 좋은 버전으로 바뀌어요. 켬: 먼저 애드온에 요청해 끝까지 애드온으로 재생하고, 다음 곡은 직전에만 불러와요. 곡이 시작되는 데 조금 더 걸릴 수 있어요.</string>
     <string name="crate_shuffle">상자 섞기</string>
+    <string name="crate_source_for_you">추천</string>
+    <string name="crate_source_new">최신 발매</string>
+    <string name="crate_source_library">보관함</string>
+    <string name="crate_source_artists">내 아티스트</string>
+    <string name="crate_source_mixed">믹스</string>
+    <string name="crate_refresh">새 상자</string>
+    <string name="crate_dig_more">새 레코드 찾기</string>
+    <string name="crate_source_empty">아직 뒤져볼 음반이 없어요.</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · 모바일 데이터: %2$s · 다운로드: %3$s</string>
     <string name="audio_quality_note">변경 사항은 다음 곡부터 적용돼요. 다운로드한 곡은 저장할 때의 음질을 유지해요.</string>
     <string name="turntable_mode">턴테이블 모드</string>

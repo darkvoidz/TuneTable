@@ -1599,6 +1599,14 @@
     <string name="direct_source_stream_subtitle">Reproducir desde tu complemento desde la primera nota</string>
     <string name="direct_source_stream_footer">Desactivado: la canción empieza en YouTube y cambia a mejor copia de tu complemento a mitad. Activado: se pregunta primero a tu complemento y suena desde él de principio a fin; la siguiente canción solo se carga poco antes. Puede tardar un momento más en empezar.</string>
     <string name="crate_shuffle">Mezclar la caja</string>
+    <string name="crate_source_for_you">Para ti</string>
+    <string name="crate_source_new">Novedades</string>
+    <string name="crate_source_library">Tu biblioteca</string>
+    <string name="crate_source_artists">Tus artistas</string>
+    <string name="crate_source_mixed">Mezcla</string>
+    <string name="crate_refresh">Caja nueva</string>
+    <string name="crate_dig_more">Buscar discos nuevos</string>
+    <string name="crate_source_empty">Todavía no hay nada que rebuscar aquí.</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Datos móviles: %2$s · Descargas: %3$s</string>
     <string name="audio_quality_note">Los cambios se aplican desde la siguiente canción. Las canciones descargadas mantienen la calidad con la que se guardaron.</string>
     <string name="turntable_mode">Modo tocadiscos</string>

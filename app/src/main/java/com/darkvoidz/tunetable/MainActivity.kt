@@ -6940,6 +6940,7 @@ private fun RecordRoomRoute(
             onLoadSaved = viewModel::loadReleaseLibrary,
             onToggleSaved = viewModel::toggleReleaseLibrary,
             playingFrom = nowPlaying?.playbackSourceId,
+            onRefreshForYou = viewModel::loadHome,
             onOpen = { item ->
                 item.browseId?.let { id -> onOpen(id, item.title, item.subtitle, item.thumbnailUrl, MainViewModel.browseTypeOf(id)) }
             },

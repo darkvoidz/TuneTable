@@ -1566,6 +1566,14 @@
     <string name="direct_source_stream_subtitle">Riproduci dal tuo add-on fin dalla prima nota</string>
     <string name="direct_source_stream_footer">Disattivato: un brano parte su YouTube e passa alla versione migliore del tuo add-on a metà. Attivato: viene interpellato prima l\'add-on, che riproduce tutto il brano; il successivo viene caricato solo poco prima. L\'avvio può richiedere un attimo in più.</string>
     <string name="crate_shuffle">Mescola la cassa</string>
+    <string name="crate_source_for_you">Per te</string>
+    <string name="crate_source_new">Nuove uscite</string>
+    <string name="crate_source_library">La tua libreria</string>
+    <string name="crate_source_artists">I tuoi artisti</string>
+    <string name="crate_source_mixed">Misto</string>
+    <string name="crate_refresh">Cassa nuova</string>
+    <string name="crate_dig_more">Cerca nuovi dischi</string>
+    <string name="crate_source_empty">Ancora niente da sfogliare qui.</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Dati mobili: %2$s · Download: %3$s</string>
     <string name="audio_quality_note">Le modifiche valgono dal brano successivo. I brani scaricati mantengono la qualità con cui sono stati salvati.</string>
     <string name="turntable_mode">Modalità giradischi</string>

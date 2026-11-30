@@ -1593,6 +1593,14 @@
     <string name="direct_source_stream_subtitle">從第一個音符起就用外掛播放</string>
     <string name="direct_source_stream_footer">關閉：歌曲先在 YouTube 上開始，中途換成外掛的更好版本。開啟：先向外掛請求並全程由它播放，下一首只在快開始時才載入。歌曲開始播放可能會稍慢一點。</string>
     <string name="crate_shuffle">打亂唱片箱</string>
+    <string name="crate_source_for_you">為你推薦</string>
+    <string name="crate_source_new">新發行</string>
+    <string name="crate_source_library">你的資料庫</string>
+    <string name="crate_source_artists">你的藝人</string>
+    <string name="crate_source_mixed">混合</string>
+    <string name="crate_refresh">換一箱</string>
+    <string name="crate_dig_more">淘新唱片</string>
+    <string name="crate_source_empty">這裡還沒有可淘的唱片。</string>
     <string name="audio_quality_summary">Wi-Fi：%1$s · 行動數據：%2$s · 下載：%3$s</string>
     <string name="audio_quality_note">變更會從下一首歌開始生效。已下載的歌曲會維持儲存時的音質。</string>
     <string name="turntable_mode">唱盤模式</string>

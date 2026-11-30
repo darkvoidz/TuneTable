@@ -1593,6 +1593,14 @@
     <string name="direct_source_stream_subtitle">从第一个音符起就用插件播放</string>
     <string name="direct_source_stream_footer">关闭：歌曲先在 YouTube 上开始，中途换成插件的更好版本。开启：先向插件请求并全程由它播放，下一首只在快开始时才加载。歌曲开始播放可能会稍慢一点。</string>
     <string name="crate_shuffle">打乱唱片箱</string>
+    <string name="crate_source_for_you">为你推荐</string>
+    <string name="crate_source_new">新发行</string>
+    <string name="crate_source_library">你的资料库</string>
+    <string name="crate_source_artists">你的艺人</string>
+    <string name="crate_source_mixed">混合</string>
+    <string name="crate_refresh">换一箱</string>
+    <string name="crate_dig_more">淘新唱片</string>
+    <string name="crate_source_empty">这里还没有可淘的唱片。</string>
     <string name="audio_quality_summary">Wi-Fi：%1$s · 移动数据：%2$s · 下载：%3$s</string>
     <string name="audio_quality_note">更改将从下一首歌开始生效。已下载的歌曲保持保存时的音质。</string>
     <string name="turntable_mode">唱机模式</string>

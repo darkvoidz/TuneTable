@@ -1599,6 +1599,14 @@
     <string name="direct_source_stream_subtitle">เล่นจากส่วนเสริมตั้งแต่โน้ตแรก</string>
     <string name="direct_source_stream_footer">ปิด: เพลงเริ่มบน YouTube แล้วเปลี่ยนไปใช้เวอร์ชันที่ดีกว่าจากส่วนเสริมระหว่างเพลง เปิด: ถามส่วนเสริมก่อนและเล่นจากส่วนเสริมจนจบ เพลงถัดไปจะโหลดก่อนถึงคิวไม่นาน เพลงอาจใช้เวลาเริ่มนานขึ้นเล็กน้อย</string>
     <string name="crate_shuffle">สลับลำดับในลัง</string>
+    <string name="crate_source_for_you">สำหรับคุณ</string>
+    <string name="crate_source_new">เพลงใหม่</string>
+    <string name="crate_source_library">คลังของคุณ</string>
+    <string name="crate_source_artists">ศิลปินของคุณ</string>
+    <string name="crate_source_mixed">ผสม</string>
+    <string name="crate_refresh">ลังใหม่</string>
+    <string name="crate_dig_more">ค้นหาแผ่นเสียงใหม่</string>
+    <string name="crate_source_empty">ยังไม่มีอะไรให้ค้นที่นี่</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · อินเทอร์เน็ตมือถือ: %2$s · ดาวน์โหลด: %3$s</string>
     <string name="audio_quality_note">การเปลี่ยนแปลงจะมีผลตั้งแต่เพลงถัดไป เพลงที่ดาวน์โหลดไว้จะคงคุณภาพตามที่บันทึกไว้</string>
     <string name="turntable_mode">โหมดเครื่องเล่นแผ่นเสียง</string>

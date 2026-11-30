@@ -1594,6 +1594,14 @@
     <string name="direct_source_stream_subtitle">最初からアドオンで再生</string>
     <string name="direct_source_stream_footer">オフ：曲はYouTubeで始まり、途中でアドオンの高音質版に切り替わります。オン：まずアドオンに問い合わせて最後までそこから再生し、次の曲は直前まで読み込みません。再生開始が少し遅れることがあります。</string>
     <string name="crate_shuffle">木箱をシャッフル</string>
+    <string name="crate_source_for_you">あなたへ</string>
+    <string name="crate_source_new">新作</string>
+    <string name="crate_source_library">ライブラリ</string>
+    <string name="crate_source_artists">よく聴くアーティスト</string>
+    <string name="crate_source_mixed">ミックス</string>
+    <string name="crate_refresh">新しい木箱</string>
+    <string name="crate_dig_more">新しいレコードを掘る</string>
+    <string name="crate_source_empty">まだ掘るものがありません。</string>
     <string name="audio_quality_summary">Wi-Fi：%1$s · モバイルデータ：%2$s · ダウンロード：%3$s</string>
     <string name="audio_quality_note">変更は次の曲から適用されます。ダウンロード済みの曲は保存時の音質のままです。</string>
     <string name="turntable_mode">ターンテーブルモード</string>

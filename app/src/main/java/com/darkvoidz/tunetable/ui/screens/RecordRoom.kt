@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
@@ -80,6 +81,7 @@ import com.darkvoidz.tunetable.data.stats.ReplayPeriod
 import com.darkvoidz.tunetable.ui.theme.Accent
 import com.darkvoidz.tunetable.ui.theme.accentFill
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 
 // ---- Home ----------------------------------------------------------------
@@ -197,23 +199,55 @@ fun CrateDiggingPage(
     onToggleSaved: (String) -> Unit = {},
     /** The release the player is playing from, so its record can show as spinning. */
     playingFrom: String? = null,
+    /** Fetches Home's feed afresh — ↻ on the For you crate. */
+    onRefreshForYou: () -> Unit = {},
 ) {
-    if (items.isEmpty()) {
-        Box(Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.crate_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val scope = rememberCoroutineScope()
+    var source by remember { mutableStateOf(CrateMemory.source) }
+    // Each source's crate as last fetched; For you is Home's feed itself.
+    var fetched by remember { mutableStateOf(CrateMemory.fetched) }
+    var loading by remember { mutableStateOf(false) }
+    val base: List<ShelfItem>? = if (source == CrateSource.FOR_YOU) items else fetched[source]
+    fun fetch(s: CrateSource) {
+        loading = true
+        scope.launch {
+            val list = runCatching { CrateSources.load(s, items) }.getOrDefault(emptyList())
+            fetched = fetched + (s to list)
+            CrateMemory.fetched = fetched
+            CrateMemory.index = 0
+            CrateMemory.forItems = list.map { it.browseId }
+            loading = false
         }
-        return
     }
-    // Shuffled on request, and kept shuffled for the session until the feed
+    LaunchedEffect(source) {
+        CrateMemory.source = source
+        if (source != CrateSource.FOR_YOU && fetched[source] == null) fetch(source)
+    }
+    // Shuffled on request, and kept shuffled for the session until the crate
     // itself changes — see [CrateMemory.shuffled].
-    var order by remember(items) {
+    var order by remember(base) {
         mutableStateOf(
-            if (CrateMemory.shuffledFrom == items.map { it.browseId } && CrateMemory.shuffled.isNotEmpty()) {
-                CrateMemory.shuffled
-            } else {
-                items
+            when {
+                base == null -> emptyList()
+                CrateMemory.shuffledFrom == base.map { it.browseId } && CrateMemory.shuffled.isNotEmpty() -> CrateMemory.shuffled
+                else -> base
             },
         )
+    }
+    // A fresh crate from the same place: Home's feed fetched again for For
+    // you (shuffled meanwhile, so something changes at once), a new fetch for
+    // the rest.
+    val refresh: () -> Unit = {
+        if (source == CrateSource.FOR_YOU) {
+            onRefreshForYou()
+            order = items.shuffled()
+            CrateMemory.shuffledFrom = items.map { it.browseId }
+            CrateMemory.shuffled = order
+            CrateMemory.index = 0
+            CrateMemory.forItems = order.map { it.browseId }
+        } else {
+            fetch(source)
+        }
     }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Box(Modifier.fillMaxSize()) {
@@ -221,14 +255,31 @@ fun CrateDiggingPage(
                 top = contentPadding.calculateTopPadding() + CRATE_PICKER_HEIGHT,
                 bottom = contentPadding.calculateBottomPadding(),
             )
-            CrateBody(
-                order, onOpen, onPlay, inner, isPlaying, onTogglePause,
-                saved = saved, onLoadSaved = onLoadSaved, onToggleSaved = onToggleSaved, playingFrom = playingFrom,
-            )
-            CrateShuffleBar(
+            when {
+                loading || base == null -> Box(Modifier.fillMaxSize().padding(inner), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                order.isEmpty() -> Box(Modifier.fillMaxSize().padding(inner).padding(32.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        stringResource(if (source == CrateSource.FOR_YOU) R.string.crate_empty else R.string.crate_source_empty),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                }
+                else -> CrateBody(
+                    order, onOpen, onPlay, inner, isPlaying, onTogglePause,
+                    saved = saved, onLoadSaved = onLoadSaved, onToggleSaved = onToggleSaved, playingFrom = playingFrom,
+                    onDigMore = refresh,
+                )
+            }
+            CrateSourceBar(
+                source = source,
+                onSource = { if (it != source) source = it },
+                onRefresh = refresh,
                 onShuffle = {
-                    order = items.shuffled()
-                    CrateMemory.shuffledFrom = items.map { it.browseId }
+                    val from = base.orEmpty()
+                    order = from.shuffled()
+                    CrateMemory.shuffledFrom = from.map { it.browseId }
                     CrateMemory.shuffled = order
                     CrateMemory.index = 0
                     CrateMemory.forItems = order.map { it.browseId }
@@ -251,6 +302,7 @@ private fun CrateBody(
     onLoadSaved: (String) -> Unit,
     onToggleSaved: (String) -> Unit,
     playingFrom: String?,
+    onDigMore: () -> Unit,
 ) {
     var started by remember { mutableStateOf<String?>(null) }
     // Where you were in the crate, kept for the whole session: opening an
@@ -273,7 +325,8 @@ private fun CrateBody(
         (started == current.browseId || playingFrom == current.browseId)
     val out by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (spinningThis) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow),
+        // One smooth glide over about a second, in step with the spin-up.
+        animationSpec = androidx.compose.animation.core.tween(1_100, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "record out",
     )
 
@@ -285,7 +338,9 @@ private fun CrateBody(
             .padding(contentPadding),
     ) {
         // As big as the height leaves room for under it: title, buttons, hint.
-        val side = minOf(maxWidth - 84.dp, maxHeight - 300.dp, 340.dp).coerceAtLeast(150.dp)
+        // Small enough that, slid fully out while playing, the whole record
+        // stays on the screen: the pair is then about 1.63 sleeves wide.
+        val side = minOf((maxWidth - 32.dp) / 1.63f, maxHeight - 320.dp, 300.dp).coerceAtLeast(140.dp)
         Column(
             Modifier
                 .fillMaxSize()
@@ -448,11 +503,28 @@ private fun CrateBody(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(R.string.crate_hint),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (index >= items.lastIndex) {
+                // The bottom of the crate: a fresh one from the same place.
+                Row(
+                    Modifier
+                        .padding(horizontal = 24.dp)
+                        .clip(CircleShape)
+                        .background(Accent.Fill.copy(alpha = 0.16f))
+                        .clickable(onClick = onDigMore)
+                        .padding(horizontal = 18.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, tint = Accent.Icon, modifier = Modifier.size(18.dp))
+                    Text(stringResource(R.string.crate_dig_more), fontWeight = FontWeight.Bold, color = Accent.Icon)
+                }
+            } else {
+                Text(
+                    stringResource(R.string.crate_hint),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
     }
@@ -634,6 +706,9 @@ private const val SPINES_PER_SHELF = 12
 
 /** The crate's place, kept while the app runs — see [CrateBody]. */
 internal object CrateMemory {
+    /** The source picked along the top, and each fetched source's crate. */
+    var source = CrateSource.FOR_YOU
+    var fetched: Map<CrateSource, List<ShelfItem>> = emptyMap()
     var forItems: List<String?> = emptyList()
     var index = 0
 
@@ -661,27 +736,45 @@ fun SleeveWithRecord(
     /** 0 to 1: how far the sleeve has slid aside to let the record all the way out. */
     out: Float = 0f,
 ) {
-    // Only a turning record runs a clock: a still one asks for no frames.
-    val angle: androidx.compose.runtime.State<Float>? = if (spinning) {
-        androidx.compose.animation.core.rememberInfiniteTransition(label = "record").animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                androidx.compose.animation.core.tween(8_000, easing = androidx.compose.animation.core.LinearEasing),
+    // The record's turn picks up speed as it starts and runs down as it
+    // stops, rather than switching on and off; at rest it asks for no frames.
+    val speed = remember { Animatable(if (spinning) 1f else 0f) }
+    LaunchedEffect(spinning) {
+        speed.animateTo(
+            if (spinning) 1f else 0f,
+            androidx.compose.animation.core.tween(
+                if (spinning) 1_100 else 1_300,
+                easing = androidx.compose.animation.core.FastOutSlowInEasing,
             ),
-            label = "record angle",
         )
-    } else {
-        null
+    }
+    val angle = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        var last = 0L
+        while (true) {
+            if (speed.value == 0f) {
+                last = 0L
+                androidx.compose.runtime.snapshotFlow { speed.value }.first { it > 0f }
+            }
+            androidx.compose.runtime.withFrameNanos { now ->
+                if (last != 0L) {
+                    // 33⅓ rpm: once round every 1.8 seconds, at full speed.
+                    angle.floatValue = (angle.floatValue + 360f * ((now - last) / 1e9f) / 1.8f * speed.value) % 360f
+                }
+                last = now
+            }
+        }
     }
     Box(Modifier.size(size)) {
         // The record, behind the sleeve and out to its right.
         Box(
             Modifier
-                .offset(x = size * 0.38f)
+                // Out to the right as it slides from the sleeve; the pair then
+                // sits centred, so the whole record stays on the screen.
+                .offset(x = size * (0.38f - 0.045f * out))
                 .size(size * 0.96f)
                 .align(Alignment.Center)
-                .graphicsLayer { rotationZ = angle?.value ?: 0f },
+                .graphicsLayer { rotationZ = angle.floatValue },
         ) { VinylDisc(coverUrl) }
         AsyncImage(
             model = coverUrl?.artworkAt(if (sharp) HEADER_ART_PX else CARD_ART_PX),
@@ -691,7 +784,7 @@ fun SleeveWithRecord(
                 .fillMaxSize()
                 // Slid aside, smaller and tipped, so the record stands clear.
                 .graphicsLayer {
-                    translationX = -this.size.width * 0.30f * out
+                    translationX = -this.size.width * 0.385f * out
                     scaleX = 1f - 0.14f * out
                     scaleY = 1f - 0.14f * out
                     rotationZ = -5f * out

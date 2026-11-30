@@ -1674,6 +1674,14 @@
     <string name="direct_source_stream_subtitle">Odtwarzaj z dodatku od pierwszej nuty</string>
     <string name="direct_source_stream_footer">Wyłączone: utwór startuje z YouTube i w trakcie przełącza się na lepszą kopię z dodatku. Włączone: najpierw pytany jest dodatek i to on gra cały utwór; następny pobierany jest dopiero tuż przed. Start może potrwać chwilę dłużej.</string>
     <string name="crate_shuffle">Przetasuj skrzynkę</string>
+    <string name="crate_source_for_you">Dla ciebie</string>
+    <string name="crate_source_new">Nowości</string>
+    <string name="crate_source_library">Twoja biblioteka</string>
+    <string name="crate_source_artists">Twoi wykonawcy</string>
+    <string name="crate_source_mixed">Mieszanka</string>
+    <string name="crate_refresh">Nowa skrzynka</string>
+    <string name="crate_dig_more">Szukaj nowych płyt</string>
+    <string name="crate_source_empty">Na razie nie ma tu czego przeglądać.</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Dane komórkowe: %2$s · Pobrane: %3$s</string>
     <string name="audio_quality_note">Zmiany obowiązują od następnego utworu. Pobrane utwory zachowują jakość, w jakiej zostały zapisane.</string>
     <string name="turntable_mode">Tryb gramofonu</string>
