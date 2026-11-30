@@ -1595,12 +1595,7 @@
     <!-- TuneTable 2.0 -->
     <string name="direct_source_stream_subtitle">เล่นจากส่วนเสริมตั้งแต่โน้ตแรก</string>
     <string name="direct_source_stream_footer">ปิด: เพลงเริ่มบน YouTube แล้วเปลี่ยนไปใช้เวอร์ชันที่ดีกว่าจากส่วนเสริมระหว่างเพลง เปิด: ถามส่วนเสริมก่อนและเล่นจากส่วนเสริมจนจบ เพลงถัดไปจะโหลดก่อนถึงคิวไม่นาน เพลงอาจใช้เวลาเริ่มนานขึ้นเล็กน้อย</string>
-    <string name="crate_style_classic">คลาสสิก</string>
-    <string name="crate_style_crate">ลัง</string>
-    <string name="crate_style_carousel">ภาพหมุน</string>
     <string name="crate_shuffle">สลับลำดับในลัง</string>
-    <string name="crate_hint_crate">ปัดลังเพื่อคุ้ยหา · %1$d จาก %2$d</string>
-    <string name="crate_hint_carousel">ปัดไปด้านข้างเพื่อคุ้ยหา · %1$d จาก %2$d</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · อินเทอร์เน็ตมือถือ: %2$s · ดาวน์โหลด: %3$s</string>
     <string name="audio_quality_note">การเปลี่ยนแปลงจะมีผลตั้งแต่เพลงถัดไป เพลงที่ดาวน์โหลดไว้จะคงคุณภาพตามที่บันทึกไว้</string>
     <string name="turntable_mode">โหมดเครื่องเล่นแผ่นเสียง</string>

@@ -1589,12 +1589,7 @@
     <!-- TuneTable 2.0 -->
     <string name="direct_source_stream_subtitle">從第一個音符起就用外掛播放</string>
     <string name="direct_source_stream_footer">關閉：歌曲先在 YouTube 上開始，中途換成外掛的更好版本。開啟：先向外掛請求並全程由它播放，下一首只在快開始時才載入。歌曲開始播放可能會稍慢一點。</string>
-    <string name="crate_style_classic">經典</string>
-    <string name="crate_style_crate">唱片箱</string>
-    <string name="crate_style_carousel">輪播</string>
     <string name="crate_shuffle">打亂唱片箱</string>
-    <string name="crate_hint_crate">滑動唱片箱來翻找 · 第 %1$d/%2$d 張</string>
-    <string name="crate_hint_carousel">左右滑動來翻找 · 第 %1$d/%2$d 張</string>
     <string name="audio_quality_summary">Wi-Fi：%1$s · 行動數據：%2$s · 下載：%3$s</string>
     <string name="audio_quality_note">變更會從下一首歌開始生效。已下載的歌曲會維持儲存時的音質。</string>
     <string name="turntable_mode">唱盤模式</string>

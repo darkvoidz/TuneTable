@@ -1628,12 +1628,7 @@
     <!-- TuneTable 2.0 -->
     <string name="direct_source_stream_subtitle">Tocar do seu complemento desde a primeira nota</string>
     <string name="direct_source_stream_footer">Desligado: a música começa no YouTube e troca para a versão melhor do seu complemento no meio. Ligado: o complemento é consultado primeiro e toca a música inteira; a próxima só é carregada pouco antes. A música pode demorar um pouco mais para começar.</string>
-    <string name="crate_style_classic">Clássico</string>
-    <string name="crate_style_crate">Caixote</string>
-    <string name="crate_style_carousel">Carrossel</string>
     <string name="crate_shuffle">Embaralhar o caixote</string>
-    <string name="crate_hint_crate">Deslize o caixote para garimpar · %1$d de %2$d</string>
-    <string name="crate_hint_carousel">Deslize para os lados para garimpar · %1$d de %2$d</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Dados móveis: %2$s · Downloads: %3$s</string>
     <string name="audio_quality_note">As alterações valem a partir da próxima música. Músicas baixadas mantêm a qualidade em que foram salvas.</string>
     <string name="turntable_mode">Modo toca-discos</string>

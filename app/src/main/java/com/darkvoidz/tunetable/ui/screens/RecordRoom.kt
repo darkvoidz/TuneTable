@@ -199,28 +199,29 @@ fun CrateDiggingPage(
         }
         return
     }
-    val style by com.darkvoidz.tunetable.data.settings.AppSettings.crateStyle.collectAsStateWithLifecycle()
-    // Shuffled on request; a new feed starts back in its own order.
-    var order by remember(items) { mutableStateOf(items) }
+    // Shuffled on request, and kept shuffled for the session until the feed
+    // itself changes — see [CrateMemory.shuffled].
+    var order by remember(items) {
+        mutableStateOf(
+            if (CrateMemory.shuffledFrom == items.map { it.browseId } && CrateMemory.shuffled.isNotEmpty()) {
+                CrateMemory.shuffled
+            } else {
+                items
+            },
+        )
+    }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Box(Modifier.fillMaxSize()) {
             val inner = PaddingValues(
                 top = contentPadding.calculateTopPadding() + CRATE_PICKER_HEIGHT,
                 bottom = contentPadding.calculateBottomPadding(),
             )
-            when (style) {
-                com.darkvoidz.tunetable.data.settings.CrateStyle.CLASSIC ->
-                    CrateBody(order, onOpen, onPlay, inner, isPlaying, onTogglePause)
-                com.darkvoidz.tunetable.data.settings.CrateStyle.CRATE ->
-                    RealCrateBody(order, onOpen, onPlay, inner, isPlaying, onTogglePause, saved, onLoadSaved, onToggleSaved)
-                com.darkvoidz.tunetable.data.settings.CrateStyle.CAROUSEL ->
-                    CarouselCrateBody(order, onOpen, onPlay, inner, isPlaying, onTogglePause, saved, onLoadSaved, onToggleSaved)
-            }
-            CrateStylePicker(
-                style = style,
-                onStyle = com.darkvoidz.tunetable.data.settings.AppSettings::setCrateStyle,
+            CrateBody(order, onOpen, onPlay, inner, isPlaying, onTogglePause)
+            CrateShuffleBar(
                 onShuffle = {
                     order = items.shuffled()
+                    CrateMemory.shuffledFrom = items.map { it.browseId }
+                    CrateMemory.shuffled = order
                     CrateMemory.index = 0
                     CrateMemory.forItems = order.map { it.browseId }
                 },
@@ -583,6 +584,15 @@ private const val SPINES_PER_SHELF = 12
 internal object CrateMemory {
     var forItems: List<String?> = emptyList()
     var index = 0
+
+    /**
+     * The crate as last shuffled, and the feed it was shuffled from. Kept
+     * here rather than in the page, so opening an album and coming back
+     * finds the same shuffled order — and the same record — instead of the
+     * feed's own order under a position taken from the shuffled one.
+     */
+    var shuffledFrom: List<String?> = emptyList()
+    var shuffled: List<ShelfItem> = emptyList()
 }
 
 /**
