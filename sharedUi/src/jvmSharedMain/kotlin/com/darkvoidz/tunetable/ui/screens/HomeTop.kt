@@ -117,7 +117,12 @@ internal fun HomeGreeting(replayYear: ReplayYearBadge?) {
 
 /** The chips that narrow the feed — the selected one filled with the accent. */
 @Composable
-internal fun HomeFilterChips(selected: HomeFilter, onSelect: (HomeFilter) -> Unit) {
+internal fun HomeFilterChips(
+    selected: HomeFilter,
+    onSelect: (HomeFilter) -> Unit,
+    /** Left out while Home hides its videos, when the chip would only ever open an empty page. */
+    showVideos: Boolean = true,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -125,7 +130,7 @@ internal fun HomeFilterChips(selected: HomeFilter, onSelect: (HomeFilter) -> Uni
             .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        HomeFilter.entries.forEach { filter ->
+        HomeFilter.entries.filter { showVideos || it != HomeFilter.VIDEOS }.forEach { filter ->
             val on = filter == selected
             Box(
                 modifier = Modifier

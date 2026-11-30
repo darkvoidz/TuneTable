@@ -1,5 +1,8 @@
 package com.darkvoidz.tunetable.ui.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import com.darkvoidz.tunetable.ui.theme.Accent
@@ -346,6 +349,11 @@ fun FrostedTopBar(
                     Box(Modifier.weight(1f)) {
                         AccessoryPill(content = accessory)
                     }
+                    Spacer(Modifier.width(ACCESSORY_GAP))
+                }
+                // Buttons a page has lent the bar, just before its own.
+                TopBarExtras.content?.let { extra ->
+                    extra()
                     Spacer(Modifier.width(ACCESSORY_GAP))
                 }
                 if (useFloatingChrome) {
@@ -705,3 +713,24 @@ private val PUCK_OVERSHOOT = 20.dp
  * glyph does, and at 24 it sat heavier in the bar than the wordmark opposite it.
  */
 private val AVATAR_SIZE = 28.dp
+
+/**
+ * Buttons a page lends the top bar, drawn just before the bar's own actions —
+ * where the page itself can't put them, as anything under the bar's row is
+ * blurred. TuneTable: a release's Play and Shuffle, sideways.
+ */
+object TopBarExtras {
+    var content: (@Composable () -> Unit)? by mutableStateOf(null)
+        private set
+
+    /** Shows [extra] in the top bar while the caller is on screen. */
+    @Composable
+    fun Lend(extra: @Composable () -> Unit) {
+        val latest by rememberUpdatedState(extra)
+        val slot: @Composable () -> Unit = remember { { latest() } }
+        DisposableEffect(slot) {
+            content = slot
+            onDispose { if (content === slot) content = null }
+        }
+    }
+}

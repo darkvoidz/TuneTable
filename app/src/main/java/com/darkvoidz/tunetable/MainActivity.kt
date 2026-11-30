@@ -183,6 +183,7 @@ import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.data.model.isUnresolvedSpotify
 import com.darkvoidz.tunetable.data.model.UiState
 import com.darkvoidz.tunetable.data.model.withoutVideos
+import com.darkvoidz.tunetable.playback.MusicOnlyPlayback
 import com.darkvoidz.tunetable.data.model.UserPlaylist
 import com.darkvoidz.tunetable.data.model.EntityType
 import com.darkvoidz.tunetable.data.model.SearchHistoryEntity
@@ -1760,6 +1761,7 @@ private fun TuneTableApp(
             // Start radio in the mini-player; the user opens the full view by tapping it.
         }
     }
+
 
     /**
      * Starts the explicit station offered by every song overflow menu.
@@ -3584,8 +3586,9 @@ private fun TuneTableApp(
                                 onSectionItemClick = { item ->
                                     val video = shelfSong(item)?.takeIf { item.browseId == null }
                                     if (video != null) {
-                                        // An artist's Videos shelf plays, from the page it is on.
-                                        playRadio(video, QueueSource(page.title, PlaybackSourceType.BROWSE, page.browseId))
+                                        // An artist's Videos shelf plays, from the page it is on,
+                                        // as the video: that shelf is where videos are asked for.
+                                        playRadioAs(playRadio, video, QueueSource(page.title, PlaybackSourceType.BROWSE, page.browseId), true)
                                     } else {
                                         item.browseId?.let { id ->
                                             viewModel.openDetail(
@@ -3672,16 +3675,19 @@ private fun TuneTableApp(
                                 title = stringResource(R.string.listen_now),
                                 signedIn = signedIn,
                                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
-                                onItemClick = { item, shelfTitle ->
+                                showVideosFilter = !hideHomeVideos,
+                                onItemClick = { item, shelfTitle, asVideo ->
                                     val song = shelfSong(item)
                                     // Hoisted because ShelfItem lives in :shared, and
                                     // Kotlin will not smart-cast a public nullable
                                     // property declared in another module.
                                     val browseId = item.browseId
                                     when {
-                                        song != null -> playRadio(
+                                        song != null -> playRadioAs(
+                                            playRadio,
                                             song,
                                             QueueSource(shelfTitle, PlaybackSourceType.HOME),
+                                            asVideo,
                                         )
                                         browseId != null -> viewModel.openDetail(
                                             browseId = browseId,
@@ -3822,7 +3828,13 @@ private fun TuneTableApp(
                                             artworkUrl = song.thumbnailUrl,
                                             entityType = EntityType.TRACK,
                                         ))
-                                        playRadio(song, QueueSource(searchLabel, PlaybackSourceType.SEARCH))
+                                        // Under the Videos filter a video was asked for as one.
+                                        playRadioAs(
+                                            playRadio,
+                                            song,
+                                            QueueSource(searchLabel, PlaybackSourceType.SEARCH),
+                                            filter == SearchFilter.VIDEOS,
+                                        )
                                     }
                                 },
                                 onSongLongPress = openSongMenu,
@@ -3835,7 +3847,12 @@ private fun TuneTableApp(
                                         artworkUrl = song.thumbnailUrl,
                                         entityType = EntityType.TRACK,
                                     ))
-                                    playRadio(song, QueueSource(searchLabel, PlaybackSourceType.SEARCH))
+                                    playRadioAs(
+                                            playRadio,
+                                        song,
+                                        QueueSource(searchLabel, PlaybackSourceType.SEARCH),
+                                        filter == SearchFilter.VIDEOS,
+                                    )
                                 },
                                 onTopResultPlaylist = { song ->
                                     viewModel.recordEntity(SearchHistoryEntity(
@@ -7077,3 +7094,19 @@ private fun crateItemsOf(homeState: UiState<List<HomeShelf>>): List<ShelfItem> =
         .filter { it.browseId != null && it.videoId == null && !it.isVideo }
         .distinctBy { it.browseId }
         .take(40)
+/**
+ * [playRadio], deciding first how a music video is heard. Tapped where
+ * videos are the point — a videos shelf, Home's Videos chip, the Videos
+ * search filter, an artist's Videos shelf — it plays as the video even with
+ * Prefer music-only version on. Tapped anywhere else it plays as its audio
+ * version, even if it was kept as a video the last time it played.
+ *
+ * Out here rather than a val in [TuneTableApp], whose body is at the JVM's
+ * limit for one method.
+ */
+private fun playRadioAs(playRadio: (Song, QueueSource) -> Unit, song: Song, source: QueueSource, asVideo: Boolean) {
+    if (song.isVideo) {
+        if (asVideo) MusicOnlyPlayback.keep(song.videoId) else MusicOnlyPlayback.letGo(song.videoId)
+    }
+    playRadio(song, source)
+}
