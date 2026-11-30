@@ -21,6 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.LocalCafe
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -145,10 +150,9 @@ private fun Deck(onAllSettings: () -> Unit) {
             }
             Spacer(Modifier.weight(1f))
             val lofi = preset == VinylPreset.LOFI
-            Text(
-                "☕ " + stringResource(R.string.vinyl_lofi),
-                color = if (lofi) Accent.OnFill else Accent.Icon,
-                fontWeight = FontWeight.SemiBold,
+            val lofiInk = if (lofi) Accent.OnFill else Accent.Icon
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .clip(RoundedCornerShape(14.dp))
                     .then(
@@ -157,16 +161,22 @@ private fun Deck(onAllSettings: () -> Unit) {
                     )
                     .clickable { VinylSettings.toggleLofi() }
                     .padding(horizontal = 14.dp, vertical = 9.dp),
-            )
+            ) {
+                Icon(Icons.Outlined.LocalCafe, contentDescription = null, tint = lofiInk, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.vinyl_lofi), color = lofiInk, fontWeight = FontWeight.SemiBold)
+            }
         }
 
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
-                Triple(VinylPreset.LIGHT, R.string.vinyl_light, "◌"),
-                Triple(VinylPreset.CLASSIC, R.string.vinyl_classic, "◉"),
-                Triple(VinylPreset.WORN, R.string.vinyl_worn, "≋"),
-                Triple(VinylPreset.CUSTOM, R.string.vinyl_custom, "✎"),
+                // Drawn icons at one size, not text symbols: those each came
+                // out a different size and put their labels at different heights.
+                Triple(VinylPreset.LIGHT, R.string.vinyl_light, Icons.Rounded.BlurOn),
+                Triple(VinylPreset.CLASSIC, R.string.vinyl_classic, Icons.Rounded.Album),
+                Triple(VinylPreset.WORN, R.string.vinyl_worn, Icons.Rounded.Waves),
+                Triple(VinylPreset.CUSTOM, R.string.vinyl_custom, Icons.Rounded.Tune),
             ).forEach { (p, label, glyph) ->
                 val selected = p == preset
                 Column(
@@ -179,8 +189,8 @@ private fun Deck(onAllSettings: () -> Unit) {
                         .padding(vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(glyph, fontSize = 22.sp, color = if (selected) Accent.Icon else onBackground)
-                    Spacer(Modifier.height(4.dp))
+                    Icon(glyph, contentDescription = null, tint = if (selected) Accent.Icon else onBackground, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(stringResource(label), fontSize = 13.sp, color = onBackground, maxLines = 1)
                 }
             }

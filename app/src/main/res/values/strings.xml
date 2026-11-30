@@ -1509,7 +1509,7 @@
     <string name="shelf_empty">Your shelf fills up as you listen — play a few albums and come back.</string>
     <string name="shelf_subtitle">Your most played albums, most played first. Tap one to pull it out.</string>
     <string name="shelf_plays">Played %1$d times</string>
-    <string name="vinyl_sound">Vinyl sound</string>
+    <string name="vinyl_sound">Vinyl Sound</string>
     <string name="vinyl_sound_subtitle">Record crackle and warmth, or Lo-fi: any song slowed, muffled and softly echoing</string>
     <string name="vinyl_sound_switch">Make it sound like a record</string>
     <string name="vinyl_sound_switch_subtitle">Crackle, a warmer tone and a touch of wobble, on any song</string>
@@ -1538,10 +1538,10 @@
     <string name="vinyl_wobble_hint">The faint drift of a turntable or tape</string>
     <string name="jump_back_in">Jump back in</string>
     <string name="headphone_warning_title">Listening with earphones?</string>
-    <string name="headphone_warning_body">Vinyl sound and Lo-fi add crackle, echo and a slight drift in pitch. Close to the ear, through earbuds or headphones, that can be tiring and may give some people a headache. Keep the volume moderate, and take a break if it starts to feel uncomfortable.</string>
+    <string name="headphone_warning_body">Vinyl Sound and Lo-fi add crackle, echo and a slight drift in pitch. Close to the ear, through earbuds or headphones, that can be tiring and may give some people a headache. Keep the volume moderate, and take a break if it starts to feel uncomfortable.</string>
     <string name="dont_show_again">Don\'t show this again</string>
     <string name="headphone_warning_ok">Got it</string>
-    <string name="vinyl_all_settings">All Vinyl sound settings</string>
+    <string name="vinyl_all_settings">All Vinyl Sound settings</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Mobile data: %2$s · Downloads: %3$s</string>
     <string name="audio_quality_note">Changes apply from the next song. Downloaded songs keep the quality they were saved in.</string>
     <string name="crate_style_classic">Classic</string>

@@ -1512,7 +1512,9 @@ private val PILL_OUTPUT_WIDE_SIZE = 21.dp
  * margin in theirs, so it is drawn smaller to stand the same height: about
  * 22dp on its own in the bottom row.
  */
-private val PILL_OUTPUT_AIRPLAY_SIZE = 19.5.dp
+// Raised from 19.5dp: on its own in the bottom row it read visibly smaller
+// than the ☕, lyrics and queue glyphs beside it.
+private val PILL_OUTPUT_AIRPLAY_SIZE = 22.5.dp
 
 /** Watch is drawn the full height of its box. */
 private val PILL_OUTPUT_TALL_SIZE = 17.dp
