@@ -13,17 +13,22 @@ Paste this file (or its link) into a new session to carry on.
 
 ## Repo
 - `darkvoidz/TuneTable`, a fork of BitChord. Package `com.darkvoidz.tunetable`. KMP: app, shared, sharedUi, tv, wearos.
-- Branches (the only three on GitHub):
-  - `main` — released **v1.0.6** (code 7).
-  - `release-1.0.7` — **1.0.7 is ready to release** (code 8, notes in `docs/releases/v1.0.7.md`). Not on `main` yet: see "To release 1.0.7".
+- Branches:
+  - `main` — **v1.0.7** (code 8), merged; the user runs the Release workflow.
+  - `release-1.0.7` — what 1.0.7 was released from (same as main).
+  - `release-1.0.8` — fixes for the next update. So far: Add from link at the top of the full Playlists page. Version not bumped yet; no notes yet.
   - `turntable-2.0` — the 2.0 work; has everything from main and from release-1.0.7.
-- Fixes go on **both** release-1.0.7 and 2.0 (merge release-1.0.7 into 2.0).
+- Fixes go on **both** the current release branch (now release-1.0.8) and 2.0.
 - Website: GitHub Pages from `docs/` → darkvoidz.github.io/TuneTable.
 - `ROADMAP.md` (2.0 branch): Next up = tidy up Home; parked ideas listed there.
 
-## To release 1.0.7
-1. Put `release-1.0.7` on `main` (it is main plus commits, so a fast-forward): on GitHub, open a pull request from `release-1.0.7` into `main` and merge it — or ask a session to push it with the user's OK.
-2. Actions → Release → tag `v1.0.7`, branch `main`.
+## Releasing (as done for 1.0.7)
+1. On the release branch: bump `tunetableVersionCode`/`tunetableVersionName` in the root `build.gradle.kts`, write `docs/releases/vX.Y.Z.md`, build and test.
+2. Put the branch on `main` (a fast-forward) — only when the user explicitly says so ("push it to main"); the safety check blocks it otherwise.
+3. The user runs Actions → Release → tag `vX.Y.Z`, branch `main`.
+
+## Pending pull requests (on hold, the user's call)
+- #3 SMB server discovery and #4 LinkPlay/WiiM output, by Taykun345. Only string-file clashes with today's code. #3 looked reasonable (needs build, safety review, method-size check); #4 is large and untested on hardware.
 
 1.0.7 contains: Add from link (Spotify playlists/albums without a Spotify login, YouTube Music/YouTube playlists and albums), landscape album page (sleeve left, tracks right, Play/Shuffle/+ in the top bar via `TopBarExtras`), Home hides videos and plays audio by default, the player's heart level with the title, Neon output/lyrics icons, and a build fix.
 
@@ -54,10 +59,10 @@ Gotchas:
 - Landscape: tabs and mini player side by side in one row (scrolling doesn't fold them); Crate digging and Your shelf two-column; album page as in 1.0.7.
 - Audio quality page; style-aware switches.
 - 2.0 text translated into 19 languages.
-- Latest test APK: **test21**.
+- Latest test APK: **test22**.
 
 ## Open items
-- User testing test21 and 1.0.7 test4 (Add from link with real Spotify links).
-- Release 1.0.7 (see above).
+- User testing test22 and 1.0.8 test1.
+- 1.0.7 released from main (the user runs the workflow).
 - Tidy up Home (mockup first).
 - Parked ideas in ROADMAP.md.
