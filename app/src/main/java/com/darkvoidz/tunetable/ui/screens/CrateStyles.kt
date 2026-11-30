@@ -128,10 +128,10 @@ internal val CRATE_SOUND_ROW_HEIGHT = 40.dp
  * one turns it on — and the crate refills to suit it.
  */
 @Composable
-internal fun CrateSoundRow() {
+internal fun CrateSoundRow(modifier: Modifier = Modifier) {
     val current by VinylSettings.preset.collectAsState()
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .height(CRATE_SOUND_ROW_HEIGHT)
             .horizontalScroll(rememberScrollState())

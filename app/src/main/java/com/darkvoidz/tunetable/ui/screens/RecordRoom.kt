@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -82,6 +83,11 @@ import com.darkvoidz.tunetable.data.stats.ReplayPeriod
 import com.darkvoidz.tunetable.ui.theme.Accent
 import com.darkvoidz.tunetable.ui.theme.accentFill
 import kotlinx.coroutines.launch
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.wrapContentHeight
+import com.darkvoidz.tunetable.ui.components.TopBarContentHeight
+import com.darkvoidz.tunetable.ui.components.TopBarContentGap
 import androidx.compose.runtime.collectAsState
 import com.darkvoidz.tunetable.data.settings.VinylPreset
 import com.darkvoidz.tunetable.data.settings.VinylSettings
@@ -271,7 +277,13 @@ fun CrateDiggingPage(
         }
     }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-        Box(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Sideways there is little height to spare: the chips go up into
+            // the top bar's row, between back and the profile picture, and
+            // the page runs closer to the bottom.
+            val landscape = maxWidth > maxHeight
+            val top = contentPadding.calculateTopPadding()
+            val soundRow = if (source == CrateSource.VINYL) CRATE_SOUND_ROW_HEIGHT else 0.dp
             val shuffle: () -> Unit = {
                 val from = base.orEmpty()
                 order = from.shuffled()
@@ -280,11 +292,14 @@ fun CrateDiggingPage(
                 CrateMemory.index = 0
                 CrateMemory.forItems = order.map { it.browseId }
             }
-            val inner = PaddingValues(
-                top = contentPadding.calculateTopPadding() + CRATE_PICKER_HEIGHT +
-                    if (source == CrateSource.VINYL) CRATE_SOUND_ROW_HEIGHT else 0.dp,
-                bottom = contentPadding.calculateBottomPadding(),
-            )
+            val inner = if (landscape) {
+                PaddingValues(
+                    top = top - TopBarContentGap + soundRow,
+                    bottom = minOf(contentPadding.calculateBottomPadding(), CRATE_LANDSCAPE_BOTTOM),
+                )
+            } else {
+                PaddingValues(top = top + CRATE_PICKER_HEIGHT + soundRow, bottom = contentPadding.calculateBottomPadding())
+            }
             when {
                 loading || base == null -> Box(Modifier.fillMaxSize().padding(inner), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -303,13 +318,27 @@ fun CrateDiggingPage(
                     onShuffle = shuffle,
                 )
             }
-            Column(Modifier.padding(top = contentPadding.calculateTopPadding())) {
-                CrateSourceBar(
-                    source = source,
-                    onSource = { if (it != source) source = it },
-                    onRefresh = refresh,
-                )
-                if (source == CrateSource.VINYL) CrateSoundRow()
+            if (landscape) {
+                Column(Modifier.padding(top = top - TopBarContentGap - TopBarContentHeight)) {
+                    CrateSourceBar(
+                        source = source,
+                        onSource = { if (it != source) source = it },
+                        onRefresh = refresh,
+                        modifier = Modifier
+                            .height(TopBarContentHeight)
+                            .padding(start = CRATE_BAR_INSET, end = CRATE_BAR_INSET),
+                    )
+                    if (source == CrateSource.VINYL) CrateSoundRow(Modifier.padding(start = CRATE_BAR_INSET))
+                }
+            } else {
+                Column(Modifier.padding(top = top)) {
+                    CrateSourceBar(
+                        source = source,
+                        onSource = { if (it != source) source = it },
+                        onRefresh = refresh,
+                    )
+                    if (source == CrateSource.VINYL) CrateSoundRow()
+                }
             }
             if (hint) {
                 // "Try it with Vinyl Sound ☕" — tap to turn it on.
@@ -388,15 +417,16 @@ private fun CrateBody(
         // As big as the height leaves room for under it: title, buttons, hint.
         // Small enough that, slid fully out while playing, the whole record
         // stays on the screen: the pair is then about 1.63 sleeves wide.
-        val side = minOf((maxWidth - 32.dp) / 1.63f, maxHeight - 320.dp, 300.dp).coerceAtLeast(140.dp)
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        // Turned sideways, the crate goes on the left and its details on the right.
+        val landscape = maxWidth > maxHeight
+        val side = if (landscape) {
+            minOf((maxWidth / 2 - 24.dp) / 1.63f, maxHeight - 72.dp, 300.dp).coerceAtLeast(100.dp)
+        } else {
+            minOf((maxWidth - 32.dp) / 1.63f, maxHeight - 320.dp, 300.dp).coerceAtLeast(140.dp)
+        }
+        val art: @Composable (Modifier) -> Unit = { m ->
             Box(
-                Modifier
+                m
                     .fillMaxWidth()
                     .height(side + 64.dp)
                     .pointerInput(items.size) {
@@ -485,6 +515,8 @@ private fun CrateBody(
                     )
                 }
             }
+        }
+        val details: @Composable ColumnScope.() -> Unit = {
             Spacer(Modifier.height(14.dp))
             Text(
                 current.title,
@@ -574,6 +606,25 @@ private fun CrateBody(
                 )
             }
         }
+        if (landscape) {
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                art(Modifier.weight(1f))
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.Start,
+                ) { details() }
+            }
+        } else {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                art(Modifier)
+                details()
+            }
+        }
     }
     }
 }
@@ -624,61 +675,10 @@ fun RecordShelfPage(
     val resume = jumpBackIn?.let { jb -> list.firstOrNull { it.browseId == jb.browseId } ?: jb }
     var picked by remember { mutableStateOf(resume ?: list.first()) }
     var started by remember { mutableStateOf<String?>(null) }
-    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-    Column(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
-            Text(
-                stringResource(R.string.shelf_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
-            )
-        // The chosen record's sleeve, held at the top while the shelves scroll under it.
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { onOpen(picked) }
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SleeveWithRecord(coverUrl = picked.artworkUrl, size = 84.dp, spinning = true)
-                Spacer(Modifier.width(30.dp))
-                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Text(picked.title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
-                    picked.subtitle?.let {
-                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Text(
-                        if (picked.browseId == jumpBackIn?.browseId) {
-                            stringResource(R.string.jump_back_in)
-                        } else {
-                            stringResource(R.string.shelf_plays, picked.plays)
-                        },
-                        color = Accent.Icon,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                }
-                RecordPlayButton(
-                    recordId = picked.browseId,
-                    isPlaying = isPlaying,
-                    onPlay = { onPlay(picked) },
-                    onTogglePause = onTogglePause,
-                    size = 48.dp,
-                    started = if (playingFrom == picked.browseId) picked.browseId else started,
-                    onStarted = { started = it },
-                    modifier = Modifier.size(48.dp),
-                )
-            }
     // Grouped once per list, not on every tap that raises a spine.
     val shelves = remember(list) { list.chunked(SPINES_PER_SHELF) }
-    LazyColumn(
-        Modifier.weight(1f),
-        contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
-    ) {
+    val shelvesList: @Composable (Modifier, PaddingValues) -> Unit = { m, padding ->
+    LazyColumn(m, contentPadding = padding) {
         items(shelves) { shelf ->
             Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
                 Row(
@@ -709,7 +709,118 @@ fun RecordShelfPage(
             }
         }
     }
-}
+    }
+    val playButton: @Composable (Dp) -> Unit = { size ->
+        RecordPlayButton(
+            recordId = picked.browseId,
+            isPlaying = isPlaying,
+            onPlay = { onPlay(picked) },
+            onTogglePause = onTogglePause,
+            size = size,
+            started = if (playingFrom == picked.browseId) picked.browseId else started,
+            onStarted = { started = it },
+            modifier = Modifier.size(size),
+        )
+    }
+    val playsLine: @Composable () -> String = {
+        if (picked.browseId == jumpBackIn?.browseId) {
+            stringResource(R.string.jump_back_in)
+        } else {
+            stringResource(R.string.shelf_plays, picked.plays)
+        }
+    }
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val top = contentPadding.calculateTopPadding()
+    if (maxWidth > maxHeight) {
+        // Sideways: the line about the shelf goes up into the top bar's row,
+        // the picked record into a panel on the left, the shelves on the right.
+        Text(
+            stringResource(R.string.shelf_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .padding(top = top - TopBarContentGap - TopBarContentHeight, start = CRATE_BAR_INSET + 16.dp, end = CRATE_BAR_INSET + 16.dp)
+                .height(TopBarContentHeight)
+                .wrapContentHeight(Alignment.CenterVertically),
+        )
+        val bottom = minOf(contentPadding.calculateBottomPadding(), CRATE_LANDSCAPE_BOTTOM)
+        Row(Modifier.fillMaxSize().padding(top = top - TopBarContentGap, bottom = bottom)) {
+            BoxWithConstraints(
+                Modifier
+                    .padding(start = 16.dp, end = 14.dp, top = 4.dp, bottom = 12.dp)
+                    .width(minOf(this@BoxWithConstraints.maxWidth * 0.38f, 320.dp))
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { onOpen(picked) }
+                    .padding(14.dp),
+            ) {
+                // The sleeve as big as the panel's height leaves room for under it.
+                val sleeve = minOf((maxWidth - 8.dp) / 1.45f, maxHeight - 96.dp).coerceAtLeast(64.dp)
+                Column(Modifier.fillMaxSize()) {
+                    SleeveWithRecord(coverUrl = picked.artworkUrl, size = sleeve, spinning = true)
+                    Spacer(Modifier.weight(1f))
+                    Text(picked.title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
+                    picked.subtitle?.let {
+                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            playsLine(),
+                            color = Accent.Icon,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        playButton(44.dp)
+                    }
+                }
+            }
+            shelvesList(Modifier.weight(1f).fillMaxHeight(), PaddingValues(end = 8.dp, bottom = 12.dp))
+        }
+    } else {
+    Column(Modifier.fillMaxSize().padding(top = top)) {
+            Text(
+                stringResource(R.string.shelf_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
+            )
+        // The chosen record's sleeve, held at the top while the shelves scroll under it.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { onOpen(picked) }
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SleeveWithRecord(coverUrl = picked.artworkUrl, size = 84.dp, spinning = true)
+                Spacer(Modifier.width(30.dp))
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text(picked.title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
+                    picked.subtitle?.let {
+                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Text(
+                        playsLine(),
+                        color = Accent.Icon,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+                playButton(48.dp)
+            }
+        shelvesList(Modifier.weight(1f), PaddingValues(bottom = contentPadding.calculateBottomPadding()))
+    }
+    }
+    }
     }
 }
 
@@ -753,6 +864,12 @@ private const val SHELF_MAX = 40
 private const val SPINES_PER_SHELF = 12
 
 /** The crate's place, kept while the app runs — see [CrateBody]. */
+/** Landscape: how far in the chips start and stop, clear of back and the profile picture. */
+private val CRATE_BAR_INSET = 52.dp
+
+/** Landscape: the room left for the mini player and tabs along the bottom. */
+private val CRATE_LANDSCAPE_BOTTOM = 96.dp
+
 internal object CrateMemory {
     /** The source picked along the top, and each fetched source's crate. */
     var source = CrateSource.FOR_YOU
