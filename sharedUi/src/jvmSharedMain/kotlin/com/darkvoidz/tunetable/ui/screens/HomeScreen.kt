@@ -113,8 +113,12 @@ private fun List<ShelfItem>.playingItemMatcher(song: Song?): (ShelfItem) -> Bool
 fun HomeScreen(
     state: UiState<List<HomeShelf>>,
     listState: LazyListState,
-    /** The tapped item and the recommendation shelf it came from. */
-    onItemClick: (ShelfItem, String) -> Unit,
+    /**
+     * The tapped item, the recommendation shelf it came from, and whether it was
+     * tapped where videos are the point — a videos shelf, or under the Videos
+     * chip — so a music video there plays as the video rather than its audio.
+     */
+    onItemClick: (ShelfItem, String, Boolean) -> Unit,
     onRetry: () -> Unit,
     refreshing: Boolean,
     onRefresh: () -> Unit,
@@ -162,9 +166,14 @@ fun HomeScreen(
     /** The album or playlist for the Jump back in card, or null for no card. */
     jumpBackIn: JumpBackIn? = null,
     onJumpBackIn: () -> Unit = {},
+    /** Whether the Videos chip is offered. Off while Home hides its videos. */
+    showVideosFilter: Boolean = true,
 ) {
     // Which of the chips is on. Kept across leaving the tab and coming back.
     var filter by rememberSaveable { mutableStateOf(HomeFilter.ALL) }
+    // The Videos chip can go away while it is the one on: fall back to All.
+    if (!showVideosFilter && filter == HomeFilter.VIDEOS) filter = HomeFilter.ALL
+    val videosChipOn = filter == HomeFilter.VIDEOS
     // Top Picks' pictures and motion wait for the feed — see LocalArtworkImages.
     val feedReady = state !is UiState.Loading
     CompositionLocalProvider(
@@ -197,7 +206,9 @@ fun HomeScreen(
         ) {
             if (title != null) {
                 item(key = "greeting") { HomeGreeting(replayYear) }
-                item(key = "filters") { HomeFilterChips(filter) { filter = it } }
+                item(key = "filters") {
+                    HomeFilterChips(filter, onSelect = { filter = it }, showVideos = showVideosFilter)
+                }
                 item(key = "playlists") { HomePlaylistsButton(onOpenPlaylists) }
                 if (jumpBackIn != null) {
                     item(key = "jump-back-in") { JumpBackInCard(jumpBackIn, onJumpBackIn) }
@@ -255,7 +266,7 @@ fun HomeScreen(
                         item(key = "recently-played") {
                             RecentlyPlayedGrid(
                                 items = recents.items,
-                                onItemClick = { item -> onItemClick(item, recents.title) },
+                                onItemClick = { item -> onItemClick(item, recents.title, videosChipOn) },
                                 onItemLongPress = onItemLongPress,
                                 isCurrent = recents.items.playingItemMatcher(currentSong),
                                 isPlaying = isPlaying,
@@ -272,6 +283,7 @@ fun HomeScreen(
                         onItemLongPress = onItemLongPress,
                         currentSong = currentSong,
                         isPlaying = isPlaying,
+                        videosChipOn = videosChipOn,
                     )
                     if (loadingMore) feedMoreSkeleton()
                 }
@@ -305,12 +317,13 @@ fun HomeScreen(
 /** Recents mirrors the artist page's top-tracks pager; other shelves use square cards. */
 private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
     shelves: List<HomeShelf>,
-    onItemClick: (ShelfItem, String) -> Unit,
+    onItemClick: (ShelfItem, String, Boolean) -> Unit,
     onItemLongPress: ((ShelfItem) -> Unit)?,
     currentSong: Song?,
     isPlaying: Boolean,
     onMoodClick: ((TopPickMood, String) -> Unit)? = null,
     onMoodsShowAll: () -> Unit = {},
+    videosChipOn: Boolean = false,
 ) {
     shelves.forEachIndexed { index, shelf ->
         // Find Your Mood follows the lead shelf, as on Apple Music's Home.
@@ -318,7 +331,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
             item(key = "find-your-mood") { FindYourMoodShelf(onMoodClick, onMoodsShowAll) }
         }
         item(key = shelf.title + index) {
-            val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title) }
+            // A videos shelf, or anything under the Videos chip, is where a
+            // video was asked for as a video.
+            val asVideo = videosChipOn || shelf.layout == ShelfLayout.VIDEO
+            val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title, asVideo) }
             // Listen again and Quick picks are lists on the web player, as
             // Recents is here: one pager for all three.
             if (shelf.layout == ShelfLayout.LIST ||
