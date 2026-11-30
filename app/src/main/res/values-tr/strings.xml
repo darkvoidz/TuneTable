@@ -1671,4 +1671,20 @@
     <string name="sleep_timer_ending_fade_detail">Ses son 30 saniyede azalır</string>
     <string name="sleep_timer_ending_spin_detail">Kapatılan bir pikap gibi yavaşlar ve kalınlaşır</string>
     <string name="sleep_timer_ending_stop_detail">Hemen duraklatır</string>
+    <string name="turntable">Pikap</string>
+    <string name="turntable_on">Açık</string>
+    <string name="turntable_off">Kapalı</string>
+    <string name="turntable_mode_master_subtitle">TuneTable\'ı bir pikaba dönüştürür</string>
+    <string name="turntable_off_footer">Pikap modu kapalıyken plak özelliklerinin hiçbiri görünmez. Buradaki seçimlerin, yeniden açtığında kullanılmak üzere saklanır.</string>
+    <string name="turntable_player_group">Oynatıcı</string>
+    <string name="turntable_sound_group">Ses</string>
+    <string name="turntable_home_group">Ana sayfa</string>
+    <string name="turntable_extras_group">Ekstralar</string>
+    <string name="turntable_record_on_player">Oynatıcıda plak</string>
+    <string name="turntable_lofi_button">☕ Lo-fi düğmesi</string>
+    <string name="turntable_lofi_button_subtitle">Oynatıcıda, sıranın yanında. Tüm Vinyl Sound ayarları için basılı tut</string>
+    <string name="turntable_home_cards">Plak kazısı ve plak rafı</string>
+    <string name="turntable_home_cards_subtitle">Ana sayfadaki iki plak kartı</string>
+    <string name="turntable_share_card">Şimdi dönüyor kartı</string>
+    <string name="turntable_share_card_subtitle">Oynatıcıdan hikâyen için görsel olarak paylaş</string>
 </resources>

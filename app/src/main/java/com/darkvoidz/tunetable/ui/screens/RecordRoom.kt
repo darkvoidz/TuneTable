@@ -89,6 +89,10 @@ import kotlin.math.abs
 /** The two Home cards into the record room: Crate digging and Your shelf. */
 @Composable
 fun RecordRoomCards(onOpenCrate: () -> Unit, onOpenShelf: () -> Unit, crateArt: List<String?>) {
+    // Only in Turntable mode, with its Home cards switch on. Checked here, so
+    // Home itself needn't know: off, the cards take no room at all.
+    val shown by com.darkvoidz.tunetable.data.settings.AppSettings.recordRoomShown.collectAsStateWithLifecycle()
+    if (!shown) return
     Row(
         Modifier
             .fillMaxWidth()

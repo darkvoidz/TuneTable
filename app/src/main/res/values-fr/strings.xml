@@ -1720,4 +1720,20 @@
     <string name="sleep_timer_ending_fade_detail">Le volume baisse pendant les 30 dernières secondes</string>
     <string name="sleep_timer_ending_spin_detail">Ralentit et devient plus grave, comme une platine qu\'on éteint</string>
     <string name="sleep_timer_ending_stop_detail">Met en pause tout de suite</string>
+    <string name="turntable">Platine</string>
+    <string name="turntable_on">Activé</string>
+    <string name="turntable_off">Désactivé</string>
+    <string name="turntable_mode_master_subtitle">Transforme TuneTable en platine vinyle</string>
+    <string name="turntable_off_footer">Mode platine désactivé, aucune fonction vinyle n\'apparaît. Tes choix ici sont gardés pour quand tu le réactives.</string>
+    <string name="turntable_player_group">Lecteur</string>
+    <string name="turntable_sound_group">Son</string>
+    <string name="turntable_home_group">Accueil</string>
+    <string name="turntable_extras_group">Extras</string>
+    <string name="turntable_record_on_player">Disque dans le lecteur</string>
+    <string name="turntable_lofi_button">Bouton ☕ Lo-fi</string>
+    <string name="turntable_lofi_button_subtitle">Dans le lecteur, à côté de la file. Maintiens-le pour tous les réglages Vinyl Sound</string>
+    <string name="turntable_home_cards">Crate digging et étagère à disques</string>
+    <string name="turntable_home_cards_subtitle">Les deux cartes de disques sur l\'accueil</string>
+    <string name="turntable_share_card">Carte En train de tourner</string>
+    <string name="turntable_share_card_subtitle">Partage depuis le lecteur en image pour ta story</string>
 </resources>

@@ -1724,4 +1724,20 @@
     <string name="sleep_timer_ending_fade_detail">עוצמת הקול יורדת במשך 30 השניות האחרונות</string>
     <string name="sleep_timer_ending_spin_detail">מאט ויורד בגובה הצליל, כמו פטיפון שכובה</string>
     <string name="sleep_timer_ending_stop_detail">עוצר מיד</string>
+    <string name="turntable">פטיפון</string>
+    <string name="turntable_on">פועל</string>
+    <string name="turntable_off">כבוי</string>
+    <string name="turntable_mode_master_subtitle">הופך את TuneTable לפטיפון</string>
+    <string name="turntable_off_footer">כשמצב פטיפון כבוי, אף תכונת ויניל לא מופיעה. הבחירות שלכם כאן נשמרות לפעם הבאה שתפעילו אותו.</string>
+    <string name="turntable_player_group">נגן</string>
+    <string name="turntable_sound_group">צליל</string>
+    <string name="turntable_home_group">בית</string>
+    <string name="turntable_extras_group">תוספות</string>
+    <string name="turntable_record_on_player">תקליט בנגן</string>
+    <string name="turntable_lofi_button">כפתור ☕ Lo-fi</string>
+    <string name="turntable_lofi_button_subtitle">בנגן, ליד התור. לחיצה ארוכה לכל הגדרות Vinyl Sound</string>
+    <string name="turntable_home_cards">חפירה בארגז ומדף תקליטים</string>
+    <string name="turntable_home_cards_subtitle">שני כרטיסי התקליטים בדף הבית</string>
+    <string name="turntable_share_card">כרטיס מסתובב עכשיו</string>
+    <string name="turntable_share_card_subtitle">שיתוף מהנגן כתמונה לסטורי שלכם</string>
 </resources>

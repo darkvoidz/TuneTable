@@ -1766,4 +1766,20 @@
     <string name="sleep_timer_ending_fade_detail">Głośność spada przez ostatnie 30 sekund</string>
     <string name="sleep_timer_ending_spin_detail">Zwalnia i obniża ton jak wyłączony gramofon</string>
     <string name="sleep_timer_ending_stop_detail">Pauzuje od razu</string>
+    <string name="turntable">Gramofon</string>
+    <string name="turntable_on">Wł.</string>
+    <string name="turntable_off">Wył.</string>
+    <string name="turntable_mode_master_subtitle">Zmienia TuneTable w gramofon</string>
+    <string name="turntable_off_footer">Gdy tryb gramofonu jest wyłączony, żadna funkcja winylowa się nie pojawia. Twoje wybory tutaj zostają zapisane na czas ponownego włączenia.</string>
+    <string name="turntable_player_group">Odtwarzacz</string>
+    <string name="turntable_sound_group">Dźwięk</string>
+    <string name="turntable_home_group">Główna</string>
+    <string name="turntable_extras_group">Dodatki</string>
+    <string name="turntable_record_on_player">Płyta w odtwarzaczu</string>
+    <string name="turntable_lofi_button">Przycisk ☕ Lo-fi</string>
+    <string name="turntable_lofi_button_subtitle">W odtwarzaczu, obok kolejki. Przytrzymaj, by zobaczyć wszystkie ustawienia Vinyl Sound</string>
+    <string name="turntable_home_cards">Crate digging i półka z płytami</string>
+    <string name="turntable_home_cards_subtitle">Dwie karty z płytami na stronie głównej</string>
+    <string name="turntable_share_card">Karta Teraz się kręci</string>
+    <string name="turntable_share_card_subtitle">Udostępniaj z odtwarzacza jako obraz do relacji</string>
 </resources>

@@ -1714,4 +1714,20 @@
     <string name="sleep_timer_ending_fade_detail">Die Lautstärke sinkt in den letzten 30 Sekunden</string>
     <string name="sleep_timer_ending_spin_detail">Wird langsamer und tiefer, wie ein ausgeschalteter Plattenspieler</string>
     <string name="sleep_timer_ending_stop_detail">Pausiert sofort</string>
+    <string name="turntable">Plattenspieler</string>
+    <string name="turntable_on">An</string>
+    <string name="turntable_off">Aus</string>
+    <string name="turntable_mode_master_subtitle">Macht TuneTable zum Plattenspieler</string>
+    <string name="turntable_off_footer">Ist der Plattenspieler-Modus aus, erscheint keine der Vinyl-Funktionen. Deine Einstellungen hier bleiben erhalten, bis du ihn wieder einschaltest.</string>
+    <string name="turntable_player_group">Player</string>
+    <string name="turntable_sound_group">Klang</string>
+    <string name="turntable_home_group">Start</string>
+    <string name="turntable_extras_group">Extras</string>
+    <string name="turntable_record_on_player">Platte im Player</string>
+    <string name="turntable_lofi_button">☕ Lo-fi-Taste</string>
+    <string name="turntable_lofi_button_subtitle">Im Player neben der Warteschlange. Gedrückt halten für alle Vinyl-Sound-Einstellungen</string>
+    <string name="turntable_home_cards">Crate Digging und Plattenregal</string>
+    <string name="turntable_home_cards_subtitle">Die beiden Plattenkarten auf der Startseite</string>
+    <string name="turntable_share_card">Läuft-gerade-Karte</string>
+    <string name="turntable_share_card_subtitle">Aus dem Player als Bild für deine Story teilen</string>
 </resources>

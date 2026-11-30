@@ -70,6 +70,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         .map { it == com.darkvoidz.tunetable.data.settings.VinylPreset.LOFI }
         .stateIn(scope, SharingStarted.Eagerly, com.darkvoidz.tunetable.data.settings.VinylSettings.lofiOn)
 
+    override val lofiButtonShown: StateFlow<Boolean> get() = AppSettings.lofiButtonShown
+
     override fun toggleLofi() = com.darkvoidz.tunetable.data.settings.VinylSettings.toggleLofi()
 
     @Composable

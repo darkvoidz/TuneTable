@@ -2455,7 +2455,7 @@ class CrossfadeController(
      */
     /** Whether the sleep timer ends with the spin-down, which the service runs instead of a fade. */
     private fun spinsDown(): Boolean =
-        com.darkvoidz.tunetable.data.settings.AppSettings.sleepTimerEnding.value == SleepTimerEnding.SPIN
+        SleepTimer.ending() == SleepTimerEnding.SPIN
 
     private fun beginSleepFadeOut(fade: Long) {
         val out = active()

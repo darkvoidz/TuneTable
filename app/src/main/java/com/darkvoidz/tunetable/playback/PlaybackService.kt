@@ -7512,7 +7512,7 @@ class PlaybackService : MediaLibraryService() {
                 // cancelled or reset would cut into a fade it is running.
                 var faded: ExoPlayer? = null
                 try {
-                    val ending = AppSettings.sleepTimerEnding.value
+                    val ending = SleepTimer.ending()
                     if (ending == SleepTimerEnding.SPIN) {
                         val wait = deadline - SystemClock.elapsedRealtime() - SleepTimer.SPIN_DOWN_MS
                         if (wait > 0) delay(wait)
@@ -7557,7 +7557,7 @@ class PlaybackService : MediaLibraryService() {
                 while (true) {
                     val p = player
                     if (p != null && p.isPlaying && !speakers.active &&
-                        AppSettings.sleepTimerEnding.value == SleepTimerEnding.SPIN
+                        SleepTimer.ending() == SleepTimerEnding.SPIN
                     ) {
                         val duration = p.duration
                         if (duration != C.TIME_UNSET && duration > 0) {

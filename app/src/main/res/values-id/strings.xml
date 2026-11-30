@@ -1685,4 +1685,20 @@
     <string name="sleep_timer_ending_fade_detail">Volume turun selama 30 detik terakhir</string>
     <string name="sleep_timer_ending_spin_detail">Melambat dan nadanya turun, seperti piringan hitam yang dimatikan</string>
     <string name="sleep_timer_ending_stop_detail">Langsung dijeda</string>
+    <string name="turntable">Turntable</string>
+    <string name="turntable_on">Aktif</string>
+    <string name="turntable_off">Nonaktif</string>
+    <string name="turntable_mode_master_subtitle">Mengubah TuneTable menjadi pemutar piringan hitam</string>
+    <string name="turntable_off_footer">Saat mode turntable nonaktif, fitur vinyl tidak muncul di mana pun. Pilihanmu di sini disimpan untuk saat kamu mengaktifkannya lagi.</string>
+    <string name="turntable_player_group">Pemutar</string>
+    <string name="turntable_sound_group">Suara</string>
+    <string name="turntable_home_group">Beranda</string>
+    <string name="turntable_extras_group">Ekstra</string>
+    <string name="turntable_record_on_player">Piringan di pemutar</string>
+    <string name="turntable_lofi_button">Tombol ☕ Lo-fi</string>
+    <string name="turntable_lofi_button_subtitle">Di pemutar, di samping antrean. Tahan untuk semua setelan Vinyl Sound</string>
+    <string name="turntable_home_cards">Crate digging dan rak piringan</string>
+    <string name="turntable_home_cards_subtitle">Dua kartu piringan di Beranda</string>
+    <string name="turntable_share_card">Kartu Sedang diputar</string>
+    <string name="turntable_share_card_subtitle">Bagikan dari pemutar sebagai gambar untuk story kamu</string>
 </resources>

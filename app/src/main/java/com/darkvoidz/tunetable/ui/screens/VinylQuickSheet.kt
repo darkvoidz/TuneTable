@@ -201,7 +201,7 @@ private fun Deck(onAllSettings: () -> Unit) {
     }
 }
 
-private fun presetLabel(p: VinylPreset): Int = when (p) {
+internal fun presetLabel(p: VinylPreset): Int = when (p) {
     VinylPreset.OFF -> R.string.vinyl_off
     VinylPreset.LIGHT -> R.string.vinyl_light
     VinylPreset.CLASSIC -> R.string.vinyl_classic

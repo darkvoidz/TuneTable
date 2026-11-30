@@ -5069,15 +5069,16 @@ private fun TuneTableApp(
                 // this row to build a link from — SongActionsMenu already
                 // drops it for a local file via `isOffline`, this catches
                 // the rest.
-                // From the player, Share is the "Now spinning" picture, which
-                // every song has — a device file included; the sheet keeps
-                // the link one tap away. Elsewhere it is still the link.
-                onShare = if (fromPlayer && !fromQueue) {
+                // From the player in Turntable mode, Share is the "Now
+                // spinning" picture, which every song has — a device file
+                // included; the sheet keeps the link one tap away. Elsewhere,
+                // or with Turntable mode off, it is still the link.
+                onShare = if (NowSpinningShare.offeredFor(fromPlayer && !fromQueue)) {
                     { songActions = null; NowSpinningShare.open(song) }
                 } else {
                     share.takeIf { song.videoId.isNotBlank() }
                 },
-                shareIsPicture = fromPlayer && !fromQueue,
+                shareIsPicture = NowSpinningShare.offeredFor(fromPlayer && !fromQueue),
                 onCopyLog = if (fromPlayer && !fromQueue) {
                     {
                         songActions = null

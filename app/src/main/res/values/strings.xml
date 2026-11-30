@@ -1567,4 +1567,20 @@
     <string name="sleep_timer_ending_fade_detail">The volume falls over the last 30 seconds</string>
     <string name="sleep_timer_ending_spin_detail">Slows down and drops in pitch, like a turntable switched off</string>
     <string name="sleep_timer_ending_stop_detail">Pauses straight away</string>
+    <string name="turntable">Turntable</string>
+    <string name="turntable_on">On</string>
+    <string name="turntable_off">Off</string>
+    <string name="turntable_mode_master_subtitle">Turns TuneTable into a record player</string>
+    <string name="turntable_off_footer">With Turntable mode off, none of the vinyl features show up anywhere. Your choices here are kept for when you turn it back on.</string>
+    <string name="turntable_player_group">Player</string>
+    <string name="turntable_sound_group">Sound</string>
+    <string name="turntable_home_group">Home</string>
+    <string name="turntable_extras_group">Extras</string>
+    <string name="turntable_record_on_player">Record on the player</string>
+    <string name="turntable_lofi_button">☕ Lo-fi button</string>
+    <string name="turntable_lofi_button_subtitle">On the player, beside the queue. Hold it for every Vinyl Sound setting</string>
+    <string name="turntable_home_cards">Crate digging and Record shelf</string>
+    <string name="turntable_home_cards_subtitle">The two record cards on Home</string>
+    <string name="turntable_share_card">Now spinning card</string>
+    <string name="turntable_share_card_subtitle">Share from the player as a picture for your story</string>
 </resources>

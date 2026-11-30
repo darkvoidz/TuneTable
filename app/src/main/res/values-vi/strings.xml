@@ -1625,4 +1625,20 @@
     <string name="sleep_timer_ending_fade_detail">Âm lượng giảm dần trong 30 giây cuối</string>
     <string name="sleep_timer_ending_spin_detail">Chậm dần và trầm xuống, như máy quay đĩa vừa tắt</string>
     <string name="sleep_timer_ending_stop_detail">Tạm dừng ngay lập tức</string>
+    <string name="turntable">Máy quay đĩa</string>
+    <string name="turntable_on">Bật</string>
+    <string name="turntable_off">Tắt</string>
+    <string name="turntable_mode_master_subtitle">Biến TuneTable thành máy quay đĩa</string>
+    <string name="turntable_off_footer">Khi tắt chế độ máy quay đĩa, không tính năng đĩa than nào hiện ra. Lựa chọn của bạn ở đây được giữ lại cho lần bật sau.</string>
+    <string name="turntable_player_group">Trình phát</string>
+    <string name="turntable_sound_group">Âm thanh</string>
+    <string name="turntable_home_group">Trang chủ</string>
+    <string name="turntable_extras_group">Thêm</string>
+    <string name="turntable_record_on_player">Đĩa trên trình phát</string>
+    <string name="turntable_lofi_button">Nút ☕ Lo-fi</string>
+    <string name="turntable_lofi_button_subtitle">Trên trình phát, cạnh hàng chờ. Nhấn giữ để xem mọi cài đặt Vinyl Sound</string>
+    <string name="turntable_home_cards">Lục thùng đĩa và kệ đĩa</string>
+    <string name="turntable_home_cards_subtitle">Hai thẻ đĩa trên Trang chủ</string>
+    <string name="turntable_share_card">Thẻ Đang quay</string>
+    <string name="turntable_share_card_subtitle">Chia sẻ từ trình phát dưới dạng ảnh cho story</string>
 </resources>

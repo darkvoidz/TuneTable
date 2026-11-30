@@ -46,6 +46,28 @@ object SleepTimer {
      */
     val afterTrack = MutableStateFlow(false)
 
+    /**
+     * How this timer will end. The spin-down belongs to Turntable mode: with
+     * it off, a timer set to spin down fades out instead, as before 2.0, and
+     * spins down again once Turntable mode is back on.
+     */
+    fun ending(): SleepTimerEnding {
+        val chosen = com.darkvoidz.tunetable.data.settings.AppSettings.sleepTimerEnding.value
+        return if (chosen == SleepTimerEnding.SPIN && !com.darkvoidz.tunetable.data.settings.AppSettings.turntableOn.value) {
+            SleepTimerEnding.FADE
+        } else {
+            chosen
+        }
+    }
+
+    /** The endings to offer: the spin-down only in Turntable mode. */
+    fun endingsOffered(): List<SleepTimerEnding> =
+        if (com.darkvoidz.tunetable.data.settings.AppSettings.turntableOn.value) {
+            SleepTimerEnding.entries
+        } else {
+            SleepTimerEnding.entries - SleepTimerEnding.SPIN
+        }
+
     /** Durations offered in the picker. */
     val PRESETS = listOf(15, 30, 45, 60)
 

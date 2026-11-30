@@ -1691,4 +1691,20 @@
     <string name="sleep_timer_ending_fade_detail">เสียงจะค่อยๆ เบาลงใน 30 วินาทีสุดท้าย</string>
     <string name="sleep_timer_ending_spin_detail">ช้าลงและเสียงต่ำลง เหมือนเครื่องเล่นแผ่นเสียงที่ถูกปิด</string>
     <string name="sleep_timer_ending_stop_detail">หยุดชั่วคราวทันที</string>
+    <string name="turntable">เครื่องเล่นแผ่นเสียง</string>
+    <string name="turntable_on">เปิด</string>
+    <string name="turntable_off">ปิด</string>
+    <string name="turntable_mode_master_subtitle">เปลี่ยน TuneTable ให้เป็นเครื่องเล่นแผ่นเสียง</string>
+    <string name="turntable_off_footer">เมื่อปิดโหมดเครื่องเล่นแผ่นเสียง ฟีเจอร์แผ่นเสียงทั้งหมดจะไม่แสดง ตัวเลือกของคุณที่นี่จะถูกเก็บไว้จนกว่าจะเปิดอีกครั้ง</string>
+    <string name="turntable_player_group">เพลเยอร์</string>
+    <string name="turntable_sound_group">เสียง</string>
+    <string name="turntable_home_group">หน้าหลัก</string>
+    <string name="turntable_extras_group">เพิ่มเติม</string>
+    <string name="turntable_record_on_player">แผ่นเสียงในเพลเยอร์</string>
+    <string name="turntable_lofi_button">ปุ่ม ☕ Lo-fi</string>
+    <string name="turntable_lofi_button_subtitle">ในเพลเยอร์ ข้างคิว กดค้างเพื่อดูการตั้งค่า Vinyl Sound ทั้งหมด</string>
+    <string name="turntable_home_cards">ขุดลังแผ่นเสียงและชั้นวางแผ่น</string>
+    <string name="turntable_home_cards_subtitle">การ์ดแผ่นเสียงสองใบในหน้าหลัก</string>
+    <string name="turntable_share_card">การ์ดกำลังหมุนอยู่</string>
+    <string name="turntable_share_card_subtitle">แชร์จากเพลเยอร์เป็นภาพสำหรับสตอรี่ของคุณ</string>
 </resources>

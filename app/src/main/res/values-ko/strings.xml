@@ -1549,4 +1549,20 @@
     <string name="sleep_timer_ending_fade_detail">마지막 30초 동안 볼륨이 줄어듭니다</string>
     <string name="sleep_timer_ending_spin_detail">전원을 끈 턴테이블처럼 느려지고 음이 낮아집니다</string>
     <string name="sleep_timer_ending_stop_detail">바로 일시정지합니다</string>
+    <string name="turntable">턴테이블</string>
+    <string name="turntable_on">켬</string>
+    <string name="turntable_off">끔</string>
+    <string name="turntable_mode_master_subtitle">TuneTable을 레코드 플레이어로 바꿉니다</string>
+    <string name="turntable_off_footer">턴테이블 모드가 꺼져 있으면 바이닐 기능이 어디에도 나타나지 않습니다. 여기서 고른 설정은 다시 켤 때를 위해 저장됩니다.</string>
+    <string name="turntable_player_group">플레이어</string>
+    <string name="turntable_sound_group">사운드</string>
+    <string name="turntable_home_group">홈</string>
+    <string name="turntable_extras_group">추가 기능</string>
+    <string name="turntable_record_on_player">플레이어의 레코드</string>
+    <string name="turntable_lofi_button">☕ Lo-fi 버튼</string>
+    <string name="turntable_lofi_button_subtitle">플레이어의 대기열 옆. 길게 누르면 Vinyl Sound 전체 설정</string>
+    <string name="turntable_home_cards">크레이트 디깅과 레코드 선반</string>
+    <string name="turntable_home_cards_subtitle">홈의 레코드 카드 두 개</string>
+    <string name="turntable_share_card">지금 돌아가는 곡 카드</string>
+    <string name="turntable_share_card_subtitle">플레이어에서 스토리용 이미지로 공유</string>
 </resources>

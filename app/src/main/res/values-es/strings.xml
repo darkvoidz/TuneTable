@@ -1691,4 +1691,20 @@
     <string name="sleep_timer_ending_fade_detail">El volumen baja durante los últimos 30 segundos</string>
     <string name="sleep_timer_ending_spin_detail">Se ralentiza y baja de tono, como un tocadiscos al apagarse</string>
     <string name="sleep_timer_ending_stop_detail">Se pausa al instante</string>
+    <string name="turntable">Tocadiscos</string>
+    <string name="turntable_on">Activado</string>
+    <string name="turntable_off">Desactivado</string>
+    <string name="turntable_mode_master_subtitle">Convierte TuneTable en un tocadiscos</string>
+    <string name="turntable_off_footer">Con el modo tocadiscos desactivado, no aparece ninguna función de vinilo. Tus ajustes se guardan para cuando lo vuelvas a activar.</string>
+    <string name="turntable_player_group">Reproductor</string>
+    <string name="turntable_sound_group">Sonido</string>
+    <string name="turntable_home_group">Inicio</string>
+    <string name="turntable_extras_group">Extras</string>
+    <string name="turntable_record_on_player">Disco en el reproductor</string>
+    <string name="turntable_lofi_button">Botón ☕ Lo-fi</string>
+    <string name="turntable_lofi_button_subtitle">En el reproductor, junto a la cola. Mantenlo pulsado para todos los ajustes de Vinyl Sound</string>
+    <string name="turntable_home_cards">Crate digging y estantería de discos</string>
+    <string name="turntable_home_cards_subtitle">Las dos tarjetas de discos en Inicio</string>
+    <string name="turntable_share_card">Tarjeta Sonando ahora</string>
+    <string name="turntable_share_card_subtitle">Comparte desde el reproductor como imagen para tu historia</string>
 </resources>

@@ -1658,4 +1658,20 @@
     <string name="sleep_timer_ending_fade_detail">Il volume cala negli ultimi 30 secondi</string>
     <string name="sleep_timer_ending_spin_detail">Rallenta e scende di tono, come un giradischi spento</string>
     <string name="sleep_timer_ending_stop_detail">Si mette in pausa subito</string>
+    <string name="turntable">Giradischi</string>
+    <string name="turntable_on">Attivo</string>
+    <string name="turntable_off">Disattivato</string>
+    <string name="turntable_mode_master_subtitle">Trasforma TuneTable in un giradischi</string>
+    <string name="turntable_off_footer">Con la modalità giradischi disattivata, nessuna funzione vinile compare. Le tue scelte qui restano salvate per quando la riattivi.</string>
+    <string name="turntable_player_group">Player</string>
+    <string name="turntable_sound_group">Suono</string>
+    <string name="turntable_home_group">Home</string>
+    <string name="turntable_extras_group">Extra</string>
+    <string name="turntable_record_on_player">Disco nel player</string>
+    <string name="turntable_lofi_button">Pulsante ☕ Lo-fi</string>
+    <string name="turntable_lofi_button_subtitle">Nel player, accanto alla coda. Tienilo premuto per tutte le impostazioni di Vinyl Sound</string>
+    <string name="turntable_home_cards">Crate digging e scaffale dei dischi</string>
+    <string name="turntable_home_cards_subtitle">Le due schede dei dischi nella Home</string>
+    <string name="turntable_share_card">Scheda Sul piatto</string>
+    <string name="turntable_share_card_subtitle">Condividi dal player come immagine per la tua storia</string>
 </resources>

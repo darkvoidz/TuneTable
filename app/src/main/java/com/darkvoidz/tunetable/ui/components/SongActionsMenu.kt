@@ -681,14 +681,18 @@ private fun SleepTimerPicker(palette: ArtworkPalette, onBack: () -> Unit) {
         HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
         // How the music stops, separate from when: a choice of three, under
         // its own small heading so it doesn't read as more durations.
-        val ending by AppSettings.sleepTimerEnding.collectAsStateWithLifecycle()
+        val chosenEnding by AppSettings.sleepTimerEnding.collectAsStateWithLifecycle()
+        // The spin-down is Turntable mode's: offered, and honoured, only while it is on.
+        val turntableOn by AppSettings.turntableOn.collectAsStateWithLifecycle()
+        val ending = remember(chosenEnding, turntableOn) { SleepTimer.ending() }
+        val offered = remember(turntableOn) { SleepTimer.endingsOffered() }
         Text(
             text = stringResource(R.string.sleep_timer_ending),
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
             color = iosMenuColors().secondaryLabel,
             modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 10.dp, bottom = 2.dp),
         )
-        SleepTimerEnding.entries.forEach { option ->
+        offered.forEach { option ->
             SleepOption(
                 label = stringResource(option.label),
                 selected = option == ending,

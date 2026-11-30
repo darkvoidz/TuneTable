@@ -72,6 +72,13 @@ object NowSpinningShare {
     fun close() {
         song.value = null
     }
+
+    /**
+     * Whether Share opens the picture: from the player itself (not its
+     * queue), in Turntable mode with the card's switch on.
+     */
+    fun offeredFor(fromPlayer: Boolean): Boolean =
+        fromPlayer && com.darkvoidz.tunetable.data.settings.AppSettings.nowSpinningShown.value
 }
 
 /** Mounts the sheet while [NowSpinningShare] has a song. Placed once, at the app's top level. */

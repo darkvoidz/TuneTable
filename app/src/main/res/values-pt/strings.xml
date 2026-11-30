@@ -1724,4 +1724,20 @@
     <string name="sleep_timer_ending_fade_detail">O volume cai nos últimos 30 segundos</string>
     <string name="sleep_timer_ending_spin_detail">Fica mais lenta e grave, como um toca-discos desligado</string>
     <string name="sleep_timer_ending_stop_detail">Pausa na hora</string>
+    <string name="turntable">Toca-discos</string>
+    <string name="turntable_on">Ativado</string>
+    <string name="turntable_off">Desativado</string>
+    <string name="turntable_mode_master_subtitle">Transforma o TuneTable num toca-discos</string>
+    <string name="turntable_off_footer">Com o modo toca-discos desativado, nenhum recurso de vinil aparece. Suas escolhas aqui ficam guardadas para quando você ativar de novo.</string>
+    <string name="turntable_player_group">Player</string>
+    <string name="turntable_sound_group">Som</string>
+    <string name="turntable_home_group">Início</string>
+    <string name="turntable_extras_group">Extras</string>
+    <string name="turntable_record_on_player">Disco no player</string>
+    <string name="turntable_lofi_button">Botão ☕ Lo-fi</string>
+    <string name="turntable_lofi_button_subtitle">No player, ao lado da fila. Segure para todos os ajustes do Vinyl Sound</string>
+    <string name="turntable_home_cards">Crate digging e estante de discos</string>
+    <string name="turntable_home_cards_subtitle">Os dois cartões de discos no Início</string>
+    <string name="turntable_share_card">Cartão Girando agora</string>
+    <string name="turntable_share_card_subtitle">Compartilhe do player como imagem para o seu story</string>
 </resources>

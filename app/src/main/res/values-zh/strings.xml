@@ -1685,4 +1685,20 @@
     <string name="sleep_timer_ending_fade_detail">最后 30 秒内音量逐渐降低</string>
     <string name="sleep_timer_ending_spin_detail">像关掉电源的唱机一样逐渐变慢、音调变低</string>
     <string name="sleep_timer_ending_stop_detail">立即暂停</string>
+    <string name="turntable">唱机</string>
+    <string name="turntable_on">开</string>
+    <string name="turntable_off">关</string>
+    <string name="turntable_mode_master_subtitle">把 TuneTable 变成唱机</string>
+    <string name="turntable_off_footer">唱机模式关闭时，所有黑胶功能都不会出现。你在这里的选择会保留，等你再次打开时使用。</string>
+    <string name="turntable_player_group">播放器</string>
+    <string name="turntable_sound_group">声音</string>
+    <string name="turntable_home_group">首页</string>
+    <string name="turntable_extras_group">更多</string>
+    <string name="turntable_record_on_player">播放器中的唱片</string>
+    <string name="turntable_lofi_button">☕ Lo-fi 按钮</string>
+    <string name="turntable_lofi_button_subtitle">在播放器队列旁。长按可打开全部 Vinyl Sound 设置</string>
+    <string name="turntable_home_cards">淘唱片与唱片架</string>
+    <string name="turntable_home_cards_subtitle">首页上的两张唱片卡片</string>
+    <string name="turntable_share_card">正在转动卡片</string>
+    <string name="turntable_share_card_subtitle">从播放器以图片形式分享到快拍</string>
 </resources>

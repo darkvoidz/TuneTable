@@ -1714,4 +1714,20 @@
     <string name="sleep_timer_ending_fade_detail">आखिरी 30 सेकंड में आवाज़ धीरे-धीरे कम होती है</string>
     <string name="sleep_timer_ending_spin_detail">बंद किए गए टर्नटेबल की तरह धीमा और भारी होता जाता है</string>
     <string name="sleep_timer_ending_stop_detail">तुरंत रुक जाता है</string>
+    <string name="turntable">टर्नटेबल</string>
+    <string name="turntable_on">चालू</string>
+    <string name="turntable_off">बंद</string>
+    <string name="turntable_mode_master_subtitle">TuneTable को रिकॉर्ड प्लेयर बना देता है</string>
+    <string name="turntable_off_footer">टर्नटेबल मोड बंद होने पर कोई भी विनाइल फ़ीचर नहीं दिखता। आपकी पसंद यहाँ सहेजी रहती है, जब तक आप इसे फिर से चालू न करें।</string>
+    <string name="turntable_player_group">प्लेयर</string>
+    <string name="turntable_sound_group">आवाज़</string>
+    <string name="turntable_home_group">होम</string>
+    <string name="turntable_extras_group">अतिरिक्त</string>
+    <string name="turntable_record_on_player">प्लेयर में रिकॉर्ड</string>
+    <string name="turntable_lofi_button">☕ लो-फ़ाई बटन</string>
+    <string name="turntable_lofi_button_subtitle">प्लेयर में, कतार के पास। सभी Vinyl Sound सेटिंग्स के लिए दबाकर रखें</string>
+    <string name="turntable_home_cards">क्रेट डिगिंग और रिकॉर्ड शेल्फ़</string>
+    <string name="turntable_home_cards_subtitle">होम पर दो रिकॉर्ड कार्ड</string>
+    <string name="turntable_share_card">अभी घूम रहा है कार्ड</string>
+    <string name="turntable_share_card_subtitle">प्लेयर से अपनी स्टोरी के लिए तस्वीर के रूप में शेयर करें</string>
 </resources>

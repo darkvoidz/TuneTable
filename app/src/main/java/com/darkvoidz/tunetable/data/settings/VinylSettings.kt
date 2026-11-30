@@ -145,6 +145,8 @@ object VinylSettings {
     }
 
     private fun maybeWarnAboutHeadphones() {
+        // Nothing to warn about while the sound itself is off.
+        if (!turntableOn) return
         if (::prefs.isInitialized && prefs.getBoolean("skip_headphone_warning", false)) return
         val context = appContext ?: return
         if (headphonesConnected(context)) headphoneWarning.value = true
@@ -194,9 +196,15 @@ object VinylSettings {
         push()
     }
 
+    /** Turntable mode went on or off: Vinyl sound follows it. */
+    fun refresh() = push()
+
+    /** Vinyl sound is heard only in Turntable mode; off, the chosen preset is kept but silent. */
+    private val turntableOn: Boolean get() = AppSettings.turntableOn.value
+
     private fun push() {
         val a = amounts.value
-        val on = preset.value != VinylPreset.OFF
+        val on = preset.value != VinylPreset.OFF && turntableOn
         VinylSound.crackle = a.crackle
         VinylSound.warmth = a.warmth
         VinylSound.wobble = a.wobble
@@ -211,7 +219,7 @@ object VinylSettings {
     val speed: StateFlow<Float> get() = speedFlow
     private val speedFlow = MutableStateFlow(1f)
     internal fun refreshSpeed() {
-        speedFlow.value = if (preset.value != VinylPreset.OFF) amounts.value.speed.coerceIn(0.7f, 1.2f) else 1f
+        speedFlow.value = if (preset.value != VinylPreset.OFF && turntableOn) amounts.value.speed.coerceIn(0.7f, 1.2f) else 1f
     }
 
     /** The speed the players should run at: the listener's own, slowed further by Lo-fi. */

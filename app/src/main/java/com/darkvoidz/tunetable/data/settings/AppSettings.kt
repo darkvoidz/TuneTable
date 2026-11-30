@@ -668,8 +668,47 @@ object AppSettings {
      */
     val fullBleedArtwork = MutableStateFlow(false)
 
-    /** The player's cover as a record on a turntable — see TurntableDeck. */
+    /**
+     * Turntable mode: the one switch every vinyl feature hangs off, on its own
+     * page at the top of Settings. Off, the app looks and sounds as it did
+     * before 2.0 — the record player, Vinyl sound, the ☕ button, the Home
+     * record cards, the spin-down and the Now spinning card all stand down —
+     * while each feature's own choice below is kept for when it comes back on.
+     */
+    val turntableOn = MutableStateFlow(false)
+
+    /** Turntable page: the player's cover as a record. Read [turntableMode], which also weighs [turntableOn]. */
+    val turntableRecordSetting = MutableStateFlow(true)
+
+    /** Turntable page: the ☕ Lo-fi button on the player. Read [lofiButtonShown]. */
+    val turntableLofiButtonSetting = MutableStateFlow(true)
+
+    /** Turntable page: the Crate digging and Record shelf cards on Home. Read [recordRoomShown]. */
+    val turntableHomeCardsSetting = MutableStateFlow(true)
+
+    /** Turntable page: Share in the player as the Now spinning picture. Read [nowSpinningShown]. */
+    val turntableShareCardSetting = MutableStateFlow(true)
+
+    /** The player's cover as a record on a turntable — see TurntableDeck. Turntable mode and its own switch both on. */
     val turntableMode = MutableStateFlow(false)
+
+    /** Whether the player shows the ☕ Lo-fi button. */
+    val lofiButtonShown = MutableStateFlow(false)
+
+    /** Whether Home shows the Crate digging and Record shelf cards. */
+    val recordRoomShown = MutableStateFlow(false)
+
+    /** Whether Share in the player makes the Now spinning picture rather than sending a link. */
+    val nowSpinningShown = MutableStateFlow(false)
+
+    /** Works the features' on/off out again from Turntable mode and their own switches. */
+    private fun refreshTurntable() {
+        val on = turntableOn.value
+        turntableMode.value = on && turntableRecordSetting.value
+        lofiButtonShown.value = on && turntableLofiButtonSetting.value
+        recordRoomShown.value = on && turntableHomeCardsSetting.value
+        nowSpinningShown.value = on && turntableShareCardSetting.value
+    }
 
     /**
      * The album and playlist page's answer to [fullBleedArtwork]: the sleeve
@@ -1188,7 +1227,15 @@ object AppSettings {
         signatureApiEnabled.value = prefs.getBoolean(KEY_SIGNATURE_API_ENABLED, false)
         signatureApiUrl.value = normalizeSignatureApiUrl(prefs.getString(KEY_SIGNATURE_API_URL, "").orEmpty())
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, false)
-        turntableMode.value = prefs.getBoolean(KEY_TURNTABLE_MODE, false)
+        // Turntable mode is new in this version. Anyone who already had the
+        // record on the player keeps it, and with it everything else vinyl;
+        // anyone who didn't starts with it off.
+        turntableOn.value = prefs.getBoolean(KEY_TURNTABLE_ON, prefs.getBoolean(KEY_TURNTABLE_MODE, false))
+        turntableRecordSetting.value = prefs.getBoolean(KEY_TURNTABLE_RECORD, true)
+        turntableLofiButtonSetting.value = prefs.getBoolean(KEY_TURNTABLE_LOFI_BUTTON, true)
+        turntableHomeCardsSetting.value = prefs.getBoolean(KEY_TURNTABLE_HOME_CARDS, true)
+        turntableShareCardSetting.value = prefs.getBoolean(KEY_TURNTABLE_SHARE_CARD, true)
+        refreshTurntable()
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, true)
         // The retired Mesh and Legacy themes (and no choice at all) follow the app.
@@ -1885,9 +1932,36 @@ object AppSettings {
         prefs.edit().putString(KEY_SIGNATURE_API_URL, normalized).apply()
     }
 
-    fun setTurntableMode(value: Boolean) {
-        turntableMode.value = value
-        prefs.edit().putBoolean(KEY_TURNTABLE_MODE, value).apply()
+    fun setTurntableOn(value: Boolean) {
+        turntableOn.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_ON, value).apply()
+        refreshTurntable()
+        // Vinyl sound is heard only in Turntable mode.
+        VinylSettings.refresh()
+    }
+
+    fun setTurntableRecord(value: Boolean) {
+        turntableRecordSetting.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_RECORD, value).apply()
+        refreshTurntable()
+    }
+
+    fun setTurntableLofiButton(value: Boolean) {
+        turntableLofiButtonSetting.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_LOFI_BUTTON, value).apply()
+        refreshTurntable()
+    }
+
+    fun setTurntableHomeCards(value: Boolean) {
+        turntableHomeCardsSetting.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_HOME_CARDS, value).apply()
+        refreshTurntable()
+    }
+
+    fun setTurntableShareCard(value: Boolean) {
+        turntableShareCardSetting.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_SHARE_CARD, value).apply()
+        refreshTurntable()
     }
 
     fun setFullBleedArtwork(value: Boolean) {
@@ -2533,7 +2607,13 @@ object AppSettings {
     private const val KEY_SIGNATURE_API_ENABLED = "signature_api_enabled"
     private const val KEY_SIGNATURE_API_URL = "signature_api_url"
     private const val KEY_FULL_BLEED_ARTWORK = "full_bleed_artwork"
+    /** Before Turntable mode, the record on the player's own switch; read once to carry it over. */
     private const val KEY_TURNTABLE_MODE = "turntable_mode"
+    private const val KEY_TURNTABLE_ON = "turntable_on"
+    private const val KEY_TURNTABLE_RECORD = "turntable_record"
+    private const val KEY_TURNTABLE_LOFI_BUTTON = "turntable_lofi_button"
+    private const val KEY_TURNTABLE_HOME_CARDS = "turntable_home_cards"
+    private const val KEY_TURNTABLE_SHARE_CARD = "turntable_share_card"
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"
     private const val KEY_SHOW_TOTAL_DURATION = "show_total_duration"
     private const val KEY_PLAYER_THEME = "player_theme"

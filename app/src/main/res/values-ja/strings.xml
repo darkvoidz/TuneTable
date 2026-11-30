@@ -1686,4 +1686,20 @@
     <string name="sleep_timer_ending_fade_detail">最後の30秒で音量が下がります</string>
     <string name="sleep_timer_ending_spin_detail">電源を切ったターンテーブルのように、遅く低くなっていきます</string>
     <string name="sleep_timer_ending_stop_detail">すぐに一時停止します</string>
+    <string name="turntable">ターンテーブル</string>
+    <string name="turntable_on">オン</string>
+    <string name="turntable_off">オフ</string>
+    <string name="turntable_mode_master_subtitle">TuneTable をレコードプレーヤーにします</string>
+    <string name="turntable_off_footer">ターンテーブルモードがオフの間は、レコード関連の機能はどこにも表示されません。ここでの設定は、次にオンにするときのために保存されます。</string>
+    <string name="turntable_player_group">プレーヤー</string>
+    <string name="turntable_sound_group">サウンド</string>
+    <string name="turntable_home_group">ホーム</string>
+    <string name="turntable_extras_group">その他</string>
+    <string name="turntable_record_on_player">プレーヤーにレコード</string>
+    <string name="turntable_lofi_button">☕ Lo-fi ボタン</string>
+    <string name="turntable_lofi_button_subtitle">プレーヤーのキューの横。長押しで Vinyl Sound のすべての設定</string>
+    <string name="turntable_home_cards">クレートディギングとレコード棚</string>
+    <string name="turntable_home_cards_subtitle">ホームの2枚のレコードカード</string>
+    <string name="turntable_share_card">再生中のレコードカード</string>
+    <string name="turntable_share_card_subtitle">プレーヤーからストーリー用の画像としてシェア</string>
 </resources>
