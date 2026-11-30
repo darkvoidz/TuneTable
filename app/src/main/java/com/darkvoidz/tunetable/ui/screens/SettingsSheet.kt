@@ -552,7 +552,9 @@ fun SettingsScreen(
                 val audioQualityTitle = stringResource(R.string.audio_quality)
                 row(audioQualityTitle, "wi-fi", "cellular", "mobile data", "streaming quality", "download quality", "lossless") {
                     SettingsRow(
-                        icon = SfIcons.Wifi,
+                        // The HQ badge: what the page is about, rather than the
+                        // Wi-Fi glyph it inherited from the row it replaced.
+                        icon = androidx.compose.material.icons.Icons.Rounded.HighQuality,
                         title = audioQualityTitle,
                         subtitle = stringResource(
                             R.string.audio_quality_summary,
