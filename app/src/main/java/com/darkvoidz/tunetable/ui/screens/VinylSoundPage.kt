@@ -92,6 +92,7 @@ fun VinylSoundPage(contentPadding: PaddingValues) {
                     VinylPreset.CLASSIC to R.string.vinyl_classic,
                     VinylPreset.WORN to R.string.vinyl_worn,
                     VinylPreset.LOFI to R.string.vinyl_lofi,
+                    VinylPreset.SLOWED to R.string.vinyl_slowed,
                     VinylPreset.CUSTOM to R.string.vinyl_custom,
                 ).forEach { (p, label) ->
                     val selected = p == preset
@@ -116,9 +117,9 @@ fun VinylSoundPage(contentPadding: PaddingValues) {
                 AmountSlider(
                     label = stringResource(R.string.vinyl_speed),
                     hint = stringResource(R.string.vinyl_speed_hint),
-                    value = (amounts.speed - 0.7f) / 0.3f,
+                    value = (amounts.speed - 0.7f) / 0.5f,
                     shown = "%.2f×".format(amounts.speed),
-                ) { v -> VinylSettings.adjust { it.copy(speed = 0.7f + v * 0.3f) } }
+                ) { v -> VinylSettings.adjust { it.copy(speed = 0.7f + v * 0.5f) } }
                 Amount(R.string.vinyl_muffle, R.string.vinyl_muffle_hint, amounts.muffle) { a, v -> a.copy(muffle = v) }
                 Amount(R.string.vinyl_echo, R.string.vinyl_echo_hint, amounts.echo) { a, v -> a.copy(echo = v) }
                 Amount(R.string.vinyl_grit, R.string.vinyl_grit_hint, amounts.grit) { a, v -> a.copy(grit = v) }

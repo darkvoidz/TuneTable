@@ -1548,4 +1548,6 @@
     <string name="direct_source_stream_subtitle">Play songs from your add-on from the first note</string>
     <string name="direct_source_stream_footer">Off: a song starts on YouTube and switches to your add-on\'s better copy partway through. On: it asks your add-on first and plays from it all the way, and only fetches the next song shortly before it\'s due. A song may take a moment longer to start.</string>
     <string name="now_spinning">Now spinning</string>
+    <string name="vinyl_slowed">Slowed + reverb</string>
+    <string name="vinyl_slowed_short">Slowed</string>
 </resources>

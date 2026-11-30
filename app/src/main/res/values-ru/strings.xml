@@ -1660,6 +1660,8 @@
     <string name="replay_year_unmute">Включить звук истории</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="vinyl_slowed">Замедленно + реверб</string>
+    <string name="vinyl_slowed_short">Медленно</string>
     <string name="now_spinning">Сейчас играет</string>
     <string name="direct_source_stream_subtitle">Играть через дополнение с первой ноты</string>
     <string name="direct_source_stream_footer">Выкл.: песня начинается на YouTube и посередине переключается на лучшую копию из дополнения. Вкл.: сначала спрашивается дополнение, и песня целиком играет из него; следующая загружается только незадолго до начала. Запуск может занять чуть больше времени.</string>

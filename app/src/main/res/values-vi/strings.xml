@@ -1527,6 +1527,8 @@
     <string name="replay_year_unmute">Bật tiếng câu chuyện</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="vinyl_slowed">Chậm + vang</string>
+    <string name="vinyl_slowed_short">Chậm</string>
     <string name="now_spinning">Đang quay</string>
     <string name="direct_source_stream_subtitle">Phát từ tiện ích bổ sung ngay từ nốt đầu</string>
     <string name="direct_source_stream_footer">Tắt: bài hát bắt đầu trên YouTube rồi chuyển sang bản tốt hơn của tiện ích giữa chừng. Bật: hỏi tiện ích trước và phát từ đó đến hết; bài tiếp theo chỉ được tải ngay trước khi phát. Bài hát có thể mất thêm chút thời gian để bắt đầu.</string>

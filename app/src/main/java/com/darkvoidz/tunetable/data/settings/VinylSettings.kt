@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** The ready-made sounds on the Vinyl sound page. */
-enum class VinylPreset { OFF, LIGHT, CLASSIC, WORN, LOFI, CUSTOM }
+enum class VinylPreset { OFF, LIGHT, CLASSIC, WORN, LOFI, SLOWED, CUSTOM }
 
-/** Every amount the vinyl effect has, 0 to 1, and Lo-fi's speed (0.7 to 1). */
+/** Every amount the vinyl effect has, 0 to 1, and the speed (0.7 to 1.2). */
 data class VinylAmounts(
     val crackle: Float = 0f,
     val warmth: Float = 0f,
@@ -27,6 +27,9 @@ data class VinylAmounts(
  */
 /** How fast Lo-fi plays a song: slowed, and as much lower in pitch. */
 const val LOFI_SPEED = 0.9f
+
+/** The turntable speeds the quick sheet offers, against a record cut at 45: 16⅔, 33⅓, 45 and 78. */
+val TURNTABLE_SPEEDS = listOf("16⅔" to 0.8f, "33⅓" to LOFI_SPEED, "45" to 1f, "78" to 1.15f)
 
 object VinylSettings {
     val preset = MutableStateFlow(VinylPreset.OFF)
@@ -55,16 +58,20 @@ object VinylSettings {
 
     fun presetAmounts(p: VinylPreset): VinylAmounts = when (p) {
         VinylPreset.OFF -> VinylAmounts()
-        VinylPreset.LIGHT -> VinylAmounts(crackle = 0.15f, warmth = 0.3f, wobble = 0.05f)
-        // A record in a room: crackle and warmth with a light, small-room
-        // reverb around it — a breath of the space, far short of Lo-fi's.
-        VinylPreset.CLASSIC -> VinylAmounts(crackle = 0.35f, warmth = 0.55f, wobble = 0.15f, echo = 0.22f)
-        VinylPreset.WORN -> VinylAmounts(crackle = 0.7f, warmth = 0.75f, wobble = 0.35f, muffle = 0.25f, grit = 0.1f)
-        // Slowed + reverb: 0.9x and as much lower (about 1.8 semitones), a big
-        // soft room, the highs eased off to about 8 kHz, a touch of warmth
-        // and tape drift, a whisper of crackle and no grit — the smoothness
-        // is the point.
-        VinylPreset.LOFI -> VinylAmounts(crackle = 0.12f, warmth = 0.35f, wobble = 0.12f, muffle = 0.45f, echo = 0.65f, grit = 0f, speed = LOFI_SPEED)
+        // A faint record: a little surface, a little warmth.
+        VinylPreset.LIGHT -> VinylAmounts(crackle = 0.3f, warmth = 0.35f, wobble = 0.12f)
+        // Clearly a record: its surface crackling under the song, warmer bass,
+        // rounded highs, a gentle wow and a breath of room.
+        VinylPreset.CLASSIC -> VinylAmounts(crackle = 0.55f, warmth = 0.6f, wobble = 0.25f, echo = 0.12f)
+        // A well-played flea-market record: dusty, narrower, wobblier, duller.
+        VinylPreset.WORN -> VinylAmounts(crackle = 0.85f, warmth = 0.8f, wobble = 0.45f, muffle = 0.28f, grit = 0.12f)
+        // Lo-fi hip hop: thin and dull like a sample off a record, glued by a
+        // tape compressor and a little crunch, wobbling, crackling, in a small
+        // room — and a touch slower (33⅓).
+        VinylPreset.LOFI -> VinylAmounts(crackle = 0.45f, warmth = 0.55f, wobble = 0.4f, muffle = 0.6f, echo = 0.3f, grit = 0.35f, speed = LOFI_SPEED)
+        // Slowed + reverb: clean but slower and deeper (16⅔), in a big dreamy
+        // room, with only a hint of the record.
+        VinylPreset.SLOWED -> VinylAmounts(crackle = 0.06f, warmth = 0.25f, wobble = 0.05f, muffle = 0.12f, echo = 0.72f, speed = 0.8f)
         VinylPreset.CUSTOM -> customAmounts
     }
 
@@ -88,8 +95,10 @@ object VinylSettings {
         // earlier version's preset made it follows the preset to its new
         // settings. One the listener has adjusted is left alone.
         when (preset.value) {
-            VinylPreset.LIGHT, VinylPreset.CLASSIC, VinylPreset.WORN -> amounts.value = presetAmounts(preset.value)
-            VinylPreset.LOFI -> if (amounts.value.speed == 0.85f && amounts.value.echo == 0.65f) {
+            VinylPreset.LIGHT, VinylPreset.CLASSIC, VinylPreset.WORN, VinylPreset.SLOWED ->
+                amounts.value = presetAmounts(preset.value)
+            // Any of the earlier Lo-fi tunings, untouched, moves to the new one.
+            VinylPreset.LOFI -> if (amounts.value.echo == 0.65f && amounts.value.muffle == 0.45f) {
                 amounts.value = presetAmounts(VinylPreset.LOFI)
             }
             else -> Unit
@@ -202,7 +211,7 @@ object VinylSettings {
     val speed: StateFlow<Float> get() = speedFlow
     private val speedFlow = MutableStateFlow(1f)
     internal fun refreshSpeed() {
-        speedFlow.value = if (preset.value != VinylPreset.OFF) amounts.value.speed.coerceIn(0.7f, 1f) else 1f
+        speedFlow.value = if (preset.value != VinylPreset.OFF) amounts.value.speed.coerceIn(0.7f, 1.2f) else 1f
     }
 
     /** The speed the players should run at: the listener's own, slowed further by Lo-fi. */

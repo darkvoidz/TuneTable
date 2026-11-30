@@ -1593,6 +1593,8 @@
     <string name="replay_year_unmute">เปิดเสียงสตอรี่</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="vinyl_slowed">ช้า + เสียงก้อง</string>
+    <string name="vinyl_slowed_short">ช้า</string>
     <string name="now_spinning">กำลังเล่น</string>
     <string name="direct_source_stream_subtitle">เล่นจากส่วนเสริมตั้งแต่โน้ตแรก</string>
     <string name="direct_source_stream_footer">ปิด: เพลงเริ่มบน YouTube แล้วเปลี่ยนไปใช้เวอร์ชันที่ดีกว่าจากส่วนเสริมระหว่างเพลง เปิด: ถามส่วนเสริมก่อนและเล่นจากส่วนเสริมจนจบ เพลงถัดไปจะโหลดก่อนถึงคิวไม่นาน เพลงอาจใช้เวลาเริ่มนานขึ้นเล็กน้อย</string>

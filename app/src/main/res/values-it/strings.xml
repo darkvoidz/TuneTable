@@ -1560,6 +1560,8 @@
     <string name="replay_year_unmute">Riattiva l’audio della storia</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="vinyl_slowed">Rallentato + riverbero</string>
+    <string name="vinyl_slowed_short">Lento</string>
     <string name="now_spinning">In riproduzione</string>
     <string name="direct_source_stream_subtitle">Riproduci dal tuo add-on fin dalla prima nota</string>
     <string name="direct_source_stream_footer">Disattivato: un brano parte su YouTube e passa alla versione migliore del tuo add-on a metà. Attivato: viene interpellato prima l\'add-on, che riproduce tutto il brano; il successivo viene caricato solo poco prima. L\'avvio può richiedere un attimo in più.</string>

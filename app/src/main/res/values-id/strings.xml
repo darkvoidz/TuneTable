@@ -1587,6 +1587,8 @@
     <string name="replay_year_unmute">Bunyikan cerita</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="vinyl_slowed">Lambat + gema</string>
+    <string name="vinyl_slowed_short">Lambat</string>
     <string name="now_spinning">Sedang diputar</string>
     <string name="direct_source_stream_subtitle">Putar dari add-on sejak nada pertama</string>
     <string name="direct_source_stream_footer">Mati: lagu mulai di YouTube lalu beralih ke salinan add-on yang lebih baik di tengah jalan. Nyala: add-on ditanya lebih dulu dan memutar lagu sampai habis; lagu berikutnya baru diambil sesaat sebelumnya. Lagu mungkin butuh sedikit lebih lama untuk mulai.</string>

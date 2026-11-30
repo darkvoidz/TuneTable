@@ -1626,6 +1626,8 @@
     <string name="replay_year_unmute">Ativar o som da história</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="vinyl_slowed">Lento + reverb</string>
+    <string name="vinyl_slowed_short">Lento</string>
     <string name="now_spinning">Tocando agora</string>
     <string name="direct_source_stream_subtitle">Tocar do seu complemento desde a primeira nota</string>
     <string name="direct_source_stream_footer">Desligado: a música começa no YouTube e troca para a versão melhor do seu complemento no meio. Ligado: o complemento é consultado primeiro e toca a música inteira; a próxima só é carregada pouco antes. A música pode demorar um pouco mais para começar.</string>

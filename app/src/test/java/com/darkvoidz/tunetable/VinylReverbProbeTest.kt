@@ -16,8 +16,8 @@ class VinylReverbProbeTest {
     @After fun off() { VinylSound.enabled = false }
 
     @Test
-    fun lofiReverbHasASlowedAndReverbTail() {
-        val a = VinylSettings.presetAmounts(VinylPreset.LOFI)
+    fun slowedPresetHasAReverbTail() {
+        val a = VinylSettings.presetAmounts(VinylPreset.SLOWED)
         VinylSound.apply {
             enabled = true; crackle = 0f; warmth = a.warmth; wobble = 0f; muffle = a.muffle; echo = a.echo; grit = a.grit
         }
@@ -69,10 +69,10 @@ class VinylReverbProbeTest {
         VinylSound.echo = a.echo
         val dryNoise = noiseDb(false)
         val wetNoise = noiseDb(true)
-        println("LOFI LEVEL dry=%.1f with-reverb=%.1f dB".format(dryNoise, wetNoise))
+        println("SLOWED LEVEL dry=%.1f with-reverb=%.1f dB".format(dryNoise, wetNoise))
         // The room stays under the song, and the whole stays near its level.
         assertTrue(wetNoise < dryNoise + 3)
-        println("LOFI REVERB early=%.1f 0.5s=%.1f 1s=%.1f 2s=%.1f 3s=%.1f 5s=%.1f dB peak=%.3f".format(early, half, one, two, three, five, peak))
+        println("SLOWED REVERB early=%.1f 0.5s=%.1f 1s=%.1f 2s=%.1f 3s=%.1f 5s=%.1f dB peak=%.3f".format(early, half, one, two, three, five, peak))
         // An audible room a second on, gone by five, and never louder than the click.
         assertTrue(one > early - 30)
         assertTrue(five < early - 45)

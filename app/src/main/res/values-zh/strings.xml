@@ -1587,6 +1587,8 @@
     <string name="replay_year_unmute">取消故事静音</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="vinyl_slowed">慢速 + 混响</string>
+    <string name="vinyl_slowed_short">慢速</string>
     <string name="now_spinning">正在播放</string>
     <string name="direct_source_stream_subtitle">从第一个音符起就用插件播放</string>
     <string name="direct_source_stream_footer">关闭：歌曲先在 YouTube 上开始，中途换成插件的更好版本。开启：先向插件请求并全程由它播放，下一首只在快开始时才加载。歌曲开始播放可能会稍慢一点。</string>
