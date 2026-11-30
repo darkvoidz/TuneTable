@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -96,10 +99,9 @@ fun VinylSoundPage(contentPadding: PaddingValues) {
                     VinylPreset.CUSTOM to R.string.vinyl_custom,
                 ).forEach { (p, label) ->
                     val selected = p == preset
-                    Text(
-                        stringResource(label),
-                        fontWeight = FontWeight.Bold,
-                        color = if (selected) Accent.OnFill else MaterialTheme.colorScheme.onSurface,
+                    val ink = if (selected) Accent.OnFill else MaterialTheme.colorScheme.onSurface
+                    // Each with the ☕ sheet's own glyph, so the two pages match.
+                    Row(
                         modifier = Modifier
                             .clip(CircleShape)
                             .then(
@@ -107,8 +109,13 @@ fun VinylSoundPage(contentPadding: PaddingValues) {
                                 else Modifier.background(MaterialTheme.colorScheme.surfaceVariant),
                             )
                             .clickable { VinylSettings.choose(p) }
-                            .padding(horizontal = 16.dp, vertical = 9.dp),
-                    )
+                            .padding(start = 12.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(presetIcon(p), contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(label), fontWeight = FontWeight.Bold, color = ink)
+                    }
                 }
             }
         }

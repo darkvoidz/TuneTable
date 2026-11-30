@@ -1,5 +1,10 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.material.icons.rounded.Adjust
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.HighQuality
 import com.darkvoidz.tunetable.data.listentogether.listenTogetherAvailable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -3077,7 +3082,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
 
     val icon: ImageVector
         get() = when (this) {
-            TURNTABLE -> SfIcons.RadioButtonChecked
+            TURNTABLE -> Icons.Rounded.Album
             DOWNLOADS -> SfIcons.Download
             PLAYBACK -> SfIcons.PlayCircle
             CONTENT_PREFERENCES -> SfIcons.Video
@@ -3397,7 +3402,7 @@ private fun TurntableEntry(onOpen: () -> Unit) {
     val on by AppSettings.turntableOn.collectAsStateWithLifecycle()
     SettingsGroup {
         SettingsRow(
-            icon = SfIcons.RadioButtonChecked,
+            icon = Icons.Rounded.Album,
             title = stringResource(R.string.turntable),
             value = stringResource(if (on) R.string.turntable_on else R.string.turntable_off),
             onClick = onOpen,
@@ -3432,7 +3437,7 @@ private fun TurntableSettings(
         val title = stringResource(R.string.turntable_mode)
         row(title, "vinyl", "record", "turntable") {
             SettingsRow(
-                icon = SfIcons.RadioButtonChecked,
+                icon = Icons.Rounded.Album,
                 title = title,
                 subtitle = stringResource(R.string.turntable_mode_master_subtitle),
                 trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setTurntableOn) },
@@ -3446,6 +3451,7 @@ private fun TurntableSettings(
         val recordTitle = stringResource(R.string.turntable_record_on_player)
         row(recordTitle, "turntable", "record", "tonearm", "player") {
             SettingsRow(
+                icon = Icons.Rounded.Adjust,
                 title = recordTitle,
                 subtitle = stringResource(R.string.turntable_mode_subtitle),
                 trailing = { IosSwitch(checked = record, onCheckedChange = AppSettings::setTurntableRecord) },
@@ -3455,6 +3461,7 @@ private fun TurntableSettings(
         val lofiTitle = stringResource(R.string.turntable_lofi_button)
         row(lofiTitle, "lofi", "lo-fi", "coffee", "player") {
             SettingsRow(
+                icon = Icons.Rounded.LocalCafe,
                 title = lofiTitle,
                 subtitle = stringResource(R.string.turntable_lofi_button_subtitle),
                 trailing = { IosSwitch(checked = lofiButton, onCheckedChange = AppSettings::setTurntableLofiButton) },
@@ -3466,6 +3473,7 @@ private fun TurntableSettings(
         val vinylTitle = stringResource(R.string.vinyl_sound)
         row(vinylTitle, "lofi", "lo-fi", "record", "crackle", "slowed") {
             SettingsRow(
+                icon = SfIcons.Tune,
                 title = vinylTitle,
                 subtitle = stringResource(R.string.vinyl_sound_subtitle),
                 value = stringResource(presetLabel(preset)),
@@ -3477,6 +3485,7 @@ private fun TurntableSettings(
         val cardsTitle = stringResource(R.string.turntable_home_cards)
         row(cardsTitle, "crate", "digging", "shelf", "home") {
             SettingsRow(
+                icon = Icons.Rounded.Inventory2,
                 title = cardsTitle,
                 subtitle = stringResource(R.string.turntable_home_cards_subtitle),
                 trailing = { IosSwitch(checked = homeCards, onCheckedChange = AppSettings::setTurntableHomeCards) },
@@ -3488,6 +3497,7 @@ private fun TurntableSettings(
         val endingTitle = stringResource(R.string.sleep_timer_ending)
         row(endingTitle, "sleep", "timer", "spin") {
             SettingsRow(
+                icon = SfIcons.SleepTimer,
                 title = endingTitle,
                 subtitle = stringResource(R.string.sleep_timer_ending_subtitle),
                 value = stringResource(ending.let { SleepTimer.ending() }.label),
@@ -3497,6 +3507,7 @@ private fun TurntableSettings(
         val shareTitle = stringResource(R.string.turntable_share_card)
         row(shareTitle, "share", "story", "picture", "now spinning") {
             SettingsRow(
+                icon = Icons.Rounded.IosShare,
                 title = shareTitle,
                 subtitle = stringResource(R.string.turntable_share_card_subtitle),
                 trailing = { IosSwitch(checked = shareCard, onCheckedChange = AppSettings::setTurntableShareCard) },
