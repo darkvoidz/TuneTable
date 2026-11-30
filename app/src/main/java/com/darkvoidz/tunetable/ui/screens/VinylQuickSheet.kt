@@ -125,7 +125,7 @@ private fun Deck(onAllSettings: () -> Unit) {
                 Text(stringResource(R.string.vinyl_sound), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = onBackground)
                 Text(stringResource(presetLabel(preset)), style = MaterialTheme.typography.bodySmall, color = muted)
             }
-            IosSwitch(checked = on, onCheckedChange = { VinylSettings.choose(if (it) VinylPreset.CLASSIC else VinylPreset.OFF) })
+            IosSwitch(checked = on, onCheckedChange = { if (it) VinylSettings.turnOn() else VinylSettings.turnOff() })
         }
 
         Spacer(Modifier.height(20.dp))

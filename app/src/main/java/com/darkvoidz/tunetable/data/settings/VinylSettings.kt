@@ -26,7 +26,7 @@ data class VinylAmounts(
  * audio thread reads.
  */
 /** How fast Lo-fi plays a song: slowed, and as much lower in pitch. */
-const val LOFI_SPEED = 0.9f
+const val LOFI_SPEED = 0.91f
 
 /** The turntable speeds the quick sheet offers, against a record cut at 45: 16⅔, 33⅓, 45 and 78. */
 val TURNTABLE_SPEEDS = listOf("16⅔" to 0.8f, "33⅓" to LOFI_SPEED, "45" to 1f, "78" to 1.15f)
@@ -98,7 +98,10 @@ object VinylSettings {
             VinylPreset.LIGHT, VinylPreset.CLASSIC, VinylPreset.WORN, VinylPreset.SLOWED ->
                 amounts.value = presetAmounts(preset.value)
             // Any of the earlier Lo-fi tunings, untouched, moves to the new one.
-            VinylPreset.LOFI -> if (amounts.value.echo == 0.65f && amounts.value.muffle == 0.45f) {
+            VinylPreset.LOFI -> if (
+                (amounts.value.echo == 0.65f && amounts.value.muffle == 0.45f) ||
+                amounts.value == presetAmounts(VinylPreset.LOFI).copy(speed = 0.9f)
+            ) {
                 amounts.value = presetAmounts(VinylPreset.LOFI)
             }
             else -> Unit
@@ -119,6 +122,58 @@ object VinylSettings {
             presetAmounts(VinylPreset.CLASSIC)
         }
         push()
+    }
+
+    /**
+     * The on switch: back to the sound that was on when it was turned off —
+     * the same preset, and the same knobs — rather than always Classic.
+     */
+    fun turnOn() {
+        if (preset.value != VinylPreset.OFF) return
+        val last = runCatching {
+            VinylPreset.valueOf(if (::prefs.isInitialized) prefs.getString("last_on", null).orEmpty() else "")
+        }.getOrDefault(VinylPreset.CLASSIC).takeIf { it != VinylPreset.OFF } ?: VinylPreset.CLASSIC
+        choose(last)
+        // An adjusted Lo-fi comes back adjusted.
+        if (last == VinylPreset.LOFI && ::prefs.isInitialized && prefs.contains("last_on_crackle")) {
+            amounts.value = VinylAmounts(
+                crackle = prefs.getFloat("last_on_crackle", 0f),
+                warmth = prefs.getFloat("last_on_warmth", 0f),
+                wobble = prefs.getFloat("last_on_wobble", 0f),
+                muffle = prefs.getFloat("last_on_muffle", 0f),
+                echo = prefs.getFloat("last_on_echo", 0f),
+                grit = prefs.getFloat("last_on_grit", 0f),
+                speed = prefs.getFloat("last_on_speed", LOFI_SPEED),
+            )
+            save()
+        }
+    }
+
+    /**
+     * Whether "Made for vinyl"'s hint to try Vinyl Sound has been shown; it
+     * is shown once, ever. Marks it shown as it answers.
+     */
+    fun takeVinylCrateHint(): Boolean {
+        if (!::prefs.isInitialized || prefs.getBoolean("crate_hint_shown", false)) return false
+        prefs.edit().putBoolean("crate_hint_shown", true).apply()
+        return true
+    }
+
+    /** The off switch, remembering what was on for [turnOn]. */
+    fun turnOff() {
+        val was = preset.value
+        if (was == VinylPreset.OFF) return
+        if (::prefs.isInitialized) {
+            val a = amounts.value
+            prefs.edit()
+                .putString("last_on", was.name)
+                .putFloat("last_on_crackle", a.crackle).putFloat("last_on_warmth", a.warmth)
+                .putFloat("last_on_wobble", a.wobble).putFloat("last_on_muffle", a.muffle)
+                .putFloat("last_on_echo", a.echo).putFloat("last_on_grit", a.grit)
+                .putFloat("last_on_speed", a.speed)
+                .apply()
+        }
+        choose(VinylPreset.OFF)
     }
 
     fun choose(p: VinylPreset) {

@@ -1630,6 +1630,9 @@
     <string name="crate_refresh">Neue Kiste</string>
     <string name="crate_dig_more">Nach neuen Platten graben</string>
     <string name="crate_source_empty">Hier gibt es noch nichts zu stöbern.</string>
+    <string name="crate_source_vinyl">Für Vinyl gemacht</string>
+    <string name="crate_vinyl_hint">Hör diese Platte mit Vinyl-Sound ☕</string>
+    <string name="crate_vinyl_hint_action">Einschalten</string>
     <string name="audio_quality_summary">WLAN: %1$s · Mobile Daten: %2$s · Downloads: %3$s</string>
     <string name="audio_quality_note">Änderungen gelten ab dem nächsten Song. Heruntergeladene Songs behalten die Qualität, in der sie gespeichert wurden.</string>
     <string name="turntable_mode">Plattenspieler-Modus</string>

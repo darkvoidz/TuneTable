@@ -1602,6 +1602,9 @@
     <string name="crate_refresh">新しい木箱</string>
     <string name="crate_dig_more">新しいレコードを掘る</string>
     <string name="crate_source_empty">まだ掘るものがありません。</string>
+    <string name="crate_source_vinyl">レコード向け</string>
+    <string name="crate_vinyl_hint">このレコードをビニールサウンドで聴いてみよう ☕</string>
+    <string name="crate_vinyl_hint_action">オンにする</string>
     <string name="audio_quality_summary">Wi-Fi：%1$s · モバイルデータ：%2$s · ダウンロード：%3$s</string>
     <string name="audio_quality_note">変更は次の曲から適用されます。ダウンロード済みの曲は保存時の音質のままです。</string>
     <string name="turntable_mode">ターンテーブルモード</string>

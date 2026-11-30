@@ -81,6 +81,9 @@ import com.darkvoidz.tunetable.data.stats.ReplayPeriod
 import com.darkvoidz.tunetable.ui.theme.Accent
 import com.darkvoidz.tunetable.ui.theme.accentFill
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.collectAsState
+import com.darkvoidz.tunetable.data.settings.VinylPreset
+import com.darkvoidz.tunetable.data.settings.VinylSettings
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 
@@ -219,9 +222,26 @@ fun CrateDiggingPage(
             loading = false
         }
     }
-    LaunchedEffect(source) {
+    // "Made for vinyl" follows the Vinyl Sound in use: a new kind of sound
+    // fills the crate again.
+    val vinylMood = CrateSources.vinylMood(VinylSettings.preset.collectAsState().value)
+    LaunchedEffect(source, vinylMood) {
         CrateMemory.source = source
-        if (source != CrateSource.FOR_YOU && fetched[source] == null) fetch(source)
+        val staleVinyl = source == CrateSource.VINYL && CrateMemory.vinylMood != vinylMood
+        if (source != CrateSource.FOR_YOU && (fetched[source] == null || staleVinyl)) {
+            if (source == CrateSource.VINYL) CrateMemory.vinylMood = vinylMood
+            fetch(source)
+        }
+    }
+    // Once ever: playing a record from "Made for vinyl" with Vinyl Sound off
+    // suggests trying it.
+    var hint by remember { mutableStateOf(false) }
+    LaunchedEffect(hint) { if (hint) { kotlinx.coroutines.delay(6_000); hint = false } }
+    val play: (ShelfItem) -> Unit = { item ->
+        onPlay(item)
+        if (source == CrateSource.VINYL && VinylSettings.preset.value == VinylPreset.OFF && VinylSettings.takeVinylCrateHint()) {
+            hint = true
+        }
     }
     // Shuffled on request, and kept shuffled for the session until the crate
     // itself changes — see [CrateMemory.shuffled].
@@ -267,7 +287,7 @@ fun CrateDiggingPage(
                     )
                 }
                 else -> CrateBody(
-                    order, onOpen, onPlay, inner, isPlaying, onTogglePause,
+                    order, onOpen, play, inner, isPlaying, onTogglePause,
                     saved = saved, onLoadSaved = onLoadSaved, onToggleSaved = onToggleSaved, playingFrom = playingFrom,
                     onDigMore = refresh,
                 )
@@ -286,6 +306,28 @@ fun CrateDiggingPage(
                 },
                 modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
             )
+            if (hint) {
+                // "Try it with Vinyl Sound ☕" — tap to turn it on.
+                Row(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp, start = 24.dp, end = 24.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .clickable { VinylSettings.turnOn(); hint = false }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.crate_vinyl_hint),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Text(stringResource(R.string.crate_vinyl_hint_action), color = Accent.Icon, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
@@ -708,6 +750,8 @@ private const val SPINES_PER_SHELF = 12
 internal object CrateMemory {
     /** The source picked along the top, and each fetched source's crate. */
     var source = CrateSource.FOR_YOU
+    /** The kind of sound "Made for vinyl" was last filled for — see [CrateSources.vinylMood]. */
+    var vinylMood = -1
     var fetched: Map<CrateSource, List<ShelfItem>> = emptyMap()
     var forItems: List<String?> = emptyList()
     var index = 0

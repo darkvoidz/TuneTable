@@ -37,6 +37,7 @@ internal val CRATE_PICKER_HEIGHT = 52.dp
 internal val CrateSource.label: Int
     get() = when (this) {
         CrateSource.FOR_YOU -> R.string.crate_source_for_you
+        CrateSource.VINYL -> R.string.crate_source_vinyl
         CrateSource.NEW_RELEASES -> R.string.crate_source_new
         CrateSource.LIBRARY -> R.string.crate_source_library
         CrateSource.ARTISTS -> R.string.crate_source_artists

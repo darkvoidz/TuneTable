@@ -1640,6 +1640,9 @@
     <string name="crate_refresh">Caixote novo</string>
     <string name="crate_dig_more">Procurar novos discos</string>
     <string name="crate_source_empty">Ainda não há nada para garimpar aqui.</string>
+    <string name="crate_source_vinyl">Feito para vinil</string>
+    <string name="crate_vinyl_hint">Experimente este disco com o Som de vinil ☕</string>
+    <string name="crate_vinyl_hint_action">Ativar</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Dados móveis: %2$s · Downloads: %3$s</string>
     <string name="audio_quality_note">As alterações valem a partir da próxima música. Músicas baixadas mantêm a qualidade em que foram salvas.</string>
     <string name="turntable_mode">Modo toca-discos</string>

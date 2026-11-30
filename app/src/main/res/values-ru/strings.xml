@@ -1674,6 +1674,9 @@
     <string name="crate_refresh">Новый ящик</string>
     <string name="crate_dig_more">Искать новые пластинки</string>
     <string name="crate_source_empty">Здесь пока нечего перебирать.</string>
+    <string name="crate_source_vinyl">Для винила</string>
+    <string name="crate_vinyl_hint">Послушайте эту пластинку со звуком винила ☕</string>
+    <string name="crate_vinyl_hint_action">Включить</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Мобильные данные: %2$s · Загрузки: %3$s</string>
     <string name="audio_quality_note">Изменения применяются со следующей песни. Загруженные песни сохраняют качество, в котором были сохранены.</string>
     <string name="turntable_mode">Режим проигрывателя</string>

@@ -2,7 +2,11 @@ package com.darkvoidz.tunetable.ui.screens
 
 import com.darkvoidz.tunetable.data.YtMusicRepository
 import com.darkvoidz.tunetable.data.model.HomeShelf
+import com.darkvoidz.tunetable.data.model.SearchFilter
+import com.darkvoidz.tunetable.data.model.SearchResult
 import com.darkvoidz.tunetable.data.model.ShelfItem
+import com.darkvoidz.tunetable.data.settings.VinylPreset
+import com.darkvoidz.tunetable.data.settings.VinylSettings
 import com.darkvoidz.tunetable.data.stats.ListeningStats
 import com.darkvoidz.tunetable.data.stats.ReplayPeriod
 import kotlinx.coroutines.async
@@ -10,7 +14,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
 /** Where Crate digging's records come from — the chips along its top. */
-enum class CrateSource { FOR_YOU, NEW_RELEASES, LIBRARY, ARTISTS, MIXED }
+enum class CrateSource { FOR_YOU, VINYL, NEW_RELEASES, LIBRARY, ARTISTS, MIXED }
 
 /**
  * Fills the crate from each [CrateSource]. [CrateSource.FOR_YOU] is Home's own
@@ -22,6 +26,7 @@ internal object CrateSources {
 
     suspend fun load(source: CrateSource, forYou: List<ShelfItem>): List<ShelfItem> = when (source) {
         CrateSource.FOR_YOU -> forYou
+        CrateSource.VINYL -> madeForVinyl(VinylSettings.preset.value)
         CrateSource.NEW_RELEASES -> newReleases()
         CrateSource.LIBRARY -> library()
         CrateSource.ARTISTS -> yourArtists()
@@ -34,6 +39,62 @@ internal object CrateSources {
             ).awaitAll()
             interleave(parts)
         }
+    }
+
+    /** Which kind of "Made for vinyl" crate [preset] gets: presets that get the same records share one. */
+    fun vinylMood(preset: VinylPreset): Int = when (preset) {
+        VinylPreset.LOFI -> 1
+        VinylPreset.SLOWED -> 2
+        VinylPreset.OFF -> 3
+        else -> 0
+    }
+
+    /**
+     * Records that suit the Vinyl Sound in use: jazz, soul and old rock for a
+     * record's crackle; lo-fi beats for Lo-fi; dreamy slowed songs for
+     * Slowed; a bit of everything when it is off. A few searches, each a
+     * different corner, taken in turn.
+     */
+    private suspend fun madeForVinyl(preset: VinylPreset): List<ShelfItem> = coroutineScope {
+        val record = listOf(
+            "classic jazz albums" to SearchFilter.ALBUMS,
+            "soul classics" to SearchFilter.ALBUMS,
+            "70s rock albums" to SearchFilter.ALBUMS,
+            "blues classics" to SearchFilter.ALBUMS,
+            "motown classics" to SearchFilter.ALBUMS,
+            "bossa nova" to SearchFilter.ALBUMS,
+            "60s pop classics" to SearchFilter.ALBUMS,
+            "funk classics" to SearchFilter.ALBUMS,
+        )
+        val lofi = listOf(
+            "lofi hip hop" to SearchFilter.PLAYLISTS,
+            "chillhop" to SearchFilter.ALBUMS,
+            "jazzhop" to SearchFilter.PLAYLISTS,
+            "lofi beats" to SearchFilter.ALBUMS,
+            "lofi jazz" to SearchFilter.PLAYLISTS,
+        )
+        val slowed = listOf(
+            "slowed and reverb" to SearchFilter.PLAYLISTS,
+            "slowed reverb songs" to SearchFilter.PLAYLISTS,
+            "dreamy r&b" to SearchFilter.PLAYLISTS,
+            "dream pop albums" to SearchFilter.ALBUMS,
+            "chill r&b" to SearchFilter.PLAYLISTS,
+        )
+        val pool = when (preset) {
+            VinylPreset.LOFI -> lofi
+            VinylPreset.SLOWED -> slowed
+            VinylPreset.OFF -> record.shuffled().take(3) + lofi.shuffled().take(1) + slowed.shuffled().take(1)
+            else -> record
+        }
+        val parts = pool.shuffled().take(5).map { (query, filter) ->
+            async {
+                YtMusicRepository.search(query, filter).getOrNull().orEmpty()
+                    .mapNotNull { (it as? SearchResult.Browse)?.item }
+                    .map { ShelfItem(it.title, it.subtitle, it.thumbnailUrl, videoId = null, browseId = it.browseId) }
+                    .shuffled()
+            }
+        }.awaitAll()
+        interleave(parts)
     }
 
     /** YouTube Music's new albums and singles. */

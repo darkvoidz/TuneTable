@@ -1541,6 +1541,9 @@
     <string name="crate_refresh">Thùng mới</string>
     <string name="crate_dig_more">Tìm đĩa mới</string>
     <string name="crate_source_empty">Chưa có gì để lục ở đây.</string>
+    <string name="crate_source_vinyl">Dành cho đĩa than</string>
+    <string name="crate_vinyl_hint">Thử đĩa này với Âm thanh đĩa than ☕</string>
+    <string name="crate_vinyl_hint_action">Bật</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Dữ liệu di động: %2$s · Tải xuống: %3$s</string>
     <string name="audio_quality_note">Thay đổi áp dụng từ bài hát tiếp theo. Bài hát đã tải xuống giữ nguyên chất lượng khi được lưu.</string>
     <string name="turntable_mode">Chế độ mâm đĩa</string>

@@ -1553,6 +1553,9 @@
     <string name="crate_refresh">A fresh crate</string>
     <string name="crate_dig_more">Dig for new records</string>
     <string name="crate_source_empty">Nothing here to dig through yet.</string>
+    <string name="crate_source_vinyl">Made for vinyl</string>
+    <string name="crate_vinyl_hint">Try this record with Vinyl Sound ☕</string>
+    <string name="crate_vinyl_hint_action">Turn on</string>
     <string name="direct_source_stream_subtitle">Play songs from your add-on from the first note</string>
     <string name="direct_source_stream_footer">Off: a song starts on YouTube and switches to your add-on\'s better copy partway through. On: it asks your add-on first and plays from it all the way, and only fetches the next song shortly before it\'s due. A song may take a moment longer to start.</string>
     <string name="now_spinning">Now spinning</string>

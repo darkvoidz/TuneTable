@@ -57,7 +57,7 @@ fun VinylSoundPage(contentPadding: PaddingValues) {
                     .padding(horizontal = 14.dp, vertical = 8.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { VinylSettings.choose(if (on) VinylPreset.OFF else VinylPreset.CLASSIC) }
+                    .clickable { if (on) VinylSettings.turnOff() else VinylSettings.turnOn() }
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -69,7 +69,7 @@ fun VinylSoundPage(contentPadding: PaddingValues) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IosSwitch(checked = on, onCheckedChange = { VinylSettings.choose(if (it) VinylPreset.CLASSIC else VinylPreset.OFF) })
+                IosSwitch(checked = on, onCheckedChange = { if (it) VinylSettings.turnOn() else VinylSettings.turnOff() })
             }
         }
         item {
