@@ -1622,6 +1622,7 @@
     <string name="replay_year_unmute">Réactiver le son de la story</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="now_spinning">En train de tourner</string>
     <string name="direct_source_stream_subtitle">Lire depuis votre module dès la première note</string>
     <string name="direct_source_stream_footer">Désactivé : un morceau démarre sur YouTube et passe à la meilleure version de votre module en cours de route. Activé : votre module est interrogé d\'abord et lit tout le morceau ; le suivant n\'est chargé que peu avant. Le démarrage peut prendre un instant de plus.</string>
     <string name="crate_shuffle">Mélanger le bac</string>

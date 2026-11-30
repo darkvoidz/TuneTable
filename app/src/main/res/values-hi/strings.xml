@@ -1616,6 +1616,7 @@
     <string name="replay_year_unmute">स्टोरी अनम्यूट करें</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="now_spinning">अभी बज रहा है</string>
     <string name="direct_source_stream_subtitle">पहले सुर से ही अपने ऐड-ऑन से चलाएँ</string>
     <string name="direct_source_stream_footer">बंद: गाना YouTube पर शुरू होता है और बीच में आपके ऐड-ऑन की बेहतर कॉपी पर बदल जाता है। चालू: पहले ऐड-ऑन से पूछा जाता है और पूरा गाना उसी से चलता है; अगला गाना बस शुरू होने से थोड़ा पहले लाया जाता है। गाना शुरू होने में थोड़ा ज़्यादा समय लग सकता है।</string>
     <string name="crate_shuffle">क्रेट फेंटें</string>

@@ -1451,6 +1451,7 @@
     <string name="replay_year_unmute">스토리 음소거 해제</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="now_spinning">지금 재생 중</string>
     <string name="direct_source_stream_subtitle">처음부터 애드온으로 재생</string>
     <string name="direct_source_stream_footer">끔: 곡이 YouTube에서 시작해 중간에 애드온의 더 좋은 버전으로 바뀌어요. 켬: 먼저 애드온에 요청해 끝까지 애드온으로 재생하고, 다음 곡은 직전에만 불러와요. 곡이 시작되는 데 조금 더 걸릴 수 있어요.</string>
     <string name="crate_shuffle">상자 섞기</string>

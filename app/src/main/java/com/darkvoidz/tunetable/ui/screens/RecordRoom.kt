@@ -52,6 +52,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -192,6 +195,8 @@ fun CrateDiggingPage(
     saved: (String) -> Boolean? = { null },
     onLoadSaved: (String) -> Unit = {},
     onToggleSaved: (String) -> Unit = {},
+    /** The release the player is playing from, so its record can show as spinning. */
+    playingFrom: String? = null,
 ) {
     if (items.isEmpty()) {
         Box(Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
@@ -216,7 +221,10 @@ fun CrateDiggingPage(
                 top = contentPadding.calculateTopPadding() + CRATE_PICKER_HEIGHT,
                 bottom = contentPadding.calculateBottomPadding(),
             )
-            CrateBody(order, onOpen, onPlay, inner, isPlaying, onTogglePause)
+            CrateBody(
+                order, onOpen, onPlay, inner, isPlaying, onTogglePause,
+                saved = saved, onLoadSaved = onLoadSaved, onToggleSaved = onToggleSaved, playingFrom = playingFrom,
+            )
             CrateShuffleBar(
                 onShuffle = {
                     order = items.shuffled()
@@ -239,6 +247,10 @@ private fun CrateBody(
     contentPadding: PaddingValues,
     isPlaying: Boolean,
     onTogglePause: () -> Unit,
+    saved: (String) -> Boolean?,
+    onLoadSaved: (String) -> Unit,
+    onToggleSaved: (String) -> Unit,
+    playingFrom: String?,
 ) {
     var started by remember { mutableStateOf<String?>(null) }
     // Where you were in the crate, kept for the whole session: opening an
@@ -254,7 +266,19 @@ private fun CrateBody(
     val scope = rememberCoroutineScope()
     val current = items[index.coerceIn(0, items.lastIndex)]
     val step: (Int) -> Unit = { by -> index = (index + by).coerceIn(0, items.lastIndex) }
+    LaunchedEffect(current.browseId) { current.browseId?.let(onLoadSaved) }
+    // This record is the one playing: its record slides the rest of the way
+    // out of the sleeve and stays out while it plays.
+    val spinningThis = isPlaying && current.browseId != null &&
+        (started == current.browseId || playingFrom == current.browseId)
+    val out by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (spinningThis) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow),
+        label = "record out",
+    )
 
+    Box(Modifier.fillMaxSize()) {
+    CrateGlow(current.thumbnailUrl)
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
@@ -338,7 +362,24 @@ private fun CrateBody(
                         }
                         .clickable { onOpen(current) },
                 ) {
-                    SleeveWithRecord(coverUrl = current.thumbnailUrl, size = side, spinning = true, sharp = true)
+                    SleeveWithRecord(coverUrl = current.thumbnailUrl, size = side, spinning = true, sharp = true, out = out)
+                }
+                // Says which record is on, while it is.
+                if (out > 0.01f) {
+                    Text(
+                        stringResource(R.string.now_spinning).uppercase(),
+                        color = Accent.Icon,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.2.sp,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(end = 18.dp)
+                            .graphicsLayer { alpha = out }
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Accent.Fill.copy(alpha = 0.16f))
+                            .padding(horizontal = 9.dp, vertical = 5.dp),
+                    )
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -365,15 +406,22 @@ private fun CrateBody(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // Saves the album to the library, or takes it out; flicking
+                // the crate is how to go back a record.
+                val isSaved = current.browseId?.let(saved) == true
                 Box(
                     Modifier
                         .size(52.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable(enabled = index > 0) { step(-1) },
+                        .clickable { current.browseId?.let(onToggleSaved) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.widget_previous))
+                    Icon(
+                        if (isSaved) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        contentDescription = stringResource(if (isSaved) R.string.remove_from_library else R.string.add_to_library),
+                        tint = if (isSaved) Accent.Icon else MaterialTheme.colorScheme.onSurface,
+                    )
                 }
                 RecordPlayButton(
                     recordId = current.browseId,
@@ -405,6 +453,7 @@ private fun CrateBody(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
     }
 }
 
@@ -601,7 +650,14 @@ internal object CrateMemory {
  * turning when [spinning].
  */
 @Composable
-fun SleeveWithRecord(coverUrl: String?, size: androidx.compose.ui.unit.Dp, spinning: Boolean, sharp: Boolean = false) {
+fun SleeveWithRecord(
+    coverUrl: String?,
+    size: androidx.compose.ui.unit.Dp,
+    spinning: Boolean,
+    sharp: Boolean = false,
+    /** 0 to 1: how far the sleeve has slid aside to let the record all the way out. */
+    out: Float = 0f,
+) {
     // Only a turning record runs a clock: a still one asks for no frames.
     val angle: androidx.compose.runtime.State<Float>? = if (spinning) {
         androidx.compose.animation.core.rememberInfiniteTransition(label = "record").animateFloat(
@@ -630,11 +686,44 @@ fun SleeveWithRecord(coverUrl: String?, size: androidx.compose.ui.unit.Dp, spinn
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
+                // Slid aside, smaller and tipped, so the record stands clear.
+                .graphicsLayer {
+                    translationX = -this.size.width * 0.30f * out
+                    scaleX = 1f - 0.14f * out
+                    scaleY = 1f - 0.14f * out
+                    rotationZ = -5f * out
+                }
                 .shadow(16.dp, RoundedCornerShape(if (sharp) 12.dp else 8.dp))
                 .clip(RoundedCornerShape(if (sharp) 12.dp else 8.dp))
                 .background(Color(0xFF2A2A2A)),
         )
     }
+}
+
+/** The page behind the crate, glowing in the current cover's colour. */
+@Composable
+private fun CrateGlow(coverUrl: String?) {
+    val palette = com.darkvoidz.tunetable.ui.theme.rememberArtworkPalette(coverUrl)
+    val glow by androidx.compose.animation.animateColorAsState(
+        palette.wash,
+        androidx.compose.animation.core.tween(600),
+        label = "crate glow",
+    )
+    Box(
+        Modifier
+            .fillMaxSize()
+            .drawBehind {
+                drawRect(
+                    Brush.radialGradient(
+                        0f to glow.copy(alpha = 0.55f),
+                        0.6f to glow.copy(alpha = 0.18f),
+                        1f to Color.Transparent,
+                        center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.3f),
+                        radius = size.maxDimension * 0.7f,
+                    ),
+                )
+            },
+    )
 }
 
 /** A vinyl record: grooves, a sheen, and [coverUrl] as its round label. */
