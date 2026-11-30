@@ -297,8 +297,9 @@ fun CrateDiggingPage(
                     source = source,
                     onSource = { if (it != source) source = it },
                     onRefresh = refresh,
+                    compact = landscape,
                 )
-                if (source == CrateSource.VINYL) CrateSoundRow()
+                if (source == CrateSource.VINYL) CrateSoundRow(compact = landscape)
             }
             // Sideways, with records to show, the chips go at the top of the
             // details column beside the crate; otherwise across the top.
@@ -510,10 +511,12 @@ private fun CrateBody(
             }
         }
         val details: @Composable ColumnScope.() -> Unit = {
-            Spacer(Modifier.height(14.dp))
+            // Sideways, everything a little smaller, so it all fits without scrolling.
+            val button = if (landscape) 44.dp else 52.dp
+            Spacer(Modifier.height(if (landscape) 4.dp else 14.dp))
             Text(
                 current.title,
-                style = MaterialTheme.typography.titleLarge,
+                style = if (landscape) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -528,7 +531,7 @@ private fun CrateBody(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp),
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(if (landscape) 8.dp else 14.dp))
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -539,7 +542,7 @@ private fun CrateBody(
                 val isSaved = current.browseId?.let(saved) == true
                 Box(
                     Modifier
-                        .size(52.dp)
+                        .size(button)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .clickable { current.browseId?.let(onToggleSaved) },
@@ -556,17 +559,17 @@ private fun CrateBody(
                     isPlaying = isPlaying,
                     onPlay = { onPlay(current) },
                     onTogglePause = onTogglePause,
-                    size = 52.dp,
+                    size = button,
                     // Started here, or already playing when the page came back.
                     started = if (playingFrom == current.browseId) current.browseId else started,
                     onStarted = { started = it },
                     label = stringResource(R.string.play),
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).height(button),
                 )
                 // Shuffles the crate; the sleeve itself opens the album.
                 Box(
                     Modifier
-                        .size(52.dp)
+                        .size(button)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .clickable(onClick = onShuffle),
@@ -575,7 +578,7 @@ private fun CrateBody(
                     Icon(Icons.Rounded.Shuffle, contentDescription = stringResource(R.string.crate_shuffle), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(if (landscape) 6.dp else 10.dp))
             if (index >= items.lastIndex) {
                 // The bottom of the crate: a fresh one from the same place.
                 Row(
@@ -849,7 +852,7 @@ private const val SPINES_PER_SHELF = 12
 
 /** The crate's place, kept while the app runs — see [CrateBody]. */
 /** Landscape: the room left for the mini player and tabs along the bottom. */
-private val CRATE_LANDSCAPE_BOTTOM = 96.dp
+private val CRATE_LANDSCAPE_BOTTOM = 84.dp
 
 internal object CrateMemory {
     /** The source picked along the top, and each fetched source's crate. */

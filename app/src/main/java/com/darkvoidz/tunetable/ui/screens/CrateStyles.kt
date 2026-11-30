@@ -58,11 +58,13 @@ internal fun CrateSourceBar(
     onSource: (CrateSource) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Landscape: a shorter row, to leave room beside the crate. */
+    compact: Boolean = false,
 ) {
     Row(
         modifier
             .fillMaxWidth()
-            .height(CRATE_PICKER_HEIGHT)
+            .height(if (compact) 44.dp else CRATE_PICKER_HEIGHT)
             .padding(end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -78,7 +80,7 @@ internal fun CrateSourceBar(
                 val on = s == source
                 Box(
                     Modifier
-                        .height(34.dp)
+                        .height(if (compact) 30.dp else 34.dp)
                         .clip(CircleShape)
                         .then(
                             when {
@@ -102,15 +104,15 @@ internal fun CrateSourceBar(
             }
         }
         // Its right edge in line with the profile picture above it.
-        CrateRoundButton(Icons.Rounded.Refresh, stringResource(R.string.crate_refresh), onRefresh)
+        CrateRoundButton(Icons.Rounded.Refresh, stringResource(R.string.crate_refresh), onRefresh, if (compact) 34.dp else 38.dp)
     }
 }
 
 @Composable
-private fun CrateRoundButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun CrateRoundButton(icon: ImageVector, label: String, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 38.dp) {
     Box(
         Modifier
-            .size(38.dp)
+            .size(size)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick),
@@ -128,12 +130,12 @@ internal val CRATE_SOUND_ROW_HEIGHT = 40.dp
  * one turns it on — and the crate refills to suit it.
  */
 @Composable
-internal fun CrateSoundRow(modifier: Modifier = Modifier) {
+internal fun CrateSoundRow(modifier: Modifier = Modifier, compact: Boolean = false) {
     val current by VinylSettings.preset.collectAsState()
     Row(
         modifier
             .fillMaxWidth()
-            .height(CRATE_SOUND_ROW_HEIGHT)
+            .height(if (compact) 34.dp else CRATE_SOUND_ROW_HEIGHT)
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),

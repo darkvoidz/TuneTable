@@ -646,7 +646,9 @@ private fun TuneTableApp(
     // rather than inside the bar because the page's scroll is what drives it,
     // and the page is a sibling of the bar rather than a child.
     val navBarScroll = rememberFloatingTabBarScrollConnection()
-    FoldBarsInLandscape(windowWidth > windowHeight, navBarScroll)
+    val sideBars = windowWidth > windowHeight
+    SideBySideBarsInLandscape(sideBars, navBarScroll)
+    val tabBarWidth = remember { mutableIntStateOf(0) }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     // Explore loads the first time it's shown, not at launch beside Home.
     LaunchedEffect(selectedTab) {
@@ -4586,7 +4588,7 @@ private fun TuneTableApp(
                         // width and keep the shared left and right edge they have
                         // on a phone. Before fillMaxWidth, so the fill has
                         // already been bounded by the time it is applied.
-                        .widthIn(max = FLOATING_BAR_MAX_WIDTH)
+                        .widthIn(max = if (sideBars) FLOATING_BARS_SIDE_BY_SIDE_MAX_WIDTH else FLOATING_BAR_MAX_WIDTH)
                         .fillMaxWidth()
                         .onSizeChanged { floatingBarsHeight.intValue = it.height },
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -4645,10 +4647,11 @@ private fun TuneTableApp(
                                 val duration = player.durationMs
                                 if (duration > 0L) player.position.positionMs.toFloat() / duration else 0f
                             },
-                            compact = barFold,
+                            compact = if (sideBars) SIDE_BY_SIDE_COMPACT else barFold,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .layout { measurable, constraints ->
+                                    if (sideBars) return@layout sideBySideMini(measurable, constraints, tabBarWidth.intValue)
                                     val f = barFold().coerceIn(0f, 1f)
                                     val full = constraints.maxWidth
                                     val gap = 8.dp.roundToPx()
@@ -4690,7 +4693,8 @@ private fun TuneTableApp(
                                 val full = constraints.maxWidth
                                 val centred = (full - placeable.width) / 2
                                 val corner = BAR_GUTTER.roundToPx()
-                                val f = barFold().coerceIn(0f, 1f)
+                                val f = if (sideBars) 1f else barFold().coerceIn(0f, 1f)
+                                tabBarWidth.intValue = placeable.width
                                 layout(full, placeable.height) {
                                     placeable.place((centred + (corner - centred) * f).roundToInt(), 0)
                                 }
@@ -6931,22 +6935,44 @@ private suspend fun LazyListState.scrollToTopEased() {
 private fun Float?.orZero(): Float = this ?: 0f
 
 
+/** How wide the bars may run sideways, with the tabs and the mini player in one row. */
+private val FLOATING_BARS_SIDE_BY_SIDE_MAX_WIDTH = 760.dp
+
+/** Sideways, the mini player is drawn at the tab pill's height. */
+private val SIDE_BY_SIDE_COMPACT: () -> Float = { 1f }
+
 /**
- * Sideways there is no height for the mini player above the tabs: the bars
- * fold into one row as soon as the window turns, and fold back a few seconds
- * after being opened to pick a tab.
+ * Sideways, the mini player beside the open tabs rather than above them: the
+ * rest of the row after the tabs and a gap, level with the tab pill, and
+ * taking no height of its own in the column.
+ */
+private fun androidx.compose.ui.layout.MeasureScope.sideBySideMini(
+    measurable: androidx.compose.ui.layout.Measurable,
+    constraints: androidx.compose.ui.unit.Constraints,
+    tabsWidth: Int,
+): androidx.compose.ui.layout.MeasureResult {
+    val full = constraints.maxWidth
+    val gap = 8.dp.roundToPx()
+    val width = (full - tabsWidth - gap).coerceAtLeast(full / 3)
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = 0))
+    val pill = FLOATING_TAB_PILL_HEIGHT.roundToPx()
+    // The column puts an 8dp gap, then the tab pill, under this.
+    return layout(full, 0) { placeable.place(full - width, gap + (pill - placeable.height) / 2) }
+}
+
+/**
+ * Sideways there is no height for the mini player above the tabs: the two
+ * sit side by side in one row, the tabs open, and scrolling no longer folds
+ * or unfolds them.
  */
 @Composable
-private fun FoldBarsInLandscape(
+private fun SideBySideBarsInLandscape(
     landscape: Boolean,
     bars: com.darkvoidz.tunetable.ui.components.floatingtabbar.FloatingTabBarScrollConnection,
 ) {
-    LaunchedEffect(landscape) { if (landscape) bars.inline() }
-    LaunchedEffect(landscape, bars.isInline) {
-        if (landscape && !bars.isInline) {
-            kotlinx.coroutines.delay(5_000)
-            bars.inline()
-        }
+    LaunchedEffect(landscape) {
+        bars.locked = landscape
+        if (landscape) bars.expand()
     }
 }
 
