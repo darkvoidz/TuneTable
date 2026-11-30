@@ -309,7 +309,8 @@ object AppSettings {
     val smartFadeEnabled = MutableStateFlow(false)
     private val _autoMixArtwork = MutableStateFlow(AutoMixArtworkPreferences())
     val autoMixArtwork = _autoMixArtwork.asStateFlow()
-    val sleepTimerFadeOut = MutableStateFlow(true)
+    /** How the sleep timer ends playback: see [com.darkvoidz.tunetable.playback.SleepTimerEnding]. */
+    val sleepTimerEnding = MutableStateFlow(com.darkvoidz.tunetable.playback.SleepTimerEnding.SPIN)
 
     /** The CPU budget used by Beat This! and vocal analysis for Automix. */
     val automixPerformanceMode = MutableStateFlow(AutomixPerformanceMode.BALANCED)
@@ -667,8 +668,47 @@ object AppSettings {
      */
     val fullBleedArtwork = MutableStateFlow(false)
 
-    /** The player's cover as a record on a turntable — see TurntableDeck. */
+    /**
+     * Turntable mode: the one switch every vinyl feature hangs off, on its own
+     * page at the top of Settings. Off, the app looks and sounds as it did
+     * before 2.0 — the record player, Vinyl sound, the ☕ button, the Home
+     * record cards, the spin-down and the Now spinning card all stand down —
+     * while each feature's own choice below is kept for when it comes back on.
+     */
+    val turntableOn = MutableStateFlow(false)
+
+    /** Turntable page: the player's cover as a record. Read [turntableMode], which also weighs [turntableOn]. */
+    val turntableRecordSetting = MutableStateFlow(true)
+
+    /** Turntable page: the ☕ Lo-fi button on the player. Read [lofiButtonShown]. */
+    val turntableLofiButtonSetting = MutableStateFlow(true)
+
+    /** Turntable page: the Crate digging and Record shelf cards on Home. Read [recordRoomShown]. */
+    val turntableHomeCardsSetting = MutableStateFlow(true)
+
+    /** Turntable page: Share in the player as the Now spinning picture. Read [nowSpinningShown]. */
+    val turntableShareCardSetting = MutableStateFlow(true)
+
+    /** The player's cover as a record on a turntable — see TurntableDeck. Turntable mode and its own switch both on. */
     val turntableMode = MutableStateFlow(false)
+
+    /** Whether the player shows the ☕ Lo-fi button. */
+    val lofiButtonShown = MutableStateFlow(false)
+
+    /** Whether Home shows the Crate digging and Record shelf cards. */
+    val recordRoomShown = MutableStateFlow(false)
+
+    /** Whether Share in the player makes the Now spinning picture rather than sending a link. */
+    val nowSpinningShown = MutableStateFlow(false)
+
+    /** Works the features' on/off out again from Turntable mode and their own switches. */
+    private fun refreshTurntable() {
+        val on = turntableOn.value
+        turntableMode.value = on && turntableRecordSetting.value
+        lofiButtonShown.value = on && turntableLofiButtonSetting.value
+        recordRoomShown.value = on && turntableHomeCardsSetting.value
+        nowSpinningShown.value = on && turntableShareCardSetting.value
+    }
 
     /**
      * The album and playlist page's answer to [fullBleedArtwork]: the sleeve
@@ -1082,7 +1122,16 @@ object AppSettings {
             artTransition = prefs.getBoolean(KEY_AUTOMIX_ART_TRANSITION, false),
             miniPlayerTransition = prefs.getBoolean(KEY_AUTOMIX_MINI_ART_TRANSITION, false),
         )
-        sleepTimerFadeOut.value = prefs.getBoolean(KEY_SLEEP_TIMER_FADE_OUT, true)
+        // Before 2.0 this was one on/off "fade out" switch. Someone who had
+        // turned it off chose a plain stop, and keeps it; everyone else gets
+        // 2.0's spin-down.
+        sleepTimerEnding.value = prefs.getString(KEY_SLEEP_TIMER_ENDING, null)
+            ?.let { name -> runCatching { com.darkvoidz.tunetable.playback.SleepTimerEnding.valueOf(name) }.getOrNull() }
+            ?: if (prefs.getBoolean(KEY_SLEEP_TIMER_FADE_OUT, true)) {
+                com.darkvoidz.tunetable.playback.SleepTimerEnding.SPIN
+            } else {
+                com.darkvoidz.tunetable.playback.SleepTimerEnding.STOP
+            }
         automixPerformanceMode.value = runCatching {
             AutomixPerformanceMode.valueOf(
                 prefs.getString(KEY_AUTOMIX_PERFORMANCE_MODE, null) ?: AutomixPerformanceMode.BALANCED.name,
@@ -1178,7 +1227,15 @@ object AppSettings {
         signatureApiEnabled.value = prefs.getBoolean(KEY_SIGNATURE_API_ENABLED, false)
         signatureApiUrl.value = normalizeSignatureApiUrl(prefs.getString(KEY_SIGNATURE_API_URL, "").orEmpty())
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, false)
-        turntableMode.value = prefs.getBoolean(KEY_TURNTABLE_MODE, false)
+        // Turntable mode is new in this version. Anyone who already had the
+        // record on the player keeps it, and with it everything else vinyl;
+        // anyone who didn't starts with it off.
+        turntableOn.value = prefs.getBoolean(KEY_TURNTABLE_ON, prefs.getBoolean(KEY_TURNTABLE_MODE, false))
+        turntableRecordSetting.value = prefs.getBoolean(KEY_TURNTABLE_RECORD, true)
+        turntableLofiButtonSetting.value = prefs.getBoolean(KEY_TURNTABLE_LOFI_BUTTON, true)
+        turntableHomeCardsSetting.value = prefs.getBoolean(KEY_TURNTABLE_HOME_CARDS, true)
+        turntableShareCardSetting.value = prefs.getBoolean(KEY_TURNTABLE_SHARE_CARD, true)
+        refreshTurntable()
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, true)
         // The retired Mesh and Legacy themes (and no choice at all) follow the app.
@@ -1444,9 +1501,9 @@ object AppSettings {
     private fun artworkCutoff(previous: Long): Long =
         maxOf(previous, AutoMixVisualFeed.state.value?.generation ?: 0L)
 
-    fun setSleepTimerFadeOut(value: Boolean) {
-        sleepTimerFadeOut.value = value
-        prefs.edit().putBoolean(KEY_SLEEP_TIMER_FADE_OUT, value).apply()
+    fun setSleepTimerEnding(value: com.darkvoidz.tunetable.playback.SleepTimerEnding) {
+        sleepTimerEnding.value = value
+        prefs.edit().putString(KEY_SLEEP_TIMER_ENDING, value.name).apply()
     }
 
     fun setAutomixPerformanceMode(value: AutomixPerformanceMode) {
@@ -1875,9 +1932,36 @@ object AppSettings {
         prefs.edit().putString(KEY_SIGNATURE_API_URL, normalized).apply()
     }
 
-    fun setTurntableMode(value: Boolean) {
-        turntableMode.value = value
-        prefs.edit().putBoolean(KEY_TURNTABLE_MODE, value).apply()
+    fun setTurntableOn(value: Boolean) {
+        turntableOn.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_ON, value).apply()
+        refreshTurntable()
+        // Vinyl sound is heard only in Turntable mode.
+        VinylSettings.refresh()
+    }
+
+    fun setTurntableRecord(value: Boolean) {
+        turntableRecordSetting.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_RECORD, value).apply()
+        refreshTurntable()
+    }
+
+    fun setTurntableLofiButton(value: Boolean) {
+        turntableLofiButtonSetting.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_LOFI_BUTTON, value).apply()
+        refreshTurntable()
+    }
+
+    fun setTurntableHomeCards(value: Boolean) {
+        turntableHomeCardsSetting.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_HOME_CARDS, value).apply()
+        refreshTurntable()
+    }
+
+    fun setTurntableShareCard(value: Boolean) {
+        turntableShareCardSetting.value = value
+        prefs.edit().putBoolean(KEY_TURNTABLE_SHARE_CARD, value).apply()
+        refreshTurntable()
     }
 
     fun setFullBleedArtwork(value: Boolean) {
@@ -2453,7 +2537,9 @@ object AppSettings {
     private const val KEY_SMART_FADE = "smart_fade_enabled"
     private const val KEY_AUTOMIX_ART_TRANSITION = "automix_art_transition"
     private const val KEY_AUTOMIX_MINI_ART_TRANSITION = "automix_mini_art_transition"
+    /** The old on/off switch, read only to carry its choice over to [KEY_SLEEP_TIMER_ENDING]. */
     private const val KEY_SLEEP_TIMER_FADE_OUT = "sleep_timer_fade_out"
+    private const val KEY_SLEEP_TIMER_ENDING = "sleep_timer_ending"
     private const val KEY_AUTOMIX_PERFORMANCE_MODE = "automix_performance_mode"
     private const val KEY_SKIP_SILENCE = "skip_silence"
     private const val KEY_OUTPUT_PCM_MODE = "output_pcm_mode"
@@ -2521,7 +2607,13 @@ object AppSettings {
     private const val KEY_SIGNATURE_API_ENABLED = "signature_api_enabled"
     private const val KEY_SIGNATURE_API_URL = "signature_api_url"
     private const val KEY_FULL_BLEED_ARTWORK = "full_bleed_artwork"
+    /** Before Turntable mode, the record on the player's own switch; read once to carry it over. */
     private const val KEY_TURNTABLE_MODE = "turntable_mode"
+    private const val KEY_TURNTABLE_ON = "turntable_on"
+    private const val KEY_TURNTABLE_RECORD = "turntable_record"
+    private const val KEY_TURNTABLE_LOFI_BUTTON = "turntable_lofi_button"
+    private const val KEY_TURNTABLE_HOME_CARDS = "turntable_home_cards"
+    private const val KEY_TURNTABLE_SHARE_CARD = "turntable_share_card"
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"
     private const val KEY_SHOW_TOTAL_DURATION = "show_total_duration"
     private const val KEY_PLAYER_THEME = "player_theme"

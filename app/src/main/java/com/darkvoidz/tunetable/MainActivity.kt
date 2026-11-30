@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable
 
+import com.darkvoidz.tunetable.ui.player.NowSpinningShare
+import com.darkvoidz.tunetable.ui.player.NowSpinningShareHost
 import com.darkvoidz.tunetable.ui.screens.VinylSoundPage
 import com.darkvoidz.tunetable.ui.screens.RecordShelfPage
 import com.darkvoidz.tunetable.ui.screens.CrateDiggingPage
@@ -5068,7 +5070,16 @@ private fun TuneTableApp(
                 // this row to build a link from — SongActionsMenu already
                 // drops it for a local file via `isOffline`, this catches
                 // the rest.
-                onShare = share.takeIf { song.videoId.isNotBlank() },
+                // From the player in Turntable mode, Share is the "Now
+                // spinning" picture, which every song has — a device file
+                // included; the sheet keeps the link one tap away. Elsewhere,
+                // or with Turntable mode off, it is still the link.
+                onShare = if (NowSpinningShare.offeredFor(fromPlayer && !fromQueue)) {
+                    { songActions = null; NowSpinningShare.open(song) }
+                } else {
+                    share.takeIf { song.videoId.isNotBlank() }
+                },
+                shareIsPicture = NowSpinningShare.offeredFor(fromPlayer && !fromQueue),
                 onCopyLog = if (fromPlayer && !fromQueue) {
                     {
                         songActions = null
@@ -5313,6 +5324,9 @@ private fun TuneTableApp(
                 )
             }
         }
+
+        // ---- Share what's spinning ----
+        NowSpinningShareHost()
 
         // ---- Share the Replay ----
         if (showReplayShare) {

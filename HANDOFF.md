@@ -15,9 +15,18 @@ Paste this file (or its link) into a new session to carry on.
 - Branches:
   - `main` — released **v1.0.6** (code 7).
   - `turntable-2.0` — the 2.0 work; has everything from main.
+  - `spin-down-and-share-card` — built on `turntable-2.0`: Turntable mode, the spin-down sleep timer and the Now spinning card. Not merged into 2.0 yet; merge only with the user's OK.
   - `release-1.0.7` — small fixes for the next update; so far the Neon output icon (three rings) and lyrics icon (quote marks). Fixes go on **both** this and 2.0.
 - Website: GitHub Pages from `docs/` (`index.html`, `privacy.md`, `terms.md`, `_layouts`, `assets/site.css`) → darkvoidz.github.io/TuneTable.
-- `ROADMAP.md` (2.0 branch): Next up = tidy up Home; Later = Record of the day, Spin-down sleep timer, Now spinning share card, Worn sleeves, Mixtapes, Needle drop on the shelf.
+- `ROADMAP.md` (2.0 branch): Next up = tidy up Home; Later = Record of the day, Worn sleeves, Mixtapes, Needle drop on the shelf.
+
+## Building in a fresh cloud session
+Nothing is preinstalled; this worked:
+- SDK: download the command-line tools from dl.google.com into `/opt/android-sdk`, then `sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "platform-tools"`. The NDK installs itself on the first build. `local.properties`: `sdk.dir=/opt/android-sdk`.
+- Oboe: `git clone --depth 1 --branch 1.11.0 https://github.com/google/oboe /opt/deps/oboe` (the GitHub archive download is blocked, git clone works).
+- If Gradle says "Could not find ….jar" for files that do exist, it cached a failed download: run once with `--refresh-dependencies`.
+- No release key here, so test builds are `:app:assembleDevBenchmark` (send `app-dev-arm64-v8a-benchmark.apk`). It installs next to the real app as **TuneTable Dev**, signed with that session's debug key — a build from a new session can't update it without uninstalling first.
+- Undo the TEMP lines below before committing: delete the oboe line and set compileSdk back to 37.
 
 ## Building locally (this sandbox)
 Add to `app/build.gradle.kts`, never commit:
@@ -49,8 +58,18 @@ Gotchas:
 - 2.0 text translated into 19 languages.
 - Latest test APK: **test10**.
 
+## Turntable mode (spin-down-and-share-card)
+- Settings → **Turntable** (its own card at the top) → **Turntable mode** switch. Under it: Record on the player, ☕ Lo-fi button, Vinyl Sound, Crate digging and Record shelf, Sleep timer ending, Now spinning card.
+- Off: none of them show or sound (Vinyl Sound preset kept but silent; sleep timer offers only Fade out / Just stop; Share sends the link). Starts on for anyone who already had the record on the player.
+- Code: `AppSettings.turntableOn` plus one setting per feature; read the combined flags (`turntableMode`, `lofiButtonShown`, `recordRoomShown`, `nowSpinningShown`), and `SleepTimer.ending()` for the timer.
+- Spin-down: `PlaybackService.spinDownForSleep`, curve in `SleepTimer`; the player's record follows `PlatterSpeed`.
+- Share card: `ui/player/NowSpinningCard.kt` (drawing) and `NowSpinningShareSheet.kt`.
+- Vinyl Sound presets use the ☕ sheet's icons (`presetIcon` in `VinylQuickSheet.kt`).
+- Latest test APK: **test12** (TuneTable Dev).
+
 ## Open items
 - User testing test10: pick a crate style; report fixes.
 - Tidy up Home (mockup first).
-- Six parked ideas in ROADMAP.md.
+- Four parked ideas in ROADMAP.md.
+- Merge `spin-down-and-share-card` into `turntable-2.0` once the user is happy with test12.
 - Upstream BitChord: only a SECURITY.md change since 1.10.1 — nothing to bring in. Never press "Sync fork".

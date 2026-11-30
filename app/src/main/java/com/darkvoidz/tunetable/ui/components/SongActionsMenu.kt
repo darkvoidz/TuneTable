@@ -68,6 +68,7 @@ import com.darkvoidz.tunetable.data.webdav.WebDavUploads
 import com.darkvoidz.tunetable.download.DownloadState
 import com.darkvoidz.tunetable.download.Downloads
 import com.darkvoidz.tunetable.playback.SleepTimer
+import com.darkvoidz.tunetable.playback.SleepTimerEnding
 import com.darkvoidz.tunetable.data.settings.AppSettings
 import com.darkvoidz.tunetable.ui.components.thumbnailBorder
 import com.darkvoidz.tunetable.ui.theme.ArtworkPalette
@@ -167,6 +168,11 @@ fun SongActionsMenu(
     audioVersionMissing: Boolean = false,
     onShare: (() -> Unit)? = null,
     /**
+     * [onShare] makes a picture rather than sending a link, so a file on the
+     * device, which has no link, can still be shared.
+     */
+    shareIsPicture: Boolean = false,
+    /**
      * Copies what the app logged while starting this track. Null everywhere
      * except the player, where "this track" means something.
      */
@@ -210,7 +216,7 @@ fun SongActionsMenu(
         var drawnAny = false
         fun startsGroup(): Boolean = drawnAny.also { drawnAny = true }
         val canRate = isOffline || signedIn
-        val shareAction = onShare?.takeIf { !isOffline }
+        val shareAction = onShare?.takeIf { !isOffline || shareIsPicture }
 
         // Leads with the actions it is opened for most, as tiles: the rating
         // — kept up after a tap, so the new state shows in place — and Share.
@@ -673,13 +679,26 @@ private fun SleepTimerPicker(palette: ArtworkPalette, onBack: () -> Unit) {
         ) { pickingCustom = true }
 
         HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
-        val fadeOut by AppSettings.sleepTimerFadeOut.collectAsStateWithLifecycle()
-        IosMenuRow(
-            label = stringResource(R.string.sleep_timer_fade_out),
-            icon = if (fadeOut) SfIcons.Check else null,
-            onClick = { AppSettings.setSleepTimerFadeOut(!fadeOut) },
-            iconTint = palette.accent,
+        // How the music stops, separate from when: a choice of three, under
+        // its own small heading so it doesn't read as more durations.
+        val chosenEnding by AppSettings.sleepTimerEnding.collectAsStateWithLifecycle()
+        // The spin-down is Turntable mode's: offered, and honoured, only while it is on.
+        val turntableOn by AppSettings.turntableOn.collectAsStateWithLifecycle()
+        val ending = remember(chosenEnding, turntableOn) { SleepTimer.ending() }
+        val offered = remember(turntableOn) { SleepTimer.endingsOffered() }
+        Text(
+            text = stringResource(R.string.sleep_timer_ending),
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+            color = iosMenuColors().secondaryLabel,
+            modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 10.dp, bottom = 2.dp),
         )
+        offered.forEach { option ->
+            SleepOption(
+                label = stringResource(option.label),
+                selected = option == ending,
+                accent = palette.accent,
+            ) { AppSettings.setSleepTimerEnding(option) }
+        }
 
         if (chosen != null || afterTrack) {
             ActionRow(SfIcons.Close, stringResource(R.string.turn_off_timer), accent = palette.accent) {
@@ -1026,3 +1045,11 @@ internal fun SheetHeading(text: String) {
         modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 16.dp, bottom = 4.dp),
     )
 }
+
+/** The name of a sleep timer ending, as the pickers show it. */
+internal val SleepTimerEnding.label: Int
+    get() = when (this) {
+        SleepTimerEnding.FADE -> R.string.sleep_timer_ending_fade
+        SleepTimerEnding.SPIN -> R.string.sleep_timer_ending_spin
+        SleepTimerEnding.STOP -> R.string.sleep_timer_ending_stop
+    }

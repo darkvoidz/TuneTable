@@ -1116,6 +1116,10 @@ class CrossfadeController(
             // pair would otherwise have used against silence instead — see
             // [beginSleepFadeOut]. No arm-lead margin: nothing is buffering.
             if (remaining > fade) return
+            // The spin-down is the service's to run, over the song's last
+            // seconds; a fade on top would only take the volume out from
+            // under it.
+            if (spinsDown()) return
             beginSleepFadeOut(fade)
             return
         }
@@ -1313,6 +1317,7 @@ class CrossfadeController(
             // timer means there is no next track, so run the same fade-out
             // against silence instead — see [beginSleepFadeOut].
             if (remaining > 0L) return
+            if (spinsDown()) return
             beginSleepFadeOut(fade)
             return
         }
@@ -2448,6 +2453,10 @@ class CrossfadeController(
      * coming, and preparing a second decoder just to throw it away the moment
      * the fade ends wastes exactly the work this exists to skip.
      */
+    /** Whether the sleep timer ends with the spin-down, which the service runs instead of a fade. */
+    private fun spinsDown(): Boolean =
+        SleepTimer.ending() == SleepTimerEnding.SPIN
+
     private fun beginSleepFadeOut(fade: Long) {
         val out = active()
         sleepFadeMs = fade.coerceAtLeast(1L)

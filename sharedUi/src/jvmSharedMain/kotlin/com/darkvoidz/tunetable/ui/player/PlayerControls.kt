@@ -1024,12 +1024,16 @@ internal fun PlayerActionRow(
             // Vinyl sound's Lo-fi, on or off for whatever is playing.
             PlayerPlatform.host.lofiOn?.let { lofiFlow ->
                 val lofi by lofiFlow.collectAsStateWithLifecycle()
+                // Only in Turntable mode, and only while its ☕ switch is on.
+                val lofiShownFlow = PlayerPlatform.host.lofiButtonShown
+                    ?: remember { kotlinx.coroutines.flow.MutableStateFlow(true) }
+                val lofiShown by lofiShownFlow.collectAsStateWithLifecycle()
                 var vinylSheet by remember { mutableStateOf(false) }
                 // Steps aside while the queue is up: its shuffle, repeat and
                 // autoplay capsule needs the width, and with ☕ beside it the
                 // row ran out of room and squeezed its buttons together.
                 androidx.compose.animation.AnimatedVisibility(
-                    visible = !queueOpen,
+                    visible = !queueOpen && lofiShown,
                     enter = fadeIn(tween(180, delayMillis = 140)) + androidx.compose.animation.expandHorizontally(tween(220)),
                     exit = fadeOut(tween(140)) + androidx.compose.animation.shrinkHorizontally(tween(220)),
                 ) {

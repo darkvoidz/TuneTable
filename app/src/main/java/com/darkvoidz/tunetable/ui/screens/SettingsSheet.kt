@@ -1,5 +1,10 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.material.icons.rounded.Adjust
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.HighQuality
 import com.darkvoidz.tunetable.data.listentogether.listenTogetherAvailable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -172,6 +177,10 @@ import com.darkvoidz.tunetable.data.settings.BitPerfectMode
 import com.darkvoidz.tunetable.playback.AudioOutputStatus
 import com.darkvoidz.tunetable.playback.audio.bitperfect.BitPerfectOutput
 import com.darkvoidz.tunetable.data.settings.AutomixPerformanceMode
+import com.darkvoidz.tunetable.playback.SleepTimer
+import com.darkvoidz.tunetable.playback.SleepTimerEnding
+import com.darkvoidz.tunetable.data.settings.VinylSettings
+import com.darkvoidz.tunetable.ui.components.label
 import com.darkvoidz.tunetable.playback.smart.AutomixModels
 import com.darkvoidz.tunetable.R
 import com.darkvoidz.tunetable.data.sources.DeviceCodecs
@@ -247,7 +256,7 @@ fun SettingsScreen(
     val automixModels by AutomixModels.state.collectAsStateWithLifecycle()
     val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
-    val sleepTimerFadeOut by AppSettings.sleepTimerFadeOut.collectAsStateWithLifecycle()
+    val sleepTimerEnding by AppSettings.sleepTimerEnding.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
     val directSourceStream by AppSettings.directSourceStream.collectAsStateWithLifecycle()
     // A property of the hardware, so it is read once rather than remembered
@@ -266,7 +275,6 @@ fun SettingsScreen(
     val signatureApiEnabled by AppSettings.signatureApiEnabled.collectAsStateWithLifecycle()
     val signatureApiUrl by AppSettings.signatureApiUrl.collectAsStateWithLifecycle()
     val fullBleedArtwork by AppSettings.fullBleedArtwork.collectAsStateWithLifecycle()
-    val turntableMode by AppSettings.turntableMode.collectAsStateWithLifecycle()
     val fullBleedDetailArtwork by AppSettings.fullBleedDetailArtwork.collectAsStateWithLifecycle()
     val showTotalDuration by AppSettings.showTotalDuration.collectAsStateWithLifecycle()
     val playerTheme by AppSettings.playerTheme.collectAsStateWithLifecycle()
@@ -592,6 +600,7 @@ fun SettingsScreen(
             // The categories, each a page of its own — until there is a query,
             // when their rows answer here instead (below).
             if (!searching) {
+                TurntableEntry(onOpen = { onOpenSection(SettingsCategory.TURNTABLE) })
                 SettingsCategoryList(onOpen = onOpenSection)
                 if (watchAvailable) {
                     SettingsGroup {
@@ -606,6 +615,14 @@ fun SettingsScreen(
         // does this minute cost"; these answer "what am I keeping, and when may
         // it be fetched" — and those two questions only make sense read
         // together, which is what puts them side by side here.
+        if (shows(SettingsCategory.TURNTABLE)) {
+            TurntableSettings(
+                search = search,
+                onVinylSound = onVinylSound,
+                onSleepTimerEnding = { onOpenChoice(SettingsChoiceKind.SLEEP_TIMER_ENDING) },
+            )
+        }
+
         if (shows(SettingsCategory.DOWNLOADS)) SearchableSettingsGroup(search, header = stringResource(R.string.downloads)) {
             // Reads as part of Download quality above it, not as a setting
             // of its own — same treatment as Play animated cover over
@@ -942,19 +959,15 @@ fun SettingsScreen(
                     )
                 }
             }
-            val sleepTimerFadeOutTitle = stringResource(R.string.sleep_timer_fade_out)
-            row(sleepTimerFadeOutTitle, "sleep", "timer", "fade") {
+            val sleepTimerEndingTitle = stringResource(R.string.sleep_timer_ending)
+            row(sleepTimerEndingTitle, "sleep", "timer", "fade", "spin") {
                 SettingsRow(
                     icon = SfIcons.SleepTimer,
-                    title = sleepTimerFadeOutTitle,
-                    subtitle = stringResource(R.string.sleep_timer_fade_out_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = sleepTimerFadeOut,
-                            onCheckedChange = AppSettings::setSleepTimerFadeOut,
-                        )
-                    },
-                    onClick = { AppSettings.setSleepTimerFadeOut(!sleepTimerFadeOut) },
+                    title = sleepTimerEndingTitle,
+                    subtitle = stringResource(R.string.sleep_timer_ending_subtitle),
+                    // What the timer will actually do: a spin-down outside Turntable mode fades.
+                    value = stringResource(sleepTimerEnding.let { SleepTimer.ending() }.label),
+                    onClick = { onOpenChoice(SettingsChoiceKind.SLEEP_TIMER_ENDING) },
                 )
             }
             val spatialAudioTitle = stringResource(R.string.spatial_audio)
@@ -1000,15 +1013,6 @@ fun SettingsScreen(
                         onClick = onEqualizer,
                     )
                 }
-            }
-            val vinylTitle = stringResource(R.string.vinyl_sound)
-            row(vinylTitle, "lofi", "lo-fi", "record", "crackle", "slowed") {
-                SettingsRow(
-                    icon = SfIcons.Tune,
-                    title = vinylTitle,
-                    subtitle = stringResource(R.string.vinyl_sound_subtitle),
-                    onClick = onVinylSound,
-                )
             }
         }
 
@@ -1193,21 +1197,6 @@ fun SettingsScreen(
             // the player to fill and too narrow to stand a page beside it keeps
             // the sleeve either way. A docked pane is a phone's width, so it does
             // honour it — see [fullBleedArtworkAvailable].
-            val turntableTitle = stringResource(R.string.turntable_mode)
-            row(turntableTitle, "record", "vinyl", "player") {
-                SettingsRow(
-                    icon = SfIcons.Reorder,
-                    title = turntableTitle,
-                    subtitle = stringResource(R.string.turntable_mode_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = turntableMode,
-                            onCheckedChange = AppSettings::setTurntableMode,
-                        )
-                    },
-                    onClick = { AppSettings.setTurntableMode(!turntableMode) },
-                )
-            }
             if (fullBleedArtworkAvailable(windowWidth)) {
                 val fullScreenCoverArtTitle = stringResource(R.string.full_screen_cover_art)
                 row(fullScreenCoverArtTitle, "artwork", "player") {
@@ -2589,6 +2578,8 @@ private inline fun SearchableSettingsGroup(
     header: String? = null,
     footer: String? = null,
     topSpacing: Dp = 26.dp,
+    /** A page's second card on: its header names a part of the page, not the page, so it stays. */
+    keepHeader: Boolean = false,
     content: @Composable SettingsGroupScope.() -> Unit,
 ) {
     val scope = SettingsGroupScope(search, header)
@@ -2597,7 +2588,7 @@ private inline fun SearchableSettingsGroup(
     // A category's page is titled by its large heading; the header over its
     // first card would only say the same word again. The card takes the
     // header's place, straight under the heading, as on Account's page.
-    val inPageHeader = header != null && search.inPage
+    val inPageHeader = header != null && search.inPage && !keepHeader
     SettingsGroup(
         header = header.takeUnless { inPageHeader },
         footer = footer,
@@ -3075,6 +3066,8 @@ internal fun SegmentedControl(
  * they stay on the main page, where they always were.
  */
 enum class SettingsCategory(@param:StringRes val title: Int) {
+    /** Everything vinyl, behind one switch — see [AppSettings.turntableOn]. */
+    TURNTABLE(R.string.turntable),
     DOWNLOADS(R.string.downloads),
     PLAYBACK(R.string.playback),
     CONTENT_PREFERENCES(R.string.content_preferences),
@@ -3089,6 +3082,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
 
     val icon: ImageVector
         get() = when (this) {
+            TURNTABLE -> Icons.Rounded.Album
             DOWNLOADS -> SfIcons.Download
             PLAYBACK -> SfIcons.PlayCircle
             CONTENT_PREFERENCES -> SfIcons.Video
@@ -3110,6 +3104,7 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     AUDIO_QUALITY_CELLULAR(R.string.on_mobile_data),
     DOWNLOAD_QUALITY(R.string.download_quality),
     AUTOMIX_PERFORMANCE(R.string.automix_performance),
+    SLEEP_TIMER_ENDING(R.string.sleep_timer_ending),
     BIT_PERFECT(R.string.bit_perfect_output),
     FONT(R.string.font),
 }
@@ -3118,7 +3113,8 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
 @Composable
 private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
     SettingsGroup {
-        SettingsCategory.entries.forEachIndexed { index, category ->
+        // Turntable has a card of its own above these: see [TurntableEntry].
+        SettingsCategory.entries.filter { it != SettingsCategory.TURNTABLE }.forEachIndexed { index, category ->
             if (index > 0) RowDivider()
             SettingsRow(
                 icon = category.icon,
@@ -3256,6 +3252,30 @@ fun SettingsChoicePage(
                 }
             }
 
+            SettingsChoiceKind.SLEEP_TIMER_ENDING -> {
+                val selected by AppSettings.sleepTimerEnding.collectAsStateWithLifecycle()
+                val turntableOn by AppSettings.turntableOn.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    // The spin-down is offered only in Turntable mode.
+                    options = remember(turntableOn) { SleepTimer.endingsOffered() },
+                    selected = remember(selected, turntableOn) { SleepTimer.ending() },
+                    label = { stringResource(it.label) },
+                    detail = {
+                        stringResource(
+                            when (it) {
+                                SleepTimerEnding.FADE -> R.string.sleep_timer_ending_fade_detail
+                                SleepTimerEnding.SPIN -> R.string.sleep_timer_ending_spin_detail
+                                SleepTimerEnding.STOP -> R.string.sleep_timer_ending_stop_detail
+                            },
+                        )
+                    },
+                    footer = stringResource(R.string.sleep_timer_ending_subtitle),
+                ) { ending ->
+                    AppSettings.setSleepTimerEnding(ending)
+                    onChosen()
+                }
+            }
+
             SettingsChoiceKind.BIT_PERFECT -> {
                 val selected by AppSettings.bitPerfectMode.collectAsStateWithLifecycle()
                 ChoiceGroup(
@@ -3371,3 +3391,128 @@ private fun AccentStyle.localizedLabel(): String = stringResource(
         AccentStyle.NEON -> R.string.accent_style_neon
     },
 )
+
+/**
+ * Turntable's card on the main page, above the categories: its own card
+ * because it is the one switch the rest of the vinyl features hang off, and
+ * it says whether that switch is on.
+ */
+@Composable
+private fun TurntableEntry(onOpen: () -> Unit) {
+    val on by AppSettings.turntableOn.collectAsStateWithLifecycle()
+    SettingsGroup {
+        SettingsRow(
+            icon = Icons.Rounded.Album,
+            title = stringResource(R.string.turntable),
+            value = stringResource(if (on) R.string.turntable_on else R.string.turntable_off),
+            onClick = onOpen,
+        )
+    }
+}
+
+/**
+ * The Turntable page: Turntable mode, and under it a switch or a page for
+ * each vinyl feature. With the mode off only the switch shows, and a line
+ * saying the rest is kept for when it comes back on.
+ */
+@Composable
+private fun TurntableSettings(
+    search: SettingsSearch,
+    onVinylSound: () -> Unit,
+    onSleepTimerEnding: () -> Unit,
+) {
+    val on by AppSettings.turntableOn.collectAsStateWithLifecycle()
+    val record by AppSettings.turntableRecordSetting.collectAsStateWithLifecycle()
+    val lofiButton by AppSettings.turntableLofiButtonSetting.collectAsStateWithLifecycle()
+    val homeCards by AppSettings.turntableHomeCardsSetting.collectAsStateWithLifecycle()
+    val shareCard by AppSettings.turntableShareCardSetting.collectAsStateWithLifecycle()
+    val preset by VinylSettings.preset.collectAsStateWithLifecycle()
+    val ending by AppSettings.sleepTimerEnding.collectAsStateWithLifecycle()
+
+    SearchableSettingsGroup(
+        search,
+        header = stringResource(R.string.turntable),
+        footer = stringResource(R.string.turntable_off_footer).takeUnless { on },
+    ) {
+        val title = stringResource(R.string.turntable_mode)
+        row(title, "vinyl", "record", "turntable") {
+            SettingsRow(
+                icon = Icons.Rounded.Album,
+                title = title,
+                subtitle = stringResource(R.string.turntable_mode_master_subtitle),
+                trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setTurntableOn) },
+                onClick = { AppSettings.setTurntableOn(!on) },
+            )
+        }
+    }
+    if (!on) return
+
+    SearchableSettingsGroup(search, header = stringResource(R.string.turntable_player_group), keepHeader = true) {
+        val recordTitle = stringResource(R.string.turntable_record_on_player)
+        row(recordTitle, "turntable", "record", "tonearm", "player") {
+            SettingsRow(
+                icon = Icons.Rounded.Adjust,
+                title = recordTitle,
+                subtitle = stringResource(R.string.turntable_mode_subtitle),
+                trailing = { IosSwitch(checked = record, onCheckedChange = AppSettings::setTurntableRecord) },
+                onClick = { AppSettings.setTurntableRecord(!record) },
+            )
+        }
+        val lofiTitle = stringResource(R.string.turntable_lofi_button)
+        row(lofiTitle, "lofi", "lo-fi", "coffee", "player") {
+            SettingsRow(
+                icon = Icons.Rounded.LocalCafe,
+                title = lofiTitle,
+                subtitle = stringResource(R.string.turntable_lofi_button_subtitle),
+                trailing = { IosSwitch(checked = lofiButton, onCheckedChange = AppSettings::setTurntableLofiButton) },
+                onClick = { AppSettings.setTurntableLofiButton(!lofiButton) },
+            )
+        }
+    }
+    SearchableSettingsGroup(search, header = stringResource(R.string.turntable_sound_group), keepHeader = true) {
+        val vinylTitle = stringResource(R.string.vinyl_sound)
+        row(vinylTitle, "lofi", "lo-fi", "record", "crackle", "slowed") {
+            SettingsRow(
+                icon = SfIcons.Tune,
+                title = vinylTitle,
+                subtitle = stringResource(R.string.vinyl_sound_subtitle),
+                value = stringResource(presetLabel(preset)),
+                onClick = onVinylSound,
+            )
+        }
+    }
+    SearchableSettingsGroup(search, header = stringResource(R.string.turntable_home_group), keepHeader = true) {
+        val cardsTitle = stringResource(R.string.turntable_home_cards)
+        row(cardsTitle, "crate", "digging", "shelf", "home") {
+            SettingsRow(
+                icon = Icons.Rounded.Inventory2,
+                title = cardsTitle,
+                subtitle = stringResource(R.string.turntable_home_cards_subtitle),
+                trailing = { IosSwitch(checked = homeCards, onCheckedChange = AppSettings::setTurntableHomeCards) },
+                onClick = { AppSettings.setTurntableHomeCards(!homeCards) },
+            )
+        }
+    }
+    SearchableSettingsGroup(search, header = stringResource(R.string.turntable_extras_group), keepHeader = true) {
+        val endingTitle = stringResource(R.string.sleep_timer_ending)
+        row(endingTitle, "sleep", "timer", "spin") {
+            SettingsRow(
+                icon = SfIcons.SleepTimer,
+                title = endingTitle,
+                subtitle = stringResource(R.string.sleep_timer_ending_subtitle),
+                value = stringResource(ending.let { SleepTimer.ending() }.label),
+                onClick = onSleepTimerEnding,
+            )
+        }
+        val shareTitle = stringResource(R.string.turntable_share_card)
+        row(shareTitle, "share", "story", "picture", "now spinning") {
+            SettingsRow(
+                icon = Icons.Rounded.IosShare,
+                title = shareTitle,
+                subtitle = stringResource(R.string.turntable_share_card_subtitle),
+                trailing = { IosSwitch(checked = shareCard, onCheckedChange = AppSettings::setTurntableShareCard) },
+                onClick = { AppSettings.setTurntableShareCard(!shareCard) },
+            )
+        }
+    }
+}

@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +53,17 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToLong
 import kotlin.math.sin
+
+/**
+ * How fast the platter turns compared with 33⅓, set by playback itself.
+ *
+ * 1 nearly all the time. The sleep timer's spin-down lowers it alongside the
+ * music's own speed, so the record on screen winds down with the sound rather
+ * than spinning on at full speed and then coasting from there.
+ */
+object PlatterSpeed {
+    val factor = MutableStateFlow(1f)
+}
 
 /** One turn of a 33⅓ record, in milliseconds. */
 private const val RPM_33_MS = 1800f
@@ -92,6 +105,8 @@ internal fun TurntableDeck(
     LaunchedEffect(isPlaying) {
         speed.animateTo(if (isPlaying) 1f else 0f, tween(if (isPlaying) 700 else 1400, easing = LinearEasing))
     }
+    val platter by PlatterSpeed.factor.collectAsState()
+    val platterNow by rememberUpdatedState(platter)
     var dragging by remember { mutableStateOf(false) }
     // Where the drag is taking the song, while it is held.
     var scrubTo by remember { mutableStateOf<Long?>(null) }
@@ -107,7 +122,7 @@ internal fun TurntableDeck(
             withFrameNanos { now ->
                 if (last != 0L && !dragging) {
                     val dt = (now - last) / 1_000_000f
-                    angle.value = (angle.value + 360f * dt / RPM_33_MS * speed.value) % 360f
+                    angle.value = (angle.value + 360f * dt / RPM_33_MS * speed.value * platterNow) % 360f
                 }
                 last = now
             }

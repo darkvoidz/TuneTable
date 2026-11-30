@@ -2,7 +2,23 @@ package com.darkvoidz.tunetable.playback
 
 import android.os.SystemClock
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.math.exp
 import kotlin.math.roundToInt
+
+/** How playback ends when the sleep timer runs out. */
+enum class SleepTimerEnding {
+    /** The volume falls over the last [SleepTimer.FADE_OUT_DURATION_MS]. */
+    FADE,
+
+    /**
+     * The record winds down like a turntable switched off: speed and pitch
+     * fall together over [SleepTimer.SPIN_DOWN_MS]. See [SleepTimer.spinDownRate].
+     */
+    SPIN,
+
+    /** Pauses on the dot, with nothing before it. */
+    STOP,
+}
 
 /**
  * Sleep timer. Holds a deadline; [PlaybackService] watches it and pauses
@@ -29,6 +45,28 @@ object SleepTimer {
      * number wrong, whereas the track ending is an event the player reports.
      */
     val afterTrack = MutableStateFlow(false)
+
+    /**
+     * How this timer will end. The spin-down belongs to Turntable mode: with
+     * it off, a timer set to spin down fades out instead, as before 2.0, and
+     * spins down again once Turntable mode is back on.
+     */
+    fun ending(): SleepTimerEnding {
+        val chosen = com.darkvoidz.tunetable.data.settings.AppSettings.sleepTimerEnding.value
+        return if (chosen == SleepTimerEnding.SPIN && !com.darkvoidz.tunetable.data.settings.AppSettings.turntableOn.value) {
+            SleepTimerEnding.FADE
+        } else {
+            chosen
+        }
+    }
+
+    /** The endings to offer: the spin-down only in Turntable mode. */
+    fun endingsOffered(): List<SleepTimerEnding> =
+        if (com.darkvoidz.tunetable.data.settings.AppSettings.turntableOn.value) {
+            SleepTimerEnding.entries
+        } else {
+            SleepTimerEnding.entries - SleepTimerEnding.SPIN
+        }
 
     /** Durations offered in the picker. */
     val PRESETS = listOf(15, 30, 45, 60)
@@ -90,5 +128,48 @@ object SleepTimer {
         if (!fadeOutEnabled || remainingMs >= fadeDurationMs) return 1f
         if (remainingMs <= 0L || fadeDurationMs <= 0L) return 0f
         return (remainingMs.toFloat() / fadeDurationMs.toFloat()).coerceIn(0f, 1f)
+    }
+
+    /** How long the spin-down takes, from full speed to the pause. */
+    const val SPIN_DOWN_MS = 4_000L
+
+    /**
+     * Where the spin-down ends up: a quarter of the speed, two octaves down.
+     * Slower than this and the audio path stops being able to follow (the
+     * platform's own floor for pitch is a quarter), and by then the volume has
+     * all but gone anyway.
+     */
+    const val SPIN_DOWN_FLOOR = 0.25f
+
+    /** How sharply the platter loses speed: a coasting body slows fastest at first. */
+    private const val SPIN_DOWN_DECAY = 3.2
+
+    /** The part of the spin-down, from the end, that the volume falls over. */
+    private const val SPIN_DOWN_TAIL = 0.3f
+
+    /**
+     * Speed (and pitch) multiplier at [progress] (0..1) through the spin-down.
+     *
+     * A platter switched off coasts: friction takes away a share of what is
+     * left, so the speed falls off exponentially rather than in a straight
+     * line. 1 at the start, close to [SPIN_DOWN_FLOOR] at the end.
+     */
+    fun spinDownRate(progress: Float): Float {
+        val p = progress.coerceIn(0f, 1f)
+        return SPIN_DOWN_FLOOR + (1f - SPIN_DOWN_FLOOR) * exp(-SPIN_DOWN_DECAY * p).toFloat()
+    }
+
+    /**
+     * Volume multiplier at [progress] through the spin-down. Full until the
+     * last [SPIN_DOWN_TAIL] of it, then down to silence, so the pause lands on
+     * nothing rather than cutting off a low growl.
+     */
+    fun spinDownGain(progress: Float): Float {
+        val p = progress.coerceIn(0f, 1f)
+        val start = 1f - SPIN_DOWN_TAIL
+        if (p <= start) return 1f
+        val t = (p - start) / SPIN_DOWN_TAIL
+        // Eased, so the drop is heard as the record dying away rather than a fader.
+        return (1f - t) * (1f - t)
     }
 }

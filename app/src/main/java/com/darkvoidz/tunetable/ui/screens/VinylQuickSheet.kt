@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Tune
 import kotlin.math.abs
 import androidx.compose.material.icons.rounded.SlowMotionVideo
@@ -157,12 +158,12 @@ private fun Deck(onAllSettings: () -> Unit) {
         Spacer(Modifier.height(18.dp))
         // The sounds, three to a row; Lo-fi among them.
         val cards = listOf(
-            Triple(VinylPreset.LIGHT, R.string.vinyl_light, Icons.Rounded.BlurOn),
-            Triple(VinylPreset.CLASSIC, R.string.vinyl_classic, Icons.Rounded.Album),
-            Triple(VinylPreset.WORN, R.string.vinyl_worn, Icons.Rounded.Waves),
-            Triple(VinylPreset.LOFI, R.string.vinyl_lofi, Icons.Outlined.LocalCafe),
-            Triple(VinylPreset.SLOWED, R.string.vinyl_slowed_short, Icons.Rounded.SlowMotionVideo),
-            Triple(VinylPreset.CUSTOM, R.string.vinyl_custom, Icons.Rounded.Tune),
+            Triple(VinylPreset.LIGHT, R.string.vinyl_light, presetIcon(VinylPreset.LIGHT)),
+            Triple(VinylPreset.CLASSIC, R.string.vinyl_classic, presetIcon(VinylPreset.CLASSIC)),
+            Triple(VinylPreset.WORN, R.string.vinyl_worn, presetIcon(VinylPreset.WORN)),
+            Triple(VinylPreset.LOFI, R.string.vinyl_lofi, presetIcon(VinylPreset.LOFI)),
+            Triple(VinylPreset.SLOWED, R.string.vinyl_slowed_short, presetIcon(VinylPreset.SLOWED)),
+            Triple(VinylPreset.CUSTOM, R.string.vinyl_custom, presetIcon(VinylPreset.CUSTOM)),
         )
         cards.chunked(3).forEachIndexed { row, three ->
             if (row > 0) Spacer(Modifier.height(10.dp))
@@ -201,7 +202,21 @@ private fun Deck(onAllSettings: () -> Unit) {
     }
 }
 
-private fun presetLabel(p: VinylPreset): Int = when (p) {
+/**
+ * A preset's glyph, the same on the ☕ sheet and the full Vinyl Sound page so
+ * the two read as one set of choices.
+ */
+internal fun presetIcon(p: VinylPreset): androidx.compose.ui.graphics.vector.ImageVector = when (p) {
+    VinylPreset.OFF -> Icons.Rounded.DoNotDisturbOn
+    VinylPreset.LIGHT -> Icons.Rounded.BlurOn
+    VinylPreset.CLASSIC -> Icons.Rounded.Album
+    VinylPreset.WORN -> Icons.Rounded.Waves
+    VinylPreset.LOFI -> Icons.Outlined.LocalCafe
+    VinylPreset.SLOWED -> Icons.Rounded.SlowMotionVideo
+    VinylPreset.CUSTOM -> Icons.Rounded.Tune
+}
+
+internal fun presetLabel(p: VinylPreset): Int = when (p) {
     VinylPreset.OFF -> R.string.vinyl_off
     VinylPreset.LIGHT -> R.string.vinyl_light
     VinylPreset.CLASSIC -> R.string.vinyl_classic
