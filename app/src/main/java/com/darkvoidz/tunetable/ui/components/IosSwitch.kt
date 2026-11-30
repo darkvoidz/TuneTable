@@ -24,7 +24,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -36,8 +44,10 @@ import com.darkvoidz.tunetable.ui.haptics.Haptic
 import com.darkvoidz.tunetable.ui.haptics.rememberHaptics
 
 /**
- * The iOS 26 switch: a wide green capsule and a white pill of a thumb, which
- * stretches a little toward where it is going while pressed.
+ * TuneTable's switch, dressed by the app's style: in Neon a thin accent outline
+ * with a lit dot that slides across, in every other style a track filled with
+ * the accent's gradient and a white thumb. Either way the thumb stretches a
+ * little toward where it is going while pressed.
  *
  * Plain drawing only — a track, a thumb, a shadow. Every settings page has a
  * column of these, and anything heavier per switch is paid that many times
@@ -81,15 +91,14 @@ fun IosSwitch(
         animationSpec = spring(dampingRatio = 0.7f, stiffness = 900f),
         label = "iosSwitchStretch",
     )
-    val track by animateColorAsState(
-        targetValue = when {
-            // TuneTable's accent rather than iOS green.
-            checked -> Accent.Fill
-            else -> Color(0xFF8E8E93).copy(alpha = if (dark) 0.36f else 0.22f)
-        },
-        label = "iosSwitchTrack",
-    )
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    // Neon draws in lines, so its switch is an outline with a lit dot; every
+    // other style fills the track with the accent's gradient.
+    val outlined = Accent.style == AccentStyle.NEON
+    val start = Accent.Start
+    val end = Accent.End
+    val ink = MaterialTheme.colorScheme.onSurface
+    val offThumb = if (dark) Color(0xFF8A8592) else Color(0xFFB4AFBB)
 
     val haptics = rememberHaptics()
     // Skips the first run, so a switch scrolling into view stays quiet.
@@ -117,14 +126,49 @@ fun IosSwitch(
                 },
             )
             .size(TrackWidth, TrackHeight)
-            .clip(CircleShape)
-            .background(track),
+            .drawBehind {
+                val r = CornerRadius(size.height / 2f)
+                val on = position.coerceIn(0f, 1f)
+                if (outlined) {
+                    val stroke = 1.5.dp.toPx()
+                    val inset = stroke / 2f
+                    drawRoundRect(start.copy(alpha = 0.14f * on), cornerRadius = r)
+                    drawRoundRect(
+                        lerp(ink.copy(alpha = 0.28f), start, on),
+                        topLeft = Offset(inset, inset),
+                        size = Size(size.width - stroke, size.height - stroke),
+                        cornerRadius = CornerRadius(size.height / 2f - inset),
+                        style = Stroke(stroke),
+                    )
+                } else {
+                    // Off: a quiet dark track with a hairline. On: the gradient,
+                    // and a faint halo of it around the track.
+                    drawRoundRect(ink.copy(alpha = if (dark) 0.10f else 0.12f), cornerRadius = r)
+                    drawRoundRect(
+                        ink.copy(alpha = 0.08f * (1f - on)),
+                        cornerRadius = r,
+                        style = Stroke(1.dp.toPx()),
+                    )
+                    if (on > 0f) {
+                        val halo = 3.dp.toPx()
+                        drawRoundRect(
+                            Brush.horizontalGradient(listOf(start, end)),
+                            topLeft = Offset(-halo, -halo),
+                            size = Size(size.width + halo * 2, size.height + halo * 2),
+                            cornerRadius = CornerRadius(size.height / 2f + halo),
+                            alpha = 0.18f * on,
+                        )
+                        drawRoundRect(Brush.horizontalGradient(listOf(start, end)), cornerRadius = r, alpha = on)
+                    }
+                }
+            },
         contentAlignment = Alignment.CenterStart,
     ) {
+        val thumb = if (outlined) OutlinedThumb else FilledThumb
         Box(
             Modifier
                 .graphicsLayer {
-                    val travel = (TrackWidth - ThumbWidth - ThumbPadding * 2).toPx()
+                    val travel = (TrackWidth - thumb - ThumbPadding * 2).toPx()
                     val x = ThumbPadding.toPx() + travel * position
                     translationX = if (ltr) x else -x
                     // Grows from the edge it is leaving, so the stretch reads
@@ -132,15 +176,24 @@ fun IosSwitch(
                     transformOrigin = TransformOrigin(if (checked == ltr) 1f else 0f, 0.5f)
                     scaleX = stretch
                 }
-                .size(ThumbWidth, ThumbHeight)
-                .shadow(2.dp, CircleShape)
-                .background(Color.White, CircleShape),
+                .size(thumb)
+                .drawBehind {
+                    val on = position.coerceIn(0f, 1f)
+                    val radius = size.minDimension / 2f
+                    if (outlined) {
+                        // The lit dot: the accent, with a soft glow once on.
+                        if (on > 0f) drawCircle(start.copy(alpha = 0.30f * on), radius = radius * 1.7f)
+                        drawCircle(lerp(ink.copy(alpha = 0.45f), start, on), radius = radius)
+                    } else {
+                        drawCircle(lerp(offThumb, Color.White, on), radius = radius)
+                    }
+                },
         )
     }
 }
 
-private val TrackWidth = 64.dp
-private val TrackHeight = 28.dp
-private val ThumbWidth = 40.dp
-private val ThumbHeight = 24.dp
-private val ThumbPadding = 2.dp
+private val TrackWidth = 52.dp
+private val TrackHeight = 30.dp
+private val FilledThumb = 22.dp
+private val OutlinedThumb = 19.dp
+private val ThumbPadding = 4.dp
