@@ -3566,6 +3566,7 @@ private fun TuneTableApp(
                                         playDetailSongs(songs, 0)
                                     }
                                 },
+                                onTogglePause = togglePlayPause,
                                 onShuffle = { songs ->
                                     if (songs.isNotEmpty()) {
                                         // Shuffle goes on first so the queue is built shuffled
@@ -6966,6 +6967,7 @@ private fun RecordRoomRoute(
             contentPadding = contentPadding,
             isPlaying = isPlaying,
             onTogglePause = onTogglePause,
+            playingFrom = nowPlaying?.playbackSourceId,
             // Home's old Jump back in: where the last song was played from.
             jumpBackIn = nowPlaying
                 ?.takeIf { it.playbackSourceType == PlaybackSourceType.BROWSE && it.playbackSourceId != null }

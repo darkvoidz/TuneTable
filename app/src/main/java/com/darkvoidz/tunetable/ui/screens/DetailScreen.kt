@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.material.icons.rounded.Pause
 import com.darkvoidz.tunetable.ui.theme.accentFill
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import com.darkvoidz.tunetable.ui.theme.Accent
@@ -332,6 +333,8 @@ fun DetailScreen(
     onShuffle: (List<Song>) -> Unit,
     /** The Play button: the songs from the top, in order. */
     onPlay: (List<Song>) -> Unit,
+    /** Pauses or resumes the player, for the Play button once this page is what's playing. */
+    onTogglePause: () -> Unit = {},
     onSectionItemClick: (ShelfItem) -> Unit,
     onArtistClick: (String, String) -> Unit,
     onAddSuggested: (Song) -> Unit,
@@ -628,6 +631,14 @@ fun DetailScreen(
                         canvas = visibleCanvas,
                         songs = songs,
                         onPlay = { onPlay(songs) },
+                        // Playing from here: the Play button pauses and resumes it
+                        // rather than starting it over, and says so.
+                        playingHere = currentSong != null && (
+                            currentSong.playbackSourceId == page.browseId ||
+                                songs.any { it.videoId == currentSong.videoId }
+                            ),
+                        isPlaying = isPlaying,
+                        onTogglePause = onTogglePause,
                         onShuffle = { onShuffle(songs) },
                         // A folder's credit says where its tracks live, not who made them.
                         onArtistClick = onArtistClick.takeIf { folder == null },
@@ -979,6 +990,9 @@ private fun ReleaseHeader(
     canvas: CanvasArtwork?,
     songs: List<Song>,
     onPlay: () -> Unit,
+    playingHere: Boolean = false,
+    isPlaying: Boolean = false,
+    onTogglePause: () -> Unit = {},
     onShuffle: () -> Unit,
     onArtistClick: ((String, String) -> Unit)?,
     onToggleLibrary: (() -> Unit)?,
@@ -1188,9 +1202,9 @@ private fun ReleaseHeader(
                     // greyed-out plus would only promise one. Apple Music's
                     // own pair for that case: Play and Shuffle, side by side.
                     ActionPill(
-                        icon = TuneTableIcons.Play,
-                        label = stringResource(R.string.play),
-                        onClick = onPlay,
+                        icon = if (playingHere && isPlaying) Icons.Rounded.Pause else TuneTableIcons.Play,
+                        label = stringResource(if (playingHere && isPlaying) R.string.pause else R.string.play),
+                        onClick = if (playingHere) onTogglePause else onPlay,
                         filled = true,
                         size = RELEASE_SIDE_BUTTON,
                         modifier = Modifier.weight(1f),
@@ -1216,9 +1230,9 @@ private fun ReleaseHeader(
                     return@Row
                 }
                 ActionPill(
-                    icon = TuneTableIcons.Play,
-                    label = stringResource(R.string.play),
-                    onClick = onPlay,
+                    icon = if (playingHere && isPlaying) Icons.Rounded.Pause else TuneTableIcons.Play,
+                    label = stringResource(if (playingHere && isPlaying) R.string.pause else R.string.play),
+                    onClick = if (playingHere) onTogglePause else onPlay,
                     filled = true,
                     size = RELEASE_SIDE_BUTTON,
                     modifier = Modifier.weight(1f),

@@ -285,7 +285,7 @@ private fun CrateBody(
             .padding(contentPadding),
     ) {
         // As big as the height leaves room for under it: title, buttons, hint.
-        val side = minOf(maxWidth - 120.dp, maxHeight - 330.dp, 300.dp).coerceAtLeast(150.dp)
+        val side = minOf(maxWidth - 84.dp, maxHeight - 300.dp, 340.dp).coerceAtLeast(150.dp)
         Column(
             Modifier
                 .fillMaxSize()
@@ -295,7 +295,7 @@ private fun CrateBody(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(side + 96.dp)
+                    .height(side + 64.dp)
                     .pointerInput(items.size) {
                         detectVerticalDragGestures(
                             onDragEnd = {
@@ -337,8 +337,8 @@ private fun CrateBody(
                     Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .height(96.dp)
+                        .padding(horizontal = 40.dp)
+                        .height(60.dp)
                         .clip(RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xFF6B4A2E), Color(0xFF3F2A19)))),
                     contentAlignment = Alignment.BottomCenter,
@@ -362,7 +362,7 @@ private fun CrateBody(
                         }
                         .clickable { onOpen(current) },
                 ) {
-                    SleeveWithRecord(coverUrl = current.thumbnailUrl, size = side, spinning = true, sharp = true, out = out)
+                    SleeveWithRecord(coverUrl = current.thumbnailUrl, size = side, spinning = spinningThis, sharp = true, out = out)
                 }
                 // Says which record is on, while it is.
                 if (out > 0.01f) {
@@ -429,7 +429,8 @@ private fun CrateBody(
                     onPlay = { onPlay(current) },
                     onTogglePause = onTogglePause,
                     size = 52.dp,
-                    started = started,
+                    // Started here, or already playing when the page came back.
+                    started = if (playingFrom == current.browseId) current.browseId else started,
                     onStarted = { started = it },
                     label = stringResource(R.string.play),
                     modifier = Modifier.weight(1f).height(52.dp),
@@ -475,6 +476,8 @@ fun RecordShelfPage(
      * back in" — pulled out first when the shelf opens. Null when there is none.
      */
     jumpBackIn: RankedEntry? = null,
+    /** The release the player is playing from, so its Play shows Pause. */
+    playingFrom: String? = null,
 ) {
     var albums by remember { mutableStateOf<List<RankedEntry>?>(null) }
     LaunchedEffect(Unit) {
@@ -545,7 +548,7 @@ fun RecordShelfPage(
                     onPlay = { onPlay(picked) },
                     onTogglePause = onTogglePause,
                     size = 48.dp,
-                    started = started,
+                    started = if (playingFrom == picked.browseId) picked.browseId else started,
                     onStarted = { started = it },
                     modifier = Modifier.size(48.dp),
                 )
