@@ -1616,6 +1616,8 @@
     <string name="replay_year_unmute">Story-Ton einschalten</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="direct_source_stream_subtitle">Songs von Anfang an über dein Add-on abspielen</string>
+    <string name="direct_source_stream_footer">Aus: Ein Song startet auf YouTube und wechselt mittendrin zur besseren Version deines Add-ons. An: Das Add-on wird zuerst gefragt und spielt den ganzen Song; der nächste Song wird erst kurz vorher geladen. Ein Song kann einen Moment länger zum Starten brauchen.</string>
     <string name="crate_style_classic">Klassisch</string>
     <string name="crate_style_crate">Kiste</string>
     <string name="crate_style_carousel">Karussell</string>

@@ -532,22 +532,8 @@ fun SettingsScreen(
                         onClick = onSources,
                     )
                 }
-                // One line on purpose: it qualifies the row above rather than
-                // being a setting of its own, so it reads as part of Sources.
-                val directSourceTitle = stringResource(R.string.direct_source_stream)
-                // Drawn like the animated-cover cellular line: no icon, no divider.
-                row(directSourceTitle, "addon", "direct", "prefetch", "read-ahead", divided = false) {
-                    // Off for the length of a party: holding every fetch until a
-                    // track is about to play would leave this phone behind the
-                    // others at each sync — see [DirectSourceGate.isActive].
-                    SettingsSubRow(
-                        title = directSourceTitle,
-                        checked = directSourceStream && !party.inParty,
-                        onCheckedChange = AppSettings::setDirectSourceStream,
-                        subtitle = stringResource(R.string.direct_source_stream_in_party).takeIf { party.inParty },
-                        enabled = !party.inParty,
-                    )
-                }
+                // Direct Source Stream lives on the Sources page now, beside
+                // the add-ons it applies to.
                 // Wi-Fi, mobile data and downloads on one page of their own,
                 // every choice listed with what it costs; this row sums them up.
                 val audioQualityTitle = stringResource(R.string.audio_quality)

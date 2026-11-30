@@ -1626,6 +1626,8 @@
     <string name="replay_year_unmute">ביטול השתקת הסיפור</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="direct_source_stream_subtitle">לנגן מהתוסף כבר מהצליל הראשון</string>
+    <string name="direct_source_stream_footer">כבוי: שיר מתחיל ב-YouTube ועובר באמצע לעותק הטוב יותר של התוסף. פועל: פונים קודם לתוסף והשיר מתנגן ממנו עד הסוף; השיר הבא נטען רק זמן קצר לפני תורו. ייתכן שהשיר ייקח רגע נוסף להתחיל.</string>
     <string name="crate_style_classic">קלאסי</string>
     <string name="crate_style_crate">ארגז</string>
     <string name="crate_style_carousel">קרוסלה</string>

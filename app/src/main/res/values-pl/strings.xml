@@ -1668,6 +1668,8 @@
     <string name="replay_year_unmute">Włącz dźwięk historii</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="direct_source_stream_subtitle">Odtwarzaj z dodatku od pierwszej nuty</string>
+    <string name="direct_source_stream_footer">Wyłączone: utwór startuje z YouTube i w trakcie przełącza się na lepszą kopię z dodatku. Włączone: najpierw pytany jest dodatek i to on gra cały utwór; następny pobierany jest dopiero tuż przed. Start może potrwać chwilę dłużej.</string>
     <string name="crate_style_classic">Klasyczny</string>
     <string name="crate_style_crate">Skrzynka</string>
     <string name="crate_style_carousel">Karuzela</string>

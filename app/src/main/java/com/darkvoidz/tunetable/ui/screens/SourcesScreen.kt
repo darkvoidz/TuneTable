@@ -297,6 +297,36 @@ fun SourcesScreen(
             )
         }
 
+        // How add-on sources are fetched: here rather than in Settings, since
+        // without an add-on above YouTube it has nothing to do.
+        val directSourceStream by AppSettings.directSourceStream.collectAsStateWithLifecycle()
+        val party by com.darkvoidz.tunetable.data.listentogether.ListenTogether.state.collectAsStateWithLifecycle()
+        SettingsGroup(
+            footer = stringResource(R.string.direct_source_stream_footer),
+        ) {
+            // Off for the length of a party: holding every fetch until a
+            // track is about to play would leave this phone behind the
+            // others at each sync — see [DirectSourceGate.isActive].
+            SettingsRow(
+                icon = SfIcons.PlayCircle,
+                title = stringResource(R.string.direct_source_stream),
+                subtitle = if (party.inParty) {
+                    stringResource(R.string.direct_source_stream_in_party)
+                } else {
+                    stringResource(R.string.direct_source_stream_subtitle)
+                },
+                enabled = !party.inParty,
+                trailing = {
+                    IosSwitch(
+                        checked = directSourceStream && !party.inParty,
+                        onCheckedChange = AppSettings::setDirectSourceStream,
+                        enabled = !party.inParty,
+                    )
+                },
+                onClick = { if (!party.inParty) AppSettings.setDirectSourceStream(!directSourceStream) },
+            )
+        }
+
         // A personal library rather than a catalogue in the order above: it
         // holds the listener's own files instead of answering for YouTube's,
         // so it takes no part in the ranking and gets its own group. The

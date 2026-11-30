@@ -1550,4 +1550,6 @@
     <string name="crate_shuffle">Shuffle the crate</string>
     <string name="crate_hint_crate">Flick the crate to dig · %1$d of %2$d</string>
     <string name="crate_hint_carousel">Swipe sideways to dig · %1$d of %2$d</string>
+    <string name="direct_source_stream_subtitle">Play songs from your add-on from the first note</string>
+    <string name="direct_source_stream_footer">Off: a song starts on YouTube and switches to your add-on\'s better copy partway through. On: it asks your add-on first and plays from it all the way, and only fetches the next song shortly before it\'s due. A song may take a moment longer to start.</string>
 </resources>

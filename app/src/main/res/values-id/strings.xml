@@ -1587,6 +1587,8 @@
     <string name="replay_year_unmute">Bunyikan cerita</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="direct_source_stream_subtitle">Putar dari add-on sejak nada pertama</string>
+    <string name="direct_source_stream_footer">Mati: lagu mulai di YouTube lalu beralih ke salinan add-on yang lebih baik di tengah jalan. Nyala: add-on ditanya lebih dulu dan memutar lagu sampai habis; lagu berikutnya baru diambil sesaat sebelumnya. Lagu mungkin butuh sedikit lebih lama untuk mulai.</string>
     <string name="crate_style_classic">Klasik</string>
     <string name="crate_style_crate">Peti</string>
     <string name="crate_style_carousel">Karusel</string>

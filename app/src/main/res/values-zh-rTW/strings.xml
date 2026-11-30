@@ -1587,6 +1587,8 @@
     <string name="replay_year_unmute">取消故事靜音</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="direct_source_stream_subtitle">從第一個音符起就用外掛播放</string>
+    <string name="direct_source_stream_footer">關閉：歌曲先在 YouTube 上開始，中途換成外掛的更好版本。開啟：先向外掛請求並全程由它播放，下一首只在快開始時才載入。歌曲開始播放可能會稍慢一點。</string>
     <string name="crate_style_classic">經典</string>
     <string name="crate_style_crate">唱片箱</string>
     <string name="crate_style_carousel">輪播</string>
