@@ -644,6 +644,7 @@ private fun TuneTableApp(
     // rather than inside the bar because the page's scroll is what drives it,
     // and the page is a sibling of the bar rather than a child.
     val navBarScroll = rememberFloatingTabBarScrollConnection()
+    FoldBarsInLandscape(windowWidth > windowHeight, navBarScroll)
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     // Explore loads the first time it's shown, not at launch beside Home.
     LaunchedEffect(selectedTab) {
@@ -6915,6 +6916,25 @@ private suspend fun LazyListState.scrollToTopEased() {
 /** Safely converts a nullable Float to non-null, defaulting to 0f for null. */
 private fun Float?.orZero(): Float = this ?: 0f
 
+
+/**
+ * Sideways there is no height for the mini player above the tabs: the bars
+ * fold into one row as soon as the window turns, and fold back a few seconds
+ * after being opened to pick a tab.
+ */
+@Composable
+private fun FoldBarsInLandscape(
+    landscape: Boolean,
+    bars: com.darkvoidz.tunetable.ui.components.floatingtabbar.FloatingTabBarScrollConnection,
+) {
+    LaunchedEffect(landscape) { if (landscape) bars.inline() }
+    LaunchedEffect(landscape, bars.isInline) {
+        if (landscape && !bars.isInline) {
+            kotlinx.coroutines.delay(5_000)
+            bars.inline()
+        }
+    }
+}
 
 /**
  * Crate digging's and Your shelf's pages, set up out here rather than inline in

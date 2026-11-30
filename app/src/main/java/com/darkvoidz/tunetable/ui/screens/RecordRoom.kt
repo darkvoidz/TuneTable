@@ -85,8 +85,6 @@ import com.darkvoidz.tunetable.ui.theme.accentFill
 import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.wrapContentHeight
-import com.darkvoidz.tunetable.ui.components.TopBarContentHeight
 import com.darkvoidz.tunetable.ui.components.TopBarContentGap
 import androidx.compose.runtime.collectAsState
 import com.darkvoidz.tunetable.data.settings.VinylPreset
@@ -278,9 +276,7 @@ fun CrateDiggingPage(
     }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            // Sideways there is little height to spare: the chips go up into
-            // the top bar's row, between back and the profile picture, and
-            // the page runs closer to the bottom.
+            // Sideways there is little height to spare: see [sideBars].
             val landscape = maxWidth > maxHeight
             val top = contentPadding.calculateTopPadding()
             val soundRow = if (source == CrateSource.VINYL) CRATE_SOUND_ROW_HEIGHT else 0.dp
@@ -292,9 +288,20 @@ fun CrateDiggingPage(
                 CrateMemory.index = 0
                 CrateMemory.forItems = order.map { it.browseId }
             }
-            val inner = if (landscape) {
+            val bars: @Composable () -> Unit = {
+                CrateSourceBar(
+                    source = source,
+                    onSource = { if (it != source) source = it },
+                    onRefresh = refresh,
+                )
+                if (source == CrateSource.VINYL) CrateSoundRow()
+            }
+            // Sideways, with records to show, the chips go at the top of the
+            // details column beside the crate; otherwise across the top.
+            val sideBars = landscape && !loading && base != null && order.isNotEmpty()
+            val inner = if (sideBars) {
                 PaddingValues(
-                    top = top - TopBarContentGap + soundRow,
+                    top = top - TopBarContentGap,
                     bottom = minOf(contentPadding.calculateBottomPadding(), CRATE_LANDSCAPE_BOTTOM),
                 )
             } else {
@@ -316,30 +323,10 @@ fun CrateDiggingPage(
                     saved = saved, onLoadSaved = onLoadSaved, onToggleSaved = onToggleSaved, playingFrom = playingFrom,
                     onDigMore = refresh,
                     onShuffle = shuffle,
+                    sideHeader = if (sideBars) bars else null,
                 )
             }
-            if (landscape) {
-                Column(Modifier.padding(top = top - TopBarContentGap - TopBarContentHeight)) {
-                    CrateSourceBar(
-                        source = source,
-                        onSource = { if (it != source) source = it },
-                        onRefresh = refresh,
-                        modifier = Modifier
-                            .height(TopBarContentHeight)
-                            .padding(start = CRATE_BAR_INSET, end = CRATE_BAR_INSET),
-                    )
-                    if (source == CrateSource.VINYL) CrateSoundRow(Modifier.padding(start = CRATE_BAR_INSET))
-                }
-            } else {
-                Column(Modifier.padding(top = top)) {
-                    CrateSourceBar(
-                        source = source,
-                        onSource = { if (it != source) source = it },
-                        onRefresh = refresh,
-                    )
-                    if (source == CrateSource.VINYL) CrateSoundRow()
-                }
-            }
+            if (!sideBars) Column(Modifier.padding(top = top)) { bars() }
             if (hint) {
                 // "Try it with Vinyl Sound ☕" — tap to turn it on.
                 Row(
@@ -380,6 +367,8 @@ private fun CrateBody(
     playingFrom: String?,
     onDigMore: () -> Unit,
     onShuffle: () -> Unit,
+    /** Landscape: the source chips, drawn at the top of the details column. */
+    sideHeader: (@Composable () -> Unit)? = null,
 ) {
     var started by remember { mutableStateOf<String?>(null) }
     // Where you were in the crate, kept for the whole session: opening an
@@ -420,7 +409,7 @@ private fun CrateBody(
         // Turned sideways, the crate goes on the left and its details on the right.
         val landscape = maxWidth > maxHeight
         val side = if (landscape) {
-            minOf((maxWidth / 2 - 24.dp) / 1.63f, maxHeight - 72.dp, 300.dp).coerceAtLeast(100.dp)
+            minOf((maxWidth / 2 - 24.dp) / 1.63f, maxHeight - 76.dp, 300.dp).coerceAtLeast(96.dp)
         } else {
             minOf((maxWidth - 32.dp) / 1.63f, maxHeight - 320.dp, 300.dp).coerceAtLeast(140.dp)
         }
@@ -498,7 +487,7 @@ private fun CrateBody(
                     SleeveWithRecord(coverUrl = current.thumbnailUrl, size = side, spinning = spinningThis, sharp = true, out = out)
                 }
                 // Says which record is on, while it is.
-                if (out > 0.01f) {
+                if (out > 0.01f && !landscape) {
                     Text(
                         stringResource(R.string.now_spinning).uppercase(),
                         color = Accent.Icon,
@@ -598,7 +587,7 @@ private fun CrateBody(
                     Icon(Icons.Rounded.Refresh, contentDescription = null, tint = Accent.Icon, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.crate_dig_more), fontWeight = FontWeight.Bold, color = Accent.Icon)
                 }
-            } else {
+            } else if (!landscape) {
                 Text(
                     stringResource(R.string.crate_hint),
                     style = MaterialTheme.typography.labelMedium,
@@ -610,9 +599,12 @@ private fun CrateBody(
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 art(Modifier.weight(1f))
                 Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.Start,
-                ) { details() }
+                ) {
+                    sideHeader?.invoke()
+                    details()
+                }
             }
         } else {
             Column(
@@ -733,19 +725,7 @@ fun RecordShelfPage(
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val top = contentPadding.calculateTopPadding()
     if (maxWidth > maxHeight) {
-        // Sideways: the line about the shelf goes up into the top bar's row,
-        // the picked record into a panel on the left, the shelves on the right.
-        Text(
-            stringResource(R.string.shelf_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .padding(top = top - TopBarContentGap - TopBarContentHeight, start = CRATE_BAR_INSET + 16.dp, end = CRATE_BAR_INSET + 16.dp)
-                .height(TopBarContentHeight)
-                .wrapContentHeight(Alignment.CenterVertically),
-        )
+        // Sideways: the picked record in a panel on the left, the shelves on the right.
         val bottom = minOf(contentPadding.calculateBottomPadding(), CRATE_LANDSCAPE_BOTTOM)
         Row(Modifier.fillMaxSize().padding(top = top - TopBarContentGap, bottom = bottom)) {
             BoxWithConstraints(
@@ -864,9 +844,6 @@ private const val SHELF_MAX = 40
 private const val SPINES_PER_SHELF = 12
 
 /** The crate's place, kept while the app runs — see [CrateBody]. */
-/** Landscape: how far in the chips start and stop, clear of back and the profile picture. */
-private val CRATE_BAR_INSET = 52.dp
-
 /** Landscape: the room left for the mini player and tabs along the bottom. */
 private val CRATE_LANDSCAPE_BOTTOM = 96.dp
 
