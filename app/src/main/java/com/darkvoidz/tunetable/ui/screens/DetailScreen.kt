@@ -633,6 +633,12 @@ fun DetailScreen(
                             canvas = visibleCanvas,
                             songs = songs,
                             onPlay = { onPlay(songs) },
+                            playingHere = currentSong != null && (
+                                currentSong.playbackSourceId == page.browseId ||
+                                    songs.any { it.videoId == currentSong.videoId }
+                                ),
+                            isPlaying = isPlaying,
+                            onTogglePause = onTogglePause,
                             onShuffle = { onShuffle(songs) },
                             onArtistClick = onArtistClick.takeIf { folder == null },
                             onToggleLibrary = onToggleLibrary,
