@@ -216,7 +216,7 @@ class VinylProcessor {
         val popRate = crackle * crackle * 2.5f
         val fineChance = fineRate / sr
         val popChance = popRate / sr
-        val hissGain = crackle * 0.005f
+        val hissGain = crackle * 0.0038f
         val rumbleGain = crackle * 0.012f
         val rotationStep = 2.0 * PI / (sr * ROTATION_SECONDS)
 
@@ -269,11 +269,11 @@ class VinylProcessor {
                 var fine = 0f
                 if (nextFloat() < fineChance * turn) {
                     val r = nextFloat()
-                    fine = (0.01f + 0.08f * r * r * r) * crackle * (if (nextFloat() < 0.5f) -1f else 1f)
+                    fine = (0.0075f + 0.06f * r * r * r) * crackle * (if (nextFloat() < 0.5f) -1f else 1f)
                 }
                 var pop = 0f
                 if (nextFloat() < popChance) {
-                    pop = (0.12f + nextFloat() * 0.3f) * crackle * (if (nextFloat() < 0.5f) -1f else 1f)
+                    pop = (0.09f + nextFloat() * 0.23f) * crackle * (if (nextFloat() < 0.5f) -1f else 1f)
                 }
                 val hiss = (nextFloat() * 2f - 1f) * hissGain
                 val rumble = (nextFloat() * 2f - 1f) * rumbleGain
