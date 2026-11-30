@@ -1633,6 +1633,7 @@
     <string name="crate_source_vinyl">विनाइल के लिए बना</string>
     <string name="crate_vinyl_hint">इस रिकॉर्ड को विनाइल साउंड के साथ सुनें ☕</string>
     <string name="crate_vinyl_hint_action">चालू करें</string>
+    <string name="crate_sound">साउंड</string>
     <string name="audio_quality_summary">वाई-फ़ाई: %1$s · मोबाइल डेटा: %2$s · डाउनलोड: %3$s</string>
     <string name="audio_quality_note">बदलाव अगले गाने से लागू होते हैं। डाउनलोड किए गए गाने उसी क्वालिटी में रहते हैं जिसमें वे सेव हुए थे।</string>
     <string name="turntable_mode">टर्नटेबल मोड</string>

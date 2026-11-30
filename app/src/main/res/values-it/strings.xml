@@ -1577,6 +1577,7 @@
     <string name="crate_source_vinyl">Fatto per il vinile</string>
     <string name="crate_vinyl_hint">Prova questo disco con il Suono vinile ☕</string>
     <string name="crate_vinyl_hint_action">Attiva</string>
+    <string name="crate_sound">Suono</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Dati mobili: %2$s · Download: %3$s</string>
     <string name="audio_quality_note">Le modifiche valgono dal brano successivo. I brani scaricati mantengono la qualità con cui sono stati salvati.</string>
     <string name="turntable_mode">Modalità giradischi</string>

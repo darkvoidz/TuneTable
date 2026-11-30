@@ -1604,6 +1604,7 @@
     <string name="crate_source_vinyl">Dibuat untuk vinyl</string>
     <string name="crate_vinyl_hint">Coba piringan ini dengan Suara Vinyl ☕</string>
     <string name="crate_vinyl_hint_action">Nyalakan</string>
+    <string name="crate_sound">Suara</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Data seluler: %2$s · Unduhan: %3$s</string>
     <string name="audio_quality_note">Perubahan berlaku mulai lagu berikutnya. Lagu yang diunduh tetap dalam kualitas saat disimpan.</string>
     <string name="turntable_mode">Mode turntable</string>

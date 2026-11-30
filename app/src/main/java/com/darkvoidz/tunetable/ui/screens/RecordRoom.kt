@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
@@ -271,8 +272,17 @@ fun CrateDiggingPage(
     }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Box(Modifier.fillMaxSize()) {
+            val shuffle: () -> Unit = {
+                val from = base.orEmpty()
+                order = from.shuffled()
+                CrateMemory.shuffledFrom = from.map { it.browseId }
+                CrateMemory.shuffled = order
+                CrateMemory.index = 0
+                CrateMemory.forItems = order.map { it.browseId }
+            }
             val inner = PaddingValues(
-                top = contentPadding.calculateTopPadding() + CRATE_PICKER_HEIGHT,
+                top = contentPadding.calculateTopPadding() + CRATE_PICKER_HEIGHT +
+                    if (source == CrateSource.VINYL) CRATE_SOUND_ROW_HEIGHT else 0.dp,
                 bottom = contentPadding.calculateBottomPadding(),
             )
             when {
@@ -290,22 +300,17 @@ fun CrateDiggingPage(
                     order, onOpen, play, inner, isPlaying, onTogglePause,
                     saved = saved, onLoadSaved = onLoadSaved, onToggleSaved = onToggleSaved, playingFrom = playingFrom,
                     onDigMore = refresh,
+                    onShuffle = shuffle,
                 )
             }
-            CrateSourceBar(
-                source = source,
-                onSource = { if (it != source) source = it },
-                onRefresh = refresh,
-                onShuffle = {
-                    val from = base.orEmpty()
-                    order = from.shuffled()
-                    CrateMemory.shuffledFrom = from.map { it.browseId }
-                    CrateMemory.shuffled = order
-                    CrateMemory.index = 0
-                    CrateMemory.forItems = order.map { it.browseId }
-                },
-                modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
-            )
+            Column(Modifier.padding(top = contentPadding.calculateTopPadding())) {
+                CrateSourceBar(
+                    source = source,
+                    onSource = { if (it != source) source = it },
+                    onRefresh = refresh,
+                )
+                if (source == CrateSource.VINYL) CrateSoundRow()
+            }
             if (hint) {
                 // "Try it with Vinyl Sound ☕" — tap to turn it on.
                 Row(
@@ -345,6 +350,7 @@ private fun CrateBody(
     onToggleSaved: (String) -> Unit,
     playingFrom: String?,
     onDigMore: () -> Unit,
+    onShuffle: () -> Unit,
 ) {
     var started by remember { mutableStateOf<String?>(null) }
     // Where you were in the crate, kept for the whole session: opening an
@@ -532,16 +538,16 @@ private fun CrateBody(
                     label = stringResource(R.string.play),
                     modifier = Modifier.weight(1f).height(52.dp),
                 )
+                // Shuffles the crate; the sleeve itself opens the album.
                 Box(
                     Modifier
-                        .height(52.dp)
+                        .size(52.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable { onOpen(current) }
-                        .padding(horizontal = 18.dp),
+                        .clickable(onClick = onShuffle),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(R.string.open), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Rounded.Shuffle, contentDescription = stringResource(R.string.crate_shuffle), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
             Spacer(Modifier.height(10.dp))

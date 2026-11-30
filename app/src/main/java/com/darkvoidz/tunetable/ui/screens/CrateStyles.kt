@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +27,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.darkvoidz.tunetable.R
+import com.darkvoidz.tunetable.data.settings.VinylSettings
+import com.darkvoidz.tunetable.data.settings.VinylPreset
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import com.darkvoidz.tunetable.ui.theme.Accent
 
 /** Room the source bar takes at the top of the crate. */
@@ -46,14 +50,13 @@ internal val CrateSource.label: Int
 
 /**
  * The top of the crate: which records to dig through, as chips that scroll
- * sideways, then ↻ for a fresh crate from the same place and ⤨ to shuffle.
+ * sideways, then ↻ for a fresh crate from the same place.
  */
 @Composable
 internal fun CrateSourceBar(
     source: CrateSource,
     onSource: (CrateSource) -> Unit,
     onRefresh: () -> Unit,
-    onShuffle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -98,9 +101,8 @@ internal fun CrateSourceBar(
                 }
             }
         }
+        // Its right edge in line with the profile picture above it.
         CrateRoundButton(Icons.Rounded.Refresh, stringResource(R.string.crate_refresh), onRefresh)
-        Box(Modifier.size(8.dp))
-        CrateRoundButton(Icons.Rounded.Shuffle, stringResource(R.string.crate_shuffle), onShuffle)
     }
 }
 
@@ -115,5 +117,73 @@ private fun CrateRoundButton(icon: ImageVector, label: String, onClick: () -> Un
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** Room the Sound row takes under the chips while "Made for vinyl" is picked. */
+internal val CRATE_SOUND_ROW_HEIGHT = 40.dp
+
+/**
+ * "Made for vinyl"'s Sound row: the Vinyl Sound presets, right here. Picking
+ * one turns it on — and the crate refills to suit it.
+ */
+@Composable
+internal fun CrateSoundRow() {
+    val current by VinylSettings.preset.collectAsState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(CRATE_SOUND_ROW_HEIGHT)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.crate_sound).uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 1.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(end = 4.dp),
+        )
+        listOf(
+            VinylPreset.OFF to R.string.vinyl_off,
+            VinylPreset.LIGHT to R.string.vinyl_light,
+            VinylPreset.CLASSIC to R.string.vinyl_classic,
+            VinylPreset.WORN to R.string.vinyl_worn,
+            VinylPreset.LOFI to R.string.vinyl_lofi,
+            VinylPreset.SLOWED to R.string.vinyl_slowed_short,
+        ).forEach { (p, label) ->
+            val on = p == current
+            Box(
+                Modifier
+                    .height(28.dp)
+                    .clip(CircleShape)
+                    .then(
+                        if (on) {
+                            Modifier.background(Accent.Fill.copy(alpha = 0.18f)).border(1.dp, Accent.Icon, CircleShape)
+                        } else {
+                            Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                        },
+                    )
+                    .clickable {
+                        when {
+                            p == VinylPreset.OFF -> VinylSettings.turnOff()
+                            !on -> VinylSettings.choose(p)
+                        }
+                    }
+                    .padding(horizontal = 11.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(label),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                    color = if (on) Accent.Icon else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }

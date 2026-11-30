@@ -1590,6 +1590,7 @@
     <string name="crate_source_vinyl">Plak için</string>
     <string name="crate_vinyl_hint">Bu plağı Plak Sesi ile dene ☕</string>
     <string name="crate_vinyl_hint_action">Aç</string>
+    <string name="crate_sound">Ses</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Mobil veri: %2$s · İndirilenler: %3$s</string>
     <string name="audio_quality_note">Değişiklikler sonraki şarkıdan itibaren geçerli olur. İndirilen şarkılar kaydedildikleri kaliteyi korur.</string>
     <string name="turntable_mode">Pikap modu</string>

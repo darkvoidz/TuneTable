@@ -1639,6 +1639,7 @@
     <string name="crate_source_vinyl">Fait pour le vinyle</string>
     <string name="crate_vinyl_hint">Essayez ce disque avec le son vinyle ☕</string>
     <string name="crate_vinyl_hint_action">Activer</string>
+    <string name="crate_sound">Son</string>
     <string name="audio_quality_summary">Wi-Fi : %1$s · Données mobiles : %2$s · Téléchargements : %3$s</string>
     <string name="audio_quality_note">Les changements s\'appliquent à partir du morceau suivant. Les morceaux téléchargés gardent la qualité dans laquelle ils ont été enregistrés.</string>
     <string name="turntable_mode">Mode platine</string>

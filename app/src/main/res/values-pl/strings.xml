@@ -1685,6 +1685,7 @@
     <string name="crate_source_vinyl">Stworzone pod winyl</string>
     <string name="crate_vinyl_hint">Posłuchaj tej płyty z dźwiękiem winylu ☕</string>
     <string name="crate_vinyl_hint_action">Włącz</string>
+    <string name="crate_sound">Dźwięk</string>
     <string name="audio_quality_summary">Wi-Fi: %1$s · Dane komórkowe: %2$s · Pobrane: %3$s</string>
     <string name="audio_quality_note">Zmiany obowiązują od następnego utworu. Pobrane utwory zachowują jakość, w jakiej zostały zapisane.</string>
     <string name="turntable_mode">Tryb gramofonu</string>
