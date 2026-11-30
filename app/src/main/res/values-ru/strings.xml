@@ -1660,6 +1660,14 @@
     <string name="replay_year_unmute">Включить звук истории</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="crate_style_classic">Классика</string>
+    <string name="crate_style_crate">Ящик</string>
+    <string name="crate_style_carousel">Карусель</string>
+    <string name="crate_shuffle">Перемешать ящик</string>
+    <string name="crate_hint_crate">Листайте ящик · %1$d из %2$d</string>
+    <string name="crate_hint_carousel">Листайте в стороны · %1$d из %2$d</string>
+    <string name="audio_quality_summary">Wi-Fi: %1$s · Мобильные данные: %2$s · Загрузки: %3$s</string>
+    <string name="audio_quality_note">Изменения применяются со следующей песни. Загруженные песни сохраняют качество, в котором были сохранены.</string>
     <string name="turntable_mode">Режим проигрывателя</string>
     <string name="turntable_mode_subtitle">Обложка вращается как пластинка, а тонарм следует за песней. Тяните пластинку, чтобы перемотать.</string>
     <string name="crate_digging">Ящик с пластинками</string>

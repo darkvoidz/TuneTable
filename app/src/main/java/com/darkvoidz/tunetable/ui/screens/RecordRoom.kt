@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darkvoidz.tunetable.R
 import com.darkvoidz.tunetable.data.model.ShelfItem
 import com.darkvoidz.tunetable.data.model.artworkAt
@@ -187,6 +188,10 @@ fun CrateDiggingPage(
     contentPadding: PaddingValues,
     isPlaying: Boolean = false,
     onTogglePause: () -> Unit = {},
+    /** Whether a record is in the library; null while not known yet. */
+    saved: (String) -> Boolean? = { null },
+    onLoadSaved: (String) -> Unit = {},
+    onToggleSaved: (String) -> Unit = {},
 ) {
     if (items.isEmpty()) {
         Box(Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
@@ -194,8 +199,34 @@ fun CrateDiggingPage(
         }
         return
     }
+    val style by com.darkvoidz.tunetable.data.settings.AppSettings.crateStyle.collectAsStateWithLifecycle()
+    // Shuffled on request; a new feed starts back in its own order.
+    var order by remember(items) { mutableStateOf(items) }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-    CrateBody(items, onOpen, onPlay, contentPadding, isPlaying, onTogglePause)
+        Box(Modifier.fillMaxSize()) {
+            val inner = PaddingValues(
+                top = contentPadding.calculateTopPadding() + CRATE_PICKER_HEIGHT,
+                bottom = contentPadding.calculateBottomPadding(),
+            )
+            when (style) {
+                com.darkvoidz.tunetable.data.settings.CrateStyle.CLASSIC ->
+                    CrateBody(order, onOpen, onPlay, inner, isPlaying, onTogglePause)
+                com.darkvoidz.tunetable.data.settings.CrateStyle.CRATE ->
+                    RealCrateBody(order, onOpen, onPlay, inner, isPlaying, onTogglePause, saved, onLoadSaved, onToggleSaved)
+                com.darkvoidz.tunetable.data.settings.CrateStyle.CAROUSEL ->
+                    CarouselCrateBody(order, onOpen, onPlay, inner, isPlaying, onTogglePause, saved, onLoadSaved, onToggleSaved)
+            }
+            CrateStylePicker(
+                style = style,
+                onStyle = com.darkvoidz.tunetable.data.settings.AppSettings::setCrateStyle,
+                onShuffle = {
+                    order = items.shuffled()
+                    CrateMemory.index = 0
+                    CrateMemory.forItems = order.map { it.browseId }
+                },
+                modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
+            )
+        }
     }
 }
 
@@ -549,7 +580,7 @@ private const val SHELF_MAX = 40
 private const val SPINES_PER_SHELF = 12
 
 /** The crate's place, kept while the app runs — see [CrateBody]. */
-private object CrateMemory {
+internal object CrateMemory {
     var forItems: List<String?> = emptyList()
     var index = 0
 }

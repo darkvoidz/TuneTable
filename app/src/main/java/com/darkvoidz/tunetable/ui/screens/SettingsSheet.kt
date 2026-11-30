@@ -547,24 +547,20 @@ fun SettingsScreen(
                         enabled = !party.inParty,
                     )
                 }
-                val onWifiTitle = stringResource(R.string.on_wifi)
-                row(onWifiTitle, "wi-fi", "streaming quality") {
+                // Wi-Fi, mobile data and downloads on one page of their own,
+                // every choice listed with what it costs; this row sums them up.
+                val audioQualityTitle = stringResource(R.string.audio_quality)
+                row(audioQualityTitle, "wi-fi", "cellular", "mobile data", "streaming quality", "download quality", "lossless") {
                     SettingsRow(
                         icon = SfIcons.Wifi,
-                        title = onWifiTitle,
-                        badge = stringResource(R.string.in_use).takeIf { metered == false },
-                        value = wifiQuality.localizedLabel(),
-                        onClick = { onOpenChoice(SettingsChoiceKind.AUDIO_QUALITY_WIFI) },
-                    )
-                }
-                val onMobileDataTitle = stringResource(R.string.on_mobile_data)
-                row(onMobileDataTitle, "cellular", "streaming quality") {
-                    SettingsRow(
-                        icon = SfIcons.SignalCellularAlt,
-                        title = onMobileDataTitle,
-                        badge = stringResource(R.string.in_use).takeIf { metered == true },
-                        value = cellularQuality.localizedLabel(),
-                        onClick = { onOpenChoice(SettingsChoiceKind.AUDIO_QUALITY_CELLULAR) },
+                        title = audioQualityTitle,
+                        subtitle = stringResource(
+                            R.string.audio_quality_summary,
+                            wifiQuality.localizedLabel(),
+                            cellularQuality.localizedLabel(),
+                            downloadQuality.localizedLabel(),
+                        ),
+                        onClick = { onOpenChoice(SettingsChoiceKind.AUDIO_QUALITY) },
                     )
                 }
                 // Sits with the quality ceilings rather than with Playback: it
@@ -622,16 +618,6 @@ fun SettingsScreen(
         // it be fetched" — and those two questions only make sense read
         // together, which is what puts them side by side here.
         if (shows(SettingsCategory.DOWNLOADS)) SearchableSettingsGroup(search, header = stringResource(R.string.downloads)) {
-            val downloadQualityTitle = stringResource(R.string.download_quality)
-            row(downloadQualityTitle, "offline", "lossless") {
-                SettingsRow(
-                    icon = SfIcons.Download,
-                    title = downloadQualityTitle,
-                    subtitle = stringResource(R.string.download_quality_subtitle, downloadQuality.perTrack),
-                    value = downloadQuality.localizedLabel(),
-                    onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOAD_QUALITY) },
-                )
-            }
             // Reads as part of Download quality above it, not as a setting
             // of its own — same treatment as Play animated cover over
             // cellular gets under Animated cover art.
@@ -3129,6 +3115,8 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
 
 /** The settings whose options are a page of their own — see [SettingsChoicePage]. */
 enum class SettingsChoiceKind(@param:StringRes val title: Int) {
+    /** Wi-Fi, mobile data and download quality, all on one page. */
+    AUDIO_QUALITY(R.string.audio_quality),
     AUDIO_QUALITY_WIFI(R.string.on_wifi),
     AUDIO_QUALITY_CELLULAR(R.string.on_mobile_data),
     DOWNLOAD_QUALITY(R.string.download_quality),
@@ -3175,6 +3163,48 @@ fun SettingsChoicePage(
     ) {
         SettingsPageTitle(stringResource(choice.title))
         when (choice) {
+            // All three at once, as one page: a pick is saved and the page
+            // stays, since the next thing to set is usually right below it.
+            SettingsChoiceKind.AUDIO_QUALITY -> {
+                val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
+                val cellularQuality by AppSettings.audioQualityCellular.collectAsStateWithLifecycle()
+                val downloadQuality by AppSettings.downloadQuality.collectAsStateWithLifecycle()
+                val metered by AppSettings.meteredConnection.collectAsStateWithLifecycle()
+                Text(
+                    stringResource(R.string.audio_quality_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 18.dp),
+                )
+                val inUse = stringResource(R.string.in_use)
+                ChoiceGroup(
+                    options = AudioQuality.entries.reversed(),
+                    selected = wifiQuality,
+                    label = { it.localizedLabel() },
+                    detail = { stringResource(R.string.quality_hourly, it.detail, it.hourly) },
+                    header = stringResource(R.string.on_wifi) + if (metered == false) " · $inUse" else "",
+                    footer = null,
+                ) { AppSettings.setAudioQualityWifi(it) }
+                Spacer(Modifier.height(22.dp))
+                ChoiceGroup(
+                    options = AudioQuality.entries.reversed(),
+                    selected = cellularQuality,
+                    label = { it.localizedLabel() },
+                    detail = { stringResource(R.string.quality_hourly, it.detail, it.hourly) },
+                    header = stringResource(R.string.on_mobile_data) + if (metered == true) " · $inUse" else "",
+                    footer = null,
+                ) { AppSettings.setAudioQualityCellular(it) }
+                Spacer(Modifier.height(22.dp))
+                ChoiceGroup(
+                    options = DownloadQuality.entries.reversed(),
+                    selected = downloadQuality,
+                    label = { it.localizedLabel() },
+                    detail = { stringResource(R.string.quality_per_track, it.detail, it.perTrack) },
+                    header = stringResource(R.string.download_quality),
+                    footer = stringResource(R.string.download_quality_dialog_subtitle),
+                ) { AppSettings.setDownloadQuality(it) }
+            }
+
             SettingsChoiceKind.AUDIO_QUALITY_WIFI, SettingsChoiceKind.AUDIO_QUALITY_CELLULAR -> {
                 val wifi = choice == SettingsChoiceKind.AUDIO_QUALITY_WIFI
                 val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()

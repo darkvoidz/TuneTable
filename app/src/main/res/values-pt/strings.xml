@@ -1626,6 +1626,14 @@
     <string name="replay_year_unmute">Ativar o som da história</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="crate_style_classic">Clássico</string>
+    <string name="crate_style_crate">Caixote</string>
+    <string name="crate_style_carousel">Carrossel</string>
+    <string name="crate_shuffle">Embaralhar o caixote</string>
+    <string name="crate_hint_crate">Deslize o caixote para garimpar · %1$d de %2$d</string>
+    <string name="crate_hint_carousel">Deslize para os lados para garimpar · %1$d de %2$d</string>
+    <string name="audio_quality_summary">Wi-Fi: %1$s · Dados móveis: %2$s · Downloads: %3$s</string>
+    <string name="audio_quality_note">As alterações valem a partir da próxima música. Músicas baixadas mantêm a qualidade em que foram salvas.</string>
     <string name="turntable_mode">Modo toca-discos</string>
     <string name="turntable_mode_subtitle">A capa gira como um disco, com um braço que acompanha a música. Arraste o disco para avançar ou voltar.</string>
     <string name="crate_digging">Garimpar discos</string>

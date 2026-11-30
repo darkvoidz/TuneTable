@@ -1626,6 +1626,14 @@
     <string name="replay_year_unmute">ביטול השתקת הסיפור</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="crate_style_classic">קלאסי</string>
+    <string name="crate_style_crate">ארגז</string>
+    <string name="crate_style_carousel">קרוסלה</string>
+    <string name="crate_shuffle">ערבוב הארגז</string>
+    <string name="crate_hint_crate">החליקו בארגז כדי לחפור · %1$d מתוך %2$d</string>
+    <string name="crate_hint_carousel">החליקו הצידה כדי לחפור · %1$d מתוך %2$d</string>
+    <string name="audio_quality_summary">Wi-Fi: %1$s · נתונים סלולריים: %2$s · הורדות: %3$s</string>
+    <string name="audio_quality_note">השינויים חלים מהשיר הבא. שירים שהורדו נשארים באיכות שבה נשמרו.</string>
     <string name="turntable_mode">מצב פטיפון</string>
     <string name="turntable_mode_subtitle">העטיפה מסתובבת כמו תקליט, וזרוע המחט עוקבת אחרי השיר. גררו את התקליט כדי לדלג בשיר.</string>
     <string name="crate_digging">חפירה בארגז</string>

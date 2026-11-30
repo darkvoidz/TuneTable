@@ -1560,6 +1560,14 @@
     <string name="replay_year_unmute">Riattiva l’audio della storia</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="crate_style_classic">Classico</string>
+    <string name="crate_style_crate">Cassa</string>
+    <string name="crate_style_carousel">Carosello</string>
+    <string name="crate_shuffle">Mescola la cassa</string>
+    <string name="crate_hint_crate">Scorri la cassa per rovistare · %1$d di %2$d</string>
+    <string name="crate_hint_carousel">Scorri di lato per rovistare · %1$d di %2$d</string>
+    <string name="audio_quality_summary">Wi-Fi: %1$s · Dati mobili: %2$s · Download: %3$s</string>
+    <string name="audio_quality_note">Le modifiche valgono dal brano successivo. I brani scaricati mantengono la qualità con cui sono stati salvati.</string>
     <string name="turntable_mode">Modalità giradischi</string>
     <string name="turntable_mode_subtitle">La copertina gira come un disco, con un braccio che segue il brano. Trascina il disco per spostarti nel brano.</string>
     <string name="crate_digging">Rovista tra i dischi</string>

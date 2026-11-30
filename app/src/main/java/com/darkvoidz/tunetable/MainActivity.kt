@@ -3222,6 +3222,7 @@ private fun TuneTableApp(
                             VinylSoundPage(contentPadding = listPadding)
                         } else if (pageRoute == AppRoute.Crate || pageRoute == AppRoute.Shelf) {
                             RecordRoomRoute(
+                                viewModel = viewModel,
                                 crate = pageRoute == AppRoute.Crate,
                                 crateItems = crateItems,
                                 nowPlaying = player.song,
@@ -6920,6 +6921,7 @@ private fun Float?.orZero(): Float = this ?: 0f
  */
 @Composable
 private fun RecordRoomRoute(
+    viewModel: MainViewModel,
     crate: Boolean,
     crateItems: List<ShelfItem>,
     nowPlaying: Song?,
@@ -6930,8 +6932,12 @@ private fun RecordRoomRoute(
     contentPadding: PaddingValues,
 ) {
     if (crate) {
+        val releaseLibrary by viewModel.releaseLibrary.collectAsStateWithLifecycle()
         CrateDiggingPage(
             items = crateItems,
+            saved = { id -> releaseLibrary[id]?.saved },
+            onLoadSaved = viewModel::loadReleaseLibrary,
+            onToggleSaved = viewModel::toggleReleaseLibrary,
             onOpen = { item ->
                 item.browseId?.let { id -> onOpen(id, item.title, item.subtitle, item.thumbnailUrl, MainViewModel.browseTypeOf(id)) }
             },

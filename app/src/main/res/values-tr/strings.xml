@@ -1573,6 +1573,14 @@
     <string name="replay_year_unmute">Hikâyenin sesini aç</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="crate_style_classic">Klasik</string>
+    <string name="crate_style_crate">Kasa</string>
+    <string name="crate_style_carousel">Atlıkarınca</string>
+    <string name="crate_shuffle">Kasayı karıştır</string>
+    <string name="crate_hint_crate">Kasayı kaydırarak karıştır · %1$d / %2$d</string>
+    <string name="crate_hint_carousel">Yana kaydırarak karıştır · %1$d / %2$d</string>
+    <string name="audio_quality_summary">Wi-Fi: %1$s · Mobil veri: %2$s · İndirilenler: %3$s</string>
+    <string name="audio_quality_note">Değişiklikler sonraki şarkıdan itibaren geçerli olur. İndirilen şarkılar kaydedildikleri kaliteyi korur.</string>
     <string name="turntable_mode">Pikap modu</string>
     <string name="turntable_mode_subtitle">Kapak bir plak gibi döner, kol şarkıyı takip eder. Şarkıda ilerlemek için plağı sürükle.</string>
     <string name="crate_digging">Plak kasası</string>

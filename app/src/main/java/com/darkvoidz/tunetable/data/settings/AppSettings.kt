@@ -130,6 +130,12 @@ enum class DownloadQuality(
     ),
 }
 
+/**
+ * Crate digging's layout: the original sleeve-and-stack, records standing in
+ * a wooden crate, or a sideways carousel of covers.
+ */
+enum class CrateStyle { CLASSIC, CRATE, CAROUSEL }
+
 /** Where the app's accent colour comes from. */
 enum class AccentMode {
     /** The app icon's coral-to-purple gradient. */
@@ -670,6 +676,9 @@ object AppSettings {
     /** The player's cover as a record on a turntable — see TurntableDeck. */
     val turntableMode = MutableStateFlow(false)
 
+    /** How Crate digging lays out its records — see [CrateStyle]. */
+    val crateStyle = MutableStateFlow(CrateStyle.CRATE)
+
     /**
      * The album and playlist page's answer to [fullBleedArtwork]: the sleeve
      * runs edge to edge off the top of the screen and dissolves into the page
@@ -1179,6 +1188,8 @@ object AppSettings {
         signatureApiUrl.value = normalizeSignatureApiUrl(prefs.getString(KEY_SIGNATURE_API_URL, "").orEmpty())
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, false)
         turntableMode.value = prefs.getBoolean(KEY_TURNTABLE_MODE, false)
+        crateStyle.value = runCatching { CrateStyle.valueOf(prefs.getString(KEY_CRATE_STYLE, null).orEmpty()) }
+            .getOrDefault(CrateStyle.CRATE)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, true)
         // The retired Mesh and Legacy themes (and no choice at all) follow the app.
@@ -1880,6 +1891,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_TURNTABLE_MODE, value).apply()
     }
 
+    fun setCrateStyle(value: CrateStyle) {
+        crateStyle.value = value
+        prefs.edit().putString(KEY_CRATE_STYLE, value.name).apply()
+    }
+
     fun setFullBleedArtwork(value: Boolean) {
         fullBleedArtwork.value = value
         prefs.edit().putBoolean(KEY_FULL_BLEED_ARTWORK, value).apply()
@@ -2522,6 +2538,7 @@ object AppSettings {
     private const val KEY_SIGNATURE_API_URL = "signature_api_url"
     private const val KEY_FULL_BLEED_ARTWORK = "full_bleed_artwork"
     private const val KEY_TURNTABLE_MODE = "turntable_mode"
+    private const val KEY_CRATE_STYLE = "crate_style"
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"
     private const val KEY_SHOW_TOTAL_DURATION = "show_total_duration"
     private const val KEY_PLAYER_THEME = "player_theme"

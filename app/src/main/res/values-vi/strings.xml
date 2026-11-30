@@ -1527,6 +1527,14 @@
     <string name="replay_year_unmute">Bật tiếng câu chuyện</string>
 
     <!-- TuneTable 2.0 -->
+    <string name="crate_style_classic">Cổ điển</string>
+    <string name="crate_style_crate">Thùng</string>
+    <string name="crate_style_carousel">Băng chuyền</string>
+    <string name="crate_shuffle">Xáo thùng đĩa</string>
+    <string name="crate_hint_crate">Vuốt thùng để lục · %1$d/%2$d</string>
+    <string name="crate_hint_carousel">Vuốt sang bên để lục · %1$d/%2$d</string>
+    <string name="audio_quality_summary">Wi-Fi: %1$s · Dữ liệu di động: %2$s · Tải xuống: %3$s</string>
+    <string name="audio_quality_note">Thay đổi áp dụng từ bài hát tiếp theo. Bài hát đã tải xuống giữ nguyên chất lượng khi được lưu.</string>
     <string name="turntable_mode">Chế độ mâm đĩa</string>
     <string name="turntable_mode_subtitle">Ảnh bìa quay như một đĩa than, với cần đọc chạy theo bài hát. Kéo đĩa để tua.</string>
     <string name="crate_digging">Lục thùng đĩa</string>
