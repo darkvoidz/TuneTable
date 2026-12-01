@@ -77,14 +77,24 @@ private const val ARM_END_DEG = 38f
 private const val SCRUB_MS_PER_TURN = 15_000f
 
 /**
+ * While the record is being turned, how often the song is moved to keep up
+ * with it: often enough to hear it scrub, not so often that every seek is
+ * dropped for the next before any sound comes out.
+ */
+private const val SCRUB_SEEK_EVERY_NS = 160_000_000L
+
+/** Movements smaller than this aren't worth a seek of their own. */
+private const val SCRUB_MIN_STEP_MS = 120L
+
+/**
  * Turntable mode: the player's cover as the label of a record turning on a
  * platter, with a tonearm that tracks the song from the edge in towards the
  * label.
  *
  * The record turns at 33⅓ while playing and spins down to a stop when paused
  * (and back up on play), as a real platter does. Dragging the record round
- * seeks: the needle lifts while the finger is on it, and the song jumps to
- * where the record was let go.
+ * scrubs: the needle lifts while the finger is on it, and the song follows
+ * the record forwards and back as it turns.
  *
  * Drawn over the cover's own slot in the full player, in its place; it hands
  * back to the ordinary cover as the player collapses.
@@ -130,6 +140,9 @@ internal fun TurntableDeck(
     }
     val currentSeek by rememberUpdatedState(onSeek)
     val currentDuration by rememberUpdatedState(durationMs)
+    // The gesture below is set up once; read the playhead through this so a
+    // new song's position object, not the first one, is what it starts from.
+    val currentPosition by rememberUpdatedState(position)
 
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val side = min(constraints.maxWidth, constraints.maxHeight).toFloat()
@@ -157,14 +170,17 @@ internal fun TurntableDeck(
                     .size(recordSide)
                     .pointerInput(Unit) {
                         // Scrubbing: the angle the finger has turned the record
-                        // through, around its centre, becomes time.
+                        // through, around its centre, becomes time — and the
+                        // song follows it as it turns, not only when let go.
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             val centre = Offset(size.width / 2f, size.height / 2f)
                             var prev = atan2(down.position.y - centre.y, down.position.x - centre.x)
                             var turned = 0f
-                            val startMs = position.positionMs
+                            val startMs = currentPosition.positionMs
                             var started = false
+                            var lastSeekAt = 0L
+                            var lastSought = startMs
                             while (true) {
                                 val event = awaitPointerEvent()
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -180,11 +196,20 @@ internal fun TurntableDeck(
                                     turned += delta
                                     angle.value = (angle.value + delta * 180f / PI.toFloat()) % 360f
                                     val ms = (startMs + turned / (2 * PI).toFloat() * SCRUB_MS_PER_TURN).roundToLong()
-                                    scrubTo = ms.coerceIn(0L, (currentDuration - 1000L).coerceAtLeast(0L))
+                                        .coerceIn(0L, (currentDuration - 1000L).coerceAtLeast(0L))
+                                    scrubTo = ms
+                                    // Live: the song moves with the record.
+                                    val nowNs = System.nanoTime()
+                                    if (nowNs - lastSeekAt >= SCRUB_SEEK_EVERY_NS && kotlin.math.abs(ms - lastSought) >= SCRUB_MIN_STEP_MS) {
+                                        currentSeek(ms)
+                                        lastSeekAt = nowNs
+                                        lastSought = ms
+                                    }
                                     change.consume()
                                 }
                             }
-                            if (started) scrubTo?.let(currentSeek)
+                            // Where it was let go, exactly.
+                            if (started) scrubTo?.takeIf { it != lastSought }?.let(currentSeek)
                             dragging = false
                             scrubTo = null
                         }
