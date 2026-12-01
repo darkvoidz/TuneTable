@@ -305,6 +305,8 @@ internal fun LandscapeArtwork(
     sleeveShape: () -> Shape = { LandscapeArtShape },
     /** How much of the sleeve's shadow is cast, 1 at rest. */
     shadowFraction: () -> Float = { 1f },
+    /** The sleeve's opacity: Turntable mode's record stands in for it. */
+    sleeveAlpha: () -> Float = { 1f },
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val casts = artLoaded || canvasRendered
@@ -327,6 +329,7 @@ internal fun LandscapeArtwork(
                 .graphicsLayer {
                     shape = sleeveShape()
                     clip = true
+                    alpha = sleeveAlpha()
                 }
                 .background(Color.Black.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center,

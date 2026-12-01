@@ -2170,7 +2170,7 @@ fun NowPlayingScreen(
     // player is fully open, and gives way to the ordinary sleeve as a panel
     // opens or the player docks, so every one of those moves works as before.
     val turntableSetting by PlayerSettings.turntableMode.collectAsStateWithLifecycle()
-    val turntableOn = turntableSetting && !videoMode && !heroMode && !landscape
+    val turntableOn = turntableSetting && !videoMode && !heroMode
     val turntableShown: () -> Float = {
         if (!turntableOn) 0f else {
             val t = dockT()
@@ -2512,9 +2512,11 @@ fun NowPlayingScreen(
                             // bar is work nobody sees — see [dockMoving].
                             pausedForTransition = dockMoving || overlayOpen.value,
                             sleeveShape = landscapeArtShape,
+                            // Under the turntable, while it is up.
+                            sleeveAlpha = { if (turntableOn) 1f - turntableShown() else 1f },
                             // Let go of on the way to the mini player, whose
-                            // cover sits flat in its bar.
-                            shadowFraction = dockT,
+                            // cover sits flat in its bar. No square shadow under the record.
+                            shadowFraction = { dockT() * (1f - turntableShown()) },
                             modifier = artworkModifier
                                 .then(
                                     if (dock != null) {
@@ -2566,6 +2568,22 @@ fun NowPlayingScreen(
                                     closeLyrics()
                                 },
                         ) {
+                            // Turntable mode: the record spins in the sleeve's
+                            // place, as in the upright player.
+                            if (turntableOn) {
+                                WhileShown({ !docking() }) {
+                                    TurntableDeck(
+                                        coverUrl = remoteArt,
+                                        isPlaying = isPlaying,
+                                        position = position,
+                                        durationMs = durationMs,
+                                        onSeek = onSeek,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .graphicsLayer { alpha = turntableShown() },
+                                    )
+                                }
+                            }
                             // A music video where the window doesn't make it the
                             // whole screen — a tablet held sideways: the picture
                             // takes the sleeve's own square, letterboxed in black
