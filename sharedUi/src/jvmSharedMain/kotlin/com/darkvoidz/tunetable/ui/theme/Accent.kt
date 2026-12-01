@@ -250,18 +250,23 @@ fun Modifier.accentGlow(dark: Boolean): Modifier =
     if (Accent.style != AccentStyle.GLOW || !dark) {
         this
     } else {
-        drawBehind {
-            val start = Accent.Start
-            val end = Accent.End
-            val radius = maxOf(size.width * 1.05f, size.height * 0.55f)
-            drawRect(
-                Brush.radialGradient(
-                    0f to start.copy(alpha = 0.42f),
-                    0.45f to end.copy(alpha = 0.20f),
-                    1f to Color.Transparent,
-                    center = Offset(size.width / 2f, 0f),
-                    radius = radius,
-                ),
-            )
-        }
+        drawBehind { drawRect(accentGlowBrush(size.width, size.height, centreY = 0f)) }
     }
+
+/**
+ * The light [accentGlow] draws, for a page [pageWidth] by [pageHeight] whose
+ * top edge is at [centreY] in the caller's coordinates — so a strip laid over
+ * part of the page can draw the very same light where it covers it.
+ */
+fun accentGlowBrush(pageWidth: Float, pageHeight: Float, centreY: Float): Brush =
+    Brush.radialGradient(
+        0f to Accent.Start.copy(alpha = 0.42f),
+        0.45f to Accent.End.copy(alpha = 0.20f),
+        1f to Color.Transparent,
+        center = Offset(pageWidth / 2f, centreY),
+        radius = maxOf(pageWidth * 1.05f, pageHeight * 0.55f),
+    )
+
+/** Whether [accentGlow] draws anything on a page of [pageColor]. */
+fun accentGlowOn(pageColor: Color): Boolean =
+    Accent.style == AccentStyle.GLOW && pageColor.luminance() < 0.5f

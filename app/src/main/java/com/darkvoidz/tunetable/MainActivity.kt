@@ -3012,7 +3012,6 @@ private fun TuneTableApp(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .accentGlow(dark = MaterialTheme.colorScheme.background.luminance() < 0.5f)
             // Nothing of the page under a portrait player that is fully up:
             // that player is its own window, opaque from edge to edge, and
             // this one drawing on behind it — the page, the glass bar and the
@@ -3134,6 +3133,10 @@ private fun TuneTableApp(
                     },
                     modifier = Modifier
                         .hazeSource(hazeState)
+                        // Glow's light, inside what the top edge's blur
+                        // samples, so the blur carries it rather than a band
+                        // of black. Pages paint no background of their own.
+                        .accentGlow(dark = MaterialTheme.colorScheme.background.luminance() < 0.5f)
                         .then(
                             if (glassActive) {
                                 Modifier
@@ -4105,6 +4108,7 @@ private fun TuneTableApp(
                 if (!isGlassSupported()) {
                     BottomFadeScrim(
                         pageColor = chromePageColor,
+                        glowAtFoot = true,
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .rotate(180f)
