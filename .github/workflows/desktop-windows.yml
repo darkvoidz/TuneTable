@@ -1,12 +1,14 @@
 # TuneTable Desktop for Windows: the installer (.exe), the .msi and a portable
 # .zip, built on GitHub's Windows machines (Windows installers can only be made
-# on Windows). Run it from Actions → "Desktop (Windows)" → Run workflow, pick
-# the branch, and download "TuneTable-Windows" from the finished run.
+# on Windows). It runs by itself on every push to the desktop branch; download
+# "TuneTable-Windows" from the finished run under Actions → "Desktop (Windows)".
 #
 # Adapted from BitChord's desktop release workflow (desktop-build-30).
 name: Desktop (Windows)
 
 on:
+  push:
+    branches: [desktop]
   workflow_dispatch:
     inputs:
       version:
@@ -18,6 +20,8 @@ jobs:
   windows:
     name: Windows · installer, msi, portable
     runs-on: windows-latest
+    env:
+      TT_VERSION: ${{ inputs.version || '2.0-beta1' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -44,16 +48,16 @@ jobs:
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
 
       - name: Tests
-        run: .\gradlew.bat :shared:jvmTest :desktopApp:test "-Pbitchord.version=${{ inputs.version }}"
+        run: .\gradlew.bat :shared:jvmTest :desktopApp:test "-Pbitchord.version=${{ env.TT_VERSION }}"
 
       - name: Build msi, exe and the app image
         run: |
-          .\gradlew.bat :desktopApp:packageMsi :desktopApp:packageExe :desktopApp:createDistributable "-Pbitchord.version=${{ inputs.version }}"
+          .\gradlew.bat :desktopApp:packageMsi :desktopApp:packageExe :desktopApp:createDistributable "-Pbitchord.version=${{ env.TT_VERSION }}"
 
       - name: Collect
         shell: pwsh
         run: |
-          $v = "${{ inputs.version }}"
+          $v = "${{ env.TT_VERSION }}"
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item desktopApp/build/compose/binaries/main/msi/*.msi "dist/TuneTable-$v-windows-x64.msi"
           Copy-Item desktopApp/build/compose/binaries/main/exe/*.exe "dist/TuneTable-$v-windows-x64-setup.exe"
