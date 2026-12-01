@@ -29,6 +29,8 @@ fun main() {
     // The player is the phone's, from the shared UI module; this is what it reads underneath.
     PlayerPlatform.install(DesktopPlayerHost)
     com.darkvoidz.tunetable.ui.AppUi.install(DesktopAppUiHost)
+    // The style and accent picked in Settings, before the first frame is drawn in them.
+    DesktopLook.load()
     // The data layer both apps share logs through here, and keeps translated
     // lyrics beside the rest of the desktop's cache.
     DebugLog.sink = DebugLog.Sink { level, tag, message, error ->

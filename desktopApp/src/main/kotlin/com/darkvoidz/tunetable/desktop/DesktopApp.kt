@@ -350,7 +350,8 @@ private val LocalDesktopBottomInset = staticCompositionLocalOf { 0.dp }
 
 /** Android's own edge on these bars: `Color.White.copy(alpha = 0.10f)`. */
 private val DesktopBarEdge = Color(0x1AFFFFFF)
-internal val DesktopAccent = Color.White
+/** The accent as the style draws a lit glyph — Settings → Appearance → Style. */
+internal val DesktopAccent: Color get() = com.darkvoidz.tunetable.ui.theme.Accent.Icon
 
 /** Deleting, signing out, and anything that failed — the one place a colour survives, as on Android. */
 internal val DesktopDestructive = Color(0xFFFF453A)
@@ -360,15 +361,15 @@ internal val DesktopDestructive = Color(0xFFFF453A)
 internal fun desktopChipColors() = FilterChipDefaults.filterChipColors(
     containerColor = Color.Transparent,
     labelColor = DesktopSecondary,
-    selectedContainerColor = Color.White,
-    selectedLabelColor = Color.Black,
+    selectedContainerColor = com.darkvoidz.tunetable.ui.theme.Accent.Fill,
+    selectedLabelColor = com.darkvoidz.tunetable.ui.theme.Accent.OnFill,
 )
 
 /** Android's switch: a white track with a black knob on, a faint wash off. */
 @Composable
 internal fun desktopSwitchColors() = SwitchDefaults.colors(
-    checkedTrackColor = Color.White,
-    checkedThumbColor = Color.Black,
+    checkedTrackColor = com.darkvoidz.tunetable.ui.theme.Accent.Fill,
+    checkedThumbColor = com.darkvoidz.tunetable.ui.theme.Accent.OnFill,
     checkedBorderColor = Color.Transparent,
     uncheckedTrackColor = Color.White.copy(alpha = 0.10f),
     uncheckedThumbColor = Color.White.copy(alpha = 0.35f),
@@ -416,9 +417,8 @@ private const val AUTOPLAY_EMPTY_REFRESH_DELAY_MS = 2_000L
 
 /** The phone's dark scheme, which the shared pages are drawn against. */
 internal fun desktopColorScheme() = darkColorScheme(
-    primary = DesktopAccent,
-    // Black on the accent, now that the accent is white.
-    onPrimary = Color.Black,
+    primary = com.darkvoidz.tunetable.ui.theme.Accent.Fill,
+    onPrimary = com.darkvoidz.tunetable.ui.theme.Accent.OnFill,
     primaryContainer = Color.White.copy(alpha = 0.16f),
     onPrimaryContainer = Color.White,
     background = DesktopBackground,
@@ -2947,7 +2947,7 @@ fun BitChordDesktopApp() {
         ) {
             DesktopFrame(
                 // The phone's page is black, not the near-black of its cards.
-                containerColor = DesktopBackground,
+                containerColor = DesktopLook.page,
                 // Only Replay dresses itself; everywhere else the chrome sits on the plain surface.
                 backdrop = { transparentBase ->
                     DesktopPageBackdrop(
@@ -3075,11 +3075,27 @@ fun BitChordDesktopApp() {
                     )
                 },
                 bottomBar = { compact ->
+                    val remote = connectRemote != null
                     DesktopBottomChrome(
                         compact = compact,
                         destination = destination,
-                        song = selectedSong,
-                        isPlaying = playback.isPlaying,
+                        song = if (remote) connectState?.song?.toSong() else selectedSong,
+                        isPlaying = if (remote) connectState?.isPlaying == true else playback.isPlaying,
+                        bar = DesktopPlayerBarState(
+                            isLoading = !remote && playback.isLoading,
+                            previousEnabled = remote || liveQueue.hasPrevious || playback.positionMs > BACK_RESTARTS_AFTER_MS,
+                            progress = {
+                                if (!remote && playback.durationMs > 0L) playback.positionMs.toFloat() / playback.durationMs.toFloat() else 0f
+                            },
+                            shuffle = shuffle,
+                            repeatMode = repeatMode,
+                            onPrevious = ::playPrevious,
+                            onShuffleChange = ::setShuffle,
+                            onRepeatModeChange = {
+                                repeatMode = it
+                                persistence.saveString("repeat_mode", it.name)
+                            },
+                        ),
                         onDestinationSelected = ::selectDestination,
                         onExpand = { overlays.nowPlaying = true },
                         onPlayPause = { if (selectedSong != null || connectRemote != null) togglePlayPauseFromUser() },
@@ -4102,7 +4118,6 @@ private fun DesktopTopBar(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .desktopWindowGlass(DesktopChromeEdge.BOTTOM)
                     .padding(start = 14.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -4122,153 +4137,8 @@ private fun DesktopTopBar(
                     )
                 }
                 Spacer(Modifier.width(6.dp))
-                if (!compact) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(0.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        DesktopToolbarButton(onClick = { onShuffleChange(!shuffle) }, size = 32.dp) {
-                            Icon(
-                                TuneTableIcons.Shuffle,
-                                DesktopStrings["shuffle", "Shuffle"],
-                                tint = if (shuffle) DesktopAccent else DesktopSecondary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                        DesktopToolbarButton(onClick = onPrevious, enabled = previousEnabled, size = 32.dp) {
-                            Icon(
-                                Icons.Rounded.FastRewind,
-                                DesktopStrings["widget_previous", "Previous"],
-                                tint = if (previousEnabled) Color.White else DesktopSecondary.copy(alpha = 0.40f),
-                                modifier = Modifier.size(21.dp),
-                            )
-                        }
-                        DesktopToolbarButton(onClick = onPlayPause, size = 32.dp) {
-                            if (isLoading) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    color = Color.White,
-                                    strokeWidth = 2.dp,
-                                )
-                            } else {
-                                Icon(
-                                    if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    if (isPlaying) "Pause" else "Play",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(23.dp),
-                                )
-                            }
-                        }
-                        DesktopToolbarButton(onClick = onNext, size = 32.dp) {
-                            Icon(
-                                Icons.Rounded.FastForward,
-                                DesktopStrings["widget_next", "Next"],
-                                tint = Color.White,
-                                modifier = Modifier.size(21.dp),
-                            )
-                        }
-                        DesktopToolbarButton(
-                            onClick = { onRepeatModeChange(repeatMode.next()) },
-                            size = 32.dp,
-                        ) {
-                            val tint = if (repeatMode != DesktopRepeatMode.OFF) DesktopAccent else DesktopSecondary
-                            if (repeatMode == DesktopRepeatMode.ONE) {
-                                Text(
-                                    "1",
-                                    color = tint,
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    modifier = Modifier.semantics { contentDescription = "Repeat one" },
-                                )
-                            } else {
-                                Icon(
-                                    TuneTableIcons.Repeat,
-                                    "Repeat ${repeatMode.label()}",
-                                    tint = tint,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-                    }
-
-                    Box(
-                        Modifier.weight(1f).padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Surface(
-                            modifier = Modifier
-                                .widthIn(min = 300.dp, max = 520.dp)
-                                .fillMaxWidth()
-                                .height(46.dp)
-                                .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(4.dp))
-                                .clip(RoundedCornerShape(4.dp))
-                                .clickable(onClick = onOpenNowPlaying),
-                            color = Color(0xFF323236),
-                            tonalElevation = 0.dp,
-                        ) {
-                            Box(Modifier.fillMaxSize()) {
-                                if (song == null) {
-                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            TuneTableIcons.MusicNote,
-                                            DesktopStrings["playback_channel_name", "Now playing"],
-                                            tint = DesktopSecondary.copy(alpha = 0.65f),
-                                            modifier = Modifier.size(21.dp),
-                                        )
-                                    }
-                                } else {
-                                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                                        DesktopArtwork(
-                                            song.thumbnailUrl,
-                                            Modifier.size(44.dp).clip(RoundedCornerShape(3.dp)),
-                                            px = ROW_ART_PX,
-                                        )
-                                        Column(
-                                            Modifier.weight(1f).padding(start = 12.dp, end = 56.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                        ) {
-                                            Text(
-                                                song.title,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.SemiBold,
-                                            )
-                                            Text(
-                                                song.artist,
-                                                color = DesktopSecondary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                style = MaterialTheme.typography.labelSmall,
-                                            )
-                                        }
-                                    }
-                                    // Drawn rather than sized: through a blend the line covers
-                                    // the full width and pulses on the beat, as the player's
-                                    // scrubber does, and reading either in draw keeps the frame
-                                    // clock from recomposing the whole bar.
-                                    Box(
-                                        Modifier
-                                            .align(Alignment.BottomStart)
-                                            .padding(start = 44.dp)
-                                            .fillMaxWidth()
-                                            .height(2.dp)
-                                            .drawBehind {
-                                                val base = currentProgress.coerceIn(0f, 1f)
-                                                val fraction = base + (1f - base) * mixPulse.cover
-                                                drawRect(
-                                                    color = Color.White.copy(alpha = mixPulse.alpha(0.48f)),
-                                                    size = Size(size.width * fraction, size.height),
-                                                )
-                                            },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    Spacer(Modifier.weight(1f))
-                }
+                // The song and its controls are in the player bar along the bottom.
+                Spacer(Modifier.weight(1f))
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(1.dp),
@@ -4318,11 +4188,6 @@ private fun DesktopTopBar(
                 }
             }
             }
-            HorizontalDivider(
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-                thickness = 1.dp,
-                color = desktopChromeDivider(),
-            )
         }
     }
 }
@@ -4394,9 +4259,12 @@ private fun DesktopSidebar(
     val inlineCaption = DesktopPlatform.drawsOwnWindowFrame && !titleBarEnabled
     Box(
         Modifier
+            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp)
             .width(220.dp)
             .fillMaxHeight()
-            .desktopWindowGlass(DesktopChromeEdge.END, fade = 0.07f),
+            .clip(DesktopLook.SidebarShape)
+            .background(DesktopLook.panel)
+            .then(DesktopLook.outline?.let { Modifier.border(0.75.dp, it, DesktopLook.SidebarShape) } ?: Modifier),
     ) {
         Column(Modifier.fillMaxSize()) {
             // The sidebar runs to the top of the window, so its head is the window's caption: the
@@ -4419,33 +4287,33 @@ private fun DesktopSidebar(
                 onFocusChanged = { searchFocused = it },
             )
             Spacer(Modifier.height(20.dp))
-            DesktopSidebarItem(TuneTableIcons.Home, DesktopStrings["home", "Home"], destination == DesktopDestination.LISTEN_NOW) {
+            DesktopSidebarItem(TuneTableIcons.Home, DesktopStrings["home", "Home"], !settingsOpen && destination == DesktopDestination.LISTEN_NOW) {
                 onDestinationSelected(DesktopDestination.LISTEN_NOW)
             }
-            DesktopSidebarItem(TuneTableIcons.Explore, "Explore", destination == DesktopDestination.EXPLORE) {
+            DesktopSidebarItem(TuneTableIcons.Explore, "Explore", !settingsOpen && destination == DesktopDestination.EXPLORE) {
                 onDestinationSelected(DesktopDestination.EXPLORE)
             }
-            DesktopSidebarItem(TuneTableIcons.Library, "Library", destination == DesktopDestination.LIBRARY) {
+            DesktopSidebarItem(TuneTableIcons.Library, "Library", !settingsOpen && destination == DesktopDestination.LIBRARY) {
                 onDestinationSelected(DesktopDestination.LIBRARY)
             }
-            DesktopSidebarItem(TuneTableIcons.Search, "Search", destination == DesktopDestination.SEARCH) {
+            DesktopSidebarItem(TuneTableIcons.Search, "Search", !settingsOpen && destination == DesktopDestination.SEARCH) {
                 onDestinationSelected(DesktopDestination.SEARCH)
             }
             Spacer(Modifier.height(6.dp))
             HorizontalDivider(color = desktopChromeDivider())
             Spacer(Modifier.height(12.dp))
-            DesktopSidebarItem(TuneTableIcons.Clock, "History", destination == DesktopDestination.HISTORY) {
+            DesktopSidebarItem(TuneTableIcons.Clock, "History", !settingsOpen && destination == DesktopDestination.HISTORY) {
                 onDestinationSelected(DesktopDestination.HISTORY)
             }
             val queued by DesktopDownloadQueue.active.collectAsState()
             DesktopSidebarItem(
                 TuneTableIcons.Download,
                 if (queued.isEmpty()) "Downloads" else "Downloads · ${queued.size}",
-                destination == DesktopDestination.DOWNLOADS,
+                !settingsOpen && destination == DesktopDestination.DOWNLOADS,
             ) {
                 onDestinationSelected(DesktopDestination.DOWNLOADS)
             }
-            DesktopSidebarItem(TuneTableIcons.Library, "Local Music", destination == DesktopDestination.LOCAL_MUSIC) {
+            DesktopSidebarItem(TuneTableIcons.Library, "Local Music", !settingsOpen && destination == DesktopDestination.LOCAL_MUSIC) {
                 onDestinationSelected(DesktopDestination.LOCAL_MUSIC)
             }
             Spacer(Modifier.height(6.dp))
@@ -4487,13 +4355,6 @@ private fun DesktopSidebar(
             }
         }
         }
-        Box(
-            Modifier
-                .align(Alignment.CenterEnd)
-                .width(1.dp)
-                .fillMaxHeight()
-                .background(desktopChromeDivider()),
-        )
     }
 }
 
@@ -4506,18 +4367,19 @@ private fun DesktopSidebarItem(
 ) {
     Row(
         Modifier
+            .padding(vertical = 1.5.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(7.dp))
-            .background(if (selected) Color.White.copy(alpha = 0.12f) else Color.Transparent)
+            .desktopSelected(selected)
+            .desktopHoverWash()
             .clickable(onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = 7.dp),
+            .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, label, tint = if (selected) DesktopAccent else DesktopSecondary, modifier = Modifier.size(18.dp))
+        Icon(icon, label, tint = if (selected) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else DesktopSecondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(
             label,
-            color = if (selected) Color.White else DesktopSecondary,
+            color = if (selected) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else Color.White.copy(alpha = 0.86f),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -4535,7 +4397,12 @@ private fun DesktopBottomChrome(
     onExpand: () -> Unit,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
+    bar: DesktopPlayerBarState,
 ) {
+    if (!compact) {
+        if (song != null) DesktopPlayerBar(song, isPlaying, bar, onExpand, onPlayPause, onNext)
+        return
+    }
     Column(
         Modifier
             .fillMaxWidth()
@@ -4556,6 +4423,109 @@ private fun DesktopBottomChrome(
     }
 }
 
+/** What the wide layout's player bar shows beyond the song itself. */
+private class DesktopPlayerBarState(
+    val isLoading: Boolean,
+    val previousEnabled: Boolean,
+    val progress: () -> Float,
+    val shuffle: Boolean,
+    val repeatMode: DesktopRepeatMode,
+    val onPrevious: () -> Unit,
+    val onShuffleChange: (Boolean) -> Unit,
+    val onRepeatModeChange: (DesktopRepeatMode) -> Unit,
+)
+
+/**
+ * The player along the bottom of the wide layout, as the phone's mini player is drawn: a
+ * rounded-square bar in the style's fill, the record spinning at its head, the song beside it,
+ * its controls at the far end and the way through it along its foot.
+ */
+@Composable
+private fun DesktopPlayerBar(
+    song: Song,
+    isPlaying: Boolean,
+    state: DesktopPlayerBarState,
+    onExpand: () -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+) {
+    val shape = DesktopLook.BarShape
+    val ink = DesktopLook.onBar
+    val faint = ink.copy(alpha = 0.55f)
+    Box(
+        Modifier
+            .padding(start = 24.dp, end = 24.dp, bottom = 14.dp)
+            .widthIn(max = 860.dp)
+            .fillMaxWidth()
+            .height(64.dp)
+            .shadow(14.dp, shape)
+            .clip(shape)
+            .background(DesktopLook.barBrush)
+            .then(DesktopLook.outline?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
+            .clickable(onClick = onExpand),
+    ) {
+        Row(
+            Modifier.fillMaxSize().padding(start = 10.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The cover as a record's label: round, ringed in black vinyl.
+            Box(
+                Modifier.size(46.dp).clip(CircleShape).background(Color(0xFF111111)),
+                contentAlignment = Alignment.Center,
+            ) {
+                DesktopArtwork(song.thumbnailUrl, Modifier.size(28.dp).clip(CircleShape), px = ROW_ART_PX)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(song.title, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+                Text(song.artist, color = ink.copy(alpha = 0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+            }
+            DesktopToolbarButton(onClick = { state.onShuffleChange(!state.shuffle) }, size = 36.dp) {
+                Icon(TuneTableIcons.Shuffle, DesktopStrings["shuffle", "Shuffle"], tint = if (state.shuffle) ink else faint, modifier = Modifier.size(19.dp))
+            }
+            DesktopToolbarButton(onClick = state.onPrevious, enabled = state.previousEnabled, size = 36.dp) {
+                Icon(Icons.Rounded.FastRewind, DesktopStrings["widget_previous", "Previous"], tint = if (state.previousEnabled) ink else faint, modifier = Modifier.size(23.dp))
+            }
+            DesktopToolbarButton(onClick = onPlayPause, size = 44.dp) {
+                if (state.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(22.dp), color = ink, strokeWidth = 2.dp)
+                } else {
+                    Icon(
+                        if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        if (isPlaying) "Pause" else "Play",
+                        tint = ink,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
+            }
+            DesktopToolbarButton(onClick = onNext, size = 36.dp) {
+                Icon(Icons.Rounded.FastForward, DesktopStrings["widget_next", "Next"], tint = ink, modifier = Modifier.size(23.dp))
+            }
+            DesktopToolbarButton(onClick = { state.onRepeatModeChange(state.repeatMode.next()) }, size = 36.dp) {
+                val tint = if (state.repeatMode != DesktopRepeatMode.OFF) ink else faint
+                if (state.repeatMode == DesktopRepeatMode.ONE) {
+                    Text("1", color = tint, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                } else {
+                    Icon(TuneTableIcons.Repeat, "Repeat ${state.repeatMode.label()}", tint = tint, modifier = Modifier.size(19.dp))
+                }
+            }
+        }
+        // Read in draw, so the playhead moving does not recompose the bar.
+        Box(
+            Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .height(3.dp)
+                .drawBehind {
+                    drawRect(
+                        color = ink.copy(alpha = 0.85f),
+                        size = Size(size.width * state.progress().coerceIn(0f, 1f), size.height),
+                    )
+                },
+        )
+    }
+}
+
 @Composable
 private fun DesktopFloatingNavigation(
     destination: DesktopDestination,
@@ -4568,7 +4538,7 @@ private fun DesktopFloatingNavigation(
         DesktopDestination.SEARCH to (TuneTableIcons.Search to "Search"),
     )
     val selected = tabs.firstOrNull { it.first == destination }?.first ?: DesktopDestination.LIBRARY
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = DesktopLook.BarShape
     Surface(
         modifier = Modifier
             .widthIn(max = 440.dp)
@@ -4590,14 +4560,13 @@ private fun DesktopFloatingNavigation(
                 Column(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(percent = 50))
-                        .background(if (isSelected) DesktopAccent.copy(alpha = 0.18f) else Color.Transparent)
+                        .desktopSelected(isSelected)
                         .clickable { onDestinationSelected(item) }
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(iconAndLabel.first, iconAndLabel.second, tint = if (isSelected) DesktopAccent else DesktopSecondary, modifier = Modifier.size(20.dp))
-                    Text(iconAndLabel.second, color = if (isSelected) Color.White else DesktopSecondary, style = MaterialTheme.typography.labelSmall)
+                    Icon(iconAndLabel.first, iconAndLabel.second, tint = desktopOnSelected(isSelected), modifier = Modifier.size(20.dp))
+                    Text(iconAndLabel.second, color = if (isSelected) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else DesktopSecondary, style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
@@ -4612,7 +4581,7 @@ private fun DesktopMiniPlayer(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = DesktopLook.BarShape
     Row(
         Modifier
             .widthIn(max = 440.dp)
@@ -4768,13 +4737,11 @@ private fun DesktopFrame(
                                                 end = 0.dp,
                                                 // Room for the bar that floats over this, so the
                                                 // last row can still be scrolled clear of it.
-                                                bottom = if (compact) 128.dp else 16.dp,
+                                                bottom = if (compact) 128.dp else 100.dp,
                                             ),
                                         )
                                     }
-                                    if (compact) {
-                                        Box(Modifier.align(Alignment.BottomCenter)) { bottomBar(true) }
-                                    }
+                                    Box(Modifier.align(Alignment.BottomCenter)) { bottomBar(compact) }
                                 }
                                 Box(
                                     Modifier
@@ -4809,9 +4776,12 @@ private fun DesktopPageBackdrop(artworkUrl: String?, transparentBase: Boolean) {
     Box(
         Modifier
             .fillMaxSize()
-            .then(if (transparentBase) Modifier else Modifier.background(DesktopBackground)),
+            .then(if (transparentBase) Modifier else Modifier.background(DesktopLook.page)),
     ) {
-        if (artworkUrl == null) return@Box
+        if (artworkUrl == null) {
+            DesktopLook.pageGlow?.let { Box(Modifier.fillMaxWidth().fillMaxHeight(0.6f).background(it)) }
+            return@Box
+        }
         DesktopMesh(artworkUrl)
         Box(
             Modifier.fillMaxSize().background(
@@ -5793,6 +5763,7 @@ private fun DesktopSettingsScreen(
             }
             if (section == DesktopSettingsSection.APPEARANCE) item {
                 SettingsGroup(DesktopStrings["appearance", "Appearance"]) {
+                    DesktopStyleSettings()
                     val reduceDynamicBlur by DesktopAppearanceSettings.reduceDynamicBlur.collectAsState()
                     SettingsToggle(
                         DesktopStrings["reduce_dynamic_blur", "Reduce dynamic blur"],
@@ -6126,7 +6097,7 @@ private fun DesktopSettingsFooter(onLicenses: () -> Unit) {
     )
     Text(
         text = buildAnnotatedString {
-            append("bitchord $version  ")
+            append("TuneTable $version  ")
             withLink(LinkAnnotation.Url("https://github.com/darkvoidz/TuneTable", linkStyles)) {
                 append("GitHub")
             }
@@ -6210,7 +6181,7 @@ private fun DesktopLicensesPage(onDismiss: () -> Unit) {
             Button(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = DesktopAccent, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = com.darkvoidz.tunetable.ui.theme.Accent.Fill, contentColor = com.darkvoidz.tunetable.ui.theme.Accent.OnFill),
             ) { Text(DesktopStrings["done", "Done"]) }
         }
     }
@@ -7445,10 +7416,11 @@ private fun DesktopActionButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Row(modifier.clip(CircleShape).background(DesktopAccent).clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = Color.Black, modifier = Modifier.size(18.dp))
+    Row(modifier.desktopSelected(true).clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        val on = com.darkvoidz.tunetable.ui.theme.Accent.OnFill
+        Icon(icon, null, tint = on, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(label, color = Color.Black, fontWeight = FontWeight.SemiBold)
+        Text(label, color = on, fontWeight = FontWeight.SemiBold)
     }
 }
 
