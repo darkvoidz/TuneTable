@@ -20,6 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Autorenew
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,11 +56,11 @@ import org.jetbrains.compose.resources.stringResource
 import java.time.LocalTime
 
 /** What Home's chips narrow the feed to. */
-enum class HomeFilter(val label: StringResource) {
-    ALL(Res.string.home_filter_all),
-    SONGS(Res.string.home_filter_songs),
-    VIDEOS(Res.string.home_filter_videos),
-    MIXES(Res.string.home_filter_mixes),
+enum class HomeFilter(val label: StringResource, val icon: ImageVector) {
+    ALL(Res.string.home_filter_all, Icons.Rounded.GridView),
+    SONGS(Res.string.home_filter_songs, Icons.Rounded.MusicNote),
+    VIDEOS(Res.string.home_filter_videos, Icons.Rounded.SmartDisplay),
+    MIXES(Res.string.home_filter_mixes, Icons.Rounded.Autorenew),
     ;
 
     /** Whether [item] belongs under this chip. */
@@ -115,38 +119,57 @@ internal fun HomeGreeting(replayYear: ReplayYearBadge?) {
     }
 }
 
-/** The chips that narrow the feed — the selected one filled with the accent. */
+/**
+ * The chips that narrow the feed — the selected one filled with the accent —
+ * and, last in the row, Your playlists: a chip that opens them rather than a
+ * filter, where a full-width button used to sit under the row.
+ */
 @Composable
 internal fun HomeFilterChips(
     selected: HomeFilter,
     onSelect: (HomeFilter) -> Unit,
     /** Left out while Home hides its videos, when the chip would only ever open an empty page. */
     showVideos: Boolean = true,
+    /** Your playlists; null leaves its chip out. */
+    onOpenPlaylists: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         HomeFilter.entries.filter { showVideos || it != HomeFilter.VIDEOS }.forEach { filter ->
-            val on = filter == selected
-            Box(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .then(if (on) Modifier.accentFill(CircleShape) else Modifier.background(MaterialTheme.colorScheme.surfaceVariant))
-                    .clickable { onSelect(filter) }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
-                Text(
-                    stringResource(filter.label),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (on) Accent.OnFill else MaterialTheme.colorScheme.onSurface,
-                )
-            }
+            HomeChip(filter.icon, stringResource(filter.label), on = filter == selected) { onSelect(filter) }
         }
+        if (onOpenPlaylists != null) {
+            HomeChip(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(Res.string.home_filter_playlists), on = false, onClick = onOpenPlaylists)
+        }
+    }
+}
+
+/** One of Home's chips: an icon and its name, filled with the accent while [on]. */
+@Composable
+private fun HomeChip(icon: ImageVector, label: String, on: Boolean, onClick: () -> Unit) {
+    val content = if (on) Accent.OnFill else MaterialTheme.colorScheme.onSurface
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .then(if (on) Modifier.accentFill(CircleShape) else Modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+            .clickable(onClick = onClick)
+            .padding(start = 11.dp, end = 13.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(17.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = content,
+            maxLines = 1,
+        )
     }
 }
 
