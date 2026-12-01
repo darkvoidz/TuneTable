@@ -209,9 +209,8 @@ fun HomeScreen(
             if (title != null) {
                 item(key = "greeting") { HomeGreeting(replayYear) }
                 item(key = "filters") {
-                    HomeFilterChips(filter, onSelect = { filter = it }, showVideos = showVideosFilter)
+                    HomeFilterChips(filter, onSelect = { filter = it }, showVideos = showVideosFilter, onOpenPlaylists = onOpenPlaylists)
                 }
-                item(key = "playlists") { HomePlaylistsButton(onOpenPlaylists) }
                 recordRoom?.let { cards -> item(key = "record-room") { cards() } }
                 if (jumpBackIn != null) {
                     item(key = "jump-back-in") { JumpBackInCard(jumpBackIn, onJumpBackIn) }
