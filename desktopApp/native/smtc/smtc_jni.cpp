@@ -84,7 +84,7 @@ void notify(jint button) {
         if (g_vm->AttachCurrentThreadAsDaemon(reinterpret_cast<void**>(&env), nullptr) != JNI_OK) return;
         attached = true;
     }
-    jclass type = env->FindClass("com/music/bitchord/desktop/DesktopWindowsMedia");
+    jclass type = env->FindClass("com/darkvoidz/tunetable/desktop/DesktopWindowsMedia");
     if (type != nullptr) {
         jmethodID method = env->GetStaticMethodID(type, "onButton", "(I)V");
         if (method != nullptr) env->CallStaticVoidMethod(type, method, button);
@@ -223,7 +223,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsMedia_nativeStart(JNIEnv*, jobject) {
+Java_com_darkvoidz_tunetable_desktop_DesktopWindowsMedia_nativeStart(JNIEnv*, jobject) {
     if (g_thread.joinable()) return g_running ? JNI_TRUE : JNI_FALSE;
     g_thread = std::thread(pump);
     // The controls exist or they do not within a moment; a caller that had to
@@ -238,7 +238,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsMedia_nativeStart(JNIEnv*, jobject
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsMedia_nativeUpdate(
+Java_com_darkvoidz_tunetable_desktop_DesktopWindowsMedia_nativeUpdate(
     JNIEnv* env, jobject, jstring title, jstring artist, jstring album, jstring art,
     jboolean playing, jlong position_ms, jlong duration_ms) {
     if (!g_running) return;
@@ -252,7 +252,7 @@ Java_com_music_bitchord_desktop_DesktopWindowsMedia_nativeUpdate(
 }
 
 JNIEXPORT void JNICALL
-Java_com_music_bitchord_desktop_DesktopWindowsMedia_nativeStop(JNIEnv*, jobject) {
+Java_com_darkvoidz_tunetable_desktop_DesktopWindowsMedia_nativeStop(JNIEnv*, jobject) {
     if (g_window != nullptr) PostMessageW(g_window, WM_BITCHORD_QUIT, 0, 0);
     if (g_thread.joinable()) g_thread.join();
 }
