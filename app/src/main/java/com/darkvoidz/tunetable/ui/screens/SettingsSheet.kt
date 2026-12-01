@@ -3445,7 +3445,23 @@ private fun TurntableSettings(
             )
         }
     }
-    if (!on) return
+    // The Now spinning card works with Turntable mode off too, so its switch
+    // stays here when the rest are put away.
+    if (!on) {
+        SearchableSettingsGroup(search, header = stringResource(R.string.turntable_extras_group), keepHeader = true) {
+            val shareTitle = stringResource(R.string.turntable_share_card)
+            row(shareTitle, "share", "story", "picture", "now spinning") {
+                SettingsRow(
+                    icon = Icons.Rounded.IosShare,
+                    title = shareTitle,
+                    subtitle = stringResource(R.string.turntable_share_card_subtitle),
+                    trailing = { IosSwitch(checked = shareCard, onCheckedChange = AppSettings::setTurntableShareCard) },
+                    onClick = { AppSettings.setTurntableShareCard(!shareCard) },
+                )
+            }
+        }
+        return
+    }
 
     SearchableSettingsGroup(search, header = stringResource(R.string.turntable_player_group), keepHeader = true) {
         val recordTitle = stringResource(R.string.turntable_record_on_player)

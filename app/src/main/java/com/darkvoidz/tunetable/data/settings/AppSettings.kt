@@ -707,7 +707,8 @@ object AppSettings {
         turntableMode.value = on && turntableRecordSetting.value
         lofiButtonShown.value = on && turntableLofiButtonSetting.value
         recordRoomShown.value = on && turntableHomeCardsSetting.value
-        nowSpinningShown.value = on && turntableShareCardSetting.value
+        // Not tied to Turntable mode: the card is wanted with it off too.
+        nowSpinningShown.value = turntableShareCardSetting.value
     }
 
     /**
