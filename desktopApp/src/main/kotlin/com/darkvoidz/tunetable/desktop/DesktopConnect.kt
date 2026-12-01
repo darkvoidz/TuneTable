@@ -1,0 +1,271 @@
+package com.darkvoidz.tunetable.desktop
+
+import com.darkvoidz.tunetable.connect.Command
+import com.darkvoidz.tunetable.connect.ConnectDevice
+import com.darkvoidz.tunetable.connect.ConnectDeviceKind
+import com.darkvoidz.tunetable.connect.ConnectDiscovery
+import com.darkvoidz.tunetable.connect.ConnectFailure
+import com.darkvoidz.tunetable.connect.ConnectIdentity
+import com.darkvoidz.tunetable.connect.ConnectKeys
+import com.darkvoidz.tunetable.connect.ConnectLink
+import com.darkvoidz.tunetable.connect.ConnectMessage
+import com.darkvoidz.tunetable.connect.ConnectPairing
+import com.darkvoidz.tunetable.connect.ConnectServer
+import com.darkvoidz.tunetable.connect.ConnectSession
+import com.darkvoidz.tunetable.connect.HandBack
+import com.darkvoidz.tunetable.connect.NowPlaying
+import com.darkvoidz.tunetable.connect.TakeOver
+import com.darkvoidz.tunetable.connect.CONNECT_PORT
+import java.net.InetAddress
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+
+/**
+ * TuneTable Connect, on the PC: the phones on this Wi-Fi, which of them are
+ * paired, and — when the music has been moved to one — which, and what it is
+ * playing there.
+ *
+ * The window hands this a [Player] — its own play, pause, skip, seek and
+ * "play these" — and calls [publish] whenever what it plays changes. In
+ * return, a paired phone can steer this PC, and this PC can steer the phone
+ * while the music is there ([remote] not null): the window's controls send
+ * [command] instead of acting here.
+ *
+ * Pairing starts on the phone: this PC shows the code ([showCode]) and the
+ * phone dials in with it. After that either side can reach the other.
+ */
+internal object DesktopConnect {
+
+    /** What the window does when a phone asks. */
+    interface Player {
+        fun command(command: Command)
+        /** Start playing [takeOver]'s queue here, from its song and position. */
+        fun takeOver(takeOver: TakeOver)
+        /** What plays here now, to hand to another device; null if nothing does. */
+        fun snapshot(): TakeOver?
+        /** The music has gone to another device: stop it here. */
+        fun stopHere()
+    }
+
+    data class Peer(
+        val deviceId: String,
+        val name: String,
+        val kind: ConnectDeviceKind,
+        val nearby: Boolean,
+        val paired: Boolean,
+        val connected: Boolean,
+    )
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val persistence by lazy { DesktopPersistence() }
+    private var started = false
+    private var player: Player? = null
+
+    private val me by lazy {
+        val id = persistence.string(KEY_DEVICE_ID).ifBlank {
+            ConnectPairing.newDeviceId().also { persistence.saveString(KEY_DEVICE_ID, it) }
+        }
+        val host = runCatching { InetAddress.getLocalHost().hostName }.getOrNull()
+            ?.substringBefore('.')?.takeIf { it.isNotBlank() && it != "localhost" }
+        ConnectIdentity(id, host ?: "PC", ConnectDeviceKind.DESKTOP)
+    }
+
+    private val keys: StoredKeys by lazy { StoredKeys(persistence) }
+    private val server by lazy { ConnectServer(me, keys, CONNECT_PORT) { adopt(it) } }
+    private val discovery by lazy { ConnectDiscovery(me, CONNECT_PORT) }
+
+    private val sessions = MutableStateFlow<Map<String, ConnectSession>>(emptyMap())
+    private val _peers = MutableStateFlow<List<Peer>>(emptyList())
+    private val _remote = MutableStateFlow<String?>(null)
+    private val _remoteState = MutableStateFlow<NowPlaying?>(null)
+    private val _code = MutableStateFlow<String?>(null)
+    private val _error = MutableStateFlow<String?>(null)
+
+    /** Phones nearby or paired, for the Play on list. */
+    val peers: StateFlow<List<Peer>> = _peers.asStateFlow()
+
+    /** The device the music has been moved to, or null while it plays here. */
+    val remote: StateFlow<String?> = _remote.asStateFlow()
+
+    /** What [remote] is playing, as it last said. */
+    val remoteState: StateFlow<NowPlaying?> = _remoteState.asStateFlow()
+
+    /** The pairing code on show, or null. */
+    val code: StateFlow<String?> = _code.asStateFlow()
+
+    /** The last thing that went wrong, for a line under the list. */
+    val error: StateFlow<String?> = _error.asStateFlow()
+
+    val thisDeviceName: String get() = me.name
+
+    /** Whether Play on is open — the window draws it over everything else. */
+    val dialogOpen = MutableStateFlow(false)
+
+    fun start(player: Player) {
+        this.player = player
+        if (started) return
+        started = true
+        runCatching { server.start(scope) }.onFailure { _error.value = "Connect couldn't open its port: ${it.message}" }
+        runCatching { discovery.start(scope) }
+        scope.launch { discovery.devices.collect { refreshPeers() } }
+    }
+
+    fun showCode(): String = server.showCode().also { _code.value = it }
+
+    fun hideCode() {
+        server.hideCode()
+        _code.value = null
+    }
+
+    fun forget(deviceId: String) {
+        keys.forget(deviceId)
+        sessions.value[deviceId]?.close()
+        refreshPeers()
+    }
+
+    /**
+     * Moves the music to [deviceId], or back to this PC when null: sends the
+     * queue there, at the same song and moment, and stops it here.
+     */
+    fun playOn(deviceId: String?) {
+        scope.launch {
+            _error.value = null
+            if (deviceId == null) {
+                val from = _remote.value ?: return@launch
+                // Ask for it back; its TakeOver lands in [handle].
+                sessionFor(from)?.send(HandBack)
+                return@launch
+            }
+            val session = sessionFor(deviceId) ?: return@launch
+            val snapshot = player?.snapshot()
+            if (snapshot != null) {
+                session.send(snapshot)
+                player?.stopHere()
+            }
+            _remote.value = deviceId
+            _remoteState.value = null
+        }
+    }
+
+    /** Steers the device the music is on. */
+    fun command(command: Command) {
+        val target = _remote.value ?: return
+        scope.launch { sessionFor(target)?.send(command) }
+    }
+
+    /** What plays here, for every connected phone's "playing on PC" view. */
+    fun publish(state: NowPlaying) {
+        if (_remote.value != null) return
+        for (session in sessions.value.values) scope.launch { session.send(state) }
+    }
+
+    private suspend fun sessionFor(deviceId: String): ConnectSession? {
+        sessions.value[deviceId]?.takeIf { it.isOpen }?.let { return it }
+        val device = discovery.devices.value.firstOrNull { it.deviceId == deviceId }
+        if (device == null) {
+            _error.value = "That device isn't on this Wi-Fi right now."
+            return null
+        }
+        return try {
+            ConnectLink.dial(device.host, device.port, me, keys).also(::adopt)
+        } catch (e: ConnectFailure) {
+            _error.value = "Couldn't reach ${device.name}. Pair it again from the phone."
+            null
+        }
+    }
+
+    private fun adopt(session: ConnectSession) {
+        val id = session.peer.deviceId
+        sessions.value[id]?.takeIf { it !== session }?.close()
+        sessions.value = sessions.value + (id to session)
+        if (session.newlyPaired || _code.value != null) hideCode()
+        refreshPeers()
+        scope.launch {
+            while (true) {
+                val message = session.receive() ?: break
+                handle(id, message)
+            }
+            if (sessions.value[id] === session) sessions.value = sessions.value - id
+            if (_remote.value == id) {
+                // Gone mid-song: the music stays there; this PC just can't see it.
+                _remoteState.value = null
+            }
+            refreshPeers()
+        }
+    }
+
+    private fun handle(from: String, message: ConnectMessage) {
+        when (message) {
+            is Command -> if (_remote.value == null) player?.command(message)
+            is TakeOver -> {
+                // The music comes here.
+                _remote.value = null
+                _remoteState.value = null
+                player?.takeOver(message)
+            }
+            HandBack -> {
+                val snapshot = player?.snapshot() ?: return
+                scope.launch { sessions.value[from]?.send(snapshot) }
+                player?.stopHere()
+                _remote.value = from
+            }
+            is NowPlaying -> if (_remote.value == from) _remoteState.value = message
+            else -> Unit
+        }
+    }
+
+    private fun refreshPeers() {
+        val nearby = discovery.devices.value.associateBy { it.deviceId }
+        val paired = keys.all()
+        val ids = (nearby.keys + paired.keys).distinct()
+        _peers.value = ids.map { id ->
+            val seen: ConnectDevice? = nearby[id]
+            Peer(
+                deviceId = id,
+                name = seen?.name ?: paired[id] ?: "Device",
+                kind = seen?.kind ?: ConnectDeviceKind.PHONE,
+                nearby = seen != null,
+                paired = id in paired,
+                connected = sessions.value[id]?.isOpen == true,
+            )
+        }.sortedWith(compareByDescending<Peer> { it.connected }.thenByDescending { it.nearby }.thenBy { it.name })
+    }
+
+    private const val KEY_DEVICE_ID = "connect_device_id"
+}
+
+/** The paired devices and their keys, kept in the desktop's preferences. */
+private class StoredKeys(private val persistence: DesktopPersistence) : ConnectKeys {
+    @Serializable
+    private data class Entry(val name: String, val key: String)
+
+    private val json = Json { ignoreUnknownKeys = true }
+    private val serializer = MapSerializer(String.serializer(), Entry.serializer())
+
+    private fun load(): Map<String, Entry> =
+        runCatching { json.decodeFromString(serializer, persistence.string(KEY, "{}")) }.getOrDefault(emptyMap())
+
+    private fun save(entries: Map<String, Entry>) = persistence.saveString(KEY, json.encodeToString(serializer, entries))
+
+    fun all(): Map<String, String> = load().mapValues { it.value.name }
+
+    @Synchronized override fun keyFor(deviceId: String): ByteArray? = load()[deviceId]?.key?.let(ConnectPairing::decode)
+
+    @Synchronized override fun remember(deviceId: String, name: String, key: ByteArray) =
+        save(load() + (deviceId to Entry(name, ConnectPairing.encode(key))))
+
+    @Synchronized override fun forget(deviceId: String) = save(load() - deviceId)
+
+    companion object {
+        private const val KEY = "connect_paired"
+    }
+}

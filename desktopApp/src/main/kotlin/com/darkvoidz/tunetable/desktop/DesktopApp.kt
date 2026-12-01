@@ -1,5 +1,9 @@
 package com.darkvoidz.tunetable.desktop
 
+import com.darkvoidz.tunetable.connect.Command
+import com.darkvoidz.tunetable.connect.ConnectSong
+import com.darkvoidz.tunetable.connect.NowPlaying
+import com.darkvoidz.tunetable.connect.TakeOver
 import androidx.compose.foundation.lazy.LazyListState
 import com.darkvoidz.tunetable.ui.components.LocalShelfRowChrome
 import com.darkvoidz.tunetable.ui.components.ShelfRowChrome
@@ -1296,7 +1300,15 @@ fun BitChordDesktopApp() {
         }
     }
 
+    /** While the music is on a phone, sends [action] there and reports that it did. */
+    fun connectSends(action: Command.Action, value: Long = 0): Boolean {
+        if (DesktopConnect.remote.value == null) return false
+        DesktopConnect.command(Command(action, value = value))
+        return true
+    }
+
     fun playNext() {
+        if (connectSends(Command.Action.NEXT)) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         when {
             liveQueue.hasNext -> {
@@ -1313,6 +1325,7 @@ fun BitChordDesktopApp() {
     }
 
     fun playPrevious() {
+        if (connectSends(Command.Action.PREVIOUS)) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         val positionMs = playbackEngine.state.value.positionMs
 
@@ -1527,11 +1540,13 @@ fun BitChordDesktopApp() {
         }
     }
     fun togglePlayPauseFromUser() {
+        if (connectSends(Command.Action.TOGGLE)) return
         if (partySync.handleLockedPlayPause()) return
         playbackEngine.togglePlayPause()
         partySync.onLocalIntent()
     }
     fun playFromUser() {
+        if (connectSends(Command.Action.PLAY)) return
         if (DesktopListenTogether.state.value.controlsLocked) {
             if (!playbackEngine.state.value.isPlaying) partySync.handleLockedPlayPause()
             return
@@ -1540,6 +1555,7 @@ fun BitChordDesktopApp() {
         partySync.onLocalIntent()
     }
     fun pauseFromUser() {
+        if (connectSends(Command.Action.PAUSE)) return
         if (DesktopListenTogether.state.value.controlsLocked) {
             if (playbackEngine.state.value.isPlaying) partySync.handleLockedPlayPause()
             return
@@ -1691,6 +1707,9 @@ fun BitChordDesktopApp() {
         }
     }
     val playback by playbackEngine.state.collectAsState()
+    // While the music is on a phone, the top bar shows and steers what plays there.
+    val connectRemote by DesktopConnect.remote.collectAsState()
+    val connectState by DesktopConnect.remoteState.collectAsState()
 
     // The shared player reads the playhead off this one object, and only where it
     // draws it — see PlaybackPosition — so a tick never recomposes the player.
@@ -2830,12 +2849,92 @@ fun BitChordDesktopApp() {
     }
 
     fun seekPlayer(target: Long) {
+        if (connectSends(Command.Action.SEEK, value = target)) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         val duration = playback.durationMs
         playbackEngine.seekTo(
             if (duration > 0) target.coerceIn(0L, duration) else target.coerceAtLeast(0L),
         )
         partySyncHolder[0]?.onLocalIntent()
+    }
+
+    // TuneTable Connect: a paired phone steers this player, and takes the music
+    // over; this window reports what it plays. See DesktopConnect.
+    LaunchedEffect(Unit) {
+        DesktopConnect.start(object : DesktopConnect.Player {
+            override fun command(command: Command) {
+                scope.launch {
+                    when (command.action) {
+                        Command.Action.PLAY -> playFromUser()
+                        Command.Action.PAUSE, Command.Action.STOP -> pauseFromUser()
+                        Command.Action.TOGGLE -> togglePlayPauseFromUser()
+                        Command.Action.NEXT -> playNext()
+                        Command.Action.PREVIOUS -> playPrevious()
+                        Command.Action.SEEK -> seekPlayer(command.value)
+                        Command.Action.VOLUME -> {
+                            volume = command.level.coerceIn(0f, 1f)
+                            persistence.saveString("volume", volume.toString())
+                        }
+                    }
+                }
+            }
+
+            override fun takeOver(takeOver: TakeOver) {
+                scope.launch {
+                    val songs = takeOver.queue.map { it.toSong() }
+                    if (songs.isEmpty()) return@launch
+                    val at = takeOver.index.coerceIn(songs.indices)
+                    playSongs(songs, at)
+                    // Pick up where the other device was, once this one has the song open.
+                    if (takeOver.positionMs > 1_000) {
+                        repeat(50) {
+                            val state = playbackEngine.state.value
+                            if (state.durationMs > 0L && liveQueue.current?.videoId == songs[at].videoId) {
+                                playbackEngine.seekTo(takeOver.positionMs)
+                                return@repeat
+                            }
+                            kotlinx.coroutines.delay(100)
+                        }
+                    }
+                    if (!takeOver.play) playbackEngine.pause()
+                }
+            }
+
+            override fun snapshot(): TakeOver? {
+                val songs = liveQueue.songs
+                if (songs.isEmpty()) return null
+                return TakeOver(
+                    queue = songs.map { it.toConnectSong() },
+                    index = liveQueue.index.coerceIn(songs.indices),
+                    positionMs = playbackEngine.state.value.positionMs,
+                    play = playbackEngine.state.value.isPlaying,
+                )
+            }
+
+            override fun stopHere() {
+                scope.launch { playbackEngine.pause() }
+            }
+        })
+    }
+    // What plays here, for a phone watching this PC: on every change, and every
+    // few seconds while it plays so its playhead stays in step.
+    LaunchedEffect(playback.isPlaying, liveQueue.current?.videoId, playback.volume) {
+        while (true) {
+            val state = playbackEngine.state.value
+            DesktopConnect.publish(
+                NowPlaying(
+                    song = liveQueue.current?.toConnectSong(),
+                    isPlaying = state.isPlaying,
+                    positionMs = state.positionMs,
+                    sampledAtMs = System.currentTimeMillis(),
+                    volume = state.volume,
+                    hasPrevious = liveQueue.hasPrevious,
+                    hasNext = liveQueue.hasNext,
+                ),
+            )
+            if (!state.isPlaying) break
+            kotlinx.coroutines.delay(3_000)
+        }
     }
 
     MaterialTheme(
@@ -2905,22 +3004,27 @@ fun BitChordDesktopApp() {
                     }
                 },
                 topBar = { compact ->
+                    Column {
+                    val remoteSong = connectState?.song?.takeIf { connectRemote != null }
                     DesktopTopBar(
                         compact = compact,
-                        song = selectedSong,
-                        isPlaying = playback.isPlaying,
-                        isLoading = playback.isLoading,
-                        previousEnabled = liveQueue.hasPrevious ||
-                            playback.positionMs > BACK_RESTARTS_AFTER_MS,
-                        progress = if (playback.durationMs > 0L) {
-                            playback.positionMs.toFloat() / playback.durationMs.toFloat()
+                        song = if (connectRemote != null) remoteSong?.toSong() else selectedSong,
+                        isPlaying = if (connectRemote != null) connectState?.isPlaying == true else playback.isPlaying,
+                        isLoading = if (connectRemote != null) false else playback.isLoading,
+                        previousEnabled = if (connectRemote != null) {
+                            true
                         } else {
-                            0f
+                            liveQueue.hasPrevious || playback.positionMs > BACK_RESTARTS_AFTER_MS
+                        },
+                        progress = when {
+                            connectRemote != null -> 0f
+                            playback.durationMs > 0L -> playback.positionMs.toFloat() / playback.durationMs.toFloat()
+                            else -> 0f
                         },
                         volume = playback.volume,
                         shuffle = shuffle,
                         repeatMode = repeatMode,
-                        onPlayPause = { if (selectedSong != null) togglePlayPauseFromUser() },
+                        onPlayPause = { if (selectedSong != null || connectRemote != null) togglePlayPauseFromUser() },
                         onPrevious = ::playPrevious,
                         onNext = ::playNext,
                         onShuffleChange = ::setShuffle,
@@ -2944,6 +3048,8 @@ fun BitChordDesktopApp() {
                         canGoBack = navHistory.isNotEmpty(),
                         onBack = ::goBack,
                     )
+                    DesktopConnectBanner()
+                    }
                 },
                 sidebar = {
                     DesktopSidebar(
@@ -2976,7 +3082,7 @@ fun BitChordDesktopApp() {
                         isPlaying = playback.isPlaying,
                         onDestinationSelected = ::selectDestination,
                         onExpand = { overlays.nowPlaying = true },
-                        onPlayPause = { if (selectedSong != null) togglePlayPauseFromUser() },
+                        onPlayPause = { if (selectedSong != null || connectRemote != null) togglePlayPauseFromUser() },
                         onNext = ::playNext,
                     )
                 },
@@ -3321,6 +3427,10 @@ fun BitChordDesktopApp() {
                     }
                     if (overlays.audioOutput) {
                         DesktopAudioOutputDialog(onDismiss = { overlays.audioOutput = false })
+                    }
+                    // Play on, opened from the top bar's device button.
+                    if (DesktopConnect.dialogOpen.collectAsState().value) {
+                        DesktopConnectDialog(onDismiss = { DesktopConnect.dialogOpen.value = false })
                     }
                     if (overlays.pipeline) {
                         DesktopAudioPipelineDialog(
@@ -4187,6 +4297,7 @@ private fun DesktopTopBar(
                             modifier = Modifier.size(19.dp),
                         )
                     }
+                    DesktopConnectButton()
                     DesktopToolbarButton(onClick = onOpenLyrics, size = 32.dp) {
                         Icon(
                             TuneTableIcons.LyricsQuote,
@@ -7389,3 +7500,23 @@ private fun formatCollectionDuration(totalSeconds: Long): String {
 }
 
 private fun formatSleepTimer(ms: Long): String = formatTime(ms)
+
+/** A song as Connect carries it to another device. */
+internal fun Song.toConnectSong() = ConnectSong(
+    videoId = videoId,
+    title = title,
+    artist = artist,
+    album = albumName,
+    thumbnailUrl = thumbnailUrl,
+    durationText = durationText,
+)
+
+/** A song another device handed over, as this player plays it. */
+internal fun ConnectSong.toSong() = Song(
+    videoId = videoId,
+    title = title,
+    artist = artist,
+    thumbnailUrl = thumbnailUrl,
+    durationText = durationText,
+    albumName = album,
+)

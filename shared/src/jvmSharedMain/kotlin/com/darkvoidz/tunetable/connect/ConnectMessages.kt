@@ -73,6 +73,8 @@ data class ConnectSong(
     val album: String? = null,
     val thumbnailUrl: String? = null,
     val durationMs: Long = 0,
+    /** "3:42", as the song's own row shows it. */
+    val durationText: String? = null,
 )
 
 /**
