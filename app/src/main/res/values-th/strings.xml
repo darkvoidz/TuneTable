@@ -1687,6 +1687,7 @@
     <string name="share_now_spinning">แชร์เพลงที่กำลังหมุน</string>
     <string name="share_now_spinning_subtitle">ภาพของเพลงนี้สำหรับสตอรี่ของคุณ</string>
     <string name="share_link_instead">แชร์ลิงก์แทน</string>
+    <string name="share_listen_on">ฟังบน YouTube Music หรือ TuneTable</string>
     <string name="sleep_timer_ending">วิธีจบเพลง</string>
     <string name="sleep_timer_ending_subtitle">สิ่งที่เพลงจะทำเมื่อตัวตั้งเวลาปิดหมดเวลา</string>
     <string name="sleep_timer_ending_fade">ค่อยๆ เบาลง</string>

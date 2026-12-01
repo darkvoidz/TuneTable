@@ -1710,6 +1710,7 @@
     <string name="share_now_spinning">जो घूम रहा है उसे शेयर करें</string>
     <string name="share_now_spinning_subtitle">आपकी स्टोरी के लिए इस गाने की तस्वीर</string>
     <string name="share_link_instead">इसके बजाय लिंक शेयर करें</string>
+    <string name="share_listen_on">YouTube Music या TuneTable पर सुनें</string>
     <string name="sleep_timer_ending">कैसे खत्म हो</string>
     <string name="sleep_timer_ending_subtitle">स्लीप टाइमर खत्म होने पर संगीत क्या करे</string>
     <string name="sleep_timer_ending_fade">फ़ेड आउट</string>

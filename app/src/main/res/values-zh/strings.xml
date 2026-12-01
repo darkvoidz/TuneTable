@@ -1681,6 +1681,7 @@
     <string name="share_now_spinning">分享正在播放的唱片</string>
     <string name="share_now_spinning_subtitle">为你的快拍生成这首歌的图片</string>
     <string name="share_link_instead">改为分享链接</string>
+    <string name="share_listen_on">在 YouTube Music 或 TuneTable 上收听</string>
     <string name="sleep_timer_ending">结束方式</string>
     <string name="sleep_timer_ending_subtitle">睡眠定时结束时音乐如何停止</string>
     <string name="sleep_timer_ending_fade">淡出</string>

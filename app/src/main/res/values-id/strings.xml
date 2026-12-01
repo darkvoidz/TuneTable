@@ -1681,6 +1681,7 @@
     <string name="share_now_spinning">Bagikan yang sedang berputar</string>
     <string name="share_now_spinning_subtitle">Gambar lagu ini untuk story kamu</string>
     <string name="share_link_instead">Bagikan tautan saja</string>
+    <string name="share_listen_on">Dengarkan di YouTube Music atau TuneTable</string>
     <string name="sleep_timer_ending">Cara berakhir</string>
     <string name="sleep_timer_ending_subtitle">Yang dilakukan musik saat timer tidur habis</string>
     <string name="sleep_timer_ending_fade">Memudar</string>

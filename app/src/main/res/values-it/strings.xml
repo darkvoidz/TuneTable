@@ -1654,6 +1654,7 @@
     <string name="share_now_spinning">Condividi cosa gira</string>
     <string name="share_now_spinning_subtitle">Un\'immagine di questo brano per la tua storia</string>
     <string name="share_link_instead">Condividi il link</string>
+    <string name="share_listen_on">Ascoltala su YouTube Music o TuneTable</string>
     <string name="sleep_timer_ending">Come finisce</string>
     <string name="sleep_timer_ending_subtitle">Cosa fa la musica quando scade il timer</string>
     <string name="sleep_timer_ending_fade">Dissolvenza</string>

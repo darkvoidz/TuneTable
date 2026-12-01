@@ -1720,6 +1720,7 @@
     <string name="share_now_spinning">שתפו מה מסתובב</string>
     <string name="share_now_spinning_subtitle">תמונה של השיר הזה לסטורי שלכם</string>
     <string name="share_link_instead">שתפו קישור במקום</string>
+    <string name="share_listen_on">להאזנה ב-YouTube Music או ב-TuneTable</string>
     <string name="sleep_timer_ending">איך זה נגמר</string>
     <string name="sleep_timer_ending_subtitle">מה המוזיקה עושה כשטיימר השינה נגמר</string>
     <string name="sleep_timer_ending_fade">דעיכה</string>

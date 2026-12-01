@@ -1716,6 +1716,7 @@
     <string name="share_now_spinning">Partager ce qui tourne</string>
     <string name="share_now_spinning_subtitle">Une image de ce titre pour ta story</string>
     <string name="share_link_instead">Partager le lien</string>
+    <string name="share_listen_on">À écouter sur YouTube Music ou TuneTable</string>
     <string name="sleep_timer_ending">Comment ça se termine</string>
     <string name="sleep_timer_ending_subtitle">Ce que fait la musique quand la minuterie se termine</string>
     <string name="sleep_timer_ending_fade">Fondu</string>

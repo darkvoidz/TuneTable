@@ -30,6 +30,8 @@ data class NowSpinningRequest(
     /** The accent's two ends, as ARGB: the backdrop runs from one into the other. */
     val accentStart: Int,
     val accentEnd: Int,
+    /** Whether the song has a link to go with the picture: then the card says where to listen. */
+    val listenable: Boolean = false,
 )
 
 /**
@@ -85,6 +87,9 @@ internal suspend fun renderNowSpinningCard(context: Context, card: NowSpinningRe
             y += 84f
             canvas.drawText(ellipsised(card.artist, artistPaint, CONTENT_W), MARGIN, y, artistPaint)
         }
+        // Where to hear it: the link goes with the picture as text, and this
+        // says what it opens.
+        if (card.listenable) drawListenPill(canvas, type, context.getString(R.string.share_listen_on))
         bitmap
     }
 }
@@ -176,6 +181,9 @@ private fun drawSleeve(canvas: Canvas, art: Bitmap?, fallback: String, x: Float,
             setScale(scale, scale)
             postTranslate(x - (art.width * scale - COVER) / 2f, y - (art.height * scale - COVER) / 2f)
         }
+        // Solid: the shadow above left the paint at half alpha, which drew
+        // the cover see-through, the record showing behind it.
+        paint.color = Color.BLACK
         paint.shader = BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(matrix) }
         canvas.drawRoundRect(bounds, radius, radius, paint)
         paint.shader = null
@@ -190,6 +198,31 @@ private fun drawSleeve(canvas: Canvas, art: Bitmap?, fallback: String, x: Float,
     canvas.drawRect(x + COVER - 18f, y, x + COVER, y + COVER, paint)
     paint.shader = null
 }
+
+/** A soft pill along the foot of the card: ▶ and [label]. */
+private fun drawListenPill(canvas: Canvas, type: Fonts, label: String) {
+    val text = type.body(40f, 0xF2FFFFFF.toInt(), bold = true)
+    val shown = ellipsised(label, text, CONTENT_W - PILL_PAD * 2 - 60f)
+    val height = 104f
+    val top = CARD_H - 150f - height
+    val width = PILL_PAD * 2 + 60f + text.measureText(shown)
+    val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x2EFFFFFF }
+    canvas.drawRoundRect(RectF(MARGIN, top, MARGIN + width, top + height), height / 2f, height / 2f, fill)
+    // The play triangle.
+    val cy = top + height / 2f
+    val x = MARGIN + PILL_PAD
+    val path = android.graphics.Path().apply {
+        moveTo(x, cy - 18f)
+        lineTo(x + 30f, cy)
+        lineTo(x, cy + 18f)
+        close()
+    }
+    fill.color = 0xF2FFFFFF.toInt()
+    canvas.drawPath(path, fill)
+    canvas.drawText(shown, x + 60f, cy + text.textSize * 0.36f, text)
+}
+
+private const val PILL_PAD = 44f
 
 /** [text] broken into at most [maxLines] lines of [width], the last one ellipsised if it runs over. */
 internal fun wrap(text: String, paint: Paint, width: Float, maxLines: Int): List<String> {

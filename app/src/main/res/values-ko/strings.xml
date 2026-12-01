@@ -1545,6 +1545,7 @@
     <string name="share_now_spinning">돌아가는 곡 공유</string>
     <string name="share_now_spinning_subtitle">스토리용 이 곡의 이미지</string>
     <string name="share_link_instead">대신 링크 공유</string>
+    <string name="share_listen_on">YouTube Music 또는 TuneTable에서 듣기</string>
     <string name="sleep_timer_ending">끝나는 방식</string>
     <string name="sleep_timer_ending_subtitle">수면 타이머가 끝날 때 음악이 멈추는 방식</string>
     <string name="sleep_timer_ending_fade">페이드 아웃</string>

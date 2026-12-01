@@ -124,6 +124,7 @@ private fun NowSpinningShareSheet(song: Song, onDismiss: () -> Unit) {
                     artworkUrl = song.thumbnailUrl,
                     accentStart = accent.start.toArgb(),
                     accentEnd = accent.end.toArgb(),
+                    listenable = songLink(song) != null,
                 ),
             )
         }.onFailure { failed = true }.getOrNull()
@@ -202,8 +203,16 @@ private fun NowSpinningShareSheet(song: Song, onDismiss: () -> Unit) {
                 val image = picture ?: return@ShareAction
                 scope.launch {
                     val uri = cacheForSharing(context, image, fileName = "now-spinning.png") ?: return@launch
+                    // The link travels with the picture as text: tappable in
+                    // a chat, and dropped by apps (a story) that take only
+                    // the picture.
+                    val send = sendIntent(uri).apply {
+                        songLink(song)?.let { link ->
+                            putExtra(Intent.EXTRA_TEXT, listOf(song.title, song.artist).filter { it.isNotBlank() }.joinToString(" – ") + "\n" + link)
+                        }
+                    }
                     context.startActivity(
-                        Intent.createChooser(sendIntent(uri), context.getString(R.string.share_now_spinning)),
+                        Intent.createChooser(send, context.getString(R.string.share_now_spinning)),
                     )
                     onDismiss()
                 }
@@ -230,6 +239,10 @@ private fun NowSpinningShareSheet(song: Song, onDismiss: () -> Unit) {
         }
     }
 }
+
+/** The song's YouTube Music link, or null for a file on this device. */
+private fun songLink(song: Song): String? =
+    if (song.localUri == null && song.videoId.isNotBlank()) "https://music.youtube.com/watch?v=${song.videoId}" else null
 
 /** The song's YouTube Music link, as plain text — what Share sent before the picture. */
 private fun shareLink(context: Context, song: Song) {

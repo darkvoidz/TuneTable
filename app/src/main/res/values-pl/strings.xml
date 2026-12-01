@@ -1762,6 +1762,7 @@
     <string name="share_now_spinning">Udostępnij, co się kręci</string>
     <string name="share_now_spinning_subtitle">Obraz tego utworu do Twojej relacji</string>
     <string name="share_link_instead">Udostępnij link</string>
+    <string name="share_listen_on">Posłuchaj w YouTube Music lub TuneTable</string>
     <string name="sleep_timer_ending">Jak się kończy</string>
     <string name="sleep_timer_ending_subtitle">Co robi muzyka, gdy minie wyłącznik czasowy</string>
     <string name="sleep_timer_ending_fade">Wyciszenie</string>

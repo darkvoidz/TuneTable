@@ -1754,6 +1754,7 @@
     <string name="share_now_spinning">Поделиться тем, что крутится</string>
     <string name="share_now_spinning_subtitle">Картинка этой песни для вашей истории</string>
     <string name="share_link_instead">Поделиться ссылкой</string>
+    <string name="share_listen_on">Слушайте в YouTube Music или TuneTable</string>
     <string name="sleep_timer_ending">Как заканчивается</string>
     <string name="sleep_timer_ending_subtitle">Что делает музыка, когда таймер сна истекает</string>
     <string name="sleep_timer_ending_fade">Затухание</string>

@@ -1563,6 +1563,7 @@
     <string name="share_now_spinning">Share what\'s spinning</string>
     <string name="share_now_spinning_subtitle">A picture of this song for your story</string>
     <string name="share_link_instead">Share link instead</string>
+    <string name="share_listen_on">Listen on YouTube Music or TuneTable</string>
     <string name="sleep_timer_ending">How it ends</string>
     <string name="sleep_timer_ending_subtitle">What the music does when the sleep timer runs out</string>
     <string name="sleep_timer_ending_fade">Fade out</string>

@@ -1667,6 +1667,7 @@
     <string name="share_now_spinning">Döneni paylaş</string>
     <string name="share_now_spinning_subtitle">Hikâyen için bu şarkının bir görseli</string>
     <string name="share_link_instead">Bunun yerine bağlantıyı paylaş</string>
+    <string name="share_listen_on">YouTube Music\'te veya TuneTable\'da dinle</string>
     <string name="sleep_timer_ending">Nasıl bitsin</string>
     <string name="sleep_timer_ending_subtitle">Uyku zamanlayıcısı bittiğinde müzik ne yapsın</string>
     <string name="sleep_timer_ending_fade">Kısarak bitir</string>
