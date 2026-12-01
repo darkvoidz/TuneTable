@@ -14,6 +14,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import com.darkvoidz.tunetable.ui.theme.accentGlowBrush
+import com.darkvoidz.tunetable.ui.theme.accentGlowOn
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darkvoidz.tunetable.data.settings.AppSettings
@@ -85,6 +91,8 @@ fun TopFadeBlur(
     pageColor: Color,
     modifier: Modifier = Modifier,
 ) {
+    val glow = accentGlowOn(pageColor)
+    val pageHeightPx = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -106,6 +114,21 @@ fun TopFadeBlur(
                         1f to Color.Transparent,
                     ),
                 )
+                // Glow's light, where the tint covers it: the page under the
+                // status bar is the accent's light, not a band of black.
+                if (glow) {
+                    drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(Offset.Zero, size), Paint())
+                    drawRect(accentGlowBrush(size.width, pageHeightPx, centreY = 0f))
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.White.copy(alpha = EDGE_TINT_ALPHA),
+                            0.4f to Color.White.copy(alpha = EDGE_TINT_ALPHA * 0.55f),
+                            1f to Color.Transparent,
+                        ),
+                        blendMode = BlendMode.DstIn,
+                    )
+                    drawContext.canvas.restore()
+                }
                 drawRect(FootFade, blendMode = BlendMode.DstIn)
             }
             .hazeEffect(state = hazeState) {

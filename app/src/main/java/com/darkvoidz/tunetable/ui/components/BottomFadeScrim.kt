@@ -9,6 +9,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import com.darkvoidz.tunetable.ui.theme.accentGlowBrush
+import com.darkvoidz.tunetable.ui.theme.accentGlowOn
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.EaseInCubic
 import androidx.compose.animation.core.animateDpAsState
@@ -87,7 +90,16 @@ fun BottomFadeScrim(
     pageColor: Color = MaterialTheme.colorScheme.background,
     /** The page's haze; with it the strip blurs what is under it as well as fading it. */
     hazeState: HazeState? = null,
+    /**
+     * Turned over as the top edge's fade: draw Glow's light where the fade
+     * covers it, the page's top being this strip's foot. See [accentGlowBrush].
+     */
+    glowAtFoot: Boolean = false,
 ) {
+    val glow = glowAtFoot && accentGlowOn(pageColor)
+    val pageHeightPx = with(androidx.compose.ui.platform.LocalDensity.current) {
+        androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp.toPx()
+    }
     // The gesture bar sits below the tab pill and wants covering too, so it is
     // added on rather than being part of the fade's own run.
     val inset = floatingBarInsets.asPaddingValues().calculateBottomPadding()
@@ -149,6 +161,18 @@ fun BottomFadeScrim(
                                 endIntensity = 1f,
                             )
                         }
+                } else if (glow) {
+                    // The fade, then Glow's light where it covers the page:
+                    // the light drawn in a layer of its own and cut to the
+                    // fade's own ramp, so it is there exactly as much as the
+                    // fade is. Turned over, this strip's foot is the page top.
+                    Modifier.drawBehind {
+                        drawRect(brush)
+                        drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset.Zero, size), androidx.compose.ui.graphics.Paint())
+                        drawRect(accentGlowBrush(size.width, pageHeightPx, centreY = size.height))
+                        drawRect(brush, blendMode = BlendMode.DstIn)
+                        drawContext.canvas.restore()
+                    }
                 } else {
                     Modifier.background(brush)
                 },
