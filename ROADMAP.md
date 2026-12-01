@@ -24,6 +24,13 @@ mockup before it is built.
    the PC) in a form car radios play: MP3s with their titles, artists and
    cover art, a folder per playlist or album, plain file names. Plug the
    stick into the car and the radio plays them. Mockup first.
+6. **One play count across every client** — plays made in TuneTable, the PC
+   app, YouTube Music itself and other clients all land in one shared
+   history, so Replay, Your shelf and recommendations see everything you
+   listen to, whichever app played it. Open questions: whether YouTube
+   Music's own history can be the meeting point (each client reporting its
+   plays there), or a sync between TuneTable's apps first; how other
+   clients could join in. To be worked out together; nothing built yet.
 
 ## Done (on `spin-down-and-share-card`, waiting to be merged into 2.0)
 
