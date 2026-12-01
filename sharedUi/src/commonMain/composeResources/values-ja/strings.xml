@@ -209,4 +209,9 @@
     <string name="queue_add_all_to_playlist">すべてプレイリストに追加</string>
     <string name="mixes_yours">あなたのミックス</string>
     <string name="mixes_none">まだミックスはありません。聴き続けると、YouTube Music があなた向けのミックスを作成します。</string>
+    <string name="wiim_row_subtitle">WiiM などの LinkPlay ストリーマー</string>
+    <string name="wiim_searching">LinkPlayデバイスを探しています…</string>
+    <string name="wiim_nothing_found">見つかりません。デバイスの電源が入っていて、このWi-Fiネットワークにあるか確認してください。このスマートフォンのVPNや、デバイス同士を隔離するゲストネットワークが原因で見えないことがあります。</string>
+    <string name="wiim_no_wifi">このスマートフォンをデバイスと同じWi-Fiネットワークに接続してください。</string>
+    <string name="wiim_search_failed">このネットワークを検索できませんでした。このスマートフォンのVPNをオフにすると解決する場合があります。</string>
 </resources>

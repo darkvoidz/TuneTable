@@ -1558,6 +1558,18 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="lan_nothing_found">Kiểm tra thiết bị đã bật và ở trên mạng Wi-Fi này. VPN trên điện thoại này, hoặc mạng khách tách biệt các thiết bị, có thể che mất nó.</string>
+    <string name="smb_finding">Đang tìm máy chủ tệp trên mạng này…</string>
+    <string name="smb_finding_short">Đang tìm…</string>
+    <string name="smb_scan_again">Quét lại</string>
+    <string name="smb_enter_manually">Nhập thủ công</string>
+    <string name="smb_sign_in">Đăng nhập vào %1$s</string>
+    <string name="smb_continue">Tiếp tục</string>
+    <string name="smb_choose_share">Chọn thư mục chia sẻ chứa nhạc của bạn</string>
+    <string name="smb_type_share">Máy chủ này không liệt kê các thư mục chia sẻ. Hãy nhập tên thư mục bạn muốn.</string>
+    <string name="smb_choose_folder">Chọn thư mục chứa nhạc của bạn</string>
+    <string name="smb_use_folder">Dùng thư mục này</string>
+    <string name="smb_smb1_only">Máy chủ này chỉ hỗ trợ SMB1, TuneTable không dùng được. Hãy bật SMB2 trở lên trên máy chủ.</string>
     <string name="link_import_looking">Đang kiểm tra liên kết…</string>
     <string name="link_import_added">Đã thêm \'%1$s\' vào thư viện</string>
 </resources>

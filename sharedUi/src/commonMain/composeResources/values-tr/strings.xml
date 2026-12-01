@@ -209,4 +209,9 @@
     <string name="queue_add_all_to_playlist">Tümünü çalma listesine ekle</string>
     <string name="mixes_yours">Mikslerin</string>
     <string name="mixes_none">Henüz miks yok. Dinlemeye devam et, YouTube Music senin için miksler oluşturacak.</string>
+    <string name="wiim_row_subtitle">WiiM ve diğer LinkPlay yayın cihazları</string>
+    <string name="wiim_searching">LinkPlay cihazları aranıyor…</string>
+    <string name="wiim_nothing_found">Hiçbir şey bulunamadı. Cihazın açık ve bu Wi-Fi ağında olduğunu kontrol edin. Bu telefondaki bir VPN veya cihazları birbirinden ayıran bir misafir ağı onu gizleyebilir.</string>
+    <string name="wiim_no_wifi">Bu telefonu cihazla aynı Wi-Fi ağına bağlayın.</string>
+    <string name="wiim_search_failed">Bu ağda arama yapılamadı. Bu telefondaki VPN’i kapatmak yardımcı olabilir.</string>
 </resources>

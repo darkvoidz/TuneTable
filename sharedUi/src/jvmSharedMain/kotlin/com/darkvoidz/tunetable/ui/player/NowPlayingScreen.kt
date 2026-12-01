@@ -1056,6 +1056,7 @@ fun NowPlayingScreen(
     val queueHaze = remember { HazeState() }
     var showAudioPipeline by remember { mutableStateOf(false) }
     var showCast by remember { mutableStateOf(false) }
+    var showSpeakers by remember { mutableStateOf(false) }
     var showAudioOutput by remember { mutableStateOf(false) }
     var showVideoQuality by remember { mutableStateOf(false) }
     var showLyricsProviders by remember { mutableStateOf(false) }
@@ -1348,7 +1349,7 @@ fun NowPlayingScreen(
     val currentLyricsOffsetOpen by rememberUpdatedState(lyricsOffsetOpen)
     val overlayOpen = remember {
         derivedStateOf {
-            currentMenuOpen() || showAudioPipeline || showCast || showAudioOutput || showVideoQuality ||
+            currentMenuOpen() || showAudioPipeline || showCast || showSpeakers || showAudioOutput || showVideoQuality ||
                 showLyricsProviders || showListenTogetherMembers || lyricsShare != null || currentLyricsOffsetOpen
         }
     }
@@ -1442,6 +1443,7 @@ fun NowPlayingScreen(
     PlayerBackHandler(enabled = showAudioPipeline) { showAudioPipeline = false }
 
     PlayerBackHandler(enabled = showCast) { showCast = false }
+    PlayerBackHandler(enabled = showSpeakers) { showSpeakers = false }
 
     PlayerBackHandler(enabled = lyricsOffsetOpen, onBack = onDismissLyricsOffset)
 
@@ -1896,8 +1898,8 @@ fun NowPlayingScreen(
             else -> infoTransition.cancelDrag()
         }
     }
-    val skipSwipeGesture = Modifier.pointerInput(showAudioPipeline, showCast, panelScrolling, controlsLocked, queueOpen) {
-        if (showAudioPipeline || showCast || panelScrolling || queueOpen) return@pointerInput
+    val skipSwipeGesture = Modifier.pointerInput(showAudioPipeline, showCast, showSpeakers, panelScrolling, controlsLocked, queueOpen) {
+        if (showAudioPipeline || showCast || showSpeakers || panelScrolling || queueOpen) return@pointerInput
         var total = 0f
         var acceptsDrag = false
         detectHorizontalDragGestures(
@@ -2026,6 +2028,7 @@ fun NowPlayingScreen(
                 onDismiss = { showAudioOutput = false },
                 onOpenPipeline = { showAudioPipeline = true },
                 onOpenCast = { showCast = true },
+                onOpenSpeakers = { showSpeakers = true },
             )
         }
         if (showLyricsProviders) {
@@ -2048,6 +2051,12 @@ fun NowPlayingScreen(
             PlayerPlatform.host.CastDialog(
                 hazeState = playerHaze,
                 onDismiss = { showCast = false },
+            )
+        }
+        if (showSpeakers) {
+            PlayerPlatform.host.SpeakerDialog(
+                hazeState = playerHaze,
+                onDismiss = { showSpeakers = false },
             )
         }
         if (showListenTogetherMembers) {
@@ -3080,7 +3089,7 @@ fun NowPlayingScreen(
                 // A subview replaces that hero with the blurred artwork backdrop, so it gets
                 // only a modest floor rather than an opaque status-bar surface.
                 val playerSubviewOpen = lyricsOpen || queueOpen || lyricsOffsetOpen ||
-                    showAudioPipeline || showCast || showAudioOutput || showVideoQuality || showLyricsProviders ||
+                    showAudioPipeline || showCast || showSpeakers || showAudioOutput || showVideoQuality || showLyricsProviders ||
                     lyricsShare != null
                 val topGradientAlpha = if (playerSubviewOpen) {
                     maxOf(artworkStatusScrimAlpha, SUBVIEW_STATUS_SCRIM_MIN_ALPHA)
@@ -3329,8 +3338,8 @@ fun NowPlayingScreen(
                             // half second lying across a list the finger was already
                             // scrolling.
                             .onGloballyPositioned { dismissBandSpace = it }
-                            .pointerInput(showAudioPipeline, showCast, panelScrolling) {
-                                if (showAudioPipeline || showCast || panelScrolling) return@pointerInput
+                            .pointerInput(showAudioPipeline, showCast, showSpeakers, panelScrolling) {
+                                if (showAudioPipeline || showCast || showSpeakers || panelScrolling) return@pointerInput
                                 awaitEachGesture {
                                     // Unconsumed on purpose, as the blanket version was:
                                     // the collapsed sleeve's own clickable — the way back

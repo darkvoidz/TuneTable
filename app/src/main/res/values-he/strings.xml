@@ -1657,6 +1657,18 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="lan_nothing_found">ודאו שהמכשיר דולק ומחובר לרשת ה-Wi-Fi הזו. VPN בטלפון, או רשת אורחים שמפרידה בין מכשירים, עלולים להסתיר אותו.</string>
+    <string name="smb_finding">מחפש שרתי קבצים ברשת הזו…</string>
+    <string name="smb_finding_short">מחפש…</string>
+    <string name="smb_scan_again">חיפוש חוזר</string>
+    <string name="smb_enter_manually">הזנה ידנית</string>
+    <string name="smb_sign_in">התחברות אל %1$s</string>
+    <string name="smb_continue">המשך</string>
+    <string name="smb_choose_share">בחרו את התיקייה המשותפת שבה המוזיקה שלכם</string>
+    <string name="smb_type_share">השרת לא הציג את התיקיות המשותפות שלו. הקלידו את שם התיקייה הרצויה.</string>
+    <string name="smb_choose_folder">בחרו את התיקייה שבה נמצאת המוזיקה</string>
+    <string name="smb_use_folder">שימוש בתיקייה הזו</string>
+    <string name="smb_smb1_only">השרת תומך רק ב-SMB1, ש-TuneTable לא יכולה להשתמש בו. הפעילו SMB2 ומעלה בשרת.</string>
     <string name="link_import_looking">בודק את הקישור…</string>
     <string name="link_import_added">\'%1$s\' נוסף לספרייה שלך</string>
 </resources>

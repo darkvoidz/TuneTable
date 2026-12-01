@@ -1647,6 +1647,18 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="lan_nothing_found">जाँचें कि डिवाइस चालू है और इसी Wi-Fi नेटवर्क पर है। इस फ़ोन पर VPN, या डिवाइसों को अलग रखने वाला गेस्ट नेटवर्क, इसे छिपा सकता है।</string>
+    <string name="smb_finding">इस नेटवर्क पर फ़ाइल सर्वर खोजे जा रहे हैं…</string>
+    <string name="smb_finding_short">खोज रहे हैं…</string>
+    <string name="smb_scan_again">फिर से खोजें</string>
+    <string name="smb_enter_manually">मैन्युअल रूप से दर्ज करें</string>
+    <string name="smb_sign_in">%1$s में साइन इन करें</string>
+    <string name="smb_continue">जारी रखें</string>
+    <string name="smb_choose_share">वह शेयर चुनें जिसमें आपका संगीत है</string>
+    <string name="smb_type_share">इस सर्वर ने अपने शेयर नहीं दिखाए। जो शेयर चाहिए उसका नाम लिखें।</string>
+    <string name="smb_choose_folder">वह फ़ोल्डर चुनें जिसमें आपका संगीत है</string>
+    <string name="smb_use_folder">यह फ़ोल्डर इस्तेमाल करें</string>
+    <string name="smb_smb1_only">यह सर्वर सिर्फ़ SMB1 सपोर्ट करता है, जिसे TuneTable इस्तेमाल नहीं कर सकता। सर्वर पर SMB2 या नया चालू करें।</string>
     <string name="link_import_looking">लिंक देखा जा रहा है…</string>
     <string name="link_import_added">\'%1$s\' आपकी लाइब्रेरी में जोड़ा गया</string>
 </resources>

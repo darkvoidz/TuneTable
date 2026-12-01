@@ -160,6 +160,13 @@ interface PlayerHost {
     /** Make the watch the speaker. */
     fun selectWatchOutput() = Unit
 
+    /** The LinkPlay (WiiM) device the music is on, if any — the output drawer's LinkPlay row. */
+    val speakers: StateFlow<CastUi> get() = NoSpeakers
+
+    /** The LinkPlay device picker that row opens: a fresh search each time, and on demand. */
+    @Composable
+    fun SpeakerDialog(hazeState: HazeState, onDismiss: () -> Unit) = Unit
+
     /** The device picker the output drawer's Cast row opens, in the pipeline dialog's card. */
     @Composable
     fun CastDialog(hazeState: HazeState, onDismiss: () -> Unit) = Unit
@@ -227,6 +234,8 @@ internal fun MusicVideoSurface(
 ) = PlayerPlatform.host.MusicVideo(videoId, fit, onRenderedChanged, modifier)
 
 private val NoWatch = MutableStateFlow(WatchOutputUi())
+
+private val NoSpeakers = MutableStateFlow(CastUi())
 
 /** What the output drawer needs to draw the watch's row. */
 data class WatchOutputUi(

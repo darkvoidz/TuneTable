@@ -1624,6 +1624,18 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="lan_nothing_found">Comprueba que el dispositivo esté encendido y en esta red Wi-Fi. Una VPN en este teléfono o una red de invitados que aísla los dispositivos pueden ocultarlo.</string>
+    <string name="smb_finding">Buscando servidores de archivos en esta red…</string>
+    <string name="smb_finding_short">Buscando…</string>
+    <string name="smb_scan_again">Buscar de nuevo</string>
+    <string name="smb_enter_manually">Introducir manualmente</string>
+    <string name="smb_sign_in">Iniciar sesión en %1$s</string>
+    <string name="smb_continue">Continuar</string>
+    <string name="smb_choose_share">Elige la carpeta compartida con tu música</string>
+    <string name="smb_type_share">Este servidor no mostró sus carpetas compartidas. Escribe el nombre de la que quieres.</string>
+    <string name="smb_choose_folder">Elige la carpeta donde está tu música</string>
+    <string name="smb_use_folder">Usar esta carpeta</string>
+    <string name="smb_smb1_only">Este servidor solo admite SMB1, que TuneTable no puede usar. Activa SMB2 o superior en el servidor.</string>
     <string name="link_import_looking">Buscando el enlace…</string>
     <string name="link_import_added">\'%1$s\' se añadió a tu biblioteca</string>
 </resources>

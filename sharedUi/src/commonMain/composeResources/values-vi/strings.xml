@@ -209,4 +209,9 @@
     <string name="queue_add_all_to_playlist">Thêm tất cả vào danh sách phát</string>
     <string name="mixes_yours">Mix của bạn</string>
     <string name="mixes_none">Chưa có mix nào. Hãy tiếp tục nghe và YouTube Music sẽ tạo mix cho bạn.</string>
+    <string name="wiim_row_subtitle">WiiM và các thiết bị phát LinkPlay khác</string>
+    <string name="wiim_searching">Đang tìm thiết bị LinkPlay…</string>
+    <string name="wiim_nothing_found">Không tìm thấy gì. Kiểm tra thiết bị đã bật và ở trên mạng Wi-Fi này. VPN trên điện thoại này, hoặc mạng khách tách biệt các thiết bị, có thể che mất nó.</string>
+    <string name="wiim_no_wifi">Kết nối điện thoại này với cùng mạng Wi-Fi với thiết bị.</string>
+    <string name="wiim_search_failed">Không thể tìm trên mạng này. Tắt VPN trên điện thoại này có thể giúp ích.</string>
 </resources>

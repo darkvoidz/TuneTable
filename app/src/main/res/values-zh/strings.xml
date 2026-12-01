@@ -1618,6 +1618,18 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="lan_nothing_found">请确认设备已开机并在此 Wi-Fi 网络中。此手机上的 VPN，或隔离设备的访客网络，可能会让它无法被发现。</string>
+    <string name="smb_finding">正在查找此网络上的文件服务器…</string>
+    <string name="smb_finding_short">正在查找…</string>
+    <string name="smb_scan_again">重新扫描</string>
+    <string name="smb_enter_manually">手动输入</string>
+    <string name="smb_sign_in">登录 %1$s</string>
+    <string name="smb_continue">继续</string>
+    <string name="smb_choose_share">选择存放音乐的共享</string>
+    <string name="smb_type_share">此服务器没有列出共享。请输入所需共享的名称。</string>
+    <string name="smb_choose_folder">选择存放音乐的文件夹</string>
+    <string name="smb_use_folder">使用此文件夹</string>
+    <string name="smb_smb1_only">此服务器仅支持 SMB1，TuneTable 无法使用。请在服务器上启用 SMB2 或更高版本。</string>
     <string name="link_import_looking">正在查找链接…</string>
     <string name="link_import_added">已将“%1$s”添加到资料库</string>
 </resources>

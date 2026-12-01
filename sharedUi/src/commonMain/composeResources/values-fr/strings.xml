@@ -209,4 +209,9 @@
     <string name="queue_add_all_to_playlist">Tout ajouter à la playlist</string>
     <string name="mixes_yours">Vos mix</string>
     <string name="mixes_none">Pas encore de mix. Continuez à écouter et YouTube Music en créera pour vous.</string>
+    <string name="wiim_row_subtitle">WiiM et autres lecteurs réseau LinkPlay</string>
+    <string name="wiim_searching">Recherche d’appareils LinkPlay…</string>
+    <string name="wiim_nothing_found">Rien trouvé. Vérifiez que l’appareil est allumé et sur ce réseau Wi-Fi. Un VPN sur ce téléphone, ou un réseau invité qui isole les appareils, peut le masquer.</string>
+    <string name="wiim_no_wifi">Connectez ce téléphone au même réseau Wi-Fi que l’appareil.</string>
+    <string name="wiim_search_failed">Impossible de rechercher sur ce réseau. Désactiver le VPN de ce téléphone peut aider.</string>
 </resources>

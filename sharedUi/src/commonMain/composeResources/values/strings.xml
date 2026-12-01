@@ -303,4 +303,10 @@
     <string name="queue_download">Download</string>
     <string name="queue_selection_remove">Remove</string>
     <string name="queue_add_all_to_playlist">Add all to playlist</string>
+    <string name="wiim_row_subtitle">WiiM and other LinkPlay streamers</string>
+    <string name="wiim_output_subtitle" translatable="false">LinkPlay</string>
+    <string name="wiim_searching">Looking for LinkPlay devices…</string>
+    <string name="wiim_nothing_found">Nothing found. Check the device is on and on this Wi-Fi network. A VPN on this phone, or a guest network that keeps devices apart, can hide it.</string>
+    <string name="wiim_no_wifi">Connect this phone to the same Wi-Fi network as the device.</string>
+    <string name="wiim_search_failed">Couldn’t search this network. Turning off a VPN on this phone may help.</string>
 </resources>

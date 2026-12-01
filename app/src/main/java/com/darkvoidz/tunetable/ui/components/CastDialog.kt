@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,6 +49,17 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darkvoidz.tunetable.R
 import com.darkvoidz.tunetable.playback.cast.CastController
+import com.darkvoidz.tunetable.playback.wiim.WiimController
+import com.darkvoidz.tunetable.sharedui.resources.Res
+import com.darkvoidz.tunetable.sharedui.resources.wiim_no_wifi
+import com.darkvoidz.tunetable.sharedui.resources.wiim_nothing_found
+import com.darkvoidz.tunetable.sharedui.resources.wiim_output_subtitle
+import com.darkvoidz.tunetable.sharedui.resources.wiim_row_subtitle
+import com.darkvoidz.tunetable.sharedui.resources.wiim_search_failed
+import com.darkvoidz.tunetable.sharedui.resources.wiim_searching
+import androidx.compose.material.icons.rounded.Speaker
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalContext
 import com.darkvoidz.tunetable.ui.haptics.Haptic
 import com.darkvoidz.tunetable.ui.haptics.rememberHaptics
 import dev.chrisbanes.haze.HazeState
@@ -66,15 +78,20 @@ fun CastDialog(
     hazeState: HazeState,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** WiiM and other LinkPlay devices instead of Cast receivers, with a way to search again. */
+    linkPlay: Boolean = false,
 ) {
-    val cast by CastController.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val cast by (if (linkPlay) WiimController.state else CastController.state).collectAsStateWithLifecycle()
+    val search by WiimController.search.collectAsStateWithLifecycle()
+    var round by remember { mutableIntStateOf(0) }
     val haptics = rememberHaptics()
     // Set by tapping a receiver, so the popup closes itself when that receiver
     // connects — but not when somebody opens it while already casting.
     var picked by remember { mutableStateOf(false) }
 
-    DisposableEffect(cast.supported) {
-        val stop = CastController.discover(active = true)
+    DisposableEffect(cast.supported, round) {
+        val stop = if (linkPlay) WiimController.discover(context) else CastController.discover(active = true)
         onDispose(stop)
     }
     LaunchedEffect(cast.connectedName, picked) {
@@ -83,20 +100,31 @@ fun CastDialog(
 
     AudioPopupCard(
         hazeState = hazeState,
-        title = stringResource(R.string.cast_dialog_title),
-        subtitle = stringResource(R.string.cast_dialog_subtitle),
+        title = if (linkPlay) stringResource(Res.string.wiim_output_subtitle) else stringResource(R.string.cast_dialog_title),
+        subtitle = if (linkPlay) stringResource(Res.string.wiim_row_subtitle) else stringResource(R.string.cast_dialog_subtitle),
         doneLabel = stringResource(R.string.done),
         onDismiss = onDismiss,
         modifier = modifier,
-        badge = Icons.Rounded.Cast,
+        badge = if (linkPlay) Icons.Rounded.Speaker else Icons.Rounded.Cast,
         // Stop casting, while there is something to stop, as a quiet pill over Done.
         footer = {
-            if (cast.casting) {
+            // A fresh search: the list empties and fills again with whatever answers now.
+            if (linkPlay) {
                 PopupPillButton(
-                    label = stringResource(R.string.cast_stop),
+                    label = stringResource(R.string.smb_scan_again),
                     onClick = {
                         haptics.play(Haptic.Select)
-                        CastController.disconnect(resumeHere = true)
+                        round++
+                    },
+                    primary = false,
+                )
+            }
+            if (cast.casting) {
+                PopupPillButton(
+                    label = stringResource(if (linkPlay) R.string.disconnect else R.string.cast_stop),
+                    onClick = {
+                        haptics.play(Haptic.Select)
+                        if (linkPlay) WiimController.disconnect(resumeHere = true) else CastController.disconnect(resumeHere = true)
                         onDismiss()
                     },
                     primary = false,
@@ -111,10 +139,24 @@ fun CastDialog(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (cast.devices.isEmpty()) {
-                SearchingRow()
+                if (linkPlay) {
+                    SearchingRow(
+                        title = stringResource(Res.string.wiim_searching),
+                        hint = when (search) {
+                            WiimController.Search.NOTHING_FOUND -> stringResource(Res.string.wiim_nothing_found)
+                            WiimController.Search.NO_WIFI -> stringResource(Res.string.wiim_no_wifi)
+                            WiimController.Search.FAILED -> stringResource(Res.string.wiim_search_failed)
+                            else -> stringResource(R.string.cast_searching_hint)
+                        },
+                        spinning = search == WiimController.Search.SEARCHING || search == WiimController.Search.IDLE,
+                    )
+                } else {
+                    SearchingRow()
+                }
             } else {
                 cast.devices.forEach { device ->
                     CastDeviceRow(
+                        linkPlay = linkPlay,
                         name = device.name,
                         connecting = device.connecting,
                         connected = cast.casting && device.connected,
@@ -122,7 +164,8 @@ fun CastDialog(
                             if (!device.connected) {
                                 haptics.play(Haptic.Select)
                                 picked = true
-                                CastController.connect(device.id)
+                                // The WiiM hands over once the receiver is up — see CastPlayback.
+                                if (linkPlay) WiimController.connect(device.id) else CastController.connect(device.id)
                             }
                         },
                     )
@@ -151,6 +194,7 @@ fun CastDialog(
 
 @Composable
 private fun CastDeviceRow(
+    linkPlay: Boolean,
     name: String,
     connecting: Boolean,
     connected: Boolean,
@@ -193,7 +237,11 @@ private fun CastDeviceRow(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = if (connected) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
+                imageVector = when {
+                    linkPlay -> Icons.Rounded.Speaker
+                    connected -> Icons.Rounded.CastConnected
+                    else -> Icons.Rounded.Cast
+                },
                 contentDescription = null,
                 tint = Accent.TileGlyph,
                 modifier = Modifier.size(20.dp),
@@ -214,7 +262,11 @@ private fun CastDeviceRow(
             if (connecting || connected) {
                 Text(
                     text = stringResource(
-                        if (connecting) R.string.cast_device_connecting else R.string.cast_device_connected,
+                        when {
+                            connecting -> R.string.cast_device_connecting
+                            linkPlay -> R.string.connected
+                            else -> R.string.cast_device_connected
+                        },
                     ),
                     modifier = Modifier.padding(top = 1.dp),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
@@ -240,27 +292,33 @@ private fun CastDeviceRow(
 
 /** Shown until the first receiver turns up; it is also what an empty network looks like. */
 @Composable
-private fun SearchingRow() {
+private fun SearchingRow(
+    title: String = stringResource(R.string.cast_searching),
+    hint: String = stringResource(R.string.cast_searching_hint),
+    spinning: Boolean = true,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(28.dp),
-            color = Accent.Icon,
-            trackColor = Color.White.copy(alpha = 0.15f),
-            strokeWidth = 3.dp,
-        )
-        Spacer(Modifier.height(12.dp))
+        if (spinning) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(28.dp),
+                color = Accent.Icon,
+                trackColor = Color.White.copy(alpha = 0.15f),
+                strokeWidth = 3.dp,
+            )
+            Spacer(Modifier.height(12.dp))
+        }
         Text(
-            text = stringResource(R.string.cast_searching),
+            text = title,
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.W600),
             color = Color.White,
         )
         Text(
-            text = stringResource(R.string.cast_searching_hint),
+            text = hint,
             modifier = Modifier.padding(top = 4.dp),
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
             color = Color.White.copy(alpha = 0.68f),

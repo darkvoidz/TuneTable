@@ -209,4 +209,9 @@
     <string name="queue_add_all_to_playlist">全部新增到播放列表</string>
     <string name="mixes_yours">你的混音</string>
     <string name="mixes_none">暫無混音。繼續收聽，YouTube Music 會為你生成混音。</string>
+    <string name="wiim_row_subtitle">WiiM 及其他 LinkPlay 串流裝置</string>
+    <string name="wiim_searching">正在尋找 LinkPlay 裝置…</string>
+    <string name="wiim_nothing_found">找不到裝置。請確認裝置已開機並在這個 Wi-Fi 網路中。這支手機上的 VPN，或會隔離裝置的訪客網路，可能讓它無法被找到。</string>
+    <string name="wiim_no_wifi">請將這支手機連上與裝置相同的 Wi-Fi 網路。</string>
+    <string name="wiim_search_failed">無法搜尋這個網路。關閉這支手機上的 VPN 或許有幫助。</string>
 </resources>

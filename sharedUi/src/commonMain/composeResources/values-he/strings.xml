@@ -209,4 +209,9 @@
     <string name="add_to_queue">הוסף לתור</string>
     <string name="mixes_yours">המיקסים שלך</string>
     <string name="mixes_none">עדיין אין מיקסים. המשיכו להאזין ו-YouTube Music ייצור עבורכם מיקסים.</string>
+    <string name="wiim_row_subtitle">WiiM ונגני LinkPlay אחרים</string>
+    <string name="wiim_searching">מחפש מכשירי LinkPlay…</string>
+    <string name="wiim_nothing_found">לא נמצא דבר. ודאו שהמכשיר דולק ומחובר לרשת ה-Wi-Fi הזו. VPN בטלפון, או רשת אורחים שמפרידה בין מכשירים, עלולים להסתיר אותו.</string>
+    <string name="wiim_no_wifi">חברו את הטלפון לאותה רשת Wi-Fi של המכשיר.</string>
+    <string name="wiim_search_failed">לא ניתן היה לחפש ברשת הזו. כיבוי VPN בטלפון עשוי לעזור.</string>
 </resources>

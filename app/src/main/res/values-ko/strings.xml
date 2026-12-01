@@ -1482,6 +1482,18 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="lan_nothing_found">기기가 켜져 있고 이 Wi-Fi 네트워크에 있는지 확인하세요. 이 휴대전화의 VPN이나 기기를 서로 분리하는 게스트 네트워크 때문에 보이지 않을 수 있습니다.</string>
+    <string name="smb_finding">이 네트워크에서 파일 서버를 찾는 중…</string>
+    <string name="smb_finding_short">찾는 중…</string>
+    <string name="smb_scan_again">다시 찾기</string>
+    <string name="smb_enter_manually">직접 입력</string>
+    <string name="smb_sign_in">%1$s에 로그인</string>
+    <string name="smb_continue">계속</string>
+    <string name="smb_choose_share">음악이 있는 공유 폴더를 선택하세요</string>
+    <string name="smb_type_share">이 서버가 공유 폴더 목록을 보여 주지 않았습니다. 원하는 공유 폴더 이름을 입력하세요.</string>
+    <string name="smb_choose_folder">음악이 있는 폴더를 선택하세요</string>
+    <string name="smb_use_folder">이 폴더 사용</string>
+    <string name="smb_smb1_only">이 서버는 SMB1만 지원하며 TuneTable에서는 사용할 수 없습니다. 서버에서 SMB2 이상을 켜세요.</string>
     <string name="link_import_looking">링크 확인 중…</string>
     <string name="link_import_added">\'%1$s\'을(를) 보관함에 추가했어요</string>
 </resources>

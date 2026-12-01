@@ -1691,6 +1691,18 @@
     <string name="accent_presets">Presets</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_use_this_colour">Use this colour</string>
+    <string name="lan_nothing_found">Проверьте, что устройство включено и находится в этой сети Wi-Fi. VPN на телефоне или гостевая сеть, изолирующая устройства, могут его скрывать.</string>
+    <string name="smb_finding">Поиск файловых серверов в этой сети…</string>
+    <string name="smb_finding_short">Поиск…</string>
+    <string name="smb_scan_again">Искать снова</string>
+    <string name="smb_enter_manually">Ввести вручную</string>
+    <string name="smb_sign_in">Вход на %1$s</string>
+    <string name="smb_continue">Продолжить</string>
+    <string name="smb_choose_share">Выберите общую папку с вашей музыкой</string>
+    <string name="smb_type_share">Сервер не показал список общих папок. Введите имя нужной.</string>
+    <string name="smb_choose_folder">Выберите папку с вашей музыкой</string>
+    <string name="smb_use_folder">Использовать эту папку</string>
+    <string name="smb_smb1_only">Этот сервер поддерживает только SMB1, который TuneTable использовать не может. Включите на сервере SMB2 или новее.</string>
     <string name="link_import_looking">Проверяем ссылку…</string>
     <string name="link_import_added">«%1$s» добавлен в медиатеку</string>
 </resources>

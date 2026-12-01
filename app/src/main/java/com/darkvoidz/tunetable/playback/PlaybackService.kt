@@ -82,6 +82,8 @@ import com.darkvoidz.tunetable.playback.cast.CastPlayback
 import com.darkvoidz.tunetable.playback.cast.CastSink
 import com.darkvoidz.tunetable.playback.cast.RemoteSpeaker
 import com.darkvoidz.tunetable.playback.cast.Speakers
+import com.darkvoidz.tunetable.playback.wiim.WiimController
+import com.darkvoidz.tunetable.playback.wiim.WiimPlayback
 import com.darkvoidz.tunetable.playback.cast.CastStream
 import com.darkvoidz.tunetable.playback.audio.PrecisionAudioSink
 import com.darkvoidz.tunetable.playback.dsd.DsdExtractorsFactory
@@ -830,6 +832,8 @@ class PlaybackService : MediaLibraryService() {
         localPlayer = { player },
         resolve = ::resolveForCast,
         say = { message -> Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show() },
+        // The WiiM plays on until the receiver is up, then hands over what it was doing.
+        takeOver = { wiimPlayback.takeIf { it.active }?.let { wiim -> (wiim.playWhenReady to wiim.positionMs).also { wiim.release() } } },
     )
 
     /**
@@ -841,8 +845,32 @@ class PlaybackService : MediaLibraryService() {
         WearBridge.createSpeaker(this, scope, localPlayer = { player }, onChanged = { publishWidgetState() })
     }
 
+    /** A WiiM speaker, reading each track from this phone. See [WiimPlayback]. */
+    private val wiimPlayback: WiimPlayback by lazy {
+        WiimPlayback(
+            app = applicationContext,
+            scope = scope,
+            localPlayer = { player },
+            source = ::wiimSource,
+            streams = { wiimStreams },
+            say = { message -> Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show() },
+            takeOver = {
+                // The watch hands back to the phone at once; Cast only when its
+                // session has ended, long after the speaker has read the phone's player.
+                if (watchSpeaker.active) WearBridge.leaveWatchOutput()
+                castPlayback.takeIf { it.active }?.let { cast ->
+                    (cast.playWhenReady to cast.positionMs).also {
+                        cast.release()
+                        CastController.disconnect(resumeHere = false)
+                    }
+                }
+            },
+        )
+    }
+    @Volatile private var wiimStreams: DataSource.Factory? = null
+
     /** Every remote speaker, as the one the session player reports. */
-    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker)) }
+    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker, wiimPlayback)) }
 
     /**
      * Binds playback to a Listen Together party, when there is one.
@@ -1480,9 +1508,9 @@ class PlaybackService : MediaLibraryService() {
         // which Android may freeze the process mid-stream. Held up for the
         // length of the session instead.
         scope.launch {
-            WearBridge.watchSession.collect { onWatch ->
+            combine(WearBridge.watchSession, WiimController.state) { onWatch, wiim -> onWatch || wiim.casting }.collect { remote ->
                 setForegroundServiceTimeoutMs(
-                    if (onWatch) WATCH_SESSION_FOREGROUND_MS else DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS,
+                    if (remote) WATCH_SESSION_FOREGROUND_MS else DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS,
                 )
             }
         }
@@ -1906,6 +1934,9 @@ class PlaybackService : MediaLibraryService() {
             .setLoadErrorHandlingPolicy(PermanentAwareLoadErrorPolicy())
         // The watch, when it is the speaker, reads tracks through this same chain.
         WearBridge.attachStreams(AudioCache.playbackFactory(defaultDataSourceFactory))
+        // A WiiM speaker too, below the cache: what it is sent is not always
+        // the rendition the cache holds for the track.
+        wiimStreams = defaultDataSourceFactory
 
         configuredFloatOutput = shouldEnableFloatOutput()
         val exoPlayer = buildPlayer(
@@ -2026,6 +2057,7 @@ class PlaybackService : MediaLibraryService() {
         // whose queue is already restored.
         CastController.ensureStarted(this)
         CastController.attach(castPlayback)
+        WiimController.attach(wiimPlayback, this)
     }
 
     /**
@@ -2110,6 +2142,28 @@ class PlaybackService : MediaLibraryService() {
                 }
             } else null
         }
+    }
+
+    /**
+     * What a WiiM speaker is relayed for [item]: the track as the player
+     * would read it, except YouTube's, which is fetched as AAC-in-MP4 —
+     * LinkPlay firmware cannot play the Opus-in-WebM the phone prefers.
+     */
+    private suspend fun wiimSource(item: MediaItem): WiimPlayback.Source? = withContext(Dispatchers.IO) {
+        val uri = item.localConfiguration?.uri ?: return@withContext null
+        val local = uri.scheme == "content" || uri.scheme == "file"
+        val mime = (if (local) contentResolver.getType(uri) else null) ?: CastPlayback.mimeTypeOf(uri)
+        val videoId = (if (uri.scheme == "tunetable" && uri.host == "watch") uri.getQueryParameter("v") else null)
+            ?: item.mediaId.takeIf { local && "webm" in mime && Downloads.saved.value.containsKey(it) }
+        if (videoId == null) return@withContext WiimPlayback.Source(DataSpec(uri), mime)
+        val stream = StreamResolver.resolveForDownload(videoId, StreamResolver.maxKbps(), requireM4a = true)
+        WiimPlayback.Source(
+            DataSpec.Builder()
+                .setUri(stream.url)
+                .setHttpRequestHeaders(StreamResolver.mediaHeadersFor(stream.url))
+                .build(),
+            "audio/mp4",
+        )
     }
 
     private var autoMixArtworkJob: Job? = null
@@ -8647,6 +8701,7 @@ class PlaybackService : MediaLibraryService() {
             // would run out its few queued tracks and stop on its own anyway;
             // better to say so now than leave the TV on a casting screen.
             if (castPlayback.active) CastController.disconnect(resumeHere = false)
+            if (wiimPlayback.active) WiimController.disconnect(resumeHere = false)
             // Both, or a swipe-away mid-crossfade leaves the outgoing track
             // playing on its own out of a service that is on its way out.
             eachPlayer { it.stop() }
@@ -8667,6 +8722,9 @@ class PlaybackService : MediaLibraryService() {
         // stop, and the next one picks the session up where it was.
         CastController.detach(castPlayback)
         castPlayback.release()
+        // The phone is a WiiM speaker's source, so a session cannot outlive the service.
+        WiimController.detach(wiimPlayback)
+        wiimPlayback.release()
         closeAudioEffectSession()
         bluetoothTracker.stop()
         audioManager?.unregisterAudioDeviceCallback(outputDeviceCallback)

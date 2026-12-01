@@ -289,4 +289,9 @@
     <string name="queue_download">다운로드</string>
     <string name="queue_selection_remove">제거</string>
     <string name="queue_add_all_to_playlist">모두 재생목록에 추가</string>
+    <string name="wiim_row_subtitle">WiiM 및 기타 LinkPlay 스트리머</string>
+    <string name="wiim_searching">LinkPlay 기기 찾는 중…</string>
+    <string name="wiim_nothing_found">찾지 못했습니다. 기기가 켜져 있고 이 Wi-Fi 네트워크에 있는지 확인하세요. 이 휴대전화의 VPN이나 기기를 서로 분리하는 게스트 네트워크 때문에 보이지 않을 수 있습니다.</string>
+    <string name="wiim_no_wifi">이 휴대전화를 기기와 같은 Wi-Fi 네트워크에 연결하세요.</string>
+    <string name="wiim_search_failed">이 네트워크를 검색할 수 없습니다. 이 휴대전화의 VPN을 끄면 도움이 될 수 있습니다.</string>
 </resources>

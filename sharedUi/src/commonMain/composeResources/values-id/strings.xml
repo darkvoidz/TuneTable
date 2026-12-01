@@ -209,4 +209,9 @@
     <string name="queue_add_all_to_playlist">Tambahkan semua ke playlist</string>
     <string name="mixes_yours">Mix Anda</string>
     <string name="mixes_none">Belum ada mix. Terus dengarkan dan YouTube Music akan membuatkannya untuk Anda.</string>
+    <string name="wiim_row_subtitle">WiiM dan streamer LinkPlay lainnya</string>
+    <string name="wiim_searching">Mencari perangkat LinkPlay…</string>
+    <string name="wiim_nothing_found">Tidak ada yang ditemukan. Pastikan perangkat menyala dan berada di jaringan Wi-Fi ini. VPN di ponsel ini, atau jaringan tamu yang memisahkan perangkat, dapat menyembunyikannya.</string>
+    <string name="wiim_no_wifi">Hubungkan ponsel ini ke jaringan Wi-Fi yang sama dengan perangkat.</string>
+    <string name="wiim_search_failed">Tidak dapat mencari di jaringan ini. Mematikan VPN di ponsel ini mungkin membantu.</string>
 </resources>

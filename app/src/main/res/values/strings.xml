@@ -533,6 +533,7 @@
     <string name="cast_stop">Stop casting</string>
     <string name="cast_track_unsupported">This track can\'t be cast</string>
     <string name="cast_connect_failed">Couldn\'t connect to the receiver</string>
+    <string name="lan_nothing_found">Check the device is on and on this Wi-Fi network. A VPN on this phone, or a guest network that keeps devices apart, can hide it.</string>
     <string name="audio_pipeline_subtitle">Live signal path, decoder to output</string>
     <string name="pipeline_track_info">Track Info</string>
     <string name="pipeline_decoder">Decoder</string>
@@ -913,6 +914,17 @@
     <string name="smb_folder_hint">Folder inside the share, e.g. media/music (optional)</string>
     <string name="smb_disconnect">Disconnect</string>
     <string name="smb_test_failed">Couldn’t reach it: %1$s</string>
+    <string name="smb_finding">Looking for file servers on this network…</string>
+    <string name="smb_finding_short">Looking…</string>
+    <string name="smb_scan_again">Scan again</string>
+    <string name="smb_enter_manually">Enter manually</string>
+    <string name="smb_sign_in">Sign in to %1$s</string>
+    <string name="smb_continue">Continue</string>
+    <string name="smb_choose_share">Choose the share that holds your music</string>
+    <string name="smb_type_share">This server didn’t list its shares. Type the name of the one you want.</string>
+    <string name="smb_choose_folder">Choose the folder your music is in</string>
+    <string name="smb_use_folder">Use this folder</string>
+    <string name="smb_smb1_only">This server only supports SMB1, which TuneTable can’t use. Turn on SMB2 or newer on the server.</string>
     <string name="playlist">playlist</string>
     <string name="playlist_action">Playlist</string>
     <string name="open">Open</string>

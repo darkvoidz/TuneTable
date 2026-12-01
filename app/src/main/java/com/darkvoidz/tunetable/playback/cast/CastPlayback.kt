@@ -80,6 +80,8 @@ class CastPlayback(
     private val localPlayer: () -> ExoPlayer?,
     private val resolve: suspend (MediaItem) -> CastStream?,
     private val say: (Int) -> Unit,
+    /** Lets go of another receiver that is the speaker, and says what it was doing: (playing, position). */
+    private val takeOver: () -> Pair<Boolean, Long>? = { null },
 ) : RemoteSpeaker {
     override var sink: CastSink? = null
 
@@ -244,8 +246,9 @@ class CastPlayback(
 
         val player = localPlayer()
         if (player != null) {
-            val wasPlaying = player.playWhenReady && player.playbackState != Player.STATE_ENDED
-            val position = player.currentPosition.coerceAtLeast(0L)
+            val handed = takeOver()
+            val wasPlaying = handed?.first ?: (player.playWhenReady && player.playbackState != Player.STATE_ENDED)
+            val position = handed?.second ?: player.currentPosition.coerceAtLeast(0L)
             val currentId = player.currentMediaItem?.mediaId
             // The phone goes quiet first, whatever happens next, so the two
             // are never both audible.

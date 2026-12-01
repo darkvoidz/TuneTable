@@ -38,6 +38,8 @@ object SmbConfig {
             val port = authority.substringAfter("]:", "").toIntOrNull()
             return host to validPort(port)
         }
+        // A bare IPv6 address has more than one colon and no port.
+        if (authority.count { it == ':' } > 1) return authority.lowercase(Locale.ROOT).trim() to DEFAULT_PORT
         val port = authority.substringAfterLast(':', "").takeIf { ':' in authority }?.toIntOrNull()
         val host = authority.substringBeforeLast(':').lowercase(Locale.ROOT).trim()
         return host to validPort(port)

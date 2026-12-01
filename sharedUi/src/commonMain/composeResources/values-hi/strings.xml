@@ -209,4 +209,9 @@
     <string name="queue_add_all_to_playlist">सभी को प्लेलिस्ट में जोड़ें</string>
     <string name="mixes_yours">आपके मिक्स</string>
     <string name="mixes_none">अभी कोई मिक्स नहीं है। सुनते रहें, YouTube Music आपके लिए मिक्स बनाएगा।</string>
+    <string name="wiim_row_subtitle">WiiM और अन्य LinkPlay स्ट्रीमर</string>
+    <string name="wiim_searching">LinkPlay डिवाइस खोजे जा रहे हैं…</string>
+    <string name="wiim_nothing_found">कुछ नहीं मिला. जाँचें कि डिवाइस चालू है और इसी Wi-Fi नेटवर्क पर है। इस फ़ोन पर VPN, या डिवाइसों को अलग रखने वाला गेस्ट नेटवर्क, इसे छिपा सकता है।</string>
+    <string name="wiim_no_wifi">इस फ़ोन को डिवाइस वाले उसी Wi-Fi नेटवर्क से जोड़ें।</string>
+    <string name="wiim_search_failed">इस नेटवर्क पर खोज नहीं हो सकी। इस फ़ोन पर VPN बंद करने से मदद मिल सकती है।</string>
 </resources>
