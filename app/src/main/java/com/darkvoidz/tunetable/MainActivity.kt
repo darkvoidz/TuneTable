@@ -3734,10 +3734,9 @@ private fun TuneTableApp(
                                         selectedTab = TAB_LIBRARY
                                     }
                                 },
-                                // Jump back in: the album or playlist the latest song
-                                // was played from, opened as the player's caption does.
-                                // Jump back in now lives on Your shelf, which opens on it.
-                                jumpBackIn = null,
+                                // Jump back in: on Your shelf while Home has the record
+                                // cards, here on Home otherwise — see [homeJumpBackIn].
+                                jumpBackIn = homeJumpBackIn(player.song),
                                 recordRoom = {
                                     RecordRoomCards(
                                         onOpenCrate = { navigator.push(AppRoute.Crate) },
@@ -7149,4 +7148,22 @@ private fun LinkImportRoute(
         },
         onDismiss = onDismiss,
     )
+}
+
+/**
+ * Home's Jump back in card: the album or playlist the latest song was played
+ * from, opened as the player's caption does. Only while Home has no record
+ * cards — Turntable mode off, or its Home cards switched off. With them, Jump
+ * back in lives on Your shelf, which opens on that record.
+ *
+ * Out here rather than inline in [TuneTableApp], whose body is at the JVM's
+ * limit for one method.
+ */
+@Composable
+private fun homeJumpBackIn(song: Song?): JumpBackIn? {
+    val recordRoom by AppSettings.recordRoomShown.collectAsStateWithLifecycle()
+    if (recordRoom) return null
+    return song
+        ?.takeIf { it.playbackSourceType == PlaybackSourceType.BROWSE && it.playbackSourceId != null }
+        ?.let { JumpBackIn(it.playbackSource ?: it.albumName ?: it.title, it.thumbnailUrl) }
 }
