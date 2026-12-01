@@ -41,6 +41,7 @@ internal class DesktopEqualizer {
 
     private var channels = 0
     private var sampleRate = 0
+    private val limiter = com.darkvoidz.tunetable.playback.PeakLimiter()
 
     private val currentGainDb = FloatArray(EqLayout.SLOTS)
     private val currentQ = FloatArray(EqLayout.SLOTS) { 0.707f }
@@ -78,6 +79,7 @@ internal class DesktopEqualizer {
         if (channels == this.channels && sampleRate == this.sampleRate) return
         this.channels = channels.coerceAtLeast(1)
         this.sampleRate = sampleRate
+        limiter.configure(sampleRate)
         state = FloatArray(this.channels * EqLayout.SLOTS * 2)
         channelGain = FloatArray(this.channels) { 1f }
         running.fill(false)
@@ -89,6 +91,7 @@ internal class DesktopEqualizer {
         state.fill(0f)
         running.fill(false)
         snapToTarget()
+        limiter.reset()
     }
 
     /** Equalises [count] interleaved samples of [block], in place. */
@@ -110,15 +113,25 @@ internal class DesktopEqualizer {
             var at = index
             val end = index + block_
             while (at < end) {
+                // A frame at a time, so the limiter sees every channel of it at once.
+                val frameStart = at
+                var peak = 0f
                 for (channel in 0 until channels) {
                     if (at >= end) break
                     var sample = block[at]
                     for (slot in 0 until active) {
                         sample = section(activeSlots[slot], channel, sample)
                     }
-                    block[at] = sample * channelGain[channel]
+                    sample *= channelGain[channel]
+                    block[at] = sample
+                    val magnitude = kotlin.math.abs(sample)
+                    if (magnitude > peak) peak = magnitude
                     at++
                 }
+                // The curve's make-up takes back only half its boost (see EqCurve.preampDb);
+                // the odd over that leaves is turned down here, as the phone's equaliser does.
+                val gain = limiter.gainFor(peak)
+                if (gain < 1f) for (i in frameStart until at) block[i] *= gain
             }
             flushDenormals(active)
             index = end

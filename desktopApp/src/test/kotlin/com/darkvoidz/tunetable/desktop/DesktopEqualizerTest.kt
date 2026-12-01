@@ -118,7 +118,8 @@ class DesktopEqualizerTest {
         val equalizer = DesktopEqualizer()
         equalizer.setTuning(true, manualCurve(List(EqLayout.MANUAL_COUNT) { EqLayout.MANUAL_RANGE_DB }), 0f)
         val peak = run(equalizer, stereoTone(400.0, amplitude = 0.75f)).maxOf { abs(it) }
-        assertTrue(peak <= 0.78f, "output peaked at $peak, above what went in")
+        // The curve takes back half its boost and the limiter the rest: never past full scale.
+        assertTrue(peak <= com.darkvoidz.tunetable.playback.PeakLimiter.CEILING + 1e-3f, "output peaked at $peak, past full scale")
     }
 
     @Test

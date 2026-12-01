@@ -13,6 +13,8 @@ import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.data.settings.AudioQuality
 import com.darkvoidz.tunetable.data.settings.LastPlayerScreen
 import com.darkvoidz.tunetable.data.settings.MixBlend
+import com.darkvoidz.tunetable.data.settings.MixTransitionView
+import com.darkvoidz.tunetable.data.settings.PlayerTheme
 import com.darkvoidz.tunetable.data.settings.SmartAnalysis
 import com.darkvoidz.tunetable.data.settings.TransitionWindow
 import com.darkvoidz.tunetable.ui.player.AudioOutputDevice
@@ -190,7 +192,24 @@ internal object DesktopPlayerSettings : PlayerSettingsSource {
         runCatching { LastPlayerScreen.valueOf(persistence.string(KEY_LAST_SCREEN, "MAIN")) }
             .getOrDefault(LastPlayerScreen.MAIN),
     )
-    override val legacyMeshGradient = MutableStateFlow(false)
+    // Settings the phone app has gained since this desktop app was written,
+    // at the phone's defaults until the desktop has a place to change them.
+    override val turntableMode = MutableStateFlow(false)
+    override val showTotalDuration = MutableStateFlow(false)
+    override val hideLyricsPreview = MutableStateFlow(false)
+    override val showQueueHistory = MutableStateFlow(false)
+    override val hideStatusBar = MutableStateFlow(false)
+    override val playerTheme = MutableStateFlow(PlayerTheme.FOLLOW)
+    override val streamCeilingOverride = MutableStateFlow<AudioQuality?>(null)
+    override val disableSpotifyCanvas = MutableStateFlow(false)
+    override val disableBlendEffects = MutableStateFlow(false)
+    override val showBestPart = MutableStateFlow(true)
+    override val showListenTogetherButton = MutableStateFlow(false)
+    override val automixDetail = MutableStateFlow<String?>(null)
+    override val smartMixView = MutableStateFlow<MixTransitionView?>(null)
+    override val smartMixProgress = MutableStateFlow(0f)
+    override val smartMixPreview = MutableStateFlow<MixTransitionView?>(null)
+    override fun setMixViewOpen(open: Boolean) {}
     override val lyricsBlur = MutableStateFlow(true)
     override val lyricsOffsetMs = MutableStateFlow(
         persistence.int(KEY_LYRICS_OFFSET, 0).coerceIn(MIN_LYRICS_OFFSET_MS, MAX_LYRICS_OFFSET_MS),
@@ -251,8 +270,6 @@ private fun DesktopAudioPipeline.toOutputFormat(): OutputFormatUi {
         ?.let { "${"%.1f".format(Locale.ROOT, it / 1000f).removeSuffix(".0")} kHz" }
     return OutputFormatUi(
         summary = listOfNotNull(depth, rate).joinToString(" · "),
-        carriesHiRes = outputIsFloat == true || (outputBytesPerSample ?: 2) > 2 ||
-            (outputSampleRateHz ?: 0) > 48_000,
     )
 }
 
