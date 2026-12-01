@@ -3,7 +3,6 @@ package com.darkvoidz.tunetable.ui.screens
 import androidx.compose.material.icons.rounded.Adjust
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.HighQuality
 import com.darkvoidz.tunetable.data.listentogether.listenTogetherAvailable
@@ -3425,7 +3424,6 @@ private fun TurntableSettings(
     val record by AppSettings.turntableRecordSetting.collectAsStateWithLifecycle()
     val lofiButton by AppSettings.turntableLofiButtonSetting.collectAsStateWithLifecycle()
     val homeCards by AppSettings.turntableHomeCardsSetting.collectAsStateWithLifecycle()
-    val shareCard by AppSettings.turntableShareCardSetting.collectAsStateWithLifecycle()
     val preset by VinylSettings.preset.collectAsStateWithLifecycle()
     val ending by AppSettings.sleepTimerEnding.collectAsStateWithLifecycle()
 
@@ -3445,23 +3443,7 @@ private fun TurntableSettings(
             )
         }
     }
-    // The Now spinning card works with Turntable mode off too, so its switch
-    // stays here when the rest are put away.
-    if (!on) {
-        SearchableSettingsGroup(search, header = stringResource(R.string.turntable_extras_group), keepHeader = true) {
-            val shareTitle = stringResource(R.string.turntable_share_card)
-            row(shareTitle, "share", "story", "picture", "now spinning") {
-                SettingsRow(
-                    icon = Icons.Rounded.IosShare,
-                    title = shareTitle,
-                    subtitle = stringResource(R.string.turntable_share_card_subtitle),
-                    trailing = { IosSwitch(checked = shareCard, onCheckedChange = AppSettings::setTurntableShareCard) },
-                    onClick = { AppSettings.setTurntableShareCard(!shareCard) },
-                )
-            }
-        }
-        return
-    }
+    if (!on) return
 
     SearchableSettingsGroup(search, header = stringResource(R.string.turntable_player_group), keepHeader = true) {
         val recordTitle = stringResource(R.string.turntable_record_on_player)
@@ -3518,16 +3500,6 @@ private fun TurntableSettings(
                 subtitle = stringResource(R.string.sleep_timer_ending_subtitle),
                 value = stringResource(ending.let { SleepTimer.ending() }.label),
                 onClick = onSleepTimerEnding,
-            )
-        }
-        val shareTitle = stringResource(R.string.turntable_share_card)
-        row(shareTitle, "share", "story", "picture", "now spinning") {
-            SettingsRow(
-                icon = Icons.Rounded.IosShare,
-                title = shareTitle,
-                subtitle = stringResource(R.string.turntable_share_card_subtitle),
-                trailing = { IosSwitch(checked = shareCard, onCheckedChange = AppSettings::setTurntableShareCard) },
-                onClick = { AppSettings.setTurntableShareCard(!shareCard) },
             )
         }
     }
