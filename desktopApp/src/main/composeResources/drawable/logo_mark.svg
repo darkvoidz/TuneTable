@@ -1,0 +1,14 @@
+<svg width="28" height="18" viewBox="0 0 730 484" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- TuneTable's mark: two offset Ts on a slant, as app/src/main/res/drawable/ic_logo.xml. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="30" x2="0" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#BDBDC4"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-303.9 -426.9) scale(12.388)">
+    <g transform="translate(2.26 -1.58) rotate(-30 54 54)">
+      <path d="M34,42L56,42M45,42L45,62M52,56L74,56M63,56L63,76" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
