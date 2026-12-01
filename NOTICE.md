@@ -15,3 +15,7 @@ The source code for every release is this repository, at the release's tag.
 ## Made with AI
 
 These modifications were made with the help of AI: the design changes and the code that implements them were written by Claude (an AI model by Anthropic), directed and reviewed by darkvoidz. The underlying app — playback, sources, lyrics, downloads, accounts and nearly everything else that makes it work — is BitChord's, by its original author and contributors.
+
+## Fonts
+
+- **Inter** by Rasmus Andersson and the Inter Project Authors ([rsms/inter](https://github.com/rsms/inter)), licensed under the SIL Open Font License 1.1 — see [docs/licenses/Inter-OFL.txt](docs/licenses/Inter-OFL.txt). TuneTable bundles Inter in place of the SF Pro files BitChord shipped, whose licence does not allow them in an Android or Windows app.

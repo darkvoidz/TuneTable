@@ -66,12 +66,12 @@ private val LightColors = lightColorScheme(
  * Compose synthesises nothing, so a weight outside these falls back to the
  * nearest one listed.
  */
-val SFProDisplay = FontFamily(
-    Font(R.font.sf_pro_display_regular, FontWeight.W400),
-    Font(R.font.sf_pro_display_regular, FontWeight.W500),
-    Font(R.font.sf_pro_display_medium, FontWeight.W600),
-    Font(R.font.sf_pro_display_semibold, FontWeight.W700),
-    Font(R.font.sf_pro_display_bold, FontWeight.W800),
+val InterFamily = FontFamily(
+    Font(R.font.inter_regular, FontWeight.W400),
+    Font(R.font.inter_regular, FontWeight.W500),
+    Font(R.font.inter_medium, FontWeight.W600),
+    Font(R.font.inter_semibold, FontWeight.W700),
+    Font(R.font.inter_bold, FontWeight.W800),
 )
 
 /*
@@ -93,19 +93,19 @@ private val TuneTableTypography = Typography(
     bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp, letterSpacing = 0.3.sp),
     labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 12.sp, letterSpacing = 0.25.sp),
     labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp, letterSpacing = 0.3.sp),
-).withFamily(SFProDisplay)
+).withFamily(InterFamily)
 
 /**
- * SF Pro Display as the app first shipped it, before [SFProDisplay] moved every
+ * SF Pro Display as the app first shipped it, before [InterFamily] moved every
  * weight a cut lighter: each weight draws its own cut, Heavy included. Kept for
  * [AppFont.LEGACY].
  */
-val SFProDisplayLegacy = FontFamily(
-    Font(R.font.sf_pro_display_regular, FontWeight.W400),
-    Font(R.font.sf_pro_display_medium, FontWeight.W500),
-    Font(R.font.sf_pro_display_semibold, FontWeight.W600),
-    Font(R.font.sf_pro_display_bold, FontWeight.W700),
-    Font(R.font.sf_pro_display_heavy, FontWeight.W800),
+val InterLegacy = FontFamily(
+    Font(R.font.inter_regular, FontWeight.W400),
+    Font(R.font.inter_medium, FontWeight.W500),
+    Font(R.font.inter_semibold, FontWeight.W600),
+    Font(R.font.inter_bold, FontWeight.W700),
+    Font(R.font.inter_extrabold, FontWeight.W800),
 )
 
 // Heavy, tight typography — the original scale [AppFont.LEGACY] restores.
@@ -119,7 +119,7 @@ private val LegacyTypography = Typography(
     bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp),
     labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 12.sp),
     labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp),
-).withFamily(SFProDisplayLegacy)
+).withFamily(InterLegacy)
 
 /** Applies [family] to every style in the scale, so nothing is left on Roboto. */
 private fun Typography.withFamily(family: FontFamily) = Typography(
@@ -139,6 +139,26 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
     labelMedium = labelMedium.copy(fontFamily = family),
     labelSmall = labelSmall.copy(fontFamily = family),
 )
+
+/**
+ * The phone's own font on the app's scale. The scale names steps a cut
+ * heavier than the weight Inter draws them at (see [InterFamily]); a system
+ * font draws what it is asked for, so every step here asks a cut lighter, to
+ * land on the same weight on screen.
+ */
+private val SystemTypography = TuneTableTypography.let { t ->
+    fun TextStyle.lighter() = copy(
+        fontFamily = FontFamily.Default,
+        fontWeight = fontWeight?.let { FontWeight((it.weight - 100).coerceAtLeast(400)) },
+    )
+    t.copy(
+        displayLarge = t.displayLarge.lighter(), displayMedium = t.displayMedium.lighter(), displaySmall = t.displaySmall.lighter(),
+        headlineLarge = t.headlineLarge.lighter(), headlineMedium = t.headlineMedium.lighter(), headlineSmall = t.headlineSmall.lighter(),
+        titleLarge = t.titleLarge.lighter(), titleMedium = t.titleMedium.lighter(), titleSmall = t.titleSmall.lighter(),
+        bodyLarge = t.bodyLarge.lighter(), bodyMedium = t.bodyMedium.lighter(), bodySmall = t.bodySmall.lighter(),
+        labelLarge = t.labelLarge.lighter(), labelMedium = t.labelMedium.lighter(), labelSmall = t.labelSmall.lighter(),
+    )
+}
 
 @Composable
 fun TuneTableTheme(
@@ -161,6 +181,7 @@ fun TuneTableTheme(
         typography = when (font) {
             AppFont.DEFAULT -> TuneTableTypography
             AppFont.LEGACY -> LegacyTypography
+            AppFont.SYSTEM -> SystemTypography
         },
         content = content,
     )
