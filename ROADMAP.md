@@ -19,6 +19,11 @@ mockup before it is built.
    Plays like the playlist; shows as a tape on Home and in the Library.
 4. **Needle drop on the shelf** — long-press an album spine on the Record
    shelf and drag it onto a turntable at the bottom of the screen to play it.
+5. **Music for the car, on a USB stick** — copy songs, albums or playlists
+   onto a USB memory stick (from the phone with a USB-OTG adapter, or from
+   the PC) in a form car radios play: MP3s with their titles, artists and
+   cover art, a folder per playlist or album, plain file names. Plug the
+   stick into the car and the radio plays them. Mockup first.
 
 ## Done (on `spin-down-and-share-card`, waiting to be merged into 2.0)
 
