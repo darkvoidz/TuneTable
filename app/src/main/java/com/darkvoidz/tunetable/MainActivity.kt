@@ -6794,13 +6794,13 @@ private fun SongSort.localizedLabel(): String = when (this) {
  * [LocalGroups.PREFIX] for why they share a namespace at all.
  */
 /**
- * A page drawn with its artwork under the top bar: an album, a playlist, an
- * artist — or a library group (an artist or album from the phone's own
- * music), whose photo is just as much there to be seen and not blurred.
+ * A page drawn with its artwork under the top bar — every release page: an
+ * album, a playlist, an artist, and the rest that open the same way (the
+ * library's own artist pages, a group from the phone's music). Their photo is
+ * there to be seen, so the top blur waits until it has scrolled away. Device
+ * folders, which have none, are kept out by the caller.
  */
-private fun com.darkvoidz.tunetable.data.model.DetailPage?.hasArtworkPage(): Boolean = this != null &&
-    (type == BrowseType.ALBUM || type == BrowseType.PLAYLIST || type == BrowseType.ARTIST ||
-        browseId.startsWith(com.darkvoidz.tunetable.data.LocalGroups.PREFIX))
+private fun com.darkvoidz.tunetable.data.model.DetailPage?.hasArtworkPage(): Boolean = this != null
 
 private fun String?.isDeviceFolder(): Boolean =
     this != null && startsWith("local:") &&
