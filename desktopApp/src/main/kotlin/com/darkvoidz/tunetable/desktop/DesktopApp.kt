@@ -5608,8 +5608,9 @@ private fun DesktopSettingsScreen(
                     )
                 }
                 CompositionLocalProvider(LocalSettingsQuery provides settingsQuery.trim()) {
+                Box(Modifier.weight(1f)) {
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize().padding(end = 14.dp),
                     state = listState,
                     contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp),
                 ) {
@@ -6192,6 +6193,8 @@ private fun DesktopSettingsScreen(
                 DesktopSettingsFooter(onLicenses = onOpenLicenses)
             }
         }
+                DesktopScrollbar(listState, Modifier.align(Alignment.CenterEnd))
+                }
         }
             }
     }
