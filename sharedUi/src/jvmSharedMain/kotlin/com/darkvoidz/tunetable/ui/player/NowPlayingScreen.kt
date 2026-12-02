@@ -293,13 +293,6 @@ private val DISMISS_STRIP_HEIGHT = 52.dp
 /** The breathing room above the sleeve, needed twice: once to apply, once to measure past. */
 private val ART_BOX_TOP_PAD = 8.dp
 /**
- * How far below the sleeve's top edge the video/audio pill floats.
- *
- * Far enough to clear the artwork's rounded corners, so the pill reads as
- * something laid on the cover rather than something clipped by it.
- */
-private val VERSION_PILL_ART_INSET = 12.dp
-/**
  * Share of the motion-artwork banner's height given over to its dissolve.
  *
  * Generous on purpose: the banner has no card edge to stop at, so anything
@@ -2170,7 +2163,7 @@ fun NowPlayingScreen(
     // player is fully open, and gives way to the ordinary sleeve as a panel
     // opens or the player docks, so every one of those moves works as before.
     val turntableSetting by PlayerSettings.turntableMode.collectAsStateWithLifecycle()
-    val turntableOn = turntableSetting && !videoMode && !heroMode && !landscape
+    val turntableOn = turntableSetting && !videoMode && !heroMode
     val turntableShown: () -> Float = {
         if (!turntableOn) 0f else {
             val t = dockT()
@@ -2512,9 +2505,11 @@ fun NowPlayingScreen(
                             // bar is work nobody sees — see [dockMoving].
                             pausedForTransition = dockMoving || overlayOpen.value,
                             sleeveShape = landscapeArtShape,
+                            // Under the turntable, while it is up.
+                            sleeveAlpha = { if (turntableOn) 1f - turntableShown() else 1f },
                             // Let go of on the way to the mini player, whose
-                            // cover sits flat in its bar.
-                            shadowFraction = dockT,
+                            // cover sits flat in its bar. No square shadow under the record.
+                            shadowFraction = { dockT() * (1f - turntableShown()) },
                             modifier = artworkModifier
                                 .then(
                                     if (dock != null) {
@@ -2566,6 +2561,22 @@ fun NowPlayingScreen(
                                     closeLyrics()
                                 },
                         ) {
+                            // Turntable mode: the record spins in the sleeve's
+                            // place, as in the upright player.
+                            if (turntableOn) {
+                                WhileShown({ !docking() }) {
+                                    TurntableDeck(
+                                        coverUrl = remoteArt,
+                                        isPlaying = isPlaying,
+                                        position = position,
+                                        durationMs = durationMs,
+                                        onSeek = onSeek,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .graphicsLayer { alpha = turntableShown() },
+                                    )
+                                }
+                            }
                             // A music video where the window doesn't make it the
                             // whole screen — a tablet held sideways: the picture
                             // takes the sleeve's own square, letterboxed in black

@@ -4,6 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +45,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
@@ -260,13 +267,47 @@ private fun ColourPicker(initial: Color, onPick: (Color) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(36.dp).clip(CircleShape).background(colour))
         Spacer(Modifier.width(12.dp))
-        Text(
-            "#%06X".format(colour.toArgb() and 0xFFFFFF),
-            style = MaterialTheme.typography.bodyLarge,
-            fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
+        // The colour's code, which can also be typed: six hex digits move
+        // the square and the strip to that colour.
+        val code = "%06X".format(colour.toArgb() and 0xFFFFFF)
+        var typed by remember { mutableStateOf(code) }
+        var typing by remember { mutableStateOf(false) }
+        if (!typing && typed != code) typed = code
+        val onSurface = MaterialTheme.colorScheme.onSurface
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 10.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(onSurface.copy(alpha = 0.08f))
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("#", style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace, color = onSurface.copy(alpha = 0.6f))
+            BasicTextField(
+                value = typed,
+                onValueChange = { text ->
+                    val clean = text.removePrefix("#").filter { it.isLetterOrDigit() }.take(6).uppercase()
+                    if (clean.all { it in "0123456789ABCDEF" }) {
+                        typed = clean
+                        if (clean.length == 6) {
+                            val (h, s, v) = Color(0xFF000000 or clean.toLong(16)).toHsv()
+                            hue = h
+                            saturation = s
+                            value = v
+                        }
+                    }
+                },
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace, color = onSurface),
+                cursorBrush = SolidColor(onSurface),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (typed.length == 6) onPick(colour) }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { typing = it.isFocused },
+            )
+        }
         Box(
             modifier = Modifier
                 .clip(CircleShape)

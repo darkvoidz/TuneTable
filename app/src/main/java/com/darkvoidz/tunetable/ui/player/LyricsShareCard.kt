@@ -28,8 +28,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * The picked lines as one picture, drawn to a bitmap you can send.
+/*
+ * The lyrics share card: the picked lines as one picture, drawn to a bitmap you can send.
  *
  * ## Why this is drawn rather than screenshotted
  *
@@ -62,16 +62,6 @@ import kotlinx.coroutines.withContext
  * in, so a passage too long for the frame lengthens the card instead of being
  * cut, or made small enough to hold a phone at arm's length to read.
  */
-internal suspend fun renderLyricsShareCard(
-    context: Context,
-    card: LyricsShareRequest,
-    /** The 1080×1920 story layout instead: see [layoutStory]. */
-    story: Boolean = false,
-    /** The TuneTable mark at the top right; without it the passage moves up into its room. */
-    showLogo: Boolean = true,
-    /** No backdrop: the card alone, to lay over a video of one. */
-    transparent: Boolean = false,
-): Bitmap = lyricsCardPainter(context, card, story, showLogo, transparent).render(null)
 
 /**
  * The card laid out once, ready to be drawn at any moment of the song.

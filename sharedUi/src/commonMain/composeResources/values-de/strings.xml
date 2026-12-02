@@ -210,4 +210,17 @@
     <string name="mixes_yours">Deine Mixe</string>
     <string name="mixes_none">Noch keine Mixe. Hör weiter Musik, dann erstellt YouTube Music welche für dich.</string>
     <string name="home_filter_playlists">Playlists</string>
+    <string name="connect_pc_ready">TuneTable in diesem WLAN</string>
+    <string name="connect_pc_pair">Zum Koppeln tippen</string>
+    <string name="connect_pc_playing">Wird abgespielt</string>
+    <string name="connect_pair_prompt">Gib den Code ein, der auf %1$s angezeigt wird. Dort anzeigen: Abspielen auf → Telefon koppeln…</string>
+    <string name="connect_pair_wrong">Der Code stimmt nicht. Versuch es noch einmal.</string>
+    <string name="connect_pair_expired">Der Code ist abgelaufen. Zeig auf dem PC einen neuen an.</string>
+    <string name="connect_unreachable">%1$s nicht erreichbar. Ist TuneTable dort geöffnet?</string>
+    <string name="connect_add_pc">PC verbinden</string>
+    <string name="connect_add_pc_subtitle">Falls dein PC hier nicht aufgeführt ist</string>
+    <string name="connect_address_prompt">Auf dem PC: Abspielen auf → Telefon per Adresse hinzufügen, dann diese eingeben. Der Code gilt zwei Minuten.</string>
+    <string name="connect_address_label">Adresse</string>
+    <string name="connect_code_label">Code</string>
+    <string name="connect_no_network">Verbinde dich zuerst mit einem WLAN.</string>
 </resources>

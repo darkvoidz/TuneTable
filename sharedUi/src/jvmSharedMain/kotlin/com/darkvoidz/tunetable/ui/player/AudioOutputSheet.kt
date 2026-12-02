@@ -1,6 +1,18 @@
 package com.darkvoidz.tunetable.ui.player
 
 import androidx.compose.foundation.border
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Brush
 import com.darkvoidz.tunetable.ui.theme.Accent
 import com.darkvoidz.tunetable.ui.theme.accentSelectedBorder
@@ -130,6 +142,8 @@ internal fun AudioOutputSheet(
                 WatchRow(watch = watch, onClick = { PlayerPlatform.host.selectWatchOutput() })
             }
             if (cast.supported) CastRow(cast = cast, onClick = onOpenCast)
+            // TuneTable on a PC on this Wi-Fi, over TuneTable Connect.
+            ConnectRows()
         }
 
         Spacer(Modifier.height(10.dp))
@@ -521,4 +535,300 @@ private fun Modifier.outputCard(active: Boolean): Modifier {
         .background(Color.White.copy(alpha = 0.04f))
         .background(Brush.linearGradient(listOf(Accent.Start.copy(alpha = wash), Accent.End.copy(alpha = wash * 0.85f))))
         .then(if (active) Modifier.accentSelectedBorder(ROW_SHAPE) else Modifier)
+}
+
+/**
+ * The PCs on this Wi-Fi with TuneTable open — TuneTable Connect. Picking one
+ * moves the music there and the phone becomes the remote; picking an output
+ * of this phone brings it back. The first time, the PC shows a four-digit
+ * code and it is typed here, under its row.
+ */
+@Composable
+private fun ConnectRows() {
+    val devices by PlayerPlatform.host.connectDevices.collectAsStateWithLifecycle()
+    if (!PlayerPlatform.host.connectSupported && devices.isEmpty()) return
+    val scope = rememberCoroutineScope()
+    var pairing by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf<String?>(null) }
+    var problem by remember { mutableStateOf<Pair<String, ConnectResult>?>(null) }
+
+    fun pick(device: ConnectDeviceUi, code: String?) {
+        if (busy != null) return
+        busy = device.deviceId
+        problem = null
+        scope.launch {
+            val result = PlayerPlatform.host.playOnConnectDevice(device.deviceId, code)
+            busy = null
+            when (result) {
+                ConnectResult.DONE -> pairing = null
+                ConnectResult.NEEDS_CODE -> pairing = device.deviceId
+                else -> problem = device.deviceId to result
+            }
+        }
+    }
+
+    devices.forEach { device ->
+        ConnectRow(
+            device = device,
+            busy = busy == device.deviceId,
+            onClick = { if (!device.active) pick(device, code = null) },
+        )
+        val trouble = problem?.takeIf { it.first == device.deviceId }?.second
+        if (pairing == device.deviceId) {
+            ConnectCodeEntry(
+                deviceName = device.name,
+                busy = busy == device.deviceId,
+                trouble = trouble,
+                onCode = { code -> pick(device, code) },
+            )
+        } else if (trouble == ConnectResult.UNREACHABLE) {
+            Text(
+                text = stringResource(Res.string.connect_unreachable, device.name),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.7f),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 2.dp),
+            )
+        }
+    }
+    if (PlayerPlatform.host.connectSupported) ConnectByAddress()
+}
+
+/**
+ * "Connect a PC": for a PC that can't find this phone by itself — one behind
+ * another router, as on an office network — but can reach it. Shows this
+ * phone's address and a code to type on the PC; once the PC is in, it is
+ * listed above like any other.
+ */
+@Composable
+private fun ConnectByAddress() {
+    val haptics = rememberHaptics()
+    var open by remember { mutableStateOf(false) }
+    var shown by remember { mutableStateOf<Pair<String, String>?>(null) }
+    DisposableEffect(open) {
+        shown = if (open) PlayerPlatform.host.showConnectAddressCode() else null
+        onDispose { if (open) PlayerPlatform.host.hideConnectAddressCode() }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ROW_SHAPE)
+            .outputCard(false)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                haptics.play(Haptic.Select)
+                open = !open
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(40.dp).clip(CircleShape).accentTile(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Computer, contentDescription = null, tint = Accent.TileGlyph, modifier = Modifier.size(21.dp))
+        }
+        Spacer(Modifier.width(13.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.connect_add_pc),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White.copy(alpha = 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(Res.string.connect_add_pc_subtitle),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.55f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.55f),
+            modifier = Modifier.size(20.dp),
+        )
+    }
+    if (open) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(ROW_SHAPE)
+                .background(Color.White.copy(alpha = 0.05f))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            val pair = shown
+            if (pair == null) {
+                Text(stringResource(Res.string.connect_no_network), style = MaterialTheme.typography.labelMedium, color = Accent.Icon)
+            } else {
+                Text(
+                    text = stringResource(Res.string.connect_address_prompt),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.8f),
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AddressCodeCell(stringResource(Res.string.connect_address_label), pair.first, Modifier.weight(1.6f))
+                    AddressCodeCell(stringResource(Res.string.connect_code_label), pair.second.chunked(1).joinToString(" "), Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddressCodeCell(label: String, value: String, modifier: Modifier) {
+    Column(
+        modifier
+            .clip(ROW_SHAPE)
+            .background(Color.Black.copy(alpha = 0.25f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.55f))
+        Spacer(Modifier.height(2.dp))
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = Color.White,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun ConnectRow(device: ConnectDeviceUi, busy: Boolean, onClick: () -> Unit) {
+    val haptics = rememberHaptics()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ROW_SHAPE)
+            .outputCard(device.active)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = !device.active && !busy,
+            ) {
+                haptics.play(Haptic.Select)
+                onClick()
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .accentTile(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Computer,
+                contentDescription = null,
+                tint = Accent.TileGlyph,
+                modifier = Modifier.size(21.dp),
+            )
+        }
+        Spacer(Modifier.width(13.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = device.name,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontWeight = if (device.active) FontWeight.SemiBold else FontWeight.Normal,
+                ),
+                color = Color.White.copy(alpha = if (device.active) 1f else 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(
+                    when {
+                        device.active -> Res.string.connect_pc_playing
+                        device.paired -> Res.string.connect_pc_ready
+                        else -> Res.string.connect_pc_pair
+                    },
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.55f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        when {
+            busy -> CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                color = Accent.Icon,
+                strokeWidth = 2.dp,
+            )
+            device.active -> Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = Accent.Icon,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+/** Four digits, typed under the PC's row; the fourth sends them. */
+@Composable
+private fun ConnectCodeEntry(
+    deviceName: String,
+    busy: Boolean,
+    trouble: ConnectResult?,
+    onCode: (String) -> Unit,
+) {
+    var code by remember { mutableStateOf("") }
+    // A wrong code is cleared for the next try.
+    LaunchedEffect(trouble) { if (trouble == ConnectResult.WRONG_CODE) code = "" }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ROW_SHAPE)
+            .background(Color.White.copy(alpha = 0.05f))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.connect_pair_prompt, deviceName),
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White.copy(alpha = 0.8f),
+        )
+        Spacer(Modifier.height(10.dp))
+        BasicTextField(
+            value = code,
+            onValueChange = { text ->
+                val digits = text.filter(Char::isDigit).take(4)
+                code = digits
+                if (digits.length == 4 && !busy) onCode(digits)
+            },
+            enabled = !busy,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { if (code.length == 4 && !busy) onCode(code) }),
+            textStyle = MaterialTheme.typography.headlineSmall.copy(
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 12.sp,
+                textAlign = TextAlign.Center,
+            ),
+            cursorBrush = SolidColor(Accent.Icon),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(ROW_SHAPE)
+                .background(Color.Black.copy(alpha = 0.25f))
+                .padding(vertical = 10.dp),
+        )
+        val message = when (trouble) {
+            ConnectResult.WRONG_CODE -> stringResource(Res.string.connect_pair_wrong)
+            ConnectResult.CODE_EXPIRED -> stringResource(Res.string.connect_pair_expired)
+            ConnectResult.UNREACHABLE -> stringResource(Res.string.connect_unreachable, deviceName)
+            else -> null
+        }
+        if (message != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(message, style = MaterialTheme.typography.labelMedium, color = Accent.Icon)
+        }
+    }
 }

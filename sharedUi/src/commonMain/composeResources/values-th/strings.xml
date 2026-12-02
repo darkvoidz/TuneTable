@@ -210,4 +210,17 @@
     <string name="mixes_yours">มิกซ์ของคุณ</string>
     <string name="mixes_none">ยังไม่มีมิกซ์ ฟังต่อไปแล้ว YouTube Music จะสร้างมิกซ์ให้คุณ</string>
     <string name="home_filter_playlists">เพลย์ลิสต์</string>
+    <string name="connect_pc_ready">TuneTable บน Wi-Fi นี้</string>
+    <string name="connect_pc_pair">แตะเพื่อจับคู่</string>
+    <string name="connect_pc_playing">กำลังเล่น</string>
+    <string name="connect_pair_prompt">พิมพ์รหัสที่แสดงบน %1$s หากต้องการแสดงรหัส: เล่นบน → จับคู่โทรศัพท์…</string>
+    <string name="connect_pair_wrong">รหัสไม่ตรงกัน ลองอีกครั้ง</string>
+    <string name="connect_pair_expired">รหัสหมดอายุแล้ว แสดงรหัสใหม่บน PC</string>
+    <string name="connect_unreachable">ติดต่อ %1$s ไม่ได้ TuneTable เปิดอยู่หรือไม่</string>
+    <string name="connect_add_pc">เชื่อมต่อ PC</string>
+    <string name="connect_add_pc_subtitle">หาก PC ของคุณไม่อยู่ในรายการนี้</string>
+    <string name="connect_address_prompt">บน PC: เล่นบน → เพิ่มโทรศัพท์ด้วยที่อยู่ แล้วพิมพ์ข้อมูลนี้ รหัสใช้ได้สองนาที</string>
+    <string name="connect_address_label">ที่อยู่</string>
+    <string name="connect_code_label">รหัส</string>
+    <string name="connect_no_network">เชื่อมต่อ Wi-Fi ก่อน</string>
 </resources>

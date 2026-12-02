@@ -48,6 +48,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withContext
+import com.darkvoidz.tunetable.connect.PhoneConnect
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -183,9 +185,11 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         val outputs = rememberAndroidAudioOutputs()
         val cast by CastController.state.collectAsStateWithLifecycle()
         val watch by WearBridge.watchOutput.collectAsStateWithLifecycle()
+        val pcs by PhoneConnect.peers.collectAsStateWithLifecycle()
         // While a receiver is the speaker no output of this phone is the one
-        // playing, so none of them is lit; the Cast or watch row is.
-        return if (cast.casting || watch.active) outputs.map { it.copy(isActive = false) } else outputs
+        // playing, so none of them is lit; the Cast, watch or PC row is.
+        val elsewhere = cast.casting || watch.active || pcs.any { it.active }
+        return if (elsewhere) outputs.map { it.copy(isActive = false) } else outputs
     }
 
     @Composable
@@ -197,6 +201,35 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         if (CastController.state.value.casting) CastController.disconnect(resumeHere = true)
         AudioRouting.select(id)
         WearBridge.leaveWatchOutput()
+        PhoneConnect.bringBack()
+    }
+
+    override val connectDevices: StateFlow<List<ConnectDeviceUi>> by lazy {
+        PhoneConnect.peers
+            .map { peers -> peers.map { ConnectDeviceUi(it.deviceId, it.name, paired = it.paired, active = it.active) } }
+            .stateIn(scope, SharingStarted.Eagerly, emptyList())
+    }
+
+    override val connectSupported: Boolean get() = true
+
+    override fun showConnectAddressCode(): Pair<String, String>? = PhoneConnect.showAddressCode()
+
+    override fun hideConnectAddressCode() = PhoneConnect.hideAddressCode()
+
+    override suspend fun playOnConnectDevice(deviceId: String, code: String?): ConnectResult {
+        // One speaker at a time: Cast or the watch lets go first, quietly.
+        withContext(Dispatchers.Main) {
+            if (CastController.state.value.casting) CastController.disconnect(resumeHere = false)
+            WearBridge.leaveWatchOutput()
+        }
+        val result = if (code == null) PhoneConnect.playOn(deviceId) else PhoneConnect.pair(deviceId, code)
+        return when (result) {
+            PhoneConnect.PlayOnResult.Done -> ConnectResult.DONE
+            PhoneConnect.PlayOnResult.NeedsCode -> ConnectResult.NEEDS_CODE
+            PhoneConnect.PlayOnResult.WrongCode -> ConnectResult.WRONG_CODE
+            PhoneConnect.PlayOnResult.TooManyTries, PhoneConnect.PlayOnResult.NoCodeShown -> ConnectResult.CODE_EXPIRED
+            PhoneConnect.PlayOnResult.Unreachable -> ConnectResult.UNREACHABLE
+        }
     }
 
     override val watchOutput: StateFlow<WatchOutputUi> by lazy {
@@ -337,15 +370,17 @@ private class CastAwareVolume(
     scope: CoroutineScope,
 ) : SystemVolume {
     override val level: StateFlow<Float> = combine(
-        system.level,
+        combine(system.level, PhoneConnect.pcVolume) { phone, pc -> phone to pc },
         CastController.volume,
         CastController.state.map { it.casting },
         WearBridge.watchOutput,
         DacVolume.level,
-    ) { phone, receiver, casting, watch, dac ->
+    ) { (phone, pc), receiver, casting, watch, dac ->
         when {
             casting -> receiver
             watch.active -> watch.volume
+            // A PC with the music: the slider is its volume.
+            pc != null -> pc
             // Direct USB: the music stream no longer reaches the DAC, so its
             // own hardware volume is the only one that means anything.
             dac != null -> dac
@@ -358,6 +393,7 @@ private class CastAwareVolume(
         when {
             CastController.state.value.casting -> CastController.setVolume(level)
             WearBridge.watchOutput.value.active -> WearBridge.setWatchVolume(level)
+            PhoneConnect.pcVolume.value != null -> PhoneConnect.setPcVolume(level)
             DacVolume.level.value != null -> DacVolume.set(level)
             else -> system.set(level)
         }

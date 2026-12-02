@@ -210,4 +210,17 @@
     <string name="mixes_yours">Twoje miksy</string>
     <string name="mixes_none">Nie ma jeszcze miksów. Słuchaj dalej, a YouTube Music przygotuje je dla Ciebie.</string>
     <string name="home_filter_playlists">Playlisty</string>
+    <string name="connect_pc_ready">TuneTable w tej sieci Wi-Fi</string>
+    <string name="connect_pc_pair">Dotknij, aby sparować</string>
+    <string name="connect_pc_playing">Odtwarzanie</string>
+    <string name="connect_pair_prompt">Wpisz kod widoczny na %1$s. Aby go wyświetlić: Odtwarzaj na → Sparuj telefon…</string>
+    <string name="connect_pair_wrong">Kod się nie zgadza. Spróbuj ponownie.</string>
+    <string name="connect_pair_expired">Kod wygasł. Wyświetl nowy na komputerze.</string>
+    <string name="connect_unreachable">Nie można połączyć się z %1$s. Czy TuneTable jest tam otwarty?</string>
+    <string name="connect_add_pc">Połącz komputer</string>
+    <string name="connect_add_pc_subtitle">Jeśli Twojego komputera tu nie ma</string>
+    <string name="connect_address_prompt">Na komputerze: Odtwarzaj na → Dodaj telefon po adresie i wpisz te dane. Kod działa przez dwie minuty.</string>
+    <string name="connect_address_label">Adres</string>
+    <string name="connect_code_label">Kod</string>
+    <string name="connect_no_network">Najpierw połącz się z Wi-Fi.</string>
 </resources>
