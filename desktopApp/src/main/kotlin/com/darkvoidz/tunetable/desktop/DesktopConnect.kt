@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.darkvoidz.tunetable.connect.RefusalReason
+import com.darkvoidz.tunetable.connect.ConnectSong
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -193,6 +194,13 @@ internal object DesktopConnect {
             _remote.value = deviceId
             _remoteState.value = null
         }
+    }
+
+    /** Plays [queue] from its first song on the device the music is on, in place of what it plays. */
+    fun sendQueue(queue: List<ConnectSong>, play: Boolean) {
+        val target = _remote.value ?: return
+        if (queue.isEmpty()) return
+        scope.launch { sessionFor(target)?.send(TakeOver(queue = queue, index = 0, positionMs = 0L, play = play)) }
     }
 
     /** Steers the device the music is on. */

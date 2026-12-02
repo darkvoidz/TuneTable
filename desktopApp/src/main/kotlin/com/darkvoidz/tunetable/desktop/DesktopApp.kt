@@ -406,6 +406,9 @@ private const val PLAYLISTS_SHELF = "Playlists"
 private const val STATS_MAX_DELTA_MS = 15_000L
 private const val SCROBBLE_THRESHOLD_MS = 180_000L
 
+/** How many songs from the picked one on are sent to a phone the music is on. */
+private const val CONNECT_QUEUE_AHEAD = 50
+
 /** Used for tracking restart of the current song when previous button is pressed. */
 private const val BACK_RESTARTS_AFTER_MS = 10_000L
 
@@ -811,6 +814,16 @@ fun BitChordDesktopApp() {
     /** Opens whatever the queue is currently pointing at. */
     fun playCurrent(startPlaying: Boolean = true) {
         val song = liveQueue.current ?: return
+        // The music is on a phone: a song picked here plays there, as Spotify Connect does.
+        if (DesktopConnect.remote.value != null) {
+            selectedSong = song
+            saveQueue()
+            DesktopConnect.sendQueue(
+                liveQueue.songs.drop(liveQueue.index).take(CONNECT_QUEUE_AHEAD).map { it.toConnectSong() },
+                play = startPlaying,
+            )
+            return
+        }
         selectedSong = song
         history = (listOf(song) + history.filterNot { it.videoId == song.videoId }).take(50)
         saveQueue()
