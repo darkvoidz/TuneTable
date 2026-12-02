@@ -127,6 +127,9 @@ Gotchas:
   3. The PC's outputs on the phone (approved: mockup A, "listed under the PC"): while the music
      is on the PC, its speakers/headphones are listed under it in the phone's output sheet; a tap
      switches. NowPlaying gains the outputs, Command gains a "pick output" action.
+  5. Closing the window (X) doesn't quit: the music keeps playing. It's the "close to tray"
+     setting, on by default, and the tray icon is easy to miss in Windows' hidden-icons area.
+     Plan: X quits by default; keeping it running in the tray becomes an opt-in.
   4. Experiment: offer the PC (and Cast devices) to Android's own output panel
      (MediaRoute2ProviderService). The user's phone is a OnePlus (OxygenOS panel), which may
      ignore app-provided routes — try it in a test build and keep it only if it shows up.
