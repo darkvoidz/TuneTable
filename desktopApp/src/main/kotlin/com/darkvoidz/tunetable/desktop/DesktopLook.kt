@@ -26,6 +26,11 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import com.darkvoidz.tunetable.ui.theme.Accent
 import com.darkvoidz.tunetable.ui.theme.AccentColors
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
@@ -43,6 +48,64 @@ import com.darkvoidz.tunetable.ui.theme.withLightness
 internal object DesktopLook {
     private const val KEY_STYLE = "tunetable_style"
     private const val KEY_ACCENT = "tunetable_accent"
+    private const val KEY_LOOK = "desktop_look"
+
+    /** The two looks the desktop app has — Settings → Appearance → Look. */
+    enum class Look { TUNETABLE, WINDOWS11 }
+
+    private val _look = MutableStateFlow(
+        runCatching { Look.valueOf(DesktopPersistence().string(KEY_LOOK, Look.TUNETABLE.name)) }
+            .getOrDefault(Look.TUNETABLE)
+            // Windows 11's look needs the Windows 11 window to draw it in.
+            .let { if (it == Look.WINDOWS11 && !DesktopWindowBackdrop.available) Look.TUNETABLE else it },
+    )
+
+    /** Which look is in force. */
+    val look: StateFlow<Look> = _look
+
+    /** The same, as Compose state, so whatever is drawn in one look redraws in the other at once. */
+    private var lookState by mutableStateOf(_look.value)
+
+    /** Whether the Windows 11 look is in force, for code that only needs to ask that. */
+    val windows11: Boolean get() = lookState == Look.WINDOWS11
+
+    /**
+     * Switches look. The TuneTable look paints its own ground in the chosen style and accent; the
+     * Windows 11 look lets Windows' material (Mica or Acrylic) through and takes Windows' accent.
+     */
+    fun setLook(look: Look) {
+        DesktopPersistence().saveString(KEY_LOOK, look.name)
+        _look.value = look
+        lookState = look
+        applyAccent()
+        DesktopWindowBackdrop.apply()
+    }
+
+    /** Windows' accent, lightened as Windows itself shows it on a dark surface. */
+    private val windowsAccent: Color by lazy {
+        val fromRegistry = runCatching {
+            val out = ProcessBuilder("reg", "query", "HKCU\\Software\\Microsoft\\Windows\\DWM", "/v", "AccentColor")
+                .redirectErrorStream(true).start().inputStream.bufferedReader().readText()
+            // REG_DWORD 0xAABBGGRR
+            val hex = Regex("0x([0-9a-fA-F]{1,8})").find(out)?.groupValues?.get(1) ?: return@runCatching null
+            val abgr = hex.toLong(16)
+            Color(red = ((abgr and 0xFF)).toInt(), green = ((abgr shr 8) and 0xFF).toInt(), blue = ((abgr shr 16) and 0xFF).toInt())
+        }.getOrNull()
+        (fromRegistry ?: Color(0xFF0078D4)).withLightness(0.70f)
+    }
+
+    private fun applyAccent() {
+        if (windows11) {
+            Accent.style = AccentStyle.SUBTLE
+            Accent.colors = AccentColors(windowsAccent, windowsAccent)
+        } else {
+            val persistence = DesktopPersistence()
+            Accent.style = runCatching { AccentStyle.valueOf(persistence.string(KEY_STYLE, AccentStyle.SUBTLE.name)) }
+                .getOrDefault(AccentStyle.SUBTLE)
+            val saved = persistence.string(KEY_ACCENT, accentChoices.first().first)
+            Accent.colors = accentChoices.firstOrNull { it.first == saved }?.second ?: AccentColors.Icon
+        }
+    }
 
     /** The floating sidebar panel. */
     val SidebarShape = RoundedCornerShape(15.dp)
@@ -71,14 +134,8 @@ internal object DesktopLook {
         "Purple" to AccentColors.single(Color(0xFF9B5CFF)),
     )
 
-    /** Puts the saved style and accent in force. Called once, as the window opens. */
-    fun load() {
-        val persistence = DesktopPersistence()
-        Accent.style = runCatching { AccentStyle.valueOf(persistence.string(KEY_STYLE, AccentStyle.SUBTLE.name)) }
-            .getOrDefault(AccentStyle.SUBTLE)
-        val saved = persistence.string(KEY_ACCENT, accentChoices.first().first)
-        Accent.colors = accentChoices.firstOrNull { it.first == saved }?.second ?: AccentColors.Icon
-    }
+    /** Puts the saved look, style and accent in force. Called once, as the window opens. */
+    fun load() = applyAccent()
 
     fun setStyle(style: AccentStyle) {
         Accent.style = style
@@ -95,7 +152,7 @@ internal object DesktopLook {
     val accentName: String get() = accentChoices.firstOrNull { it.second == Accent.colors }?.first ?: accentChoices.first().first
 
     /** The page behind everything. */
-    val page: Color get() = when (Accent.style) {
+    val page: Color get() = if (windows11) Color(0xFF202020) else when (Accent.style) {
         AccentStyle.NEON -> Color(0xFF000000)
         AccentStyle.DEEP -> Accent.Start.withLightness(0.055f)
         AccentStyle.DUOTONE -> lerp(Color(0xFF0E0E10), Accent.End, 0.07f)
@@ -104,7 +161,7 @@ internal object DesktopLook {
     }
 
     /** The light across the top of the page, in the styles that have one. */
-    val pageGlow: Brush? get() = when (Accent.style) {
+    val pageGlow: Brush? get() = if (windows11) null else when (Accent.style) {
         AccentStyle.GLOW -> Brush.verticalGradient(listOf(Accent.Start.copy(alpha = 0.30f), Accent.End.copy(alpha = 0.10f), Color.Transparent))
         AccentStyle.DUOTONE -> Brush.verticalGradient(listOf(Accent.Start.copy(alpha = 0.22f), Accent.End.copy(alpha = 0.10f), Color.Transparent))
         AccentStyle.DEEP -> Brush.verticalGradient(listOf(Accent.Start.withLightness(0.28f).copy(alpha = 0.45f), Color.Transparent))
@@ -121,7 +178,7 @@ internal object DesktopLook {
     }
 
     /** The player bar's fill. */
-    val barBrush: Brush get() = when (Accent.style) {
+    val barBrush: Brush get() = if (windows11) SolidColor(Color(0xEE1C1C1C)) else when (Accent.style) {
         AccentStyle.NEON -> SolidColor(Color(0xFF0D0D0D))
         AccentStyle.DEEP -> SolidColor(Accent.Start.withLightness(0.30f))
         AccentStyle.GLOW, AccentStyle.DUOTONE -> Accent.brush
@@ -129,14 +186,14 @@ internal object DesktopLook {
     }
 
     /** Glyphs and text on [barBrush]. */
-    val onBar: Color get() = when (Accent.style) {
+    val onBar: Color get() = if (windows11) Color.White else when (Accent.style) {
         AccentStyle.NEON -> Accent.Icon
         AccentStyle.SUBTLE -> if (Accent.Start.luminance() > 0.6f) Color.Black else Color.White
         else -> Color.White
     }
 
     /** Neon's thin outline round the bar and panel; nothing in the other styles. */
-    val outline: Color? get() = Accent.Outline
+    val outline: Color? get() = if (windows11) null else Accent.Outline
 }
 
 /** A selected sidebar item, chip or segment, as the style draws it. */
@@ -151,6 +208,26 @@ internal fun desktopOnSelected(selected: Boolean): Color = if (selected) Accent.
 @Composable
 internal fun DesktopStyleSettings() {
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+        if (DesktopWindowBackdrop.available) {
+            Text("Look", fontWeight = FontWeight.Medium)
+            Text("TuneTable's own style, or Windows 11's", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
+            FlowRow(Modifier.padding(top = 10.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(DesktopLook.Look.TUNETABLE to "TuneTable", DesktopLook.Look.WINDOWS11 to "Windows 11").forEach { (look, label) ->
+                    val on = (look == DesktopLook.Look.WINDOWS11) == DesktopLook.windows11
+                    Box(
+                        Modifier
+                            .desktopSelected(on)
+                            .background(if (on) Color.Transparent else Color.White.copy(alpha = 0.07f))
+                            .clickable { DesktopLook.setLook(look) }
+                            .padding(horizontal = 14.dp, vertical = 9.dp),
+                    ) {
+                        Text(label, color = if (on) Accent.OnFill else Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+        // Windows decides the colours in its own look.
+        if (DesktopLook.windows11) return@Column
         Text("Style", fontWeight = FontWeight.Medium)
         Text("How the accent colours the app — the same five styles as the phone", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
         FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

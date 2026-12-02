@@ -41,12 +41,11 @@ internal object DesktopWindowBackdrop {
     /** What Settings shows and writes. */
     val selected: StateFlow<DesktopBackdrop> = _selected
 
-    private val _appBackground = MutableStateFlow(
-        DesktopPersistence().boolean(KEY_APP_BACKGROUND, true),
-    )
-
-    /** Whether the selected material replaces the app's solid gray page background too. */
-    val appBackground: StateFlow<Boolean> = _appBackground
+    /**
+     * Whether the material reaches the page as well as the chrome: always, in the Windows 11 look,
+     * whose material is the background; there is none at all in the TuneTable look.
+     */
+    val appBackground: StateFlow<Boolean> = MutableStateFlow(true)
 
     private val _active = MutableStateFlow(DesktopBackdrop.OFF)
 
@@ -63,15 +62,16 @@ internal object DesktopWindowBackdrop {
         apply()
     }
 
-    fun setAppBackground(value: Boolean) {
-        DesktopPersistence().saveBoolean(KEY_APP_BACKGROUND, value)
-        _appBackground.value = value
-    }
 
     /** Asks DWM for the selected material; called once the native frame is in place, and on every change. */
     fun apply() {
         if (!available) return
-        val wanted = _selected.value
+        // Only the Windows 11 look has a material; the TuneTable look paints its own ground.
+        val wanted = when {
+            !DesktopLook.windows11 -> DesktopBackdrop.OFF
+            _selected.value == DesktopBackdrop.OFF -> DesktopBackdrop.MICA
+            else -> _selected.value
+        }
         val applied = DesktopWindowsFrame.setBackdrop(wanted.nativeKind)
         _active.value = if (applied) wanted else DesktopBackdrop.OFF
         if (!applied && wanted != DesktopBackdrop.OFF) {
@@ -79,5 +79,4 @@ internal object DesktopWindowBackdrop {
         }
     }
 
-    internal const val KEY_APP_BACKGROUND = "window_backdrop_app_background"
 }

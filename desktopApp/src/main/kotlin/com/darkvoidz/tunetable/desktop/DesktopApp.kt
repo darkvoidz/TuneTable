@@ -434,7 +434,8 @@ internal fun desktopColorScheme() = darkColorScheme(
 
 @Composable
 internal fun desktopTypography(): Typography {
-    val inter = FontFamily(
+    // The Windows 11 look sets in Windows' own face (Segoe UI, the platform's default sans).
+    val inter = if (DesktopLook.windows11) FontFamily.Default else FontFamily(
         composeFont(Res.font.inter_regular, FontWeight.W400),
         composeFont(Res.font.inter_medium, FontWeight.W500),
         composeFont(Res.font.inter_semibold, FontWeight.W600),
@@ -4256,13 +4257,18 @@ private fun DesktopSidebar(
     val titleBarEnabled by DesktopTitleBarSetting.enabled.collectAsState()
     val inlineCaption = DesktopPlatform.drawsOwnWindowFrame && !titleBarEnabled
     Box(
-        Modifier
-            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp)
-            .width(220.dp)
-            .fillMaxHeight()
-            .clip(DesktopLook.SidebarShape)
-            .background(DesktopLook.panel)
-            .then(DesktopLook.outline?.let { Modifier.border(0.75.dp, it, DesktopLook.SidebarShape) } ?: Modifier),
+        if (DesktopLook.windows11) {
+            // Windows 11: the sidebar is the window's material itself, as in Windows' own apps.
+            Modifier.width(220.dp).fillMaxHeight()
+        } else {
+            Modifier
+                .padding(start = 10.dp, top = 10.dp, bottom = 10.dp)
+                .width(220.dp)
+                .fillMaxHeight()
+                .clip(DesktopLook.SidebarShape)
+                .background(DesktopLook.panel)
+                .then(DesktopLook.outline?.let { Modifier.border(0.75.dp, it, DesktopLook.SidebarShape) } ?: Modifier)
+        },
     ) {
         Column(Modifier.fillMaxSize()) {
             // The sidebar runs to the top of the window, so its head is the window's caption: the
@@ -4356,21 +4362,43 @@ private fun DesktopSidebarItem(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val win11 = DesktopLook.windows11
     Row(
         Modifier
             .padding(vertical = 1.5.dp)
             .fillMaxWidth()
-            .desktopSelected(selected)
+            .then(
+                if (win11) {
+                    // Windows 11's navigation: a faint fill and a short accent mark at the left edge.
+                    Modifier
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(if (selected) Color.White.copy(alpha = 0.06f) else Color.Transparent)
+                        .drawBehind {
+                            if (selected) {
+                                val h = 16.dp.toPx()
+                                drawRoundRect(
+                                    com.darkvoidz.tunetable.ui.theme.Accent.Start,
+                                    topLeft = Offset(0f, (size.height - h) / 2f),
+                                    size = Size(3.dp.toPx(), h),
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx()),
+                                )
+                            }
+                        }
+                } else {
+                    Modifier.desktopSelected(selected)
+                },
+            )
             .desktopHoverWash()
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = if (win11) 8.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, label, tint = if (selected) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else DesktopSecondary, modifier = Modifier.size(18.dp))
+        val lit = selected && !win11
+        Icon(icon, label, tint = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else if (selected) Color.White else DesktopSecondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(
             label,
-            color = if (selected) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else Color.White.copy(alpha = 0.86f),
+            color = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else Color.White.copy(alpha = if (selected) 1f else 0.86f),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -4440,31 +4468,52 @@ private fun DesktopPlayerBar(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
 ) {
-    val shape = DesktopLook.BarShape
+    val win11 = DesktopLook.windows11
+    // Windows 11: flush along the foot of the window, Media Player's way; otherwise a floating bar.
+    val shape = if (win11) androidx.compose.ui.graphics.RectangleShape else DesktopLook.BarShape
     val ink = DesktopLook.onBar
     val faint = ink.copy(alpha = 0.55f)
     Box(
         Modifier
-            .padding(start = 24.dp, end = 24.dp, bottom = 14.dp)
-            .widthIn(max = 860.dp)
-            .fillMaxWidth()
-            .height(64.dp)
-            .shadow(14.dp, shape)
+            .then(
+                if (win11) {
+                    Modifier.fillMaxWidth().height(72.dp)
+                } else {
+                    Modifier
+                        .padding(start = 24.dp, end = 24.dp, bottom = 14.dp)
+                        .widthIn(max = 860.dp)
+                        .fillMaxWidth()
+                        .height(64.dp)
+                        .shadow(14.dp, shape)
+                },
+            )
             .clip(shape)
             .background(DesktopLook.barBrush)
             .then(DesktopLook.outline?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
+            .then(
+                if (win11) {
+                    Modifier.drawBehind { drawRect(Color.White.copy(alpha = 0.07f), size = Size(size.width, 1.dp.toPx())) }
+                } else {
+                    Modifier
+                },
+            )
             .clickable(onClick = onExpand),
     ) {
         Row(
             Modifier.fillMaxSize().padding(start = 10.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // The cover as a record's label: round, ringed in black vinyl.
-            Box(
-                Modifier.size(46.dp).clip(CircleShape).background(Color(0xFF111111)),
-                contentAlignment = Alignment.Center,
-            ) {
-                DesktopArtwork(song.thumbnailUrl, Modifier.size(28.dp).clip(CircleShape), px = ROW_ART_PX)
+            if (win11) {
+                // Windows 11: the cover as it is, square with a small radius.
+                DesktopArtwork(song.thumbnailUrl, Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)), px = ROW_ART_PX)
+            } else {
+                // The cover as a record's label: round, ringed in black vinyl.
+                Box(
+                    Modifier.size(46.dp).clip(CircleShape).background(Color(0xFF111111)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    DesktopArtwork(song.thumbnailUrl, Modifier.size(28.dp).clip(CircleShape), px = ROW_ART_PX)
+                }
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -4478,15 +4527,26 @@ private fun DesktopPlayerBar(
                 Icon(Icons.Rounded.FastRewind, DesktopStrings["widget_previous", "Previous"], tint = if (state.previousEnabled) ink else faint, modifier = Modifier.size(23.dp))
             }
             DesktopToolbarButton(onClick = onPlayPause, size = 44.dp) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(22.dp), color = ink, strokeWidth = 2.dp)
-                } else {
-                    Icon(
-                        if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        if (isPlaying) "Pause" else "Play",
-                        tint = ink,
-                        modifier = Modifier.size(30.dp),
-                    )
+                // Windows 11: Play in a filled accent circle, as Media Player draws it.
+                val playInk = if (win11) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else ink
+                Box(
+                    if (win11) {
+                        Modifier.size(38.dp).clip(CircleShape).background(com.darkvoidz.tunetable.ui.theme.Accent.Fill)
+                    } else {
+                        Modifier.size(44.dp)
+                    },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (state.isLoading) {
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), color = playInk, strokeWidth = 2.dp)
+                    } else {
+                        Icon(
+                            if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            if (isPlaying) "Pause" else "Play",
+                            tint = playInk,
+                            modifier = Modifier.size(if (win11) 24.dp else 30.dp),
+                        )
+                    }
                 }
             }
             DesktopToolbarButton(onClick = onNext, size = 36.dp) {
@@ -4500,6 +4560,8 @@ private fun DesktopPlayerBar(
                     Icon(TuneTableIcons.Repeat, "Repeat ${state.repeatMode.label()}", tint = tint, modifier = Modifier.size(19.dp))
                 }
             }
+            // Windows 11: the controls in the middle, balanced against the song on the left.
+            if (win11) Spacer(Modifier.weight(1f))
         }
         // Read in draw, so the playhead moving does not recompose the bar.
         Box(
@@ -4720,7 +4782,23 @@ private fun DesktopFrame(
                                             },
                                         ),
                                 ) {
-                                    Box(Modifier.fillMaxSize().hazeSource(haze)) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxSize()
+                                            .then(
+                                                // Windows 11: the page on a slightly lighter layer over the
+                                                // material, its corner rounded where it meets the sidebar.
+                                                if (DesktopLook.windows11 && !compact) {
+                                                    Modifier
+                                                        .clip(RoundedCornerShape(topStart = 8.dp))
+                                                        .background(Color.White.copy(alpha = 0.035f))
+                                                        .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(topStart = 8.dp))
+                                                } else {
+                                                    Modifier
+                                                },
+                                            )
+                                            .hazeSource(haze),
+                                    ) {
                                         if (glass) backdrop(materialBehindApp)
                                         content(
                                             PaddingValues(
@@ -5776,13 +5854,14 @@ private fun DesktopSettingsScreen(
                             DesktopTitleBarSetting::set,
                         )
                     }
-                    if (DesktopWindowBackdrop.available) {
+                    // The Windows 11 look's own setting: what shows through the window.
+                    if (DesktopWindowBackdrop.available && DesktopLook.windows11) {
                         val backdropChoice by DesktopWindowBackdrop.selected.collectAsState()
                         val backdropActive by DesktopWindowBackdrop.active.collectAsState()
                         val materialTitle = DesktopStrings["d_window_material", "Window material"]
                         val materialSubtitle = DesktopStrings[
                             "d_window_material_subtitle",
-                            "Sets the material for the sidebar and top bar",
+                            "What shows through the window",
                         ]
                         if (settingsRowVisible(materialTitle, materialSubtitle)) {
                             Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
@@ -5790,7 +5869,7 @@ private fun DesktopSettingsScreen(
                                 Text(materialSubtitle, color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
                                 Spacer(Modifier.height(10.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    DesktopBackdrop.entries.forEach { option ->
+                                    DesktopBackdrop.entries.filter { it != DesktopBackdrop.OFF }.forEach { option ->
                                         FilterChip(
                                             colors = desktopChipColors(),
                                             selected = backdropChoice == option,
@@ -5815,16 +5894,6 @@ private fun DesktopSettingsScreen(
                                 )
                             }
                         }
-                        val appBackground by DesktopWindowBackdrop.appBackground.collectAsState()
-                        SettingsToggle(
-                            DesktopStrings["d_app_background", "App background"],
-                            DesktopStrings[
-                                "d_app_background_subtitle",
-                                "Use the window material instead of a solid gray background",
-                            ],
-                            appBackground,
-                            DesktopWindowBackdrop::setAppBackground,
-                        )
                     }
                     SettingsToggle(
                         DesktopStrings["full_screen_cover_art", "Full-screen cover art"],
