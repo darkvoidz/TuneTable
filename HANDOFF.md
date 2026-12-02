@@ -119,6 +119,15 @@ Gotchas:
   takes the PC's running order (NowPlaying.upNext); the phone's slider is the PC's volume.
 
 ## Open items
+- **For 2.0 stable (the user's request):** rename the last two BitChord names on desktop, and say
+  so in the 2.0 notes with a "back up first" line:
+  - the keyring id (`"application" to "bitchord"` in DesktopAccounts.attributesFor): read the
+    old id when the new one has nothing, save under the new id, so sign-ins carry over;
+  - the lyrics tag `BITCHORD_LYRICS` (DesktopEmbeddedLyrics, and the phone's own copy): write
+    `TUNETABLE_LYRICS`, keep reading the old one, so lyrics already in files still show.
+- Release plan: 1.0.9 stable (latest) → phone 2.0-beta1 as a pre-release (needs a
+  "pre-release" option in the Release workflow) → desktop betas already out
+  (desktop-v2.0-beta1).
 - User testing: 2.0 test38 with the newest Windows build (Connect song sync, volume).
 - Desktop: port the rest of TuneTable's features.
 - Tidy up Home (mockup first); parked ideas in ROADMAP.md.
