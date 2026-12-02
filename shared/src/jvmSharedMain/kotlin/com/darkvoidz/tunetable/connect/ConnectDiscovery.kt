@@ -65,6 +65,9 @@ class ConnectDiscovery(
 
     private var socket: DatagramSocket? = null
     private var jobs = emptyList<Job>()
+    private var beacon: ByteArray? = null
+    /** When each device was last answered directly, so a chatty one isn't answered every time. */
+    private val answered = HashMap<String, Long>()
 
     fun start(scope: CoroutineScope) {
         if (jobs.isNotEmpty()) return
@@ -78,6 +81,7 @@ class ConnectDiscovery(
             Beacon.serializer(),
             Beacon(deviceId = me.deviceId, name = me.name, kind = me.kind, port = servicePort),
         ).toByteArray()
+        this.beacon = beacon
         jobs = listOf(
             scope.launch(Dispatchers.IO) {
                 while (isActive) {
@@ -114,6 +118,25 @@ class ConnectDiscovery(
         val seen = ConnectDevice(beacon.deviceId, beacon.name, beacon.kind, host, beacon.port, clock())
         _devices.value = (listOf(seen) + _devices.value.filter { it.deviceId != beacon.deviceId })
             .filter { clock() - it.lastSeenMs < FORGET_AFTER_MS }
+        answer(beacon.deviceId, host)
+    }
+
+    /**
+     * Sends this device's beacon straight back to one that was just heard.
+     * Some routers and phones drop broadcasts in one direction (a phone's
+     * Wi-Fi asleep between packets, a router that won't pass them from cable
+     * to Wi-Fi); a reply addressed to the device itself still arrives, so
+     * hearing either way is enough for both to find each other.
+     */
+    private fun answer(deviceId: String, host: String) {
+        val udp = socket ?: return
+        val bytes = beacon ?: return
+        val now = clock()
+        synchronized(answered) {
+            if (now - (answered[deviceId] ?: 0L) < BEACON_EVERY_MS) return
+            answered[deviceId] = now
+        }
+        runCatching { udp.send(DatagramPacket(bytes, bytes.size, InetAddress.getByName(host), beaconPort)) }
     }
 
     private fun forgetStale() {
