@@ -15,12 +15,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * Looks at the repo's "latest release" on GitHub once per launch and says whether it is newer
- * than the running build. The installer is not run from here: the dialog opens the asset in the
- * browser, so the user installs it the way they installed the first one.
+ * Looks at the repo's desktop releases on GitHub once per launch and says whether the newest is
+ * newer than the running build. The installer is not run from here: the dialog opens the asset
+ * in the browser, so the user installs it the way they installed the first one.
  *
- * GitHub's "latest" skips pre-releases and drafts, so a `-beta` desktop build is only ever
- * nudged toward a published release.
+ * The repo also holds the phone app's releases (`vX.Y.Z`), so only tags starting `desktop-v`
+ * count; betas are published as pre-releases and count too.
  */
 internal object DesktopUpdateChecker {
 
@@ -32,10 +32,12 @@ internal object DesktopUpdateChecker {
         val notes: String?,
     )
 
-    private const val LATEST_RELEASE_URL =
-        "https://api.github.com/repos/darkvoidz/TuneTable/releases/latest"
+    private const val RELEASES_URL =
+        "https://api.github.com/repos/darkvoidz/TuneTable/releases?per_page=30"
 
-    val currentVersion: String = System.getProperty("bitchord.version") ?: "1.8-beta1"
+    private const val TAG_PREFIX = "desktop-v"
+
+    val currentVersion: String = System.getProperty("tunetable.version") ?: "2.0-beta"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -47,15 +49,26 @@ internal object DesktopUpdateChecker {
     }
 
     suspend fun check(): UpdateInfo? = runCatching {
-        val response = http.get(LATEST_RELEASE_URL) {
+        val response = http.get(RELEASES_URL) {
             header("Accept", "application/vnd.github+json")
         }
         if (!response.status.isSuccess()) return@runCatching null
-        val release = json.parseToJsonElement(response.bodyAsText()) as? JsonObject
-            ?: return@runCatching null
+        val release = json.parseToJsonElement(response.bodyAsText()).jsonArray
+            .mapNotNull { it as? JsonObject }
+            .filter { it["draft"]?.jsonPrimitive?.contentOrNull != "true" }
+            .filter { it["tag_name"]?.jsonPrimitive?.contentOrNull.orEmpty().startsWith(TAG_PREFIX) }
+            .maxWithOrNull { a, b ->
+                val va = a["tag_name"]!!.jsonPrimitive.content.removePrefix(TAG_PREFIX)
+                val vb = b["tag_name"]!!.jsonPrimitive.content.removePrefix(TAG_PREFIX)
+                when {
+                    isNewer(va, vb) -> 1
+                    isNewer(vb, va) -> -1
+                    else -> 0
+                }
+            } ?: return@runCatching null
         val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching null
         val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching null
-        val latest = tag.removePrefix("v")
+        val latest = tag.removePrefix(TAG_PREFIX)
         if (!isNewer(latest, currentVersion)) return@runCatching null
         UpdateInfo(
             version = latest,
@@ -66,8 +79,8 @@ internal object DesktopUpdateChecker {
     }.getOrNull()
 
     /**
-     * The release names its files `BitChord-<version>-windows-x64-setup.exe` and
-     * `BitChord-<version>-linux-x86_64.AppImage` (see .github/workflows/release.yml); match on the
+     * The release names its files `TuneTable-<version>-windows-x64-setup.exe` and
+     * `TuneTable-<version>-linux-x86_64.AppImage` (see .github/workflows/desktop-windows.yml); match on the
      * platform part so a version change does not matter.
      */
     private fun installerUrl(release: JsonObject): String? {
@@ -87,15 +100,20 @@ internal object DesktopUpdateChecker {
         return null
     }
 
-    private class Parsed(val parts: List<Int>, val preRelease: Boolean)
+    private class Parsed(val parts: List<Int>, val preRelease: Boolean, val preNumber: Int)
 
     private fun parse(raw: String): Parsed {
         val dash = raw.indexOf('-')
         val base = if (dash >= 0) raw.substring(0, dash) else raw
-        return Parsed(base.split('.').map { it.toIntOrNull() ?: 0 }, dash >= 0)
+        val pre = if (dash >= 0) raw.substring(dash + 1) else ""
+        val preNumber = pre.takeLastWhile(Char::isDigit).toIntOrNull() ?: 0
+        return Parsed(base.split('.').map { it.toIntOrNull() ?: 0 }, dash >= 0, preNumber)
     }
 
-    /** Numeric comparison, with a `-betaN` build counted as older than the plain release it leads up to. */
+    /**
+     * Numeric comparison, with a `-betaN` build counted as older than the plain release it leads
+     * up to, and `-beta2` newer than `-beta1`.
+     */
     internal fun isNewer(latest: String, current: String): Boolean {
         val l = parse(latest)
         val c = parse(current)
@@ -104,6 +122,7 @@ internal object DesktopUpdateChecker {
             val b = c.parts.getOrElse(i) { 0 }
             if (a != b) return a > b
         }
+        if (l.preRelease && c.preRelease) return l.preNumber > c.preNumber
         return c.preRelease && !l.preRelease
     }
 }

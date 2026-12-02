@@ -3,12 +3,17 @@
 # on Windows). It runs by itself on every push to the desktop branch; download
 # "TuneTable-Windows" from the finished run under Actions → "Desktop (Windows)".
 #
+# A beta or release: push a tag `desktop-v<version>` (e.g. desktop-v2.0-beta1). The same
+# build then publishes a GitHub release with the three files, notes from
+# docs/releases/desktop-v<version>.md, marked pre-release when the version has a "-".
+#
 # Adapted from BitChord's desktop release workflow (desktop-build-30).
 name: Desktop (Windows)
 
 on:
   push:
     branches: [desktop]
+    tags: ['desktop-v*']
   workflow_dispatch:
     inputs:
       version:
@@ -20,8 +25,8 @@ jobs:
   windows:
     name: Windows · installer, msi, portable
     runs-on: windows-latest
-    env:
-      TT_VERSION: ${{ inputs.version || '2.0-beta1' }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
 
@@ -41,6 +46,17 @@ jobs:
           Expand-Archive wix.zip -DestinationPath "$env:RUNNER_TEMP\wix"
           "$env:RUNNER_TEMP\wix" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: Version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/desktop-v*) v="${GITHUB_REF_NAME#desktop-v}" ;;
+            *) v="${INPUT_VERSION:-2.0-beta1}" ;;
+          esac
+          echo "TT_VERSION=$v" >> "$GITHUB_ENV"
+
       - name: Write local.properties
         shell: bash
         run: |
@@ -48,11 +64,11 @@ jobs:
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
 
       - name: Tests
-        run: .\gradlew.bat :shared:jvmTest :desktopApp:test "-Pbitchord.version=${{ env.TT_VERSION }}"
+        run: .\gradlew.bat :shared:jvmTest :desktopApp:test "-Ptunetable.version=${{ env.TT_VERSION }}"
 
       - name: Build msi, exe and the app image
         run: |
-          .\gradlew.bat :desktopApp:packageMsi :desktopApp:packageExe :desktopApp:createDistributable "-Pbitchord.version=${{ env.TT_VERSION }}" "-Pbitchord.versionCode=${{ github.run_number }}"
+          .\gradlew.bat :desktopApp:packageMsi :desktopApp:packageExe :desktopApp:createDistributable "-Ptunetable.version=${{ env.TT_VERSION }}" "-Ptunetable.versionCode=${{ github.run_number }}"
 
       - name: Collect
         shell: pwsh
@@ -69,3 +85,15 @@ jobs:
         with:
           name: TuneTable-Windows
           path: dist/*
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          [ -f "$notes" ] || { echo "TuneTable Desktop $TT_VERSION for Windows." > "$RUNNER_TEMP/notes.md"; notes="$RUNNER_TEMP/notes.md"; }
+          pre=""
+          case "$TT_VERSION" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --title "TuneTable Desktop $TT_VERSION" --notes-file "$notes" --verify-tag $pre

@@ -30,7 +30,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * different executable from decrypting the main profile. Google also rejects account login while
  * remote debugging is active. We therefore sign in normally in a separate browser profile first;
  * after that window closes, the same profile is opened headlessly with loopback debugging only
- * long enough for Chrome to hand the completed session back to BitChord.
+ * long enough for Chrome to hand the completed session back to TuneTable.
  */
 internal object DesktopBrowserSignIn {
     data class Browser(val name: String, val executable: Path) {

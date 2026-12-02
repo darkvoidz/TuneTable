@@ -66,18 +66,18 @@ object DesktopScrobbling {
         get() = listenBrainzToken() != null && DesktopScrobbleSettings.listenBrainzEnabled.value
 
     private val apiKey: String?
-        get() = property("bitchord.lastfm.key") ?: env("BITCHORD_LASTFM_API_KEY")
+        get() = property("tunetable.lastfm.key") ?: env("TUNETABLE_LASTFM_API_KEY")
 
     private val apiSecret: String?
-        get() = property("bitchord.lastfm.secret") ?: env("BITCHORD_LASTFM_API_SECRET")
+        get() = property("tunetable.lastfm.secret") ?: env("TUNETABLE_LASTFM_API_SECRET")
 
     private fun sessionKey(): String? =
         DesktopScrobbleSettings.lastfmSessionKey.value.takeIf(String::isNotBlank)
-            ?: env("BITCHORD_LASTFM_SESSION_KEY")
+            ?: env("TUNETABLE_LASTFM_SESSION_KEY")
 
     private fun listenBrainzToken(): String? =
         DesktopScrobbleSettings.listenBrainzToken.value.takeIf(String::isNotBlank)
-            ?: env("BITCHORD_LISTENBRAINZ_TOKEN")
+            ?: env("TUNETABLE_LISTENBRAINZ_TOKEN")
 
     /**
      * Signs in with a username and password, the way Android's login alert
