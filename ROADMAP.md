@@ -31,6 +31,13 @@ mockup before it is built.
    Music's own history can be the meeting point (each client reporting its
    plays there), or a sync between TuneTable's apps first; how other
    clients could join in. To be worked out together; nothing built yet.
+7. **Podcast mode** — a player made for talk instead of music when a podcast
+   episode plays (the app already finds and plays YouTube Music podcasts).
+   Ideas to choose from: remembers where you stopped in every episode;
+   playback speed (0.8×–2×); skip back 15 s / forward 30 s instead of
+   previous/next; skip silences; a sleep timer at the end of the episode;
+   chapters from the description; "Continue listening" on Home; no Vinyl
+   Sound, crossfade or Automix on speech. To shape together, mockup first.
 
 ## Done (on `spin-down-and-share-card`, waiting to be merged into 2.0)
 
