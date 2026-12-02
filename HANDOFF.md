@@ -124,6 +124,12 @@ Gotchas:
   2. Connect: after moving the music from the PC to the phone, the PC's seek bar stops moving,
      even when the next song starts. The other way round (phone → PC) it happens sometimes.
      Hand-off timing, the queue and song positions are otherwise right.
+  3. The PC's outputs on the phone (approved: mockup A, "listed under the PC"): while the music
+     is on the PC, its speakers/headphones are listed under it in the phone's output sheet; a tap
+     switches. NowPlaying gains the outputs, Command gains a "pick output" action.
+  4. Experiment: offer the PC (and Cast devices) to Android's own output panel
+     (MediaRoute2ProviderService). The user's phone is a OnePlus (OxygenOS panel), which may
+     ignore app-provided routes — try it in a test build and keep it only if it shows up.
 - **Code signing:** the user asked to be reminded on 3 Dec (a reminder is scheduled).
 - **For 2.0 stable (the user's request):** rename the last two BitChord names on desktop, and say
   so in the 2.0 notes with a "back up first" line:
