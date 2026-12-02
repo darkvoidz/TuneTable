@@ -419,10 +419,19 @@ private const val PARTY_AUTOPLAY_ECHO_TIMEOUT_MS = 5_000L
 /** The phone gives one empty station response a delayed second chance. */
 private const val AUTOPLAY_EMPTY_REFRESH_DELAY_MS = 2_000L
 
+/**
+ * Text on a button filled solid with the accent. The style's own on-fill colour is for its
+ * selected chips, which Neon draws as an outline with accent text — on a solid fill that text
+ * vanished into the button, so solid fills take plain black or white.
+ */
+internal fun desktopOnAccentFill(): Color =
+    if (com.darkvoidz.tunetable.ui.theme.Accent.outlined) com.darkvoidz.tunetable.ui.theme.Accent.OnSolid
+    else com.darkvoidz.tunetable.ui.theme.Accent.OnFill
+
 /** The phone's dark scheme, which the shared pages are drawn against. */
 internal fun desktopColorScheme() = darkColorScheme(
     primary = com.darkvoidz.tunetable.ui.theme.Accent.Fill,
-    onPrimary = com.darkvoidz.tunetable.ui.theme.Accent.OnFill,
+    onPrimary = desktopOnAccentFill(),
     primaryContainer = Color.White.copy(alpha = 0.16f),
     onPrimaryContainer = Color.White,
     background = DesktopBackground,
@@ -6266,7 +6275,7 @@ private fun DesktopLicensesPage(onDismiss: () -> Unit) {
             Button(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = com.darkvoidz.tunetable.ui.theme.Accent.Fill, contentColor = com.darkvoidz.tunetable.ui.theme.Accent.OnFill),
+                colors = ButtonDefaults.buttonColors(containerColor = com.darkvoidz.tunetable.ui.theme.Accent.Fill, contentColor = desktopOnAccentFill()),
             ) { Text(DesktopStrings["done", "Done"]) }
         }
     }
