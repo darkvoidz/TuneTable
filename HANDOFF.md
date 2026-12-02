@@ -119,6 +119,12 @@ Gotchas:
   takes the PC's running order (NowPlaying.upNext); the phone's slider is the PC's volume.
 
 ## Open items
+- **Desktop fixes to do (from the user's testing):**
+  1. The Settings page has no scroll bar.
+  2. Connect: after moving the music from the PC to the phone, the PC's seek bar stops moving,
+     even when the next song starts. The other way round (phone → PC) it happens sometimes.
+     Hand-off timing, the queue and song positions are otherwise right.
+- **Code signing:** the user asked to be reminded on 3 Dec (a reminder is scheduled).
 - **For 2.0 stable (the user's request):** rename the last two BitChord names on desktop, and say
   so in the 2.0 notes with a "back up first" line:
   - the keyring id (`"application" to "bitchord"` in DesktopAccounts.attributesFor): read the
