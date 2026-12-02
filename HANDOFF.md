@@ -43,6 +43,11 @@ Real releases are signed by the Release workflow from the GitHub secrets `KEYSTO
     Latest test APK: test38.
   - `desktop` — the Windows app (from 2.0): `desktopApp/`. Every push builds the Windows
     installer on GitHub (Actions → Desktop (Windows) → TuneTable-Windows).
+    Desktop releases: Actions → Desktop (Windows) → Run workflow, branch `desktop`, version
+    (e.g. 2.0-beta2), tick Publish. It publishes tag `desktop-v<version>` (a pre-release when
+    the version has a "-") with notes from `docs/releases/desktop-v<version>.md` on desktop.
+    The desktop's update check only looks at `desktop-v…` releases. This session can't push
+    tags (git returns 403), so start releases that way (`gh api …/dispatches` works).
 - Fixes go on **both** the current release branch (now release-1.0.9) and 2.0 (cherry-pick -x).
 - The **TV app is kept as is** — the user wants to work on it later; don't clean it up.
 - Website: GitHub Pages from `docs/` → darkvoidz.github.io/TuneTable.
@@ -70,9 +75,9 @@ Then:
 - Universal APK: `app/build/outputs/apk/prod/release/app-prod-universal-release.apk`.
 - `kotlin_module ... incompatible version` lines are harmless noise.
 - Undo with `sed -i '/\/\/ TEMP local build$/d'` and set compileSdk back to 37.
-- Desktop: `./gradlew :desktopApp:compileKotlin :desktopApp:test -Pbitchord.target=linux`
+- Desktop: `./gradlew :desktopApp:compileKotlin :desktopApp:test -Ptunetable.target=linux`
   (Maven sometimes answers 429 — retry). Run it on a virtual screen with `Xvfb :78` +
-  `SKIKO_RENDER_API=SOFTWARE` and `./gradlew :desktopApp:run -Pbitchord.target=linux`.
+  `SKIKO_RENDER_API=SOFTWARE` and `./gradlew :desktopApp:run -Ptunetable.target=linux`.
 - open.spotify.com and YouTube playback can't be reached from the sandbox.
 
 Gotchas:
