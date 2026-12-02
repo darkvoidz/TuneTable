@@ -4087,11 +4087,7 @@ private fun TuneTableApp(
                 // The top-bar footprint is transparent on every page so the
                 // shared app-level gradient is continuous; its controls float
                 // as separate circles in both the glass and blur materials.
-                val isDetailVisible = detail != null &&
-                    (detail.type == BrowseType.ALBUM ||
-                        detail.type == BrowseType.PLAYLIST ||
-                        detail.type == BrowseType.ARTIST) &&
-                    !isLocalDetail
+                val isDetailVisible = detail.hasArtworkPage() && !isLocalDetail
                 val chromePageColor = if (isDetailVisible) {
                     detailPalette.background
                 } else {
@@ -6797,6 +6793,15 @@ private fun SongSort.localizedLabel(): String = when (this) {
  * every other release page gets. See [Downloads.PLAYLIST_PREFIX] and
  * [LocalGroups.PREFIX] for why they share a namespace at all.
  */
+/**
+ * A page drawn with its artwork under the top bar: an album, a playlist, an
+ * artist — or a library group (an artist or album from the phone's own
+ * music), whose photo is just as much there to be seen and not blurred.
+ */
+private fun com.darkvoidz.tunetable.data.model.DetailPage?.hasArtworkPage(): Boolean = this != null &&
+    (type == BrowseType.ALBUM || type == BrowseType.PLAYLIST || type == BrowseType.ARTIST ||
+        browseId.startsWith(com.darkvoidz.tunetable.data.LocalGroups.PREFIX))
+
 private fun String?.isDeviceFolder(): Boolean =
     this != null && startsWith("local:") &&
         !startsWith(Downloads.PLAYLIST_PREFIX) && !startsWith(LocalGroups.PREFIX) &&
