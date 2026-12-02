@@ -77,8 +77,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-private val PIPELINE_ICON_TINT = Color.White.copy(alpha = 0.6f)
-
 /**
  * Whether decoded samples are reaching the output unaltered, and what is
  * altering them when they aren't.
@@ -923,36 +921,6 @@ internal fun PipelineRule(modifier: Modifier = Modifier.padding(start = 52.dp, e
             .height(0.5.dp)
             .background(Color.White.copy(alpha = 0.14f)),
     )
-}
-
-/** Full-bleed closing action, [AlertAction]'s shape fixed to this screen's white-on-dark palette. */
-@Composable
-internal fun PipelineDoneAction(label: String, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(ACTION_HEIGHT)
-            .background(
-                if (pressed) Color.White.copy(alpha = 0.09f) else Color.Transparent,
-            )
-            .clickable(
-                indication = null,
-                interactionSource = interactionSource,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontSize = 17.sp,
-                fontWeight = FontWeight.W600,
-            ),
-            color = Color.White,
-        )
-    }
 }
 
 @Composable

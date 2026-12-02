@@ -133,7 +133,6 @@
     <string name="widget_previous">上一首</string>
     <string name="widget_artwork">专辑封面</string>
     <string name="widget_nothing_played">尚未播放任何内容</string>
-    <string name="widget_open_tunetable">打开 TuneTable</string>
     <string name="widget_preview_title">歌曲标题</string>
     <string name="widget_preview_artist">艺人</string>
     <string name="widget_pill_label">正在播放 4×1</string>
@@ -591,7 +590,6 @@
     <string name="webdav_not_configured">请在“来源”中连接服务器</string>
     <string name="webdav_empty">WebDAV 服务器上没有找到音频文件。请在设置中检查 URL。</string>
     <string name="webdav_description">将 TuneTable 指向一个 WebDAV 音乐文件夹 — 你的 Nextcloud 音乐目录或任何支持 WebDAV 的服务器。</string>
-    <string name="webdav_server_url">服务器 URL</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">断开连接</string>
     <string name="webdav_test_failed">无法连接：%1$s</string>
@@ -625,11 +623,6 @@
     <string name="delete_playlist_confirmation">删除“%1$s”？再次点按以确认。</string>
     <string name="delete_download_confirmation">从此设备中移除“%1$s”？再次点按以确认。</string>
     <string name="running">运行中</string>
-    <string name="version_alignment_status">%1$s · %2$s</string>
-    <string name="version_cut_not_fetched">未获取</string>
-    <string name="version_cut_fetching">获取中</string>
-    <string name="version_cut_measuring">分析中</string>
-    <string name="version_cut_aligned">已对齐</string>
     <string name="automix_enabled_subtitle">根据曲目本身自动把控每次过渡的时机与混合效果。如果手机发热或播放卡顿，请将其关闭。</string>
     <string name="automix_disabled_subtitle">自动把控过渡的时机与混合效果，无需手动调节。在性能较弱的设备上效果可能有所不同。</string>
     <string name="automix_models_downloading">正在下载 Automix（%1$d MB）… %2$d%%。完成前歌曲将使用普通淡入淡出。</string>
@@ -640,8 +633,6 @@
     <string name="automix_models_failed">无法下载模型。请检查网络连接后重试。</string>
     <string name="automix_model_delete_title">删除 Automix 模型？</string>
     <string name="automix_model_delete_warning">这将释放 %1$d MB 并关闭 Automix。再次开启 Automix 时会重新下载模型。</string>
-    <string name="advanced_automix">高级自动混音</string>
-    <string name="advanced_automix_subtitle">像 DJ 一样混音：保持节拍同步，每次切换都踩在拍子上，并在不搭的歌曲之间直接切换。无需额外处理。</string>
     <string name="no_lyrics_sources_enabled">无。将不会获取歌词。</string>
     <string name="song_cache_large_subtitle">最多在磁盘上保留 %1$s 的已下载音频，这可能会占用较多可用空间。</string>
     <string name="song_cache_limit_subtitle">将已下载的音频保留在磁盘上，以便即时跳转和重播</string>
@@ -684,11 +675,9 @@
     <string name="listen_together_using_default">正在使用内置服务器</string>
     <string name="listen_together_remove_server">移除服务器</string>
     <string name="listen_together_switched_to_default">已切换到默认服务器</string>
-    <string name="listen_together_custom_server_saved">自定义服务器已保存</string>
     <string name="listen_together_create">创建派对</string>
     <string name="listen_together_create_subtitle">获取代码，分享给朋友</string>
     <string name="listen_together_create_footer">你会得到一个六位代码。拿到代码的人都能加入，包括你自己最多 %1$d 台设备。</string>
-    <string name="listen_together_profile">你的派对资料</string>
     <string name="listen_together_nickname_hint">此派对中的昵称</string>
     <string name="listen_together_party_size">派对人数</string>
     <string name="listen_together_party_size_subtitle">选择 2–10 位听众</string>
@@ -696,18 +685,6 @@
     <string name="listen_together_remove">移除</string>
     <string name="listen_together_activity">最近活动</string>
     <string name="listen_together_activity_footer">仅本次会话 · 最新在前 · 最多 100 条</string>
-    <string name="listen_together_activity_played">开始播放</string>
-    <string name="listen_together_activity_paused">暂停播放</string>
-    <string name="listen_together_activity_seeked">调整了播放进度</string>
-    <string name="listen_together_activity_skipped">跳到下一首</string>
-    <string name="listen_together_activity_went_back">返回上一首</string>
-    <string name="listen_together_activity_added">添加到队列</string>
-    <string name="listen_together_activity_removed_track">从队列中移除了一首</string>
-    <string name="listen_together_activity_cleared">清空了待播曲目</string>
-    <string name="listen_together_activity_reordered">重新排列了队列</string>
-    <string name="listen_together_activity_removed_member">移除了一位听众</string>
-    <string name="listen_together_activity_changed_size">更改了派对人数</string>
-    <string name="listen_together_activity_updated">更新了派对</string>
     <string name="listen_together_join">加入派对</string>
     <string name="listen_together_join_action">加入</string>
     <string name="listen_together_code_hint">六位字母或数字</string>
@@ -738,7 +715,6 @@
     <string name="listen_together_share_link">分享链接</string>
     <string name="listen_together_scan_qr">扫描二维码</string>
     <string name="listen_together_scan_qr_subtitle">让朋友扫描此码即可加入。</string>
-    <string name="listen_together_invite">邀请</string>
     <string name="listen_together_host_only">只有我能控制音乐</string>
     <string name="listen_together_host_only_subtitle">其他人一起收听，并可在自己的设备上暂停</string>
     <string name="listen_together_host_only_notice">只有主持人可以控制音乐</string>
@@ -752,8 +728,6 @@
     <string name="listen_together_custom_server_switch_and_join">切换并加入</string>
     <string name="listen_together_official_server_dialog_title">切换到官方服务器？</string>
     <string name="listen_together_official_server_dialog_message">此派对托管在 TuneTable 官方服务器上。\n\n要切换回官方服务器并加入派对 %1$s 吗？</string>
-    <string name="listen_together_switch_failed_stayed_in_party">无法加入派对：%1$s。仍留在派对 %2$s 中。</string>
-    <string name="listen_together_switch_failed">无法加入派对：%1$s。</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">服务器 URL 无效。请输入有效地址（例如 https://your-server.com）</string>
@@ -817,11 +791,8 @@
 
     <string name="brand_account">品牌账号</string>
 
-    <string name="card_plays_format">%1$s 次播放</string>
 
-    <string name="card_songs_format">%1$s 首歌曲</string>
 
-    <string name="card_views_format">%1$s 次观看</string>
 
     <string name="channel_session_unavailable">该页面暂无会话 — 请先打开 YouTube Music</string>
 
@@ -871,9 +842,7 @@
 
     <string name="listen_as">以该身份收听</string>
 
-    <string name="lyrics_debug_logs">歌词调试日志</string>
 
-    <string name="lyrics_debug_logs_subtitle">在歌词面板显示实时 API 查询与抓取动态</string>
 
     <string name="manage_accounts">管理账号</string>
 
@@ -888,14 +857,9 @@
     <string name="loudness_normalization">响度标准化</string>
     <string name="loudness_normalization_subtitle">将每首曲目调整到相同响度</string>
     <string name="loudness_off_on_speaker">在手机扬声器上停用</string>
-    <string name="loudness_target">目标响度</string>
-    <string name="loudness_target_subtitle">较低适合耳机；较高适合车载或手机扬声器</string>
-    <string name="loudness_target_value">%1$s LUFS</string>
-    <string name="pipeline_loudness">响度</string>
     <string name="pipeline_loudness_gain">增益</string>
     <string name="pipeline_loudness_measured">测量值</string>
     <string name="pipeline_bit_exact">比特精确</string>
-    <string name="loudness_measuring">正在测量…</string>
     <string name="loudness_gain_db">%1$s dB</string>
     <string name="loudness_lufs">%1$s LUFS</string>
 
@@ -915,79 +879,42 @@
 
     <string name="selected_account">已选账号</string>
 
-    <string name="shelf_100_on_repeat">循环播放</string>
 
-    <string name="shelf_artists_on_the_rise">新星艺人</string>
 
-    <string name="shelf_chart">排行榜</string>
 
-    <string name="shelf_charts">排行榜</string>
 
-    <string name="shelf_commute">通勤路上</string>
 
-    <string name="shelf_concerts">演唱会</string>
 
-    <string name="shelf_energy_boosters">活力满满</string>
 
-    <string name="shelf_featured_playlists_for_you">为你推荐的播放列表</string>
 
-    <string name="shelf_feel_good">心情愉悦</string>
 
-    <string name="shelf_focus">专注工作</string>
 
-    <string name="shelf_for_you">为你推荐</string>
 
-    <string name="shelf_forgotten_favorites">被遗忘的最爱</string>
 
-    <string name="shelf_from_the_community">来自社区</string>
 
-    <string name="shelf_from_your_library">来自你的媒体库</string>
 
-    <string name="shelf_hits_today">今日热门</string>
 
-    <string name="shelf_listen_again">再次收听</string>
 
-    <string name="shelf_mixed_for_you">为你精选</string>
 
-    <string name="shelf_new_albums_singles">最新专辑与单曲</string>
 
-    <string name="shelf_new_releases">最新发行</string>
 
-    <string name="shelf_party">聚会狂欢</string>
 
-    <string name="shelf_quick_picks">快速选择</string>
 
-    <string name="shelf_recents">最近播放</string>
 
-    <string name="shelf_recommended_music_videos">推荐音乐视频</string>
 
-    <string name="shelf_relax">放松身心</string>
 
-    <string name="shelf_romance">浪漫时刻</string>
 
-    <string name="shelf_sad">悲伤情绪</string>
 
-    <string name="shelf_shorts">Shorts 精彩短视频</string>
 
-    <string name="shelf_similar_to">与 %1$s 类似</string>
 
-    <string name="shelf_single">单曲</string>
 
-    <string name="shelf_sleep">伴你入眠</string>
 
-    <string name="shelf_song_item">歌曲</string>
 
-    <string name="shelf_top_music_videos">热门音乐视频</string>
 
-    <string name="shelf_top_tunes_right_now">当前热门金曲</string>
 
-    <string name="shelf_trending">热门趋势</string>
 
-    <string name="shelf_trending_community_playlists">热门社区播放列表</string>
 
-    <string name="shelf_workout">健身运动</string>
 
-    <string name="shelf_youtube_charts">YouTube 排行榜</string>
 
     <string name="sort_date_added_oldest">添加日期（最旧优先）</string>
 
@@ -1010,7 +937,6 @@
 
     <string name="subscribe">订阅</string>
 
-    <string name="subscriptions">订阅</string>
 
     <string name="switch_account">切换账号</string>
 
@@ -1279,8 +1205,6 @@
     <string name="song_cache_unlimited_subtitle">无上限。缓存的音频会一直增长，直到存储空间用完。</string>
     <string name="clear_song_cache_title">清除歌曲缓存？</string>
     <string name="clear_song_cache_warning">所有已缓存的歌曲都将被删除，已缓存歌曲文件夹也会被清空。下次播放时会重新在线播放。</string>
-    <string name="import_spotify">通过链接添加</string>
-    <string name="import_spotify_subtitle">Spotify、YouTube Music 或 YouTube</string>
     <string name="local_playlist_subtitle">%1$d 首歌曲 · 本设备上</string>
     <string name="lossless_output_permission_denied">附近设备权限未开启</string>
     <string name="lossless_output_permission_denied_detail">点按以打开设置并允许「附近设备」——没有它就无法读取你的蓝牙编解码器</string>
@@ -1290,7 +1214,6 @@
     <string name="spotify">Spotify</string>
     <string name="spotify_connect_subtitle">登录以载入你的播放列表。播放使用 YouTube Music。</string>
     <string name="spotify_disconnect">断开连接</string>
-    <string name="spotify_empty_playlists">此账号没有播放列表</string>
     <string name="spotify_empty_tracks">此播放列表没有歌曲</string>
     <string name="spotify_import_button">导入</string>
     <string name="spotify_import_description">粘贴 Spotify、YouTube Music 或 YouTube 的歌单链接。Spotify 歌曲会在 YouTube Music 上匹配。</string>
@@ -1309,7 +1232,6 @@
     <string name="spotify_library_subtitle">你的 Spotify 播放列表</string>
     <string name="spotify_sign_in">使用 Spotify 登录</string>
     <string name="spotify_use_spdc_token">使用 sp_dc 令牌</string>
-    <string name="spotify_track_unavailable">在 YouTube Music 上找不到该歌曲</string>
     <string name="search_source_addons">插件</string>
     <string name="search_addons_none">未启用任何插件。请在“设置 → 音源”中添加。</string>
     <string name="app_icon">应用图标</string>
@@ -1397,8 +1319,6 @@
     <string name="direct_source_stream_in_party">在 Listen Together 派对中时关闭</string>
     <string name="direct_source_stream">直接从来源串流</string>
     <string name="find_your_mood">寻找你的心情</string>
-    <string name="progressive_blur">渐进模糊</string>
-    <string name="glass_performance">提升玻璃性能</string>
     <string name="remove_from_history">从历史记录中移除</string>
     <string name="remove_from_history_failed">无法从历史记录中移除</string>
     <string name="addon_blocked_title">无法播放这首歌</string>

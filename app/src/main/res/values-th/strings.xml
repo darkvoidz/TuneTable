@@ -141,7 +141,6 @@
     <string name="widget_previous">ก่อนหน้า</string>
     <string name="widget_artwork">ปกอัลบั้ม</string>
     <string name="widget_nothing_played">ยังไม่มีการเล่นเพลง</string>
-    <string name="widget_open_tunetable">เปิด TuneTable</string>
     <string name="widget_preview_title">ชื่อเพลง</string>
     <string name="widget_preview_artist">ศิลปิน</string>
     <string name="widget_pill_label">กำลังเล่น 4×1</string>
@@ -619,7 +618,6 @@
     <string name="webdav_not_configured">เชื่อมต่อเซิร์ฟเวอร์ในส่วนแหล่งข้อมูล</string>
     <string name="webdav_empty">ไม่พบไฟล์เสียงบนเซิร์ฟเวอร์ WebDAV ตรวจสอบ URL ในการตั้งค่า</string>
     <string name="webdav_description">เชื่อม TuneTable กับโฟลเดอร์เพลง WebDAV — ไดเรกทอรีเพลงใน Nextcloud ของคุณหรือเซิร์ฟเวอร์ใดก็ได้ที่รองรับ WebDAV</string>
-    <string name="webdav_server_url">URL ของเซิร์ฟเวอร์</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">ยกเลิกการเชื่อมต่อ</string>
     <string name="webdav_test_failed">เชื่อมต่อไม่ได้: %1$s</string>
@@ -654,11 +652,6 @@
     <string name="delete_playlist_confirmation">ลบ “%1$s” หรือไม่ แตะอีกครั้งเพื่อยืนยัน</string>
     <string name="delete_download_confirmation">นำ “%1$s” ออกจากอุปกรณ์นี้หรือไม่ แตะอีกครั้งเพื่อยืนยัน</string>
     <string name="running">กำลังทำงาน</string>
-    <string name="version_alignment_status">%1$s · %2$s</string>
-    <string name="version_cut_not_fetched">ยังไม่ได้ดึง</string>
-    <string name="version_cut_fetching">กำลังดึง</string>
-    <string name="version_cut_measuring">กำลังวิเคราะห์</string>
-    <string name="version_cut_aligned">จัดตำแหน่งแล้ว</string>
     <string name="automix_enabled_subtitle">กำหนดจังหวะและผสานทุกช่วงเปลี่ยนเพลงจากตัวแทร็กเอง ปิดหากเครื่องร้อนหรือการเล่นกระตุก</string>
     <string name="automix_disabled_subtitle">กำหนดจังหวะและผสานช่วงเปลี่ยนเพลงโดยอัตโนมัติ โดยไม่มีแถบเลื่อน ประสิทธิภาพอาจแตกต่างกันในอุปกรณ์ที่ช้ากว่า</string>
     <string name="automix_models_downloading">กำลังดาวน์โหลด Automix (%1$d MB)… %2$d%% ระหว่างนี้เพลงจะเฟดข้ามแบบปกติ</string>
@@ -669,8 +662,6 @@
     <string name="automix_models_failed">ดาวน์โหลดโมเดลไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="automix_model_delete_title">ลบโมเดล Automix ไหม</string>
     <string name="automix_model_delete_warning">จะคืนพื้นที่ %1$d MB และปิด Automix เมื่อเปิด Automix อีกครั้งจะดาวน์โหลดโมเดลใหม่</string>
-    <string name="advanced_automix">Automix ขั้นสูง</string>
-    <string name="advanced_automix_subtitle">มิกซ์แบบดีเจ: รักษาจังหวะให้ตรงกัน เปลี่ยนเพลงตรงจังหวะ และตัดข้ามเพลงที่เข้ากันไม่ได้ ไม่มีการประมวลผลเพิ่ม</string>
     <string name="no_lyrics_sources_enabled">ไม่มี จะไม่มีการดึงเนื้อเพลง</string>
     <string name="song_cache_large_subtitle">เก็บเสียงที่ดาวน์โหลดไว้บนดิสก์สูงสุด %1$s ซึ่งอาจใช้พื้นที่ว่างของคุณไปมาก</string>
     <string name="song_cache_limit_subtitle">เก็บเสียงที่ดาวน์โหลดไว้บนดิสก์เพื่อการเลื่อนฟังและฟังซ้ำได้ทันที</string>
@@ -730,11 +721,9 @@
     <string name="listen_together_using_default">กำลังใช้เซิร์ฟเวอร์ที่มีมาให้</string>
     <string name="listen_together_remove_server">ลบเซิร์ฟเวอร์</string>
     <string name="listen_together_switched_to_default">เปลี่ยนเป็นเซิร์ฟเวอร์เริ่มต้นแล้ว</string>
-    <string name="listen_together_custom_server_saved">บันทึกเซิร์ฟเวอร์ที่กำหนดเองแล้ว</string>
     <string name="listen_together_create">สร้างปาร์ตี้</string>
     <string name="listen_together_create_subtitle">รับรหัสไปแชร์กับเพื่อน</string>
     <string name="listen_together_create_footer">คุณจะได้รหัสหกตัวอักษร ใครที่มีรหัสก็เข้าร่วมได้ สูงสุด %1$d เครื่องรวมเครื่องของคุณ</string>
-    <string name="listen_together_profile">โปรไฟล์ปาร์ตี้ของคุณ</string>
     <string name="listen_together_nickname_hint">ชื่อเล่นสำหรับปาร์ตี้นี้</string>
     <string name="listen_together_party_size">ขนาดปาร์ตี้</string>
     <string name="listen_together_party_size_subtitle">เลือกผู้ฟัง 2–10 คน</string>
@@ -742,18 +731,6 @@
     <string name="listen_together_remove">นำออก</string>
     <string name="listen_together_activity">กิจกรรมล่าสุด</string>
     <string name="listen_together_activity_footer">เฉพาะเซสชันนี้ · ล่าสุดก่อน · สูงสุด 100 รายการ</string>
-    <string name="listen_together_activity_played">เริ่มเล่น</string>
-    <string name="listen_together_activity_paused">หยุดเล่นชั่วคราว</string>
-    <string name="listen_together_activity_seeked">เลื่อนตำแหน่งในแทร็ก</string>
-    <string name="listen_together_activity_skipped">ข้ามไปข้างหน้า</string>
-    <string name="listen_together_activity_went_back">ย้อนกลับ</string>
-    <string name="listen_together_activity_added">เพิ่มลงในคิว</string>
-    <string name="listen_together_activity_removed_track">นำแทร็กออกจากคิว</string>
-    <string name="listen_together_activity_cleared">ล้างแทร็กที่จะเล่นถัดไป</string>
-    <string name="listen_together_activity_reordered">จัดลำดับคิวใหม่</string>
-    <string name="listen_together_activity_removed_member">นำผู้ฟังออก</string>
-    <string name="listen_together_activity_changed_size">เปลี่ยนขนาดปาร์ตี้</string>
-    <string name="listen_together_activity_updated">อัปเดตปาร์ตี้</string>
     <string name="listen_together_join">เข้าร่วมปาร์ตี้</string>
     <string name="listen_together_join_action">เข้าร่วม</string>
     <string name="listen_together_code_hint">ตัวอักษรหรือตัวเลขหกตัว</string>
@@ -784,7 +761,6 @@
     <string name="listen_together_share_link">แชร์ลิงก์</string>
     <string name="listen_together_scan_qr">สแกนคิวอาร์โค้ด</string>
     <string name="listen_together_scan_qr_subtitle">ให้เพื่อนสแกนเพื่อเข้าร่วม</string>
-    <string name="listen_together_invite">เชิญ</string>
     <string name="listen_together_host_only">ฉันควบคุมเพลงเพียงผู้เดียว</string>
     <string name="listen_together_host_only_subtitle">คนอื่นฟังไปด้วยกันและหยุดชั่วคราวบนอุปกรณ์ของตัวเองได้</string>
     <string name="listen_together_host_only_notice">เฉพาะโฮสต์เท่านั้นที่ควบคุมเพลงได้</string>
@@ -798,8 +774,6 @@
     <string name="listen_together_custom_server_switch_and_join">เปลี่ยนและเข้าร่วม</string>
     <string name="listen_together_official_server_dialog_title">เปลี่ยนเป็นเซิร์ฟเวอร์ทางการไหม</string>
     <string name="listen_together_official_server_dialog_message">ปาร์ตี้นี้โฮสต์อยู่บนเซิร์ฟเวอร์ทางการของ TuneTable\n\nต้องการกลับไปใช้เซิร์ฟเวอร์ทางการและเข้าร่วมปาร์ตี้ %1$s หรือไม่</string>
-    <string name="listen_together_switch_failed_stayed_in_party">เข้าร่วมปาร์ตี้ไม่ได้: %1$s ยังอยู่ในปาร์ตี้ %2$s</string>
-    <string name="listen_together_switch_failed">เข้าร่วมปาร์ตี้ไม่ได้: %1$s</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">URL ของเซิร์ฟเวอร์ไม่ถูกต้อง โปรดป้อนที่อยู่ที่ถูกต้อง (เช่น https://your-server.com)</string>
@@ -1114,14 +1088,9 @@
     <string name="loudness_normalization">ปรับระดับความดังให้เท่ากัน</string>
     <string name="loudness_normalization_subtitle">ปรับทุกแทร็กให้ดังเท่ากัน</string>
     <string name="loudness_off_on_speaker">ปิดบนลำโพงโทรศัพท์</string>
-    <string name="loudness_target">ความดังเป้าหมาย</string>
-    <string name="loudness_target_subtitle">เบาลงเหมาะกับหูฟัง ดังขึ้นเหมาะกับในรถหรือลำโพงโทรศัพท์</string>
-    <string name="loudness_target_value">%1$s LUFS</string>
-    <string name="pipeline_loudness">ความดัง</string>
     <string name="pipeline_loudness_gain">เกน</string>
     <string name="pipeline_loudness_measured">วัดได้</string>
     <string name="pipeline_bit_exact">บิตตรงต้นฉบับ</string>
-    <string name="loudness_measuring">กำลังวัด…</string>
     <string name="loudness_gain_db">%1$s dB</string>
     <string name="loudness_lufs">%1$s LUFS</string>
 
@@ -1134,135 +1103,92 @@
 
 
 
-    <string name="lyrics_debug_logs">Lyrics debug logs</string>
 
 
-    <string name="lyrics_debug_logs_subtitle">Show live API queries and scraper activity in the lyrics panel</string>
 
 
-    <string name="shelf_trending_community_playlists">Trending community playlists</string>
 
 
-    <string name="shelf_featured_playlists_for_you">Featured playlists for you</string>
 
 
-    <string name="shelf_quick_picks">Quick picks</string>
 
 
-    <string name="shelf_listen_again">Listen again</string>
 
 
-    <string name="shelf_mixed_for_you">Mixed for you</string>
 
 
-    <string name="shelf_similar_to">Similar to %1$s</string>
 
 
-    <string name="shelf_forgotten_favorites">Forgotten favorites</string>
 
 
-    <string name="shelf_recommended_music_videos">Recommended music videos</string>
 
 
-    <string name="shelf_from_your_library">From your library</string>
 
 
-    <string name="shelf_charts">Charts</string>
 
 
-    <string name="shelf_new_releases">New releases</string>
 
 
-    <string name="shelf_top_music_videos">Top music videos</string>
 
 
-    <string name="shelf_for_you">For you</string>
 
 
-    <string name="shelf_energy_boosters">Energy boosters</string>
 
 
-    <string name="shelf_feel_good">Feel good</string>
 
 
-    <string name="shelf_commute">Commute</string>
 
 
-    <string name="shelf_workout">Workout</string>
 
 
-    <string name="shelf_focus">Focus</string>
 
 
-    <string name="shelf_relax">Relax</string>
 
 
-    <string name="shelf_sleep">Sleep</string>
 
 
-    <string name="shelf_party">Party</string>
 
 
-    <string name="shelf_romance">Romance</string>
 
 
-    <string name="shelf_sad">Sad</string>
 
 
-    <string name="shelf_100_on_repeat">100% on repeat</string>
 
 
-    <string name="shelf_new_albums_singles">New albums &amp; singles</string>
 
 
-    <string name="shelf_hits_today">Hits today</string>
 
 
-    <string name="shelf_artists_on_the_rise">Artists on the rise</string>
 
 
 
-    <string name="shelf_top_tunes_right_now">Top tunes right now</string>
 
 
-    <string name="shelf_concerts">Concerts</string>
 
 
-    <string name="shelf_shorts">Shorts</string>
 
 
-    <string name="shelf_single">Single</string>
 
 
-    <string name="shelf_chart">Chart</string>
 
 
-    <string name="shelf_song_item">Song</string>
 
 
-    <string name="shelf_from_the_community">From the community</string>
 
 
-    <string name="shelf_youtube_charts">YouTube Charts</string>
 
 
-    <string name="shelf_trending">Trending</string>
 
 
-    <string name="shelf_recents">Recents</string>
 
 
-    <string name="subscriptions">Subscriptions</string>
 
 
 
-    <string name="card_views_format">%1$s views</string>
 
 
-    <string name="card_plays_format">%1$s plays</string>
 
 
-    <string name="card_songs_format">%1$s songs</string>
 
 
     <string name="source_needs_lossless_output">ต้องใช้เอาต์พุตแบบ lossless · ใช้อุปกรณ์ที่รองรับ lossless</string>
@@ -1285,8 +1211,6 @@
     <string name="song_cache_unlimited_subtitle">ไม่มีขีดจำกัด เสียงในแคชอาจเพิ่มขึ้นจนพื้นที่จัดเก็บเต็ม</string>
     <string name="clear_song_cache_title">ล้างแคชเพลงใช่ไหม</string>
     <string name="clear_song_cache_warning">เพลงในแคชทั้งหมดจะถูกลบและโฟลเดอร์เพลงในแคชจะว่างเปล่า เพลงจะสตรีมใหม่ในครั้งถัดไปที่เล่น</string>
-    <string name="import_spotify">เพิ่มจากลิงก์</string>
-    <string name="import_spotify_subtitle">Spotify, YouTube Music หรือ YouTube</string>
     <string name="local_playlist_subtitle">%1$d เพลง · ในเครื่องนี้</string>
     <string name="lossless_output_permission_denied">สิทธิ์อุปกรณ์ใกล้เคียงปิดอยู่</string>
     <string name="lossless_output_permission_denied_detail">แตะเพื่อเปิดการตั้งค่าและอนุญาตอุปกรณ์ใกล้เคียง — หากไม่มีจะอ่านโคเดกบลูทูธของคุณไม่ได้</string>
@@ -1296,7 +1220,6 @@
     <string name="spotify">Spotify</string>
     <string name="spotify_connect_subtitle">ลงชื่อเข้าใช้เพื่อโหลดเพลย์ลิสต์ของคุณ การเล่นใช้ YouTube Music</string>
     <string name="spotify_disconnect">ยกเลิกการเชื่อมต่อ</string>
-    <string name="spotify_empty_playlists">ไม่มีเพลย์ลิสต์ในบัญชีนี้</string>
     <string name="spotify_empty_tracks">เพลย์ลิสต์นี้ไม่มีเพลง</string>
     <string name="spotify_import_button">นำเข้า</string>
     <string name="spotify_import_description">วางลิงก์เพลย์ลิสต์จาก Spotify, YouTube Music หรือ YouTube เพลงจาก Spotify จะถูกจับคู่ใน YouTube Music</string>
@@ -1315,7 +1238,6 @@
     <string name="spotify_library_subtitle">เพลย์ลิสต์ Spotify ของคุณ</string>
     <string name="spotify_sign_in">ลงชื่อเข้าใช้ด้วย Spotify</string>
     <string name="spotify_use_spdc_token">ใช้โทเค็น sp_dc</string>
-    <string name="spotify_track_unavailable">หาเพลงนั้นบน YouTube Music ไม่พบ</string>
     <string name="artist_signatures">ลายเซ็นศิลปิน</string>
     <string name="artist_signatures_subtitle">แสดงลายเซ็นลายมือเมื่อ Apple Music ไม่มีโลโก้ชื่อเรื่อง</string>
     <string name="artist_signatures_url">URL API ลายเซ็น</string>
@@ -1403,8 +1325,6 @@
     <string name="direct_source_stream_in_party">ปิดอยู่ขณะอยู่ในปาร์ตี้ Listen Together</string>
     <string name="direct_source_stream">สตรีมตรงจากแหล่งที่มา</string>
     <string name="find_your_mood">ค้นหาอารมณ์ของคุณ</string>
-    <string name="progressive_blur">เบลอแบบไล่ระดับ</string>
-    <string name="glass_performance">ประสิทธิภาพกระจกที่ดีขึ้น</string>
     <string name="remove_from_history">นำออกจากประวัติ</string>
     <string name="remove_from_history_failed">นำออกจากประวัติไม่ได้</string>
     <string name="addon_blocked_title">เล่นเพลงนี้ไม่ได้</string>
