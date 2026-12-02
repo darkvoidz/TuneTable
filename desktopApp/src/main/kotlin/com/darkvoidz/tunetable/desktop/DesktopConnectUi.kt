@@ -1,5 +1,9 @@
 package com.darkvoidz.tunetable.desktop
 
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -149,6 +153,7 @@ internal fun DesktopConnectDialog(onDismiss: () -> Unit) {
                     Text(DesktopStrings["d_connect_pair", "Pair a phone…"], color = ConnectTint, fontWeight = FontWeight.SemiBold)
                 }
             }
+            AddByAddress()
         }
     }
 }
@@ -225,4 +230,85 @@ private fun ConnectDeviceKind.icon(): ImageVector = when (this) {
     ConnectDeviceKind.PHONE -> Icons.Rounded.PhoneAndroid
     ConnectDeviceKind.DESKTOP -> Icons.Rounded.Computer
     ConnectDeviceKind.TV -> Icons.Rounded.Tv
+}
+
+/**
+ * For a phone this PC can't hear on the network (another router, as on an
+ * office network) but can reach: its address and the code it shows under
+ * player → audio output → Connect a PC.
+ */
+@Composable
+private fun AddByAddress() {
+    var open by remember { mutableStateOf(false) }
+    var address by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .desktopRowClickable { open = !open }
+            .padding(horizontal = panelInset(12.dp), vertical = 10.dp),
+    ) {
+        Text(DesktopStrings["d_connect_by_address", "Add a phone by address…"], color = ConnectTint, fontWeight = FontWeight.SemiBold)
+    }
+    if (!open) return
+    Column(Modifier.fillMaxWidth().padding(horizontal = panelInset(12.dp))) {
+        Text(
+            DesktopStrings[
+                "d_connect_by_address_hint",
+                "If your phone isn't listed: on the phone, open the player → audio output → Connect a PC, and type what it shows.",
+            ],
+            color = DesktopSecondary,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AddressField(address, { address = it.filter { c -> c.isDigit() || c == '.' }.take(15) }, "192.168.1.20", Modifier.weight(1.6f))
+            AddressField(code, { code = it.filter(Char::isDigit).take(4) }, "0000", Modifier.weight(1f))
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(if (busy) ConnectTint.copy(alpha = 0.4f) else ConnectTint)
+                    .desktopRowClickable {
+                        if (busy) return@desktopRowClickable
+                        busy = true
+                        message = null
+                        scope.launch {
+                            message = DesktopConnect.addByAddress(address, code)
+                            busy = false
+                            if (message == null) {
+                                open = false
+                                code = ""
+                            }
+                        }
+                    }
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+            ) {
+                Text(DesktopStrings["d_connect_connect", "Connect"], color = Color.Black, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        message?.let { Text(it, color = ConnectTint, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
+    }
+}
+
+@Composable
+private fun AddressField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(9.dp))
+            .background(Color.White.copy(alpha = 0.08f))
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+    ) {
+        if (value.isEmpty()) Text(hint, color = DesktopSecondary.copy(alpha = 0.6f))
+        BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White),
+            cursorBrush = SolidColor(Color.White),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }

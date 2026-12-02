@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.darkvoidz.tunetable.connect.RefusalReason
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -80,6 +81,7 @@ internal object DesktopConnect {
     }
 
     private val keys: StoredKeys by lazy { StoredKeys(persistence) }
+    private val addresses: StoredAddresses by lazy { StoredAddresses(persistence) }
     private val server by lazy { ConnectServer(me, keys, CONNECT_PORT) { adopt(it) } }
     private val discovery by lazy { ConnectDiscovery(me, CONNECT_PORT) }
 
@@ -117,6 +119,42 @@ internal object DesktopConnect {
         runCatching { server.start(scope) }.onFailure { _error.value = "Connect couldn't open its port: ${it.message}" }
         runCatching { discovery.start(scope) }
         scope.launch { discovery.devices.collect { refreshPeers() } }
+        scope.launch { keepAddressedPhones() }
+    }
+
+    /**
+     * Pairs with a phone this PC can't hear on the network — one on another
+     * router, as on an office network — by the address and code it shows
+     * (player → audio output → Connect a PC). The phone is remembered by its
+     * address and reconnected to from then on. Null when it worked, else what
+     * went wrong, for the line under the form.
+     */
+    suspend fun addByAddress(host: String, code: String): String? {
+        val address = host.trim()
+        if (address.isEmpty() || code.length != 4) return "Type the phone's address and its 4-digit code."
+        return try {
+            val session = ConnectLink.dial(address, CONNECT_PORT, me, keys, code)
+            addresses.save(session.peer.deviceId, address)
+            adopt(session)
+            null
+        } catch (e: ConnectFailure) {
+            when (e.reason) {
+                RefusalReason.WRONG_CODE -> "That code didn't match. Check the phone and try again."
+                RefusalReason.TOO_MANY_TRIES, RefusalReason.NO_CODE_SHOWN -> "The code ran out. Open Connect a PC on the phone again."
+                else -> "Couldn't reach $address. Is TuneTable open on the phone, on the same network?"
+            }
+        }
+    }
+
+    /** Reconnects, quietly, to the phones paired by address whenever they are reachable and not connected. */
+    private suspend fun keepAddressedPhones() {
+        while (true) {
+            for ((id, host) in addresses.all()) {
+                if (sessions.value[id]?.isOpen == true || keys.keyFor(id) == null) continue
+                runCatching { ConnectLink.dial(host, CONNECT_PORT, me, keys, timeoutMs = 2_000) }.getOrNull()?.let(::adopt)
+            }
+            kotlinx.coroutines.delay(RECONNECT_EVERY_MS)
+        }
     }
 
     fun showCode(): String = server.showCode().also { _code.value = it }
@@ -128,6 +166,7 @@ internal object DesktopConnect {
 
     fun forget(deviceId: String) {
         keys.forget(deviceId)
+        addresses.forget(deviceId)
         sessions.value[deviceId]?.close()
         refreshPeers()
     }
@@ -171,14 +210,15 @@ internal object DesktopConnect {
     private suspend fun sessionFor(deviceId: String): ConnectSession? {
         sessions.value[deviceId]?.takeIf { it.isOpen }?.let { return it }
         val device = discovery.devices.value.firstOrNull { it.deviceId == deviceId }
-        if (device == null) {
+        val host = device?.host ?: addresses.all()[deviceId]
+        if (host == null) {
             _error.value = "That device isn't on this Wi-Fi right now."
             return null
         }
         return try {
-            ConnectLink.dial(device.host, device.port, me, keys).also(::adopt)
+            ConnectLink.dial(host, device?.port ?: CONNECT_PORT, me, keys).also(::adopt)
         } catch (e: ConnectFailure) {
-            _error.value = "Couldn't reach ${device.name}. Pair it again from the phone."
+            _error.value = "Couldn't reach ${device?.name ?: "the phone"}. Pair it again from the phone."
             null
         }
     }
@@ -226,14 +266,16 @@ internal object DesktopConnect {
     private fun refreshPeers() {
         val nearby = discovery.devices.value.associateBy { it.deviceId }
         val paired = keys.all()
-        val ids = (nearby.keys + paired.keys).distinct()
+        val open = sessions.value.filterValues { it.isOpen }
+        val ids = (nearby.keys + paired.keys + open.keys).distinct()
         _peers.value = ids.map { id ->
             val seen: ConnectDevice? = nearby[id]
             Peer(
                 deviceId = id,
-                name = seen?.name ?: paired[id] ?: "Device",
-                kind = seen?.kind ?: ConnectDeviceKind.PHONE,
-                nearby = seen != null,
+                name = seen?.name ?: open[id]?.peer?.name ?: paired[id] ?: "Device",
+                kind = seen?.kind ?: open[id]?.peer?.kind ?: ConnectDeviceKind.PHONE,
+                // Connected by its address counts as here: the connection is the way to it.
+                nearby = seen != null || id in open,
                 paired = id in paired,
                 connected = sessions.value[id]?.isOpen == true,
             )
@@ -241,6 +283,7 @@ internal object DesktopConnect {
     }
 
     private const val KEY_DEVICE_ID = "connect_device_id"
+    private const val RECONNECT_EVERY_MS = 10_000L
 }
 
 /** The paired devices and their keys, kept in the desktop's preferences. */
@@ -267,5 +310,24 @@ private class StoredKeys(private val persistence: DesktopPersistence) : ConnectK
 
     companion object {
         private const val KEY = "connect_paired"
+    }
+}
+
+/** The phones paired by address, and the address each was reached at. */
+private class StoredAddresses(private val persistence: DesktopPersistence) {
+    private val json = Json { ignoreUnknownKeys = true }
+    private val serializer = MapSerializer(String.serializer(), String.serializer())
+
+    @Synchronized fun all(): Map<String, String> =
+        runCatching { json.decodeFromString(serializer, persistence.string(KEY, "{}")) }.getOrDefault(emptyMap())
+
+    @Synchronized fun save(deviceId: String, host: String) =
+        persistence.saveString(KEY, json.encodeToString(serializer, all() + (deviceId to host)))
+
+    @Synchronized fun forget(deviceId: String) =
+        persistence.saveString(KEY, json.encodeToString(serializer, all() - deviceId))
+
+    companion object {
+        private const val KEY = "connect_addresses"
     }
 }
