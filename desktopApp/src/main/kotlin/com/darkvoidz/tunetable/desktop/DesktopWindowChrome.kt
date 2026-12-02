@@ -1,5 +1,8 @@
 package com.darkvoidz.tunetable.desktop
 
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -55,7 +58,7 @@ internal fun DesktopTitleBar() {
             .desktopWindowGlass(),
     ) {
         Box(Modifier.fillMaxSize()) {
-            DesktopWindowButtons(Modifier.align(Alignment.CenterStart))
+            DesktopWindowButtons(Modifier.align(Alignment.TopEnd))
         }
     }
 }
@@ -116,102 +119,81 @@ internal fun DesktopWindowButtons(modifier: Modifier = Modifier) {
     if (!DesktopPlatform.drawsOwnWindowFrame) return
     val actions = LocalDesktopWindowActions.current ?: return
     val maximized by DesktopWindowMode.maximized.collectAsState()
-    Row(
-        modifier = modifier.height(CAPTION_HEIGHT).padding(start = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(0.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MacCaptionButton("Close", MAC_CLOSE, onClick = actions.close) { glyph ->
-            val reach = GLYPH_HALF.toPx()
-            val line = HAIRLINE.toPx()
-            drawLine(
-                color = glyph,
-                start = Offset(center.x - reach, center.y - reach),
-                end = Offset(center.x + reach, center.y + reach),
-                strokeWidth = line,
-                cap = StrokeCap.Round,
-            )
-            drawLine(
-                color = glyph,
-                start = Offset(center.x + reach, center.y - reach),
-                end = Offset(center.x - reach, center.y + reach),
-                strokeWidth = line,
-                cap = StrokeCap.Round,
-            )
+    // Windows 11's own caption buttons: three 46×32 tiles in the top-right corner, flat until
+    // hovered, the close one red under the pointer; thin glyphs in the system's weight.
+    Row(modifier.height(CAPTION_BUTTON_HEIGHT), verticalAlignment = Alignment.Top) {
+        CaptionButton("Minimize", onClick = actions.minimize) { glyph ->
+            val half = GLYPH_HALF.toPx()
+            drawLine(glyph, Offset(center.x - half, center.y), Offset(center.x + half, center.y), HAIRLINE.toPx())
         }
-        MacCaptionButton("Minimize", MAC_MINIMIZE, onClick = actions.minimize) { glyph ->
-            drawLine(
-                color = glyph,
-                start = Offset(center.x - GLYPH_HALF.toPx(), center.y),
-                end = Offset(center.x + GLYPH_HALF.toPx(), center.y),
-                strokeWidth = HAIRLINE.toPx(),
-                cap = StrokeCap.Round,
-            )
-        }
-        MacCaptionButton(
-            if (maximized) "Restore" else "Maximize",
-            MAC_MAXIMIZE,
-            onClick = actions.toggleMaximize,
-        ) { glyph ->
-            val reach = GLYPH_HALF.toPx()
+        CaptionButton(if (maximized) "Restore" else "Maximize", onClick = actions.toggleMaximize) { glyph ->
+            val half = GLYPH_HALF.toPx()
             val line = HAIRLINE.toPx()
-            // The opposing corner marks used by macOS' green zoom control. They remain legible at
-            // 100% Windows scaling, unlike a tiny outlined square.
-            drawLine(glyph, Offset(center.x - reach, center.y + reach), Offset(center.x + reach, center.y - reach), line, StrokeCap.Round)
-            drawLine(glyph, Offset(center.x + reach, center.y - reach), Offset(center.x + 1.dp.toPx(), center.y - reach), line, StrokeCap.Round)
-            drawLine(glyph, Offset(center.x + reach, center.y - reach), Offset(center.x + reach, center.y - 1.dp.toPx()), line, StrokeCap.Round)
-            drawLine(glyph, Offset(center.x - reach, center.y + reach), Offset(center.x - 1.dp.toPx(), center.y + reach), line, StrokeCap.Round)
-            drawLine(glyph, Offset(center.x - reach, center.y + reach), Offset(center.x - reach, center.y + 1.dp.toPx()), line, StrokeCap.Round)
+            val stroke = Stroke(line)
+            if (maximized) {
+                // Restore: a square with another behind it, up and to the right.
+                val step = 2.dp.toPx()
+                val front = half * 2 - step
+                drawRect(glyph, Offset(center.x - half, center.y - half + step), Size(front, front), style = stroke)
+                drawLine(glyph, Offset(center.x - half + step, center.y - half), Offset(center.x + half, center.y - half), line)
+                drawLine(glyph, Offset(center.x + half, center.y - half), Offset(center.x + half, center.y + half - step), line)
+            } else {
+                drawRect(glyph, Offset(center.x - half, center.y - half), Size(half * 2, half * 2), style = stroke)
+            }
+        }
+        CaptionButton("Close", close = true, onClick = actions.close) { glyph ->
+            val half = GLYPH_HALF.toPx()
+            val line = HAIRLINE.toPx()
+            drawLine(glyph, Offset(center.x - half, center.y - half), Offset(center.x + half, center.y + half), line)
+            drawLine(glyph, Offset(center.x + half, center.y - half), Offset(center.x - half, center.y + half), line)
         }
     }
 }
 
 @Composable
-private fun MacCaptionButton(
+private fun CaptionButton(
     label: String,
-    fill: Color,
+    close: Boolean = false,
     onClick: () -> Unit,
     glyph: androidx.compose.ui.graphics.drawscope.DrawScope.(Color) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val fill = when {
+        close && pressed -> CLOSE_PRESSED
+        close && hovered -> CLOSE_HOVER
+        pressed -> Color.White.copy(alpha = 0.04f)
+        hovered -> Color.White.copy(alpha = 0.08f)
+        else -> Color.Transparent
+    }
+    val ink = if (close && (hovered || pressed)) Color.White else Color.White.copy(alpha = if (pressed) 0.6f else 0.9f)
     Box(
         Modifier
-            .size(CAPTION_TOUCH_SIZE)
+            .size(width = CAPTION_BUTTON_WIDTH, height = CAPTION_BUTTON_HEIGHT)
             .hoverable(interaction)
-            // The arrow, not the hand: this is window furniture, and the pointer says so before the
-            // click does.
+            // The arrow, not the hand: this is window furniture.
             .pointerHoverIcon(PointerIcon.Default)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onClick,
-            )
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { contentDescription = label }
             .drawBehind {
-                drawCircle(fill, radius = MAC_DOT_RADIUS.toPx())
-                if (hovered) glyph(MAC_GLYPH)
+                drawRect(fill)
+                glyph(ink)
             },
-        contentAlignment = Alignment.Center,
-    ) {}
+    )
 }
 
-/**
- * The platform's own caption metrics, which is what makes these read as the window's controls
- * rather than the application's.
- */
-private val CAPTION_TOUCH_SIZE = 22.dp
-private val CAPTION_HEIGHT = 24.dp
-private val MAC_DOT_RADIUS = 6.dp
+/** Windows 11's caption metrics. */
+private val CAPTION_BUTTON_WIDTH = 46.dp
+private val CAPTION_BUTTON_HEIGHT = 32.dp
+private val CAPTION_HEIGHT = 32.dp
 
-/** Half the width of a glyph, and the weight every one of them is drawn at. */
-private val GLYPH_HALF = 2.5.dp
-private val HAIRLINE = 0.75.dp
+/** Half the width of a glyph (10px at 100%), and the weight every one is drawn at. */
+private val GLYPH_HALF = 5.dp
+private val HAIRLINE = 1.dp
 
-private val MAC_CLOSE = Color(0xFFFF5F57)
-private val MAC_MINIMIZE = Color(0xFFFFBD2E)
-private val MAC_MAXIMIZE = Color(0xFF28C840)
-private val MAC_GLYPH = Color(0xB3000000)
+private val CLOSE_HOVER = Color(0xFFC42B1C)
+private val CLOSE_PRESSED = Color(0xFFC83C31)
 
 /**
  * A press on empty caption: moves the window, and a second one in quick succession maximizes it,

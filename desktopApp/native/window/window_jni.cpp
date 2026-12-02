@@ -151,9 +151,12 @@ bool install_frame(HWND window) {
     g_original_proc = previous;
 
     LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
-    style &= ~static_cast<LONG_PTR>(WS_POPUP);
-    style |= WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME |
-        WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
+    // No WS_SYSMENU: with it, DWM draws its own minimize, maximize and close into the frame that
+    // is extended over the client area for Mica — a second set of buttons over the app's own
+    // Windows 11 ones, drawn but never hit-tested, so they flickered and half worked. The app
+    // draws the caption buttons itself (DesktopWindowButtons).
+    style &= ~static_cast<LONG_PTR>(WS_POPUP | WS_SYSMENU);
+    style |= WS_OVERLAPPED | WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
     SetWindowLongPtrW(window, GWL_STYLE, style);
 
     // Ask DWM to own the non-client rendering and Windows 11 corner policy. Unlike an AWT shape,

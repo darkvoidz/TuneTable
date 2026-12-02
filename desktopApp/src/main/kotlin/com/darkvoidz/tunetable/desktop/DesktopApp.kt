@@ -4106,17 +4106,6 @@ private fun DesktopTopBar(
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             // The window's own buttons live at the head of the sidebar; a compact window has no
             // sidebar, so there they lead this bar instead.
-            if (compact && inlineCaption) {
-                Box(
-                    Modifier
-                        .fillMaxHeight()
-                        .desktopWindowGlass(DesktopChromeEdge.BOTTOM)
-                        .padding(start = 10.dp),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    DesktopWindowButtons()
-                }
-            }
             Row(
                 Modifier
                     .weight(1f)
@@ -4188,6 +4177,12 @@ private fun DesktopTopBar(
                         )
                     }
                     DesktopAccountButton(avatar = accountAvatar, onClick = onOpenAccounts)
+                }
+            }
+            // The window's own buttons, in Windows' corner: top right, flush to the edge.
+            if (inlineCaption) {
+                Box(Modifier.fillMaxHeight()) {
+                    DesktopWindowButtons(Modifier.align(Alignment.TopEnd))
                 }
             }
             }
@@ -4272,15 +4267,8 @@ private fun DesktopSidebar(
         Column(Modifier.fillMaxSize()) {
             // The sidebar runs to the top of the window, so its head is the window's caption: the
             // three buttons, and room to take hold of the window by.
-            if (inlineCaption) {
-                DesktopTitleBarDragArea(Modifier.fillMaxWidth().height(SIDEBAR_CAPTION_HEIGHT)) {
-                    Box(Modifier.fillMaxSize().padding(start = 10.dp), contentAlignment = Alignment.CenterStart) {
-                        DesktopWindowButtons()
-                    }
-                }
-            }
         Column(
-            Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = if (inlineCaption) 4.dp else 16.dp, bottom = 16.dp),
+            Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 16.dp),
         ) {
             DesktopSearchField(
                 query = query,
@@ -5083,7 +5071,6 @@ private data class DesktopNavEntry(
 private const val NAV_HISTORY_LIMIT = 50
 
 /** The strip at the head of the sidebar that holds the window's buttons and can be dragged by. */
-private val SIDEBAR_CAPTION_HEIGHT = 34.dp
 
 
 @Composable
