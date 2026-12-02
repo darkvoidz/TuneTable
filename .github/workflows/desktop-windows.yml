@@ -23,15 +23,15 @@ jobs:
     env:
       TT_VERSION: ${{ inputs.version || '2.0-beta1' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: WiX Toolset 3
         shell: pwsh
@@ -65,7 +65,7 @@ jobs:
             "desktopApp/build/compose/binaries/main/app/TuneTable/*" | Out-Null
           Get-ChildItem dist | Format-Table Name, Length
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: TuneTable-Windows
           path: dist/*
