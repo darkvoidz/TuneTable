@@ -92,6 +92,11 @@ data class NowPlaying(
     val volume: Float = 1f,
     val hasPrevious: Boolean = false,
     val hasNext: Boolean = false,
+    /**
+     * The playing song and what is lined up after it, sent when the song changes, so a remote
+     * that has none of it in its own queue can show the same running order. Null between changes.
+     */
+    val upNext: List<ConnectSong>? = null,
 ) : ConnectMessage
 
 /** Steer the other device's player. */

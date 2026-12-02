@@ -2935,6 +2935,7 @@ fun BitChordDesktopApp() {
     // What plays here, for a phone watching this PC: on every change, and every
     // few seconds while it plays so its playhead stays in step.
     LaunchedEffect(playback.isPlaying, liveQueue.current?.videoId, playback.volume, playback.durationMs > 0L) {
+        var first = true
         while (true) {
             val state = playbackEngine.state.value
             DesktopConnect.publish(
@@ -2947,8 +2948,16 @@ fun BitChordDesktopApp() {
                     volume = state.volume,
                     hasPrevious = liveQueue.hasPrevious,
                     hasNext = liveQueue.hasNext,
+                    // The running order from here, with the first report after a change, so a phone
+                    // that is the remote shows what is coming here too.
+                    upNext = if (first) {
+                        liveQueue.songs.drop(liveQueue.index).take(CONNECT_QUEUE_AHEAD).map { it.toConnectSong() }
+                    } else {
+                        null
+                    },
                 ),
             )
+            first = false
             if (!state.isPlaying) break
             kotlinx.coroutines.delay(3_000)
         }
