@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.desktop
 
+import com.darkvoidz.tunetable.ui.theme.accentTile
 import com.darkvoidz.tunetable.connect.Command
 import com.darkvoidz.tunetable.connect.ConnectSong
 import com.darkvoidz.tunetable.connect.NowPlaying
@@ -7330,17 +7331,47 @@ private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
     val visible = wholeGroup || matched.isNotEmpty()
     // The gap belongs to the group, not to the list: as list spacing, every filtered-out group
     // still left its 18dp behind and the surviving ones sat under a band of empty space.
+    val win11 = DesktopLook.windows11
     Column(if (visible) Modifier.padding(bottom = 20.dp) else Modifier) {
         if (visible) {
-            Text(
-                title.uppercase(),
-                color = DesktopSecondary,
-                style = MaterialTheme.typography.labelSmall,
-                // In line with the rows' own text, now that no card sets them in.
-                modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
-            )
+            // As the phone's Settings: the section's name in bold, a dot of the accent beside it.
+            Row(Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!win11) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(com.darkvoidz.tunetable.ui.theme.Accent.brush))
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+            }
         }
-        Column {
+        // The group on a card: washed with the accent in the TuneTable look, plain in Windows'.
+        val shape = RoundedCornerShape(if (win11) 6.dp else 14.dp)
+        Column(
+            if (visible) {
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(Color.White.copy(alpha = 0.045f))
+                    .then(
+                        if (win11) {
+                            Modifier
+                        } else {
+                            val wash = 0.05f * com.darkvoidz.tunetable.ui.theme.Accent.washScale
+                            Modifier.background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        com.darkvoidz.tunetable.ui.theme.Accent.Start.copy(alpha = wash),
+                                        com.darkvoidz.tunetable.ui.theme.Accent.End.copy(alpha = wash * 0.85f),
+                                    ),
+                                ),
+                            )
+                        },
+                    )
+                    .then(DesktopLook.outline?.let { Modifier.border(0.75.dp, it.copy(alpha = 0.5f), shape) } ?: Modifier)
+                    .padding(horizontal = 16.dp)
+            } else {
+                Modifier
+            },
+        ) {
             CompositionLocalProvider(
                 LocalSettingsQuery provides if (wholeGroup) "" else query,
                 LocalSettingsMatches provides matched,
@@ -7399,7 +7430,7 @@ private fun SettingsNavigationRow(title: String, subtitle: String, onClick: () -
         Icon(
             TuneTableIcons.ChevronRight,
             null,
-            tint = DesktopSecondary,
+            tint = DesktopAccent.copy(alpha = 0.8f),
             modifier = Modifier.size(18.dp),
         )
     }
@@ -7475,11 +7506,12 @@ private fun SettingsRow(
             .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // The phone's round icon tile, in the style.
         Box(
-            Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Color.White.copy(alpha = 0.08f)),
+            Modifier.size(34.dp).clip(CircleShape).accentTile(),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, tint = DesktopAccent, modifier = Modifier.size(19.dp))
+            Icon(icon, null, tint = com.darkvoidz.tunetable.ui.theme.Accent.TileGlyph, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -7488,7 +7520,7 @@ private fun SettingsRow(
         }
         if (onClick != null) {
             Spacer(Modifier.width(10.dp))
-            Icon(TuneTableIcons.ChevronRight, null, tint = DesktopSecondary, modifier = Modifier.size(18.dp))
+            Icon(TuneTableIcons.ChevronRight, null, tint = DesktopAccent.copy(alpha = 0.8f), modifier = Modifier.size(18.dp))
         }
     }
 }
