@@ -724,7 +724,7 @@ private fun ConnectRow(device: ConnectDeviceUi, busy: Boolean, onClick: () -> Un
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Rounded.Computer,
+                imageVector = if (device.isPhone) Icons.Rounded.PhoneAndroid else Icons.Rounded.Computer,
                 contentDescription = null,
                 tint = Accent.TileGlyph,
                 modifier = Modifier.size(21.dp),

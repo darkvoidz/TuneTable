@@ -274,6 +274,8 @@ data class ConnectDeviceUi(
     val paired: Boolean,
     /** The music is on it. */
     val active: Boolean,
+    /** A phone rather than a PC, for its icon. */
+    val isPhone: Boolean = false,
 )
 
 /** How moving the music to a [ConnectDeviceUi] went. */

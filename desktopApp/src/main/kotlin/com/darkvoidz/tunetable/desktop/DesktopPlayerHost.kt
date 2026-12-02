@@ -1,5 +1,8 @@
 package com.darkvoidz.tunetable.desktop
 
+import com.darkvoidz.tunetable.ui.player.ConnectResult
+import com.darkvoidz.tunetable.ui.player.ConnectDeviceUi
+import kotlinx.coroutines.flow.combine
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -89,7 +92,9 @@ internal object DesktopPlayerHost : PlayerHost {
         val selected by DesktopAudioDevices.selected.collectAsState()
         val changes by DesktopAudioDevices.changes.collectAsState()
         val devices = remember(changes) { DesktopAudioDevices.available() }
-        return remember(selected, devices) {
+        // While the music is on a phone, none of this PC's outputs is the one playing.
+        val remote by DesktopConnect.remote.collectAsState()
+        return remember(selected, devices, remote) {
             val ids = listOf(DesktopAudioDevices.SYSTEM_DEFAULT) + devices.map { it.id }
             listed = ids
             ids.mapIndexed { index, id ->
@@ -102,7 +107,7 @@ internal object DesktopPlayerHost : PlayerHost {
                     id = index,
                     name = name,
                     kind = kindOf(name),
-                    isActive = id == selected,
+                    isActive = id == selected && remote == null,
                 )
             }
         }
@@ -114,6 +119,29 @@ internal object DesktopPlayerHost : PlayerHost {
     override fun selectAudioOutput(id: Int?) {
         val device = id?.let { listed.getOrNull(it) } ?: DesktopAudioDevices.SYSTEM_DEFAULT
         DesktopAudioDevices.select(device)
+        // Picking an output of this PC is picking this PC: the music comes back from a phone.
+        if (DesktopConnect.remote.value != null) DesktopConnect.playOn(null)
+    }
+
+    /** The phones paired with this PC and reachable now, listed with the outputs (TuneTable Connect). */
+    override val connectDevices: StateFlow<List<ConnectDeviceUi>> by lazy {
+        combine(DesktopConnect.peers, DesktopConnect.remote) { peers, remote ->
+            peers.filter { (it.nearby && it.paired) || it.deviceId == remote }.map {
+                ConnectDeviceUi(
+                    deviceId = it.deviceId,
+                    name = it.name,
+                    paired = it.paired,
+                    active = it.deviceId == remote,
+                    isPhone = it.kind == com.darkvoidz.tunetable.connect.ConnectDeviceKind.PHONE,
+                )
+            }
+        }.stateIn(CoroutineScope(SupervisorJob() + Dispatchers.Default), SharingStarted.Eagerly, emptyList())
+    }
+
+    /** Moves the music to a paired phone; pairing itself starts from the phone (or by its address). */
+    override suspend fun playOnConnectDevice(deviceId: String, code: String?): ConnectResult {
+        DesktopConnect.playOn(deviceId)
+        return ConnectResult.DONE
     }
 
     /** The engine's output stage, kept current by the window. */
