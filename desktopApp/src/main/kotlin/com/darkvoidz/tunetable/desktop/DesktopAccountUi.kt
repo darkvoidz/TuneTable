@@ -272,7 +272,7 @@ private fun DesktopSelectorAction(
 /** Signing in: a browser to take the session from, or the cookie by hand. */
 @Composable
 internal fun DesktopSignInDialog(
-    interactiveBrowser: DesktopBrowserSignIn.Browser?,
+    interactiveBrowsers: List<DesktopBrowserSignIn.Browser>,
     onBrowserSignIn: (DesktopBrowserSignIn.Browser) -> Unit,
     onImport: (DesktopBrowserCookies.Profile) -> Unit,
     onPaste: (String) -> Unit,
@@ -319,12 +319,9 @@ internal fun DesktopSignInDialog(
                 modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 20.dp),
             )
             Text(
-                if (interactiveBrowser != null) {
-                    DesktopStrings[
-                        "d_choose_the_browser_sign_in_button_below",
-                        "Choose ${interactiveBrowser.label} below, then finish signing in inside " +
-                            "the separate browser window and close it to return to TuneTable.",
-                    ]
+                if (interactiveBrowsers.isNotEmpty()) {
+                    "Choose a browser below. It opens in a separate window: sign in to YouTube Music " +
+                        "there, then close that window or press Continue to come back to TuneTable."
                 } else {
                     DesktopStrings[
                         "d_google_signs_in_inside_a_browser",
@@ -389,35 +386,42 @@ internal fun DesktopSignInDialog(
                 }
                 else -> LazyColumn(Modifier.heightIn(max = 320.dp)) {
                     val found = profiles.orEmpty()
-                    interactiveBrowser?.let { browser ->
-                        item(key = "interactive-browser") {
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 62.dp)
-                                    .clickable(enabled = busy == null) { onBrowserSignIn(browser) }
-                                    .padding(horizontal = 22.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(browser.label, color = Color.White)
-                                    Text(
-                                        if (busy == browser.label) {
-                                            "Finish signing in, then close Chrome"
-                                        } else {
-                                            "Opens normal Chrome; close it when signed in"
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = DesktopSecondary,
-                                    )
-                                }
-                                if (busy == browser.label) {
-                                    CircularProgressIndicator(color = DesktopAccent, modifier = Modifier.size(14.dp))
+                    items(interactiveBrowsers.size, key = { "interactive-" + interactiveBrowsers[it].name }) { index ->
+                        val browser = interactiveBrowsers[index]
+                        val signingIn = busy == browser.label
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 62.dp)
+                                .clickable(enabled = busy == null) { onBrowserSignIn(browser) }
+                                .padding(horizontal = 22.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    if (browser.isDefault) "${browser.label} (your default browser)" else browser.label,
+                                    color = Color.White,
+                                )
+                                Text(
+                                    if (signingIn) {
+                                        "Sign in to YouTube Music in the ${browser.name} window, then press Continue"
+                                    } else {
+                                        "Opens a separate ${browser.name} window just for this"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = DesktopSecondary,
+                                )
+                            }
+                            if (signingIn) {
+                                CircularProgressIndicator(color = DesktopAccent, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(10.dp))
+                                TextButton(onClick = { DesktopBrowserSignIn.finish() }) {
+                                    Text(DesktopStrings["continue_label", "Continue"], color = DesktopAccent)
                                 }
                             }
                         }
                     }
-                    if (found.isEmpty() && interactiveBrowser == null) {
+                    if (found.isEmpty() && interactiveBrowsers.isEmpty()) {
                         item {
                             Text(
                                 DesktopStrings["d_no_browser_profile_was_found_on_this_machine", "No browser profile was found on this machine."],

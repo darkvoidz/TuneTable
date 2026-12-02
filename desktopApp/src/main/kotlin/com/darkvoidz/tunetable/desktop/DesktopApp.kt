@@ -703,7 +703,7 @@ fun TuneTableDesktopApp() {
     var signInBusy by remember { mutableStateOf<String?>(null) }
     var signInError by remember { mutableStateOf<String?>(null) }
     var browserSignInJob by remember { mutableStateOf<Job?>(null) }
-    val interactiveSignInBrowser = remember { DesktopBrowserSignIn.preferred() }
+    val interactiveSignInBrowsers = remember { DesktopBrowserSignIn.installed() }
     val activeAccount = accounts.firstOrNull { it.accountId == activeAccountId } ?: accounts.firstOrNull()
     // The account's own library, fetched once a session is in force.
     var libraryState by remember { mutableStateOf<UiState<LibraryPage>>(UiState.Loading) }
@@ -3378,7 +3378,7 @@ fun TuneTableDesktopApp() {
                         DesktopSignInDialog(
                             busy = signInBusy,
                             error = signInError,
-                            interactiveBrowser = interactiveSignInBrowser,
+                            interactiveBrowsers = interactiveSignInBrowsers,
                             onBrowserSignIn = { browser ->
                                 browserSignInJob?.cancel()
                                 browserSignInJob = scope.launch {

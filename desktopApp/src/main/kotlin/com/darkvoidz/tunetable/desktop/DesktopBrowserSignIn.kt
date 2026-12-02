@@ -33,28 +33,113 @@ import kotlin.coroutines.cancellation.CancellationException
  * long enough for Chrome to hand the completed session back to TuneTable.
  */
 internal object DesktopBrowserSignIn {
-    data class Browser(val name: String, val executable: Path) {
+    data class Browser(val name: String, val executable: Path, val isDefault: Boolean = false) {
         val label: String get() = "Sign in with $name"
     }
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** The first installed browser we can use for the interactive Windows path. */
-    fun preferred(): Browser? {
-        if (!DesktopPlatform.isWindows) return null
+    /** The window being signed in to, so [finish] can close it. */
+    @Volatile
+    private var signingIn: Process? = null
+
+    /** The profile folder being signed in to. */
+    @Volatile
+    private var signingInProfile: Path? = null
+
+    /** When [finish] was pressed, to stop waiting politely after a while; 0 when it wasn't. */
+    @Volatile
+    private var finishRequestedAt = 0L
+
+    /**
+     * Every Chromium browser installed for the interactive Windows path, one per browser,
+     * Windows' default browser first.
+     */
+    fun installed(): List<Browser> {
+        if (!DesktopPlatform.isWindows) return emptyList()
         val local = environmentPath("LOCALAPPDATA", "AppData/Local")
-        val programFiles = System.getenv("ProgramFiles")?.let(Paths::get)
-        val programFilesX86 = System.getenv("ProgramFiles(x86)")?.let(Paths::get)
-        return listOfNotNull(
-            candidate("Chrome", local.resolve("Google/Chrome/Application/chrome.exe")),
-            programFiles?.resolve("Google/Chrome/Application/chrome.exe")?.let { candidate("Chrome", it) },
-            programFilesX86?.resolve("Google/Chrome/Application/chrome.exe")?.let { candidate("Chrome", it) },
-            candidate("Edge", local.resolve("Microsoft/Edge/Application/msedge.exe")),
-            programFiles?.resolve("Microsoft/Edge/Application/msedge.exe")?.let { candidate("Edge", it) },
-            programFilesX86?.resolve("Microsoft/Edge/Application/msedge.exe")?.let { candidate("Edge", it) },
-            candidate("Brave", local.resolve("BraveSoftware/Brave-Browser/Application/brave.exe")),
-            candidate("Vivaldi", local.resolve("Vivaldi/Application/vivaldi.exe")),
-        ).firstOrNull()
+        val roots = listOfNotNull(
+            local,
+            System.getenv("ProgramFiles")?.let(Paths::get),
+            System.getenv("ProgramFiles(x86)")?.let(Paths::get),
+        )
+        val known = listOf(
+            "Chrome" to "Google/Chrome/Application/chrome.exe",
+            "Brave" to "BraveSoftware/Brave-Browser/Application/brave.exe",
+            "Edge" to "Microsoft/Edge/Application/msedge.exe",
+            "Vivaldi" to "Vivaldi/Application/vivaldi.exe",
+        )
+        val default = defaultBrowserName()
+        return known.mapNotNull { (name, relative) ->
+            roots.firstNotNullOfOrNull { root -> candidate(name, root.resolve(relative)) }
+                ?.copy(isDefault = name == default)
+        }.sortedByDescending { it.isDefault }
+    }
+
+    /** The browser to offer first: Windows' default when it is one we can use. */
+    fun preferred(): Browser? = installed().firstOrNull()
+
+    /** Which of the known browsers opens web links, from Windows' own setting; null if another. */
+    private fun defaultBrowserName(): String? = runCatching {
+        val process = ProcessBuilder(
+            "reg", "query",
+            "HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice",
+            "/v", "ProgId",
+        ).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().readText()
+        process.waitFor(5, TimeUnit.SECONDS)
+        val progId = output.lineSequence().firstOrNull { "ProgId" in it }?.trim()?.split(Regex("\\s+"))?.lastOrNull().orEmpty()
+        when {
+            progId.startsWith("ChromeHTML", ignoreCase = true) -> "Chrome"
+            progId.startsWith("BraveHTML", ignoreCase = true) -> "Brave"
+            progId.startsWith("MSEdgeHTM", ignoreCase = true) -> "Edge"
+            progId.startsWith("VivaldiHTM", ignoreCase = true) -> "Vivaldi"
+            else -> null
+        }
+    }.getOrNull()
+
+    /**
+     * "I've signed in": closes the sign-in window the way its own close button would, so the
+     * browser saves the session before TuneTable reads it. For a browser that keeps running
+     * after its window is closed, or a window someone left open.
+     */
+    fun finish() {
+        val profile = signingInProfile ?: return
+        finishRequestedAt = System.currentTimeMillis()
+        if (DesktopPlatform.isWindows) {
+            browserProcesses(profile).forEach { pid -> taskkill(pid, force = false) }
+        } else {
+            runCatching { signingIn?.destroy() }
+        }
+    }
+
+    /** Every process running with [profile] as its data folder, plus the window we launched. */
+    private fun browserProcesses(profile: Path): Set<Long> {
+        val pids = mutableSetOf<Long>()
+        signingIn?.takeIf { it.isAlive }?.let { pids += it.pid() }
+        runCatching {
+            val folder = profile.toAbsolutePath().toString().replace("'", "''")
+            val process = ProcessBuilder(
+                "powershell", "-NoProfile", "-NonInteractive", "-Command",
+                "Get-CimInstance Win32_Process | Where-Object { \$_.CommandLine -like '*$folder*' } | " +
+                    "ForEach-Object { \$_.ProcessId }",
+            ).redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().readText()
+            process.waitFor(10, TimeUnit.SECONDS)
+            output.lineSequence().mapNotNull { it.trim().toLongOrNull() }.forEach { pids += it }
+        }
+        return pids
+    }
+
+    private fun taskkill(pid: Long, force: Boolean) {
+        runCatching {
+            val arguments = listOf("taskkill", "/PID", pid.toString(), "/T") + if (force) listOf("/F") else emptyList()
+            ProcessBuilder(arguments)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start()
+                .waitFor(5, TimeUnit.SECONDS)
+        }
     }
 
     /** Opens [browser] normally for sign-in, then reads the finished session in a headless pass. */
@@ -79,9 +164,25 @@ internal object DesktopBrowserSignIn {
         var captureProcess: Process? = null
         var cdp: DevTools? = null
         try {
-            // Google sees an ordinary Chrome launch here. The close is the listener's explicit
+            // Google sees an ordinary browser launch here. The close is the listener's explicit
             // signal that login is finished and the cookie database has been flushed to disk.
-            while (signInProcess?.isAlive == true) delay(BROWSER_CLOSE_POLL_MS)
+            // The profile's lock file says whether the browser is still running, even when the
+            // process launched first handed the window to another one (Edge does) or [finish]
+            // asked it to close.
+            signingIn = signInProcess
+            signingInProfile = profile
+            finishRequestedAt = 0L
+            while (signInProcess?.isAlive == true || browserRunning(profile)) {
+                // Continue was pressed and the browser is still there some seconds later (a
+                // background process with no window to close): end it outright.
+                val asked = finishRequestedAt
+                if (asked != 0L && System.currentTimeMillis() - asked > FINISH_GRACE_MS && DesktopPlatform.isWindows) {
+                    browserProcesses(profile).forEach { pid -> taskkill(pid, force = true) }
+                    finishRequestedAt = System.currentTimeMillis()
+                }
+                delay(BROWSER_CLOSE_POLL_MS)
+            }
+            signingIn = null
             signInProcess = null
             Files.deleteIfExists(portFile)
 
@@ -102,14 +203,28 @@ internal object DesktopBrowserSignIn {
                 if (DesktopBrowserCookies.hasSigningSecret(header)) return@withContext header
                 delay(POLL_INTERVAL_MS)
             }
-            error("Chrome did not contain a signed-in YouTube session. Try again and close Chrome only after YouTube Music has opened.")
+            error("${browser.name} has no signed-in YouTube Music session. Try again, and close the window (or press Continue) only once YouTube Music shows your account.")
         } catch (cancelled: CancellationException) {
             throw cancelled
         } finally {
+            signingIn = null
+            signingInProfile = null
+            finishRequestedAt = 0L
             cdp?.closeBrowser()
             signInProcess?.stop()
             captureProcess?.stop()
         }
+    }
+
+    /**
+     * Whether a browser still has [profile] open. Chromium holds a `lockfile` in the profile
+     * folder while it runs and Windows won't delete a file that is open, so a successful delete
+     * means nothing is using the profile any more.
+     */
+    private fun browserRunning(profile: Path): Boolean {
+        val lock = profile.resolve("lockfile")
+        if (!Files.exists(lock)) return false
+        return runCatching { Files.delete(lock) }.isFailure
     }
 
     private fun launch(browser: Browser, profile: Path, vararg arguments: String): Process =
@@ -233,6 +348,7 @@ internal object DesktopBrowserSignIn {
     private const val STARTUP_POLLS = 200
     private const val STARTUP_POLL_MS = 100L
     private const val BROWSER_CLOSE_POLL_MS = 250L
+    private const val FINISH_GRACE_MS = 8_000L
     private const val CAPTURE_POLLS = 15
     private const val POLL_INTERVAL_MS = 1_000L
 }
