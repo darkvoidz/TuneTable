@@ -1571,4 +1571,6 @@
     <string name="accent_use_this_colour">Use this colour</string>
     <string name="link_import_looking">Link wird geprüft…</string>
     <string name="link_import_added">\'%1$s\' zur Mediathek hinzugefügt</string>
+    <string name="receive_beta_updates">Beta-Updates erhalten</string>
+    <string name="receive_beta_updates_subtitle">Testversionen vor allen anderen bekommen. Sie können Fehler haben. Beim Ausschalten bleibt die Beta bis zum nächsten stabilen Update.</string>
 </resources>

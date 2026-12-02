@@ -1548,4 +1548,6 @@
     <string name="accent_use_this_colour">Use this colour</string>
     <string name="link_import_looking">กำลังตรวจสอบลิงก์…</string>
     <string name="link_import_added">เพิ่ม \'%1$s\' ลงในคลังแล้ว</string>
+    <string name="receive_beta_updates">รับอัปเดตเบต้า</string>
+    <string name="receive_beta_updates_subtitle">รับเวอร์ชันทดสอบก่อนใคร อาจมีข้อบกพร่อง เมื่อปิด เบต้าจะยังอยู่จนกว่าจะมีอัปเดตเวอร์ชันเสถียรถัดไป</string>
 </resources>

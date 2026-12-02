@@ -56,6 +56,10 @@ object AppUpdateChecker {
     private const val LATEST_RELEASE_URL =
         "https://api.github.com/repos/darkvoidz/TuneTable/releases/latest"
 
+    /** Every release, betas included, for "Receive beta updates". */
+    private const val ALL_RELEASES_URL =
+        "https://api.github.com/repos/darkvoidz/TuneTable/releases?per_page=30"
+
     private val json = Json { ignoreUnknownKeys = true }
 
     private val _available = MutableStateFlow<UpdateInfo?>(null)
@@ -78,11 +82,14 @@ object AppUpdateChecker {
 
     suspend fun check() = withContext(Dispatchers.IO) {
         runCatching {
-            val request = Request.Builder().url(LATEST_RELEASE_URL).build()
+            val betas = com.darkvoidz.tunetable.data.settings.AppSettings.betaUpdates.value
+            val request = Request.Builder().url(if (betas) ALL_RELEASES_URL else LATEST_RELEASE_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) null else response.body?.string()
             } ?: return@runCatching
-            val release = json.parseToJsonElement(body) as? JsonObject ?: return@runCatching
+            val parsed = json.parseToJsonElement(body)
+            val release = (if (betas) newestPhoneRelease(parsed.jsonArray.mapNotNull { it as? JsonObject }) else parsed as? JsonObject)
+                ?: return@runCatching
             val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
             val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
             val asset = selectUpdateApk(release, Build.SUPPORTED_ABIS.toList(), BuildConfig.UPDATE_APK_PREFIX)
@@ -97,9 +104,31 @@ object AppUpdateChecker {
                     apkSize = asset?.size,
                     notes = notes,
                 )
+            } else {
+                // Nothing newer on this channel (e.g. betas just switched off): no stale offer.
+                _available.value = null
             }
         }
     }
+
+    /**
+     * The newest phone release, betas included. The repo also holds the desktop app's releases
+     * (tags `desktop-v…`), so only tags starting with "v" and carrying an APK count.
+     */
+    private fun newestPhoneRelease(releases: List<JsonObject>): JsonObject? =
+        releases
+            .filter { it["draft"]?.jsonPrimitive?.contentOrNull != "true" }
+            .filter { it["tag_name"]?.jsonPrimitive?.contentOrNull.orEmpty().startsWith("v") }
+            .filter { release ->
+                release["assets"]?.jsonArray.orEmpty().any {
+                    (it as? JsonObject)?.get("name")?.jsonPrimitive?.contentOrNull.orEmpty().endsWith(".apk", ignoreCase = true)
+                }
+            }
+            .reduceOrNull { best, next ->
+                val a = best["tag_name"]!!.jsonPrimitive.content.removePrefix("v")
+                val b = next["tag_name"]!!.jsonPrimitive.content.removePrefix("v")
+                if (isNewer(b, a)) next else best
+            }
 
     /**
      * Wipes any APK left over from a previous run. Called once at cold start
@@ -296,12 +325,13 @@ object AppUpdateChecker {
         archivePackage != null && archivePackage == ownPackage
 
     /** A version split into its numeric dotted parts and whether it carries a "-suffix" (e.g. "-beta2"). */
-    private data class ParsedVersion(val parts: List<Int>, val isPreRelease: Boolean)
+    private data class ParsedVersion(val parts: List<Int>, val isPreRelease: Boolean, val preNumber: Int)
 
     private fun parseVersion(raw: String): ParsedVersion {
         val dash = raw.indexOf('-')
         val base = if (dash >= 0) raw.substring(0, dash) else raw
-        return ParsedVersion(base.split(".").map { it.toIntOrNull() ?: 0 }, dash >= 0)
+        val preNumber = if (dash >= 0) raw.substring(dash + 1).takeLastWhile(Char::isDigit).toIntOrNull() ?: 0 else 0
+        return ParsedVersion(base.split(".").map { it.toIntOrNull() ?: 0 }, dash >= 0, preNumber)
     }
 
     /**
@@ -311,8 +341,9 @@ object AppUpdateChecker {
      * plain release of the same numbers, since the beta by definition predates
      * the tag it was testing toward. Without this, a beta and the release it
      * matches compare equal and testers never get nudged onto the real build.
+     * Between two betas of the same numbers, the higher beta number is newer.
      */
-    private fun isNewer(latest: String, current: String): Boolean {
+    internal fun isNewer(latest: String, current: String): Boolean {
         val l = parseVersion(latest)
         val c = parseVersion(current)
         for (i in 0 until maxOf(l.parts.size, c.parts.size)) {
@@ -320,6 +351,7 @@ object AppUpdateChecker {
             val b = c.parts.getOrElse(i) { 0 }
             if (a != b) return a > b
         }
+        if (l.isPreRelease && c.isPreRelease) return l.preNumber > c.preNumber
         return c.isPreRelease && !l.isPreRelease
     }
 }

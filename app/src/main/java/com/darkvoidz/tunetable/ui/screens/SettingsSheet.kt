@@ -296,6 +296,7 @@ fun SettingsScreen(
     val syncDownloadedPlaylists by AppSettings.syncDownloadedPlaylists.collectAsStateWithLifecycle()
     val downloadLikedSongs by AppSettings.downloadLikedSongs.collectAsStateWithLifecycle()
     val stopOnTaskRemoved by AppSettings.stopOnTaskRemoved.collectAsStateWithLifecycle()
+    val betaUpdates by AppSettings.betaUpdates.collectAsStateWithLifecycle()
     val hideVolumeBar by AppSettings.hideVolumeBar.collectAsStateWithLifecycle()
     val hideStatusBarInPlayer by AppSettings.hideStatusBarInPlayer.collectAsStateWithLifecycle()
     val hideSongStatus by AppSettings.hideSongStatus.collectAsStateWithLifecycle()
@@ -1754,6 +1755,20 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setHideVolumeBar(!hideVolumeBar) },
+                )
+            }
+            val betaUpdatesTitle = stringResource(R.string.receive_beta_updates)
+            row(betaUpdatesTitle, "beta", "update", "version", "test") {
+                val setBeta: (Boolean) -> Unit = { on ->
+                    AppSettings.setBetaUpdates(on)
+                    scrobbleScope.launch { com.darkvoidz.tunetable.data.AppUpdateChecker.check() }
+                }
+                SettingsRow(
+                    icon = SfIcons.Download,
+                    title = betaUpdatesTitle,
+                    subtitle = stringResource(R.string.receive_beta_updates_subtitle),
+                    trailing = { IosSwitch(checked = betaUpdates, onCheckedChange = setBeta) },
+                    onClick = { setBeta(!betaUpdates) },
                 )
             }
             val listenTogetherButtonTitle = stringResource(R.string.show_listen_together_button)

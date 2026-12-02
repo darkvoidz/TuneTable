@@ -1542,4 +1542,6 @@
     <string name="accent_use_this_colour">Use this colour</string>
     <string name="link_import_looking">正在查詢連結…</string>
     <string name="link_import_added">已將「%1$s」加入資料庫</string>
+    <string name="receive_beta_updates">接收測試版更新</string>
+    <string name="receive_beta_updates_subtitle">搶先取得測試版本，可能有問題。關閉後，測試版會保留到下一個正式更新。</string>
 </resources>

@@ -1623,4 +1623,6 @@
     <string name="accent_use_this_colour">Use this colour</string>
     <string name="link_import_looking">Sprawdzanie linku…</string>
     <string name="link_import_added">Dodano „%1$s” do biblioteki</string>
+    <string name="receive_beta_updates">Otrzymuj aktualizacje beta</string>
+    <string name="receive_beta_updates_subtitle">Dostawaj wersje testowe przed innymi. Mogą zawierać błędy. Po wyłączeniu beta zostaje do następnej stabilnej aktualizacji.</string>
 </resources>

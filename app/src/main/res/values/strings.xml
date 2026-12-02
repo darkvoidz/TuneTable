@@ -1426,4 +1426,6 @@
     <string name="direct_source_stream_footer">Off: a song starts on YouTube and switches to your add-on\'s better copy partway through. On: it asks your add-on first and plays from it all the way, and only fetches the next song shortly before it\'s due. A song may take a moment longer to start.</string>
     <string name="link_import_looking">Looking up the link…</string>
     <string name="link_import_added">Added \'%1$s\' to your library</string>
+    <string name="receive_beta_updates">Receive beta updates</string>
+    <string name="receive_beta_updates_subtitle">Get test versions before everyone else. They can have bugs. Turning this off keeps the beta until the next stable update.</string>
 </resources>

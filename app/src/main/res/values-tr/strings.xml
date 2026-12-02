@@ -1528,4 +1528,6 @@
     <string name="accent_use_this_colour">Use this colour</string>
     <string name="link_import_looking">Bağlantı kontrol ediliyor…</string>
     <string name="link_import_added">\'%1$s\' kitaplığına eklendi</string>
+    <string name="receive_beta_updates">Beta güncellemelerini al</string>
+    <string name="receive_beta_updates_subtitle">Test sürümlerini herkesten önce al. Hata içerebilirler. Kapatınca beta, bir sonraki kararlı güncellemeye kadar kalır.</string>
 </resources>

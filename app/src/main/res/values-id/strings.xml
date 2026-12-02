@@ -1542,4 +1542,6 @@
     <string name="accent_use_this_colour">Use this colour</string>
     <string name="link_import_looking">Mencari tautan…</string>
     <string name="link_import_added">\'%1$s\' ditambahkan ke koleksimu</string>
+    <string name="receive_beta_updates">Terima pembaruan beta</string>
+    <string name="receive_beta_updates_subtitle">Dapatkan versi uji lebih dulu. Mungkin ada bug. Jika dimatikan, beta tetap terpasang sampai pembaruan stabil berikutnya.</string>
 </resources>

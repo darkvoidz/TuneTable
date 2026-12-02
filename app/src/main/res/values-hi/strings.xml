@@ -1571,4 +1571,6 @@
     <string name="accent_use_this_colour">Use this colour</string>
     <string name="link_import_looking">लिंक देखा जा रहा है…</string>
     <string name="link_import_added">\'%1$s\' आपकी लाइब्रेरी में जोड़ा गया</string>
+    <string name="receive_beta_updates">बीटा अपडेट पाएँ</string>
+    <string name="receive_beta_updates_subtitle">टेस्ट वर्ज़न सबसे पहले पाएँ। इनमें बग हो सकते हैं। बंद करने पर बीटा अगले स्टेबल अपडेट तक रहेगा।</string>
 </resources>
