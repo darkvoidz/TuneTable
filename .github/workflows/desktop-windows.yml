@@ -3,9 +3,11 @@
 # on Windows). It runs by itself on every push to the desktop branch; download
 # "TuneTable-Windows" from the finished run under Actions → "Desktop (Windows)".
 #
-# A beta or release: push a tag `desktop-v<version>` (e.g. desktop-v2.0-beta1). The same
-# build then publishes a GitHub release with the three files, notes from
+# A beta or release: Actions → "Desktop (Windows)" → Run workflow, branch desktop, enter the
+# version (e.g. 2.0-beta1) and tick "Publish". The build then publishes a GitHub release
+# tagged desktop-v<version> with the three files and the notes from
 # docs/releases/desktop-v<version>.md, marked pre-release when the version has a "-".
+# (Pushing a tag desktop-v<version> does the same.)
 #
 # Adapted from BitChord's desktop release workflow (desktop-build-30).
 name: Desktop (Windows)
@@ -20,6 +22,10 @@ on:
         description: 'Version shown in the app and the installer, e.g. 2.0-beta1'
         required: false
         default: '2.0-beta1'
+      publish:
+        description: 'Publish it as a GitHub release (tag desktop-v<version>)'
+        type: boolean
+        default: false
 
 jobs:
   windows:
@@ -87,13 +93,14 @@ jobs:
           path: dist/*
 
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        if: startsWith(github.ref, 'refs/tags/desktop-v') || inputs.publish
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          tag="desktop-v$TT_VERSION"
+          notes="docs/releases/$tag.md"
           [ -f "$notes" ] || { echo "TuneTable Desktop $TT_VERSION for Windows." > "$RUNNER_TEMP/notes.md"; notes="$RUNNER_TEMP/notes.md"; }
           pre=""
           case "$TT_VERSION" in *-*) pre="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" dist/* --title "TuneTable Desktop $TT_VERSION" --notes-file "$notes" --verify-tag $pre
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "TuneTable Desktop $TT_VERSION" --notes-file "$notes" $pre
