@@ -133,6 +133,10 @@ Gotchas:
   6. Memory: ~700 MB on Windows. Ideas: -Xmx 512m → ~256-320m with eager uncommit, a smaller
      image cache, free covers/Skia surfaces while hidden or minimised, keep heavy parts (ONNX
      Automix analyser) unloaded until used. Measure on Windows before/after.
+  7. Windows 11 look: changing the accent colour in Windows doesn't change TuneTable's until a
+     restart (DesktopLook.applyAccent reads the registry once). Plan: follow it live (re-read
+     when the window regains focus / Windows announces a colour change); a "restart to apply"
+     prompt only as a fallback. The user suggested the prompt; live is preferred if it works.
   4. Experiment: offer the PC (and Cast devices) to Android's own output panel
      (MediaRoute2ProviderService). The user's phone is a OnePlus (OxygenOS panel), which may
      ignore app-provided routes — try it in a test build and keep it only if it shows up.
