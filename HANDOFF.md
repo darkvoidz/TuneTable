@@ -34,13 +34,14 @@ Real releases are signed by the Release workflow from the GitHub secrets `KEYSTO
 - `darkvoidz/TuneTable`, a fork of BitChord. Package `com.darkvoidz.tunetable`.
   KMP: app, shared, sharedUi, tv, wearos, and (on `desktop`) desktopApp.
 - Branches:
-  - `main` — **v1.0.8**, released.
-  - `release-1.0.9` — next update. So far: type a colour code in the accent picker; the Cast
-    popup's badge ring; workflows on Node 24 actions; a clean-up of unused code/strings/files.
-    Version not bumped, no notes yet. Latest test APK: 1.0.9 test2.
+  - `main` — **1.0.9** (code 10), put on main on 2 Dec with the user's OK. The user still has to
+    run Actions → Release, tag `v1.0.9`, branch `main`, "latest" ticked (check it was done).
+    1.0.9 has: colour code in the accent picker, "Receive beta updates" switch (Settings →
+    Miscellaneous), the Cast popup badge ring, a clean-up, Node 24 workflows.
+  - `release-1.0.9` — same as main now. Latest test APK: 1.0.9 test3.
   - `turntable-2.0` — the 2.0 work; has everything from main and release-1.0.9. Version code 20
     (2.0-beta), above every 1.0.x, so 2.0 builds install over them (not the other way round).
-    Latest test APK: test38.
+    Latest test APK: test39 (beta switch, Replay → "Save as a playlist").
   - `desktop` — the Windows app (from 2.0): `desktopApp/`. Every push builds the Windows
     installer on GitHub (Actions → Desktop (Windows) → TuneTable-Windows).
     Desktop releases: Actions → Desktop (Windows) → Run workflow, branch `desktop`, version
@@ -140,16 +141,45 @@ Gotchas:
   4. Experiment: offer the PC (and Cast devices) to Android's own output panel
      (MediaRoute2ProviderService). The user's phone is a OnePlus (OxygenOS panel), which may
      ignore app-provided routes — try it in a test build and keep it only if it shows up.
-- **Code signing:** the user asked to be reminded on 3 Dec (a reminder is scheduled).
+- **Code signing (Windows):** Smart App Control blocks the unsigned installer on the user's PC.
+  Prepared on desktop: `docs/code-signing.md` (policy page), `.signpath/artifact-configuration.xml`,
+  and the workflow step (runs only when secret `SIGNPATH_API_TOKEN` and variables
+  `SIGNPATH_ORGANIZATION_ID` / `SIGNPATH_PROJECT_SLUG` exist). Still to do: the policy page on
+  main (user's OK), GitHub 2FA, apply to SignPath Foundation (application text was given in
+  chat), then add the token/IDs. Reminder set for 3 Dec 10:00 IST. SignPath's site is blocked
+  from this sandbox, so the action inputs are from memory — check them against their docs.
+- Desktop sign-in (on desktop, Windows build 46933985114, untested by the user): browsers listed
+  with Windows' default first, a Continue button, waits on the profile lockfile. The user is
+  signed in on the PC with a cookie pasted from Brave for now.
 - **For 2.0 stable (the user's request):** rename the last two BitChord names on desktop, and say
   so in the 2.0 notes with a "back up first" line:
   - the keyring id (`"application" to "bitchord"` in DesktopAccounts.attributesFor): read the
     old id when the new one has nothing, save under the new id, so sign-ins carry over;
   - the lyrics tag `BITCHORD_LYRICS` (DesktopEmbeddedLyrics, and the phone's own copy): write
     `TUNETABLE_LYRICS`, keep reading the old one, so lyrics already in files still show.
-- Release plan: 1.0.9 stable (latest) → phone 2.0-beta1 as a pre-release (needs a
-  "pre-release" option in the Release workflow) → desktop betas already out
-  (desktop-v2.0-beta1).
+- **Next: the phone 2.0 beta 1 release — the user wants it on 3 or 4 Dec.** To prepare:
+  1. Release workflow (`.github/workflows/android.yml`, on main): add a "pre-release" input
+     (`gh release create … --prerelease`), so the beta isn't "latest" and 1.0.x users aren't
+     offered it unless they turn on "Receive beta updates".
+  2. On turntable-2.0: version name `2.0-beta1` (the workflow checks the tag matches the
+     version), code 20 (next betas 21, 22…; 2.0 stable above them). Decide with the user which
+     of the open desktop/Connect fixes should be in it first.
+  3. Notes `docs/releases/v2.0-beta1.md` — they must be **on main** (the workflow reads notes
+     from the default branch): Turntable mode, Vinyl Sound, Crate digging, Record shelf,
+     landscape, Home, Audio quality, Connect (pairs with TuneTable Desktop 2.0 beta), Replay
+     playlist, beta switch; how to install over 1.0.x; going back to 1.0.x means uninstalling.
+  4. User runs Actions → Release: tag `v2.0-beta1`, ref `turntable-2.0`, latest unticked,
+     pre-release ticked. Then point the desktop beta's notes at it.
+- Release pages: separate for now (phone `vX`, desktop `desktop-vX`). For 2.0 stable, maybe one
+  shared page with APKs + Windows files (the Release workflow would also build Windows, and the
+  desktop update check would also read `v…` releases). The user hasn't decided.
+- Desktop 2.0 beta 1 is out (desktop-v2.0-beta1, pre-release). Its notes on GitHub lack the line
+  "Connect needs the TuneTable 2.0 beta on your phone" — the user was asked to add it (this
+  session can't edit releases); it's in docs/releases/desktop-v2.0-beta1.md on desktop.
+- Replay ideas offered (mockups first, none chosen yet): "Play top songs" in order; month by
+  month; new artists; compare with last period; Turntable share card. And YouTube Music data in
+  Replay (roadmap item 6): Google Takeout import for the past + YT Music history to keep up;
+  waiting on the user's OK for a mockup.
 - User testing: 2.0 test38 with the newest Windows build (Connect song sync, volume).
 - Desktop: port the rest of TuneTable's features.
 - Tidy up Home (mockup first); parked ideas in ROADMAP.md.
