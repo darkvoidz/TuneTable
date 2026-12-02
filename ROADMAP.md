@@ -37,7 +37,10 @@ mockup before it is built.
    playback speed (0.8×–2×); skip back 15 s / forward 30 s instead of
    previous/next; skip silences; a sleep timer at the end of the episode;
    chapters from the description; "Continue listening" on Home; no Vinyl
-   Sound, crossfade or Automix on speech. To shape together, mockup first.
+   Sound, crossfade or Automix on speech. YouTube Music itself has resume,
+   speed, ~10 s skips, Continue listening and Episodes for later (which can
+   sync from the account); the extras would be skip silences, chapters and the
+   end-of-episode timer. To shape together, mockup first.
 
 ## Done (on `spin-down-and-share-card`, waiting to be merged into 2.0)
 
