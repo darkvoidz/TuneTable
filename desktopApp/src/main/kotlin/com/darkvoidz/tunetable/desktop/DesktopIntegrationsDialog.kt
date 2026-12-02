@@ -297,11 +297,11 @@ private fun ScrobblingSection(onOpenLastfm: () -> Unit, onOpenListenBrainz: () -
     val lastfmSession by DesktopScrobbleSettings.lastfmSessionKey.collectAsState()
     val lbEnabled by DesktopScrobbleSettings.listenBrainzEnabled.collectAsState()
     val lbToken by DesktopScrobbleSettings.listenBrainzToken.collectAsState()
-    val signedIn = lastfmSession.isNotBlank()
+    val signedIn = DesktopFeatures.LASTFM && lastfmSession.isNotBlank()
 
     PanelGroup(
         header = "Scrobbling",
-        footer = "Scrobble your listens to Last.fm and ListenBrainz.",
+        footer = if (DesktopFeatures.LASTFM) "Scrobble your listens to Last.fm and ListenBrainz." else "Scrobble your listens to ListenBrainz.",
     ) {
         PanelSwitchRow(
             title = "ListenBrainz",
@@ -323,6 +323,7 @@ private fun ScrobblingSection(onOpenLastfm: () -> Unit, onOpenListenBrainz: () -
                 onCheckedChange = DesktopScrobbleSettings::setListenBrainzPrimaryArtistOnly,
             )
         }
+        if (DesktopFeatures.LASTFM) {
         DesktopCardRule()
         PanelSwitchRow(
             title = "Last.fm",
@@ -338,6 +339,7 @@ private fun ScrobblingSection(onOpenLastfm: () -> Unit, onOpenListenBrainz: () -
             },
             onClick = { if (signedIn) DesktopScrobbleSettings.signOutOfLastfm() else onOpenLastfm() },
         )
+        }
         if (lastfmEnabled && signedIn) {
             val scrobble by DesktopScrobbleSettings.lastfmScrobble.collectAsState()
             val nowPlaying by DesktopScrobbleSettings.lastfmNowPlaying.collectAsState()
