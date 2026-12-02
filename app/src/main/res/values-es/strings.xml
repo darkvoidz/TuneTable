@@ -1636,4 +1636,6 @@
     <string name="turntable_share_card_subtitle">Comparte desde el reproductor como imagen para tu historia</string>
     <string name="link_import_looking">Buscando el enlace…</string>
     <string name="link_import_added">\'%1$s\' se añadió a tu biblioteca</string>
+    <string name="receive_beta_updates">Recibir actualizaciones beta</string>
+    <string name="receive_beta_updates_subtitle">Prueba las versiones nuevas antes que nadie. Pueden tener errores. Al desactivarlo, la beta se queda hasta la próxima versión estable.</string>
 </resources>

@@ -1669,4 +1669,6 @@
     <string name="turntable_share_card_subtitle">שיתוף מהנגן כתמונה לסטורי שלכם</string>
     <string name="link_import_looking">בודק את הקישור…</string>
     <string name="link_import_added">\'%1$s\' נוסף לספרייה שלך</string>
+    <string name="receive_beta_updates">קבלת עדכוני בטא</string>
+    <string name="receive_beta_updates_subtitle">קבלו גרסאות ניסיון לפני כולם. ייתכנו בהן באגים. כיבוי משאיר את הבטא עד לעדכון היציב הבא.</string>
 </resources>

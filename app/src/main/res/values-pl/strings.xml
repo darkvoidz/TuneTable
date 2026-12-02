@@ -1711,4 +1711,6 @@
     <string name="turntable_share_card_subtitle">Udostępniaj z odtwarzacza jako obraz do relacji</string>
     <string name="link_import_looking">Sprawdzanie linku…</string>
     <string name="link_import_added">Dodano „%1$s” do biblioteki</string>
+    <string name="receive_beta_updates">Otrzymuj aktualizacje beta</string>
+    <string name="receive_beta_updates_subtitle">Dostawaj wersje testowe przed innymi. Mogą zawierać błędy. Po wyłączeniu beta zostaje do następnej stabilnej aktualizacji.</string>
 </resources>

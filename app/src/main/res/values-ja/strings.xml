@@ -1631,4 +1631,6 @@
     <string name="turntable_share_card_subtitle">プレーヤーからストーリー用の画像としてシェア</string>
     <string name="link_import_looking">リンクを確認しています…</string>
     <string name="link_import_added">「%1$s」をライブラリに追加しました</string>
+    <string name="receive_beta_updates">ベータ版の更新を受け取る</string>
+    <string name="receive_beta_updates_subtitle">テスト版をいち早く受け取ります。不具合がある場合があります。オフにしても、次の安定版までベータ版のままです。</string>
 </resources>

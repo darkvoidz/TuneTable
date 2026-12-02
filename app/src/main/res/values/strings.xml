@@ -1512,4 +1512,6 @@
     <string name="turntable_share_card_subtitle">Share from the player as a picture for your story</string>
     <string name="link_import_looking">Looking up the link…</string>
     <string name="link_import_added">Added \'%1$s\' to your library</string>
+    <string name="receive_beta_updates">Receive beta updates</string>
+    <string name="receive_beta_updates_subtitle">Get test versions before everyone else. They can have bugs. Turning this off keeps the beta until the next stable update.</string>
 </resources>

@@ -1603,4 +1603,6 @@
     <string name="turntable_share_card_subtitle">Condividi dal player come immagine per la tua storia</string>
     <string name="link_import_looking">Ricerca del link…</string>
     <string name="link_import_added">\'%1$s\' aggiunta alla libreria</string>
+    <string name="receive_beta_updates">Ricevi aggiornamenti beta</string>
+    <string name="receive_beta_updates_subtitle">Ricevi le versioni di prova prima di tutti. Possono contenere bug. Disattivandolo, la beta resta fino al prossimo aggiornamento stabile.</string>
 </resources>

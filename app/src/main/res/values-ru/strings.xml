@@ -1703,4 +1703,6 @@
     <string name="turntable_share_card_subtitle">Делитесь из плеера картинкой для истории</string>
     <string name="link_import_looking">Проверяем ссылку…</string>
     <string name="link_import_added">«%1$s» добавлен в медиатеку</string>
+    <string name="receive_beta_updates">Получать бета-обновления</string>
+    <string name="receive_beta_updates_subtitle">Получайте тестовые версии раньше всех. В них могут быть ошибки. После отключения бета останется до следующего стабильного обновления.</string>
 </resources>

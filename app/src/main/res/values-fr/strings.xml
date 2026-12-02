@@ -1665,4 +1665,6 @@
     <string name="turntable_share_card_subtitle">Partage depuis le lecteur en image pour ta story</string>
     <string name="link_import_looking">Recherche du lien…</string>
     <string name="link_import_added">« %1$s » ajoutée à votre bibliothèque</string>
+    <string name="receive_beta_updates">Recevoir les mises à jour bêta</string>
+    <string name="receive_beta_updates_subtitle">Recevez les versions de test avant tout le monde. Elles peuvent contenir des bugs. Désactivé, la bêta reste jusqu’à la prochaine version stable.</string>
 </resources>
