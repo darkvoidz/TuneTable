@@ -158,14 +158,16 @@ Gotchas:
   - the lyrics tag `BITCHORD_LYRICS` (DesktopEmbeddedLyrics, and the phone's own copy): write
     `TUNETABLE_LYRICS`, keep reading the old one, so lyrics already in files still show.
 - **Next: the phone 2.0 beta 1 release — the user wants it on 3 or 4 Dec.** To prepare:
-  1. Release workflow (`.github/workflows/android.yml`, on main): add a "pre-release" input
+  0. **Nothing goes on main for the beta** (the user's choice). The workflow and the notes live
+     on turntable-2.0; the user runs Release with "Use workflow from: turntable-2.0" (the
+     workflow reads the notes from the branch it runs from).
+  1. Release workflow (`.github/workflows/android.yml`, on turntable-2.0): add a "pre-release" input
      (`gh release create … --prerelease`), so the beta isn't "latest" and 1.0.x users aren't
      offered it unless they turn on "Receive beta updates".
   2. On turntable-2.0: version name `2.0-beta1` (the workflow checks the tag matches the
      version), code 20 (next betas 21, 22…; 2.0 stable above them). Decide with the user which
      of the open desktop/Connect fixes should be in it first.
-  3. Notes `docs/releases/v2.0-beta1.md` — they must be **on main** (the workflow reads notes
-     from the default branch): Turntable mode, Vinyl Sound, Crate digging, Record shelf,
+  3. Notes `docs/releases/v2.0-beta1.md` on turntable-2.0: Turntable mode, Vinyl Sound, Crate digging, Record shelf,
      landscape, Home, Audio quality, Connect (pairs with TuneTable Desktop 2.0 beta), Replay
      playlist, beta switch; how to install over 1.0.x; going back to 1.0.x means uninstalling.
   4. User runs Actions → Release: tag `v2.0-beta1`, ref `turntable-2.0`, latest unticked,
