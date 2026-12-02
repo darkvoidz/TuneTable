@@ -33,6 +33,8 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
+    env:
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
     steps:
       - uses: actions/checkout@v6
 
@@ -85,6 +87,39 @@ jobs:
           Copy-Item desktopApp/build/compose/binaries/main/exe/*.exe "dist/TuneTable-$v-windows-x64-setup.exe"
           7z a -tzip -mx=5 "dist/TuneTable-$v-windows-x64-portable.zip" `
             "desktopApp/build/compose/binaries/main/app/TuneTable/*" | Out-Null
+          Get-ChildItem dist | Format-Table Name, Length
+
+      # Signing (SignPath Foundation, free for open source): runs only once the
+      # SIGNPATH_API_TOKEN secret and the SIGNPATH_ORGANIZATION_ID / SIGNPATH_PROJECT_SLUG
+      # variables are set (Settings → Secrets and variables → Actions). Until then the files
+      # go out unsigned, as before. See docs/code-signing.md.
+      - name: Upload for signing
+        id: unsigned
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: TuneTable-Windows-unsigned
+          path: dist/*
+
+      - name: Sign (SignPath)
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION || 'windows' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Use the signed files
+        if: env.SIGNPATH_API_TOKEN != ''
+        shell: pwsh
+        run: |
+          Remove-Item dist/* -Force
+          Copy-Item signed/* dist/
           Get-ChildItem dist | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v6

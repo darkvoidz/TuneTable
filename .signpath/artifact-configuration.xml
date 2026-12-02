@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for the Windows build (paste into the SignPath project as
+  the "windows" artifact configuration). The GitHub artifact is a zip of dist/: the installer,
+  the .msi and the portable .zip. Signs the installer and the .msi, plus TuneTable.exe and
+  the project's own DLLs inside the .msi and the portable .zip.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="TuneTable-*-windows-x64-setup.exe">
+      <authenticode-sign />
+    </pe-file>
+    <msi-file path="TuneTable-*-windows-x64.msi">
+      <pe-file-set>
+        <include path="**/TuneTable.exe" />
+        <include path="**/tunetable_*.dll" min-matches="0" max-matches="unbounded" />
+        <for-each>
+          <authenticode-sign />
+        </for-each>
+      </pe-file-set>
+      <authenticode-sign />
+    </msi-file>
+    <zip-file path="TuneTable-*-windows-x64-portable.zip">
+      <pe-file-set>
+        <include path="**/TuneTable.exe" />
+        <include path="**/tunetable_*.dll" min-matches="0" max-matches="unbounded" />
+        <for-each>
+          <authenticode-sign />
+        </for-each>
+      </pe-file-set>
+    </zip-file>
+  </zip-file>
+</artifact-configuration>
