@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.components
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Arrangement
 import com.darkvoidz.tunetable.ui.theme.accentFill
 import androidx.compose.foundation.layout.ColumnScope
@@ -131,8 +133,7 @@ internal fun AudioPopupCard(
                         modifier = Modifier
                             .padding(bottom = 12.dp)
                             .size(56.dp)
-                            .clip(CircleShape)
-                            .accentTile(),
+                            .badgeTile(),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(badge, contentDescription = null, tint = Accent.TileGlyph, modifier = Modifier.size(28.dp))
@@ -204,3 +205,17 @@ internal fun PopupPillButton(label: String, onClick: () -> Unit, primary: Boolea
 
 /** How much of the accent washes over a popup card. */
 private val POPUP_WASH: Float get() = 0.08f * Accent.washScale
+
+/**
+ * The badge's round tile, as [accentTile] draws it, with Neon's ring drawn as
+ * a circle of its own. A hairline border round a clipped circle this size lost
+ * its sides on some screens, leaving only the top and bottom of the ring.
+ */
+private fun Modifier.badgeTile(): Modifier =
+    background(Accent.tileBrush, CircleShape).drawBehind {
+        val ring = Accent.Outline ?: return@drawBehind
+        val width = BADGE_RING.toPx()
+        drawCircle(ring, radius = size.minDimension / 2f - width / 2f, style = Stroke(width))
+    }
+
+private val BADGE_RING = 1.5.dp
