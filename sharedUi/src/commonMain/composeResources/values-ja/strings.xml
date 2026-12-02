@@ -210,4 +210,11 @@
     <string name="mixes_yours">あなたのミックス</string>
     <string name="mixes_none">まだミックスはありません。聴き続けると、YouTube Music があなた向けのミックスを作成します。</string>
     <string name="home_filter_playlists">プレイリスト</string>
+    <string name="connect_pc_ready">この Wi-Fi 上の TuneTable</string>
+    <string name="connect_pc_pair">タップしてペアリング</string>
+    <string name="connect_pc_playing">再生中</string>
+    <string name="connect_pair_prompt">%1$s に表示されているコードを入力してください。表示するには: 再生先 → スマホをペアリング…</string>
+    <string name="connect_pair_wrong">コードが一致しません。もう一度お試しください。</string>
+    <string name="connect_pair_expired">コードの有効期限が切れました。PC で新しいコードを表示してください。</string>
+    <string name="connect_unreachable">%1$s に接続できません。TuneTable は開いていますか？</string>
 </resources>

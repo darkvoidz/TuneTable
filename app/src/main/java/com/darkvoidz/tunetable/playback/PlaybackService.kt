@@ -839,8 +839,16 @@ class PlaybackService : MediaLibraryService() {
         WearBridge.createSpeaker(this, scope, localPlayer = { player }, onChanged = { publishWidgetState() })
     }
 
+    /**
+     * A PC with TuneTable open as the speaker, over TuneTable Connect — the
+     * same model again. See [com.darkvoidz.tunetable.connect.PcSpeaker].
+     */
+    private val pcSpeaker by lazy {
+        com.darkvoidz.tunetable.connect.PhoneConnect.createSpeaker(localPlayer = { player }, onChanged = { publishWidgetState() })
+    }
+
     /** Every remote speaker, as the one the session player reports. */
-    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker)) }
+    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker, pcSpeaker)) }
 
     /**
      * Binds playback to a Listen Together party, when there is one.
@@ -8755,6 +8763,7 @@ class PlaybackService : MediaLibraryService() {
         queueUndoMutationSettled = null
         WearBridge.attachStreams(null)
         WearBridge.releaseSpeaker()
+        com.darkvoidz.tunetable.connect.PhoneConnect.releaseSpeaker()
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to
         // stop, and the next one picks the session up where it was.

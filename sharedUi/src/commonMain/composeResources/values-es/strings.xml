@@ -210,4 +210,11 @@
     <string name="mixes_yours">Tus mixes</string>
     <string name="mixes_none">Aún no hay mixes. Sigue escuchando y YouTube Music creará algunos para ti.</string>
     <string name="home_filter_playlists">Listas</string>
+    <string name="connect_pc_ready">TuneTable en esta Wi-Fi</string>
+    <string name="connect_pc_pair">Toca para vincular</string>
+    <string name="connect_pc_playing">Reproduciendo</string>
+    <string name="connect_pair_prompt">Escribe el código que aparece en %1$s. Para mostrarlo allí: Reproducir en → Vincular un teléfono…</string>
+    <string name="connect_pair_wrong">Ese código no coincide. Inténtalo de nuevo.</string>
+    <string name="connect_pair_expired">Ese código ha caducado. Muestra uno nuevo en el PC.</string>
+    <string name="connect_unreachable">No se pudo conectar con %1$s. ¿Está TuneTable abierto?</string>
 </resources>

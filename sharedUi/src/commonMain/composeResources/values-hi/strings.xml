@@ -210,4 +210,11 @@
     <string name="mixes_yours">आपके मिक्स</string>
     <string name="mixes_none">अभी कोई मिक्स नहीं है। सुनते रहें, YouTube Music आपके लिए मिक्स बनाएगा।</string>
     <string name="home_filter_playlists">प्लेलिस्ट</string>
+    <string name="connect_pc_ready">इस वाई-फ़ाई पर TuneTable</string>
+    <string name="connect_pc_pair">जोड़ने के लिए टैप करें</string>
+    <string name="connect_pc_playing">चल रहा है</string>
+    <string name="connect_pair_prompt">%1$s पर दिखाया गया कोड लिखें। वहाँ दिखाने के लिए: यहाँ चलाएँ → फ़ोन जोड़ें…</string>
+    <string name="connect_pair_wrong">यह कोड मेल नहीं खाया। फिर से कोशिश करें।</string>
+    <string name="connect_pair_expired">यह कोड समाप्त हो गया। PC पर नया कोड दिखाएँ।</string>
+    <string name="connect_unreachable">%1$s तक नहीं पहुँच सके। क्या वहाँ TuneTable खुला है?</string>
 </resources>

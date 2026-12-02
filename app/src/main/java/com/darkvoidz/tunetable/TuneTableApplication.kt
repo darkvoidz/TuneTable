@@ -78,6 +78,8 @@ class TuneTableApplication : Application(), SingletonImageLoader.Factory, Config
         AndroidStreamHooks.installEarly()
         PlayerPlatform.install(AndroidPlayerHost(this))
         com.darkvoidz.tunetable.ui.AppUi.install(com.darkvoidz.tunetable.ui.AndroidAppUiHost)
+        // TuneTable Connect: find the PCs on this Wi-Fi, and let a paired one reach this phone.
+        com.darkvoidz.tunetable.connect.PhoneConnect.start(this)
         // The shared data layer (lyrics, the YouTube Music client) logs to
         // logcat on debug builds only, as the app's own DebugLog always has.
         if (BuildConfig.DEBUG) {

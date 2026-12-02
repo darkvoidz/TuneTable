@@ -210,4 +210,11 @@
     <string name="mixes_yours">Mix của bạn</string>
     <string name="mixes_none">Chưa có mix nào. Hãy tiếp tục nghe và YouTube Music sẽ tạo mix cho bạn.</string>
     <string name="home_filter_playlists">Danh sách phát</string>
+    <string name="connect_pc_ready">TuneTable trên Wi-Fi này</string>
+    <string name="connect_pc_pair">Nhấn để ghép nối</string>
+    <string name="connect_pc_playing">Đang phát</string>
+    <string name="connect_pair_prompt">Nhập mã hiển thị trên %1$s. Để hiện mã ở đó: Phát trên → Ghép nối điện thoại…</string>
+    <string name="connect_pair_wrong">Mã không khớp. Hãy thử lại.</string>
+    <string name="connect_pair_expired">Mã đã hết hạn. Hãy hiện mã mới trên PC.</string>
+    <string name="connect_unreachable">Không kết nối được %1$s. TuneTable có đang mở không?</string>
 </resources>

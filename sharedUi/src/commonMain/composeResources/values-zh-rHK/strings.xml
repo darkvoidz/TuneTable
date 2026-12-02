@@ -210,4 +210,11 @@
     <string name="mixes_yours">你的混音</string>
     <string name="mixes_none">暫無混音。繼續收聽，YouTube Music 會為你生成混音。</string>
     <string name="home_filter_playlists">播放清單</string>
+    <string name="connect_pc_ready">此 Wi-Fi 上的 TuneTable</string>
+    <string name="connect_pc_pair">輕按以配對</string>
+    <string name="connect_pc_playing">正在播放</string>
+    <string name="connect_pair_prompt">輸入 %1$s 上顯示的代碼。在那裡顯示代碼：播放到 → 配對手機…</string>
+    <string name="connect_pair_wrong">代碼不符，請再試一次。</string>
+    <string name="connect_pair_expired">代碼已過期。請在電腦上顯示新代碼。</string>
+    <string name="connect_unreachable">無法連接 %1$s。TuneTable 是否已開啟？</string>
 </resources>

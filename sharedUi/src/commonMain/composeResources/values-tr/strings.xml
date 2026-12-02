@@ -210,4 +210,11 @@
     <string name="mixes_yours">Mikslerin</string>
     <string name="mixes_none">Henüz miks yok. Dinlemeye devam et, YouTube Music senin için miksler oluşturacak.</string>
     <string name="home_filter_playlists">Çalma listeleri</string>
+    <string name="connect_pc_ready">Bu Wi-Fi\'daki TuneTable</string>
+    <string name="connect_pc_pair">Eşlemek için dokun</string>
+    <string name="connect_pc_playing">Çalıyor</string>
+    <string name="connect_pair_prompt">%1$s üzerinde gösterilen kodu yaz. Orada göstermek için: Şurada çal → Telefon eşle…</string>
+    <string name="connect_pair_wrong">Kod eşleşmedi. Tekrar dene.</string>
+    <string name="connect_pair_expired">Kodun süresi doldu. PC\'de yeni bir kod göster.</string>
+    <string name="connect_unreachable">%1$s cihazına ulaşılamadı. TuneTable açık mı?</string>
 </resources>

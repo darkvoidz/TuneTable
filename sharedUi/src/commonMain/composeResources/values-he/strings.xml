@@ -210,4 +210,11 @@
     <string name="mixes_yours">המיקסים שלך</string>
     <string name="mixes_none">עדיין אין מיקסים. המשיכו להאזין ו-YouTube Music ייצור עבורכם מיקסים.</string>
     <string name="home_filter_playlists">פלייליסטים</string>
+    <string name="connect_pc_ready">TuneTable ברשת ה-Wi-Fi הזו</string>
+    <string name="connect_pc_pair">הקש כדי לצמד</string>
+    <string name="connect_pc_playing">מתנגן</string>
+    <string name="connect_pair_prompt">הקלד את הקוד שמוצג ב-%1$s. כדי להציג אותו שם: נגן ב← צמד טלפון…</string>
+    <string name="connect_pair_wrong">הקוד לא תואם. נסה שוב.</string>
+    <string name="connect_pair_expired">תוקף הקוד פג. הצג קוד חדש במחשב.</string>
+    <string name="connect_unreachable">לא ניתן להתחבר ל-%1$s. האם TuneTable פתוח שם?</string>
 </resources>

@@ -290,4 +290,11 @@
     <string name="queue_selection_remove">제거</string>
     <string name="queue_add_all_to_playlist">모두 재생목록에 추가</string>
     <string name="home_filter_playlists">재생목록</string>
+    <string name="connect_pc_ready">이 Wi-Fi의 TuneTable</string>
+    <string name="connect_pc_pair">탭하여 페어링</string>
+    <string name="connect_pc_playing">재생 중</string>
+    <string name="connect_pair_prompt">%1$s에 표시된 코드를 입력하세요. 표시하려면: 재생 위치 → 휴대폰 페어링…</string>
+    <string name="connect_pair_wrong">코드가 일치하지 않습니다. 다시 시도하세요.</string>
+    <string name="connect_pair_expired">코드가 만료되었습니다. PC에서 새 코드를 표시하세요.</string>
+    <string name="connect_unreachable">%1$s에 연결할 수 없습니다. TuneTable이 열려 있나요?</string>
 </resources>

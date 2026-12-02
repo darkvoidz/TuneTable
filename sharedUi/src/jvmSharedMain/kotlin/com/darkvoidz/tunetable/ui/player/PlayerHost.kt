@@ -173,6 +173,18 @@ interface PlayerHost {
     /** Make the watch the speaker. */
     fun selectWatchOutput() = Unit
 
+    /**
+     * TuneTable Connect: the PCs on this Wi-Fi with TuneTable open, listed in
+     * the output drawer. Empty, and so never drawn, where there are none.
+     */
+    val connectDevices: StateFlow<List<ConnectDeviceUi>> get() = NoConnectDevices
+
+    /**
+     * Moves the music to [deviceId], pairing with [code] first when it is
+     * given — the four digits that device is showing.
+     */
+    suspend fun playOnConnectDevice(deviceId: String, code: String?): ConnectResult = ConnectResult.UNREACHABLE
+
     /** The device picker the output drawer's Cast row opens, in the pipeline dialog's card. */
     @Composable
     fun CastDialog(hazeState: HazeState, onDismiss: () -> Unit) = Unit
@@ -240,6 +252,21 @@ internal fun MusicVideoSurface(
 ) = PlayerPlatform.host.MusicVideo(videoId, fit, onRenderedChanged, modifier)
 
 private val NoWatch = MutableStateFlow(WatchOutputUi())
+
+private val NoConnectDevices = MutableStateFlow(emptyList<ConnectDeviceUi>())
+
+/** A PC (or another TuneTable) the output drawer can send the music to. */
+data class ConnectDeviceUi(
+    val deviceId: String,
+    val name: String,
+    /** Paired already: picking it moves the music at once. Otherwise it asks for the code. */
+    val paired: Boolean,
+    /** The music is on it. */
+    val active: Boolean,
+)
+
+/** How moving the music to a [ConnectDeviceUi] went. */
+enum class ConnectResult { DONE, NEEDS_CODE, WRONG_CODE, CODE_EXPIRED, UNREACHABLE }
 
 /** What the output drawer needs to draw the watch's row. */
 data class WatchOutputUi(

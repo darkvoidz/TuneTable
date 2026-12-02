@@ -210,4 +210,11 @@
     <string name="mixes_yours">Ваши миксы</string>
     <string name="mixes_none">Миксов пока нет. Продолжайте слушать, и YouTube Music создаст их для вас.</string>
     <string name="home_filter_playlists">Плейлисты</string>
+    <string name="connect_pc_ready">TuneTable в этой сети Wi-Fi</string>
+    <string name="connect_pc_pair">Нажмите, чтобы связать</string>
+    <string name="connect_pc_playing">Воспроизводится</string>
+    <string name="connect_pair_prompt">Введите код, показанный на %1$s. Чтобы показать его там: Воспроизвести на → Связать телефон…</string>
+    <string name="connect_pair_wrong">Код не совпадает. Попробуйте ещё раз.</string>
+    <string name="connect_pair_expired">Срок действия кода истёк. Покажите новый на ПК.</string>
+    <string name="connect_unreachable">Не удаётся связаться с %1$s. TuneTable там открыт?</string>
 </resources>
