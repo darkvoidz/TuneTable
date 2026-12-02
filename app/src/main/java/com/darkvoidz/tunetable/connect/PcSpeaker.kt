@@ -7,6 +7,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.darkvoidz.tunetable.playback.cast.CastSink
 import com.darkvoidz.tunetable.playback.cast.RemoteSpeaker
+import com.darkvoidz.tunetable.playback.toMediaItem
 import com.darkvoidz.tunetable.playback.toSong
 import kotlin.math.roundToInt
 
@@ -118,6 +119,12 @@ class PcSpeaker internal constructor(
     override fun play() {
         if (!active) return
         wantsPlay = true
+        // A song still on its way there: send it again to play, rather than a Play that could
+        // overtake it and be undone by its "start paused".
+        if (loading) {
+            localPlayer()?.let { load(it.currentMediaItemIndex, requestedPositionMs, play = true) }
+            return
+        }
         command(Command(Command.Action.PLAY))
     }
 
@@ -177,9 +184,17 @@ class PcSpeaker internal constructor(
         wantsPlay = state.isPlaying
         val player = localPlayer()
         if (player != null && songId != null && player.currentMediaItem?.mediaId != songId) {
-            // The PC moved on by itself: the phone's queue follows.
+            // The PC moved on by itself, or someone picked another song on it: the phone's queue
+            // follows — to that song in the queue, or with it put in next and moved to.
             sentId = songId
-            indexOf(player, songId)?.let { player.seekTo(it, 0L) }
+            val at = indexOf(player, songId)
+            if (at != null) {
+                player.seekTo(at, 0L)
+            } else {
+                val next = (player.currentMediaItemIndex + 1).coerceAtMost(player.mediaItemCount)
+                player.addMediaItem(next, (state.song ?: return).toSong().toMediaItem())
+                player.seekTo(next, 0L)
+            }
         }
         sink?.onRemotePlaybackChanged()
         sink?.onRemoteVolumeChanged()
