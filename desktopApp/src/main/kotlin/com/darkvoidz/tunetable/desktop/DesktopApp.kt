@@ -3853,6 +3853,32 @@ fun BitChordDesktopApp() {
                             downloadInProgress = downloadInProgress,
                             contentPadding = contentPadding,
                         )
+                        // The desktop's own Home once the feed is in; the shared page covers loading,
+                        // errors and signing in.
+                        destination == DesktopDestination.LISTEN_NOW && youtubeSignedIn &&
+                            homeState is UiState.Success -> {
+                            val turntable by DesktopPlayerSettings.turntableMode.collectAsState()
+                            val recent = remoteHistory.ifEmpty { history }
+                            val resume = selectedSong ?: recent.firstOrNull()
+                            DesktopHome(
+                                shelves = (homeState as UiState.Success<List<HomeShelf>>).data,
+                                recent = recent.filterNot { it.videoId == resume?.videoId },
+                                resume = resume,
+                                isPlaying = playback.isPlaying,
+                                playingNow = resume != null && selectedSong?.videoId == resume.videoId,
+                                turntable = turntable,
+                                listState = homeListState,
+                                contentPadding = sharedPagePadding,
+                                onResume = {
+                                    val song = resume
+                                    if (song != null) {
+                                        if (selectedSong?.videoId == song.videoId) togglePlayPauseFromUser() else playSong(song)
+                                    }
+                                },
+                                onPlayRecent = { playSong(it) },
+                                onItemClick = { item, shelfTitle -> openShelfItem(item, shelfTitle) },
+                            )
+                        }
                         destination == DesktopDestination.LISTEN_NOW -> HomeScreen(
                             state = homeState,
                             listState = homeListState,
@@ -4538,8 +4564,9 @@ private fun DesktopPlayerBar(
             Modifier.fillMaxSize().padding(start = 10.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (win11) {
-                // Windows 11: the cover as it is, square with a small radius.
+            val turntable by DesktopPlayerSettings.turntableMode.collectAsState()
+            if (win11 || !turntable) {
+                // The cover as it is, square with a small radius — the record only in Turntable mode.
                 DesktopArtwork(song.thumbnailUrl, Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)), px = ROW_ART_PX)
             } else {
                 // The cover as a record's label: round, ringed in black vinyl.
@@ -5867,6 +5894,13 @@ private fun DesktopSettingsScreen(
             if (section == DesktopSettingsSection.APPEARANCE) item {
                 SettingsGroup(DesktopStrings["appearance", "Appearance"]) {
                     DesktopStyleSettings()
+                    val turntable by DesktopPlayerSettings.turntableMode.collectAsState()
+                    SettingsToggle(
+                        DesktopStrings["turntable_mode", "Turntable mode"],
+                        "A record player in place of the cover — on Home, in the player and its bar",
+                        turntable,
+                        DesktopPlayerSettings::setTurntableMode,
+                    )
                     val reduceDynamicBlur by DesktopAppearanceSettings.reduceDynamicBlur.collectAsState()
                     SettingsToggle(
                         DesktopStrings["reduce_dynamic_blur", "Reduce dynamic blur"],
@@ -6999,7 +7033,7 @@ private fun TrackAnalysisState.label(): String = when (this) {
 }
 
 @Composable
-private fun DesktopShelf(
+internal fun DesktopShelf(
     shelf: HomeShelf,
     onItemClick: (ShelfItem, String?) -> Unit,
     gutter: Dp = DesktopPageGutter,

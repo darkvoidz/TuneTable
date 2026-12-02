@@ -222,7 +222,13 @@ internal object DesktopPlayerSettings : PlayerSettingsSource {
     )
     // Settings the phone app has gained since this desktop app was written,
     // at the phone's defaults until the desktop has a place to change them.
-    override val turntableMode = MutableStateFlow(false)
+    /** Turntable mode — Settings → Appearance: the record player, here and on Home. */
+    override val turntableMode = MutableStateFlow(persistence.boolean(KEY_TURNTABLE, false))
+
+    fun setTurntableMode(on: Boolean) {
+        persistence.saveBoolean(KEY_TURNTABLE, on)
+        turntableMode.value = on
+    }
     override val showTotalDuration = MutableStateFlow(false)
     override val hideLyricsPreview = MutableStateFlow(false)
     override val showQueueHistory = MutableStateFlow(false)
@@ -273,6 +279,7 @@ internal object DesktopPlayerSettings : PlayerSettingsSource {
     }
 
     private const val KEY_LAST_SCREEN = "last_player_screen"
+    private const val KEY_TURNTABLE = "turntable_mode"
     private const val KEY_LYRICS_OFFSET = "lyrics_offset_ms"
 }
 
