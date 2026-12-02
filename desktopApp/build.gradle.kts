@@ -56,6 +56,79 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// ---- Slimming the packages ---------------------------------------------------------------
+// Two libraries carry far more than a Windows (or Linux) build uses: ONNX Runtime ships its
+// natives for every platform (~170 MB of them for Mac and Linux alone), and the extended Material
+// icons ship thousands of icons of which the app draws a few dozen. Each is swapped on the runtime
+// classpath for a trimmed copy: this platform's natives only, and only the icons the compiled code
+// names. To ship the full libraries again, delete this block and its lines in dependencies.
+val onnxRuntimeFull by configurations.creating { isCanBeConsumed = false; isTransitive = false }
+val iconsExtendedFull by configurations.creating { isCanBeConsumed = false; isTransitive = false }
+/** The project modules whose compiled code may name an extended icon, beside this one's. */
+val iconUsers by configurations.creating { isCanBeConsumed = false; isTransitive = false }
+listOf(iconsExtendedFull, iconUsers).forEach { conf ->
+    conf.attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+        attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+        attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named(TargetJvmEnvironment.STANDARD_JVM))
+        attribute(org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.attribute, org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.jvm)
+    }
+}
+configurations.matching { it.name == "runtimeClasspath" || it.name == "testRuntimeClasspath" }.configureEach {
+    exclude(group = "com.microsoft.onnxruntime", module = "onnxruntime")
+    exclude(group = "org.jetbrains.compose.material", module = "material-icons-extended-desktop")
+}
+
+val slimOnnxRuntimeJar by tasks.registering(Jar::class) {
+    description = "ONNX Runtime with this platform's natives only."
+    archiveFileName.set("onnxruntime-$targetOs.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("slim"))
+    val keep = if (targetOs == "windows") "win-x64" else "linux-x64"
+    from({ onnxRuntimeFull.map { zipTree(it) } }) {
+        exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA")
+        exclude { entry ->
+            val path = entry.path
+            path.startsWith("ai/onnxruntime/native/") && path.count { it == '/' } >= 3 &&
+                !path.startsWith("ai/onnxruntime/native/$keep/")
+        }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+val slimIconsJar by tasks.registering(Jar::class) {
+    description = "The extended Material icons the app actually draws."
+    archiveFileName.set("material-icons-extended-used.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("slim"))
+    val scanned = files(sourceSets.main.get().output, iconUsers)
+    inputs.files(scanned)
+    // An icon is a top-level `…Kt` class; code that draws one names that class.
+    val iconClass = Regex("androidx/compose/material/icons/[a-z/]+/[A-Za-z0-9_]+Kt")
+    val used: Set<String> by lazy {
+        val found = HashSet<String>()
+        fun scan(bytes: ByteArray) = iconClass.findAll(String(bytes, Charsets.ISO_8859_1)).forEach { found += it.value }
+        scanned.files.forEach { file ->
+            when {
+                file.isDirectory -> file.walkTopDown().filter { it.name.endsWith(".class") }.forEach { scan(it.readBytes()) }
+                file.name.endsWith(".jar") -> ZipFile(file).use { zip ->
+                    zip.entries().asSequence().filter { it.name.endsWith(".class") }
+                        .forEach { scan(zip.getInputStream(it).readBytes()) }
+                }
+            }
+        }
+        logger.lifecycle("slimIconsJar: keeping ${found.size} extended icons")
+        found
+    }
+    from({ iconsExtendedFull.map { zipTree(it) } }) {
+        exclude("META-INF/MANIFEST.MF")
+        include { entry ->
+            entry.isDirectory || !entry.path.startsWith("androidx/compose/material/icons/") ||
+                entry.path.removeSuffix(".class").substringBefore('$') in used
+        }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
 dependencies {
     // Already on the classpath through the NewPipe extractor.
     implementation("org.jsoup:jsoup:1.22.2")
@@ -75,6 +148,15 @@ dependencies {
 
     // Automix runs the same two models the Android build does.
     implementation("com.microsoft.onnxruntime:onnxruntime:1.29.0")
+    // Swapped at run time for the trimmed copies — see "Slimming the packages" above.
+    onnxRuntimeFull("com.microsoft.onnxruntime:onnxruntime:1.29.0")
+    iconsExtendedFull(compose.materialIconsExtended)
+    iconUsers(project(":shared"))
+    iconUsers(project(":sharedUi"))
+    runtimeOnly(files(slimOnnxRuntimeJar))
+    runtimeOnly(files(slimIconsJar))
+    // The extended set brought the core icons with it; excluding it took them too.
+    runtimeOnly(compose.materialIconsExtended.replace("material-icons-extended", "material-icons-core"))
 
     // Decoding, resampling and demuxing for the audio engine.
     implementation("org.bytedeco:javacpp:$javacppVersion")
