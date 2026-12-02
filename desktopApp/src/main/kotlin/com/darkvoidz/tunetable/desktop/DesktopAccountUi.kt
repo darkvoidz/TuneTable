@@ -123,7 +123,7 @@ internal fun DesktopAccountSelector(
                     onClick = onDismiss,
                 ),
         )
-        val shape = RoundedCornerShape(20.dp)
+        val shape = desktopMenuShape()
         Column(
             Modifier
                 .align(Alignment.TopEnd)
@@ -133,7 +133,7 @@ internal fun DesktopAccountSelector(
                 .clip(shape)
                 // The same frosted pane the floating bars are made of, sampling the page underneath
                 // rather than sitting on a flat fill.
-                .desktopBarGlass(shape),
+                .desktopMenuSurface(shape),
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp),
@@ -257,12 +257,13 @@ private fun DesktopSelectorAction(
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = if (DesktopLook.windows11) 40.dp else 52.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(20.dp))
+        // The style's accent on the icons, as the phone's menus have; Windows' own white in its look.
+        Icon(icon, null, tint = if (DesktopLook.windows11) Color.White.copy(alpha = 0.85f) else DesktopAccent, modifier = Modifier.size(if (DesktopLook.windows11) 16.dp else 20.dp))
         Spacer(Modifier.width(16.dp))
         Text(label, color = Color.White)
     }
@@ -301,13 +302,13 @@ internal fun DesktopSignInDialog(
                     onClick = onDismiss,
                 ),
         )
-        val shape = RoundedCornerShape(20.dp)
+        val shape = desktopMenuShape()
         Column(
             Modifier
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
                 .clip(shape)
-                .desktopBarGlass(shape)
+                .desktopMenuSurface(shape)
                 .padding(bottom = 8.dp),
         ) {
             Text(

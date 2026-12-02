@@ -345,13 +345,13 @@ private fun DesktopDialogFrame(onDismiss: () -> Unit, content: @Composable () ->
                     onClick = onDismiss,
                 ),
         )
-        val shape = RoundedCornerShape(20.dp)
+        val shape = desktopMenuShape()
         Box(
             Modifier
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
                 .clip(shape)
-                .desktopBarGlass(shape),
+                .desktopMenuSurface(shape),
         ) {
             // Swallows clicks that land on the panel's own background so they do not reach the
             // scrim behind it and dismiss what was just clicked.

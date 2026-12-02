@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.desktop
 
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -135,7 +136,9 @@ internal object DesktopLook {
     )
 
     /** Puts the saved look, style and accent in force. Called once, as the window opens. */
-    fun load() = applyAccent()
+    fun load() {
+        applyAccent()
+    }
 
     fun setStyle(style: AccentStyle) {
         Accent.style = style
@@ -166,6 +169,15 @@ internal object DesktopLook {
         AccentStyle.DUOTONE -> Brush.verticalGradient(listOf(Accent.Start.copy(alpha = 0.22f), Accent.End.copy(alpha = 0.10f), Color.Transparent))
         AccentStyle.DEEP -> Brush.verticalGradient(listOf(Accent.Start.withLightness(0.28f).copy(alpha = 0.45f), Color.Transparent))
         else -> null
+    }
+
+    /** A menu's or dialog's fill: a step up from the page, in the style. */
+    val menu: Color get() = when (Accent.style) {
+        AccentStyle.NEON -> Color(0xFF0D0D0D)
+        AccentStyle.DEEP -> Accent.Start.withLightness(0.13f)
+        AccentStyle.DUOTONE -> lerp(Color(0xFF1E1E21), Accent.End, 0.16f)
+        AccentStyle.GLOW -> lerp(Color(0xFF1E1E21), Accent.Start, 0.08f)
+        AccentStyle.SUBTLE -> lerp(Color(0xFF1E1E21), Accent.Start, 0.05f)
     }
 
     /** The sidebar panel's fill. */
@@ -270,3 +282,30 @@ internal fun DesktopStyleSettings() {
         Box(Modifier.height(4.dp))
     }
 }
+
+/** The corners of a menu or dialog in the look in force. */
+internal fun desktopMenuShape(): androidx.compose.ui.graphics.Shape =
+    RoundedCornerShape(if (DesktopLook.windows11) 8.dp else 16.dp)
+
+/**
+ * A menu or dialog's own surface, in the look in force — never the frosted glass of the floating
+ * bars, which sampled whatever was behind and read as a different app.
+ *
+ * TuneTable: a solid card in the style, tinted and washed with the accent, outlined under Neon,
+ * as the phone's menus are. Windows 11: a WinUI flyout — dark grey, an 8dp corner, a one-pixel
+ * light edge and a soft shadow.
+ */
+internal fun Modifier.desktopMenuSurface(shape: androidx.compose.ui.graphics.Shape): Modifier =
+    if (DesktopLook.windows11) {
+        shadow(16.dp, shape)
+            .clip(shape)
+            .background(Color(0xFF2C2C2C))
+            .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+    } else {
+        val wash = 0.07f * Accent.washScale
+        shadow(20.dp, shape)
+            .clip(shape)
+            .background(DesktopLook.menu)
+            .background(Brush.linearGradient(listOf(Accent.Start.copy(alpha = wash), Accent.End.copy(alpha = wash * 0.85f))))
+            .then(DesktopLook.outline?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
+    }
