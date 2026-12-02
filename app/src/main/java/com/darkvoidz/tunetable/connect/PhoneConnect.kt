@@ -322,8 +322,23 @@ object PhoneConnect {
             .sortedWith(compareByDescending<Peer> { it.active }.thenByDescending { it.paired }.thenBy { it.name })
     }
 
-    /** Called by [PcSpeaker] when it starts or stops. */
-    internal fun onSpeakerChanged() = refreshPeers()
+    private val _pcVolume = MutableStateFlow<Float?>(null)
+
+    /** The volume of the PC the music is on, 0..1; null while the music is on this phone. */
+    val pcVolume: StateFlow<Float?> = _pcVolume.asStateFlow()
+
+    /** The phone's volume slider, while the music is on a PC: that PC's volume. */
+    fun setPcVolume(level: Float) {
+        val pc = speaker?.takeIf { it.active } ?: return
+        _pcVolume.value = level.coerceIn(0f, 1f)
+        main.post { pc.setVolume(level) }
+    }
+
+    /** Called by [PcSpeaker] when it starts, stops, or hears from the PC. */
+    internal fun onSpeakerChanged() {
+        _pcVolume.value = speaker?.takeIf { it.active }?.let { it.deviceVolume / 100f }
+        refreshPeers()
+    }
 
     @SuppressLint("HardwareIds")
     private fun deviceName(): String =

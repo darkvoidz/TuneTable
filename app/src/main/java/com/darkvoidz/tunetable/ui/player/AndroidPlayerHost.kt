@@ -370,15 +370,17 @@ private class CastAwareVolume(
     scope: CoroutineScope,
 ) : SystemVolume {
     override val level: StateFlow<Float> = combine(
-        system.level,
+        combine(system.level, PhoneConnect.pcVolume) { phone, pc -> phone to pc },
         CastController.volume,
         CastController.state.map { it.casting },
         WearBridge.watchOutput,
         DacVolume.level,
-    ) { phone, receiver, casting, watch, dac ->
+    ) { (phone, pc), receiver, casting, watch, dac ->
         when {
             casting -> receiver
             watch.active -> watch.volume
+            // A PC with the music: the slider is its volume.
+            pc != null -> pc
             // Direct USB: the music stream no longer reaches the DAC, so its
             // own hardware volume is the only one that means anything.
             dac != null -> dac
@@ -391,6 +393,7 @@ private class CastAwareVolume(
         when {
             CastController.state.value.casting -> CastController.setVolume(level)
             WearBridge.watchOutput.value.active -> WearBridge.setWatchVolume(level)
+            PhoneConnect.pcVolume.value != null -> PhoneConnect.setPcVolume(level)
             DacVolume.level.value != null -> DacVolume.set(level)
             else -> system.set(level)
         }

@@ -188,12 +188,22 @@ class PcSpeaker internal constructor(
             // follows — to that song in the queue, or with it put in next and moved to.
             sentId = songId
             val at = indexOf(player, songId)
-            if (at != null) {
-                player.seekTo(at, 0L)
-            } else {
-                val next = (player.currentMediaItemIndex + 1).coerceAtMost(player.mediaItemCount)
-                player.addMediaItem(next, (state.song ?: return).toSong().toMediaItem())
-                player.seekTo(next, 0L)
+            val upNext = state.upNext?.takeIf { it.firstOrNull()?.videoId == songId }
+            when {
+                at != null -> player.seekTo(at, 0L)
+                // A song picked on the PC: the phone's queue takes the PC's running order from it,
+                // after what has played here, so both show the same songs coming up.
+                upNext != null -> {
+                    val next = (player.currentMediaItemIndex + 1).coerceAtMost(player.mediaItemCount)
+                    if (next < player.mediaItemCount) player.removeMediaItems(next, player.mediaItemCount)
+                    player.addMediaItems(next, upNext.map { it.toSong().toMediaItem() })
+                    player.seekTo(next, 0L)
+                }
+                else -> {
+                    val next = (player.currentMediaItemIndex + 1).coerceAtMost(player.mediaItemCount)
+                    player.addMediaItem(next, (state.song ?: return).toSong().toMediaItem())
+                    player.seekTo(next, 0L)
+                }
             }
         }
         sink?.onRemotePlaybackChanged()
