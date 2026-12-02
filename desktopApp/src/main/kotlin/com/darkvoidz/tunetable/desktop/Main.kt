@@ -26,6 +26,8 @@ import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 
 fun main() {
+    // Already running (in the tray, say): bring that one forward rather than start a second.
+    if (!DesktopSingleInstance.claim()) return
     // The player is the phone's, from the shared UI module; this is what it reads underneath.
     PlayerPlatform.install(DesktopPlayerHost)
     com.darkvoidz.tunetable.ui.AppUi.install(DesktopAppUiHost)
@@ -89,6 +91,15 @@ private fun desktopMain() = application {
     ) {
         val composeWindow = window
         val openingSize = remember { state.size }
+        // Opened again while running: this window comes forward instead of a second one.
+        LaunchedEffect(composeWindow) {
+            DesktopSingleInstance.raised.collect { times ->
+                if (times == 0) return@collect
+                state.isMinimized = false
+                composeWindow.toFront()
+                composeWindow.requestFocus()
+            }
+        }
         LaunchedEffect(composeWindow) {
             // AWT's default is white, and it is what shows for the frame or two a moved or resized
             // window takes to repaint: a white band along its edges.
