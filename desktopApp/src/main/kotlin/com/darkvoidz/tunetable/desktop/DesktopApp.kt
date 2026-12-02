@@ -1819,9 +1819,11 @@ fun BitChordDesktopApp() {
             rate = playbackSpeed.toDouble(),
         )
     }
-    LaunchedEffect(playback.song?.videoId, playback.isPlaying, playback.durationMs) {
+    LaunchedEffect(playback.song?.videoId, playback.isPlaying, playback.durationMs, selectedSong?.videoId) {
         DesktopScrobbling.onPlaybackStateChanged(playback)
-        DesktopWindowsMedia.publish(playback)
+        // Windows' media card shows the song the player itself shows: the engine's own
+        // idea of it can still be the one it is leaving, mid-change.
+        DesktopWindowsMedia.publish(selectedSong?.let { playback.copy(song = it) } ?: playback)
     }
     // Refetched on opening the page rather than cached for the session: the
     // point of it is that something played elsewhere shows up here.
