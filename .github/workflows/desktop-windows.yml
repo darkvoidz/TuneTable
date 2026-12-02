@@ -52,7 +52,7 @@ jobs:
 
       - name: Build msi, exe and the app image
         run: |
-          .\gradlew.bat :desktopApp:packageMsi :desktopApp:packageExe :desktopApp:createDistributable "-Pbitchord.version=${{ env.TT_VERSION }}"
+          .\gradlew.bat :desktopApp:packageMsi :desktopApp:packageExe :desktopApp:createDistributable "-Pbitchord.version=${{ env.TT_VERSION }}" "-Pbitchord.versionCode=${{ github.run_number }}"
 
       - name: Collect
         shell: pwsh
