@@ -173,20 +173,6 @@ private fun HomeChip(icon: ImageVector, label: String, on: Boolean, onClick: () 
     }
 }
 
-/** Your playlists, one tap away, as a single wide button. Left out without its action. */
-@Composable
-internal fun HomePlaylistsButton(onOpen: (() -> Unit)?) {
-    if (onOpen == null) return
-    QuickAction(
-        Icons.AutoMirrored.Rounded.QueueMusic,
-        stringResource(Res.string.your_playlists),
-        onOpen,
-        Modifier
-            .padding(horizontal = PAGE_GUTTER, vertical = 6.dp)
-            .fillMaxWidth(),
-    )
-}
-
 @Composable
 private fun QuickAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier) {
     Row(

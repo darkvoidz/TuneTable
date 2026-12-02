@@ -133,7 +133,6 @@
     <string name="widget_previous">前へ</string>
     <string name="widget_artwork">アルバムアート</string>
     <string name="widget_nothing_played">まだ何も再生されていません</string>
-    <string name="widget_open_tunetable">TuneTableを開く</string>
     <string name="widget_preview_title">曲名</string>
     <string name="widget_preview_artist">アーティスト</string>
     <string name="widget_pill_label">再生中 4×1</string>
@@ -591,7 +590,6 @@
     <string name="webdav_not_configured">「ソース」でサーバーを接続してください</string>
     <string name="webdav_empty">WebDAVサーバーに音声ファイルが見つかりません。設定のURLを確認してください。</string>
     <string name="webdav_description">TuneTableをWebDAVの音楽フォルダーに接続します — NextcloudのMusicフォルダーや、WebDAVに対応した任意のサーバーを使えます。</string>
-    <string name="webdav_server_url">サーバーURL</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">接続を解除</string>
     <string name="webdav_test_failed">接続できません: %1$s</string>
@@ -625,11 +623,6 @@
     <string name="delete_playlist_confirmation">「%1$s」を削除しますか？もう一度タップして確定します。</string>
     <string name="delete_download_confirmation">「%1$s」をこのデバイスから削除しますか？もう一度タップして確定します。</string>
     <string name="running">実行中</string>
-    <string name="version_alignment_status">%1$s · %2$s</string>
-    <string name="version_cut_not_fetched">未取得</string>
-    <string name="version_cut_fetching">取得中</string>
-    <string name="version_cut_measuring">解析中</string>
-    <string name="version_cut_aligned">同期済み</string>
     <string name="automix_enabled_subtitle">トラック自体からすべての切り替えのタイミングとブレンドを計算します。端末が熱くなったり再生が途切れたりする場合はオフにしてください。</string>
     <string name="automix_disabled_subtitle">スライダーなしで切り替えのタイミングとブレンドを自動的に計算します。低スペック端末ではパフォーマンスが変わることがあります。</string>
     <string name="automix_models_downloading">Automix をダウンロード中（%1$d MB）… %2$d%%。完了までは通常のクロスフェードで切り替わります。</string>
@@ -640,8 +633,6 @@
     <string name="automix_models_failed">モデルをダウンロードできませんでした。接続を確認して再試行してください。</string>
     <string name="automix_model_delete_title">Automix モデルを削除しますか？</string>
     <string name="automix_model_delete_warning">%1$d MB が解放され、Automix はオフになります。再びオンにするとモデルが再度ダウンロードされます。</string>
-    <string name="advanced_automix">高度なオートミックス</string>
-    <string name="advanced_automix_subtitle">DJ のようにミックスします。ビートを揃え、切り替えを拍に合わせ、合わない曲同士はカットでつなぎます。追加の処理は不要です。</string>
     <string name="no_lyrics_sources_enabled">なし。歌詞は取得されません。</string>
     <string name="song_cache_large_subtitle">ダウンロードした音声を最大%1$sまでディスクに保持します。空き容量をかなり使用することがあります。</string>
     <string name="song_cache_limit_subtitle">即座にシークや再生ができるよう、ダウンロードした音声をディスクに保持します</string>
@@ -684,11 +675,9 @@
     <string name="listen_together_using_default">内蔵サーバーを使用中</string>
     <string name="listen_together_remove_server">サーバーを削除</string>
     <string name="listen_together_switched_to_default">既定のサーバーに切り替えました</string>
-    <string name="listen_together_custom_server_saved">カスタムサーバーを保存しました</string>
     <string name="listen_together_create">パーティーを作る</string>
     <string name="listen_together_create_subtitle">友だちに共有するコードを取得</string>
     <string name="listen_together_create_footer">6文字のコードが発行されます。コードを知っている人は誰でも参加でき、自分を含めて%1$d台までです。</string>
-    <string name="listen_together_profile">パーティーでのプロフィール</string>
     <string name="listen_together_nickname_hint">このパーティーでのニックネーム</string>
     <string name="listen_together_party_size">パーティーの人数</string>
     <string name="listen_together_party_size_subtitle">2〜10人から選択</string>
@@ -696,18 +685,6 @@
     <string name="listen_together_remove">削除</string>
     <string name="listen_together_activity">最近のアクティビティ</string>
     <string name="listen_together_activity_footer">このセッションのみ · 新しい順 · 最大100件</string>
-    <string name="listen_together_activity_played">再生を開始</string>
-    <string name="listen_together_activity_paused">再生を一時停止</string>
-    <string name="listen_together_activity_seeked">再生位置を移動</string>
-    <string name="listen_together_activity_skipped">次へスキップ</string>
-    <string name="listen_together_activity_went_back">前に戻る</string>
-    <string name="listen_together_activity_added">キューに追加</string>
-    <string name="listen_together_activity_removed_track">キューから曲を削除</string>
-    <string name="listen_together_activity_cleared">次の曲をクリア</string>
-    <string name="listen_together_activity_reordered">キューを並べ替え</string>
-    <string name="listen_together_activity_removed_member">リスナーを削除</string>
-    <string name="listen_together_activity_changed_size">パーティーの人数を変更</string>
-    <string name="listen_together_activity_updated">パーティーを更新</string>
     <string name="listen_together_join">パーティーに参加</string>
     <string name="listen_together_join_action">参加</string>
     <string name="listen_together_code_hint">英字か数字6文字</string>
@@ -738,7 +715,6 @@
     <string name="listen_together_share_link">リンクを共有</string>
     <string name="listen_together_scan_qr">QRコードをスキャン</string>
     <string name="listen_together_scan_qr_subtitle">友だちにスキャンしてもらうと参加できます。</string>
-    <string name="listen_together_invite">招待</string>
     <string name="listen_together_host_only">音楽の操作は自分だけ</string>
     <string name="listen_together_host_only_subtitle">ほかの人は一緒に聴けて、自分のデバイスで一時停止できます</string>
     <string name="listen_together_host_only_notice">音楽を操作できるのはホストだけです</string>
@@ -752,8 +728,6 @@
     <string name="listen_together_custom_server_switch_and_join">切り替えて参加</string>
     <string name="listen_together_official_server_dialog_title">公式サーバーに切り替えますか？</string>
     <string name="listen_together_official_server_dialog_message">このパーティーはTuneTable公式サーバーでホストされています。\n\n公式サーバーに戻して、パーティー %1$s に参加しますか？</string>
-    <string name="listen_together_switch_failed_stayed_in_party">パーティーに参加できませんでした: %1$s。パーティー %2$s に残ります。</string>
-    <string name="listen_together_switch_failed">パーティーに参加できませんでした: %1$s。</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">サーバーURLが無効です。有効なアドレスを入力してください（例: https://your-server.com）</string>
@@ -825,14 +799,9 @@
     <string name="loudness_normalization">音量の正規化</string>
     <string name="loudness_normalization_subtitle">すべての曲を同じラウドネスにそろえます</string>
     <string name="loudness_off_on_speaker">バイトフォンで無効化</string>
-    <string name="loudness_target">目標ラウドネス</string>
-    <string name="loudness_target_subtitle">小さめはヘッドホン向け、大きめは車やスマホのスピーカー向けです</string>
-    <string name="loudness_target_value">%1$s LUFS</string>
-    <string name="pipeline_loudness">ラウドネス</string>
     <string name="pipeline_loudness_gain">ゲイン</string>
     <string name="pipeline_loudness_measured">測定値</string>
     <string name="pipeline_bit_exact">ビットパーフェクト</string>
-    <string name="loudness_measuring">測定中…</string>
     <string name="loudness_gain_db">%1$s dB</string>
     <string name="loudness_lufs">%1$s LUFS</string>
 
@@ -841,91 +810,48 @@
     <string name="blur_unfocused_lyrics_subtitle">現在の行をハイライトします</string>
 
 
-    <string name="lyrics_debug_logs">歌詞デバッグログ</string>
 
-    <string name="lyrics_debug_logs_subtitle">歌詞パネルにライブ API クエリとスクレイパーのアクティビティを表示します</string>
 
-    <string name="shelf_trending_community_playlists">急上昇のコミュニティ再生リスト</string>
 
-    <string name="shelf_featured_playlists_for_you">おすすめの再生リスト</string>
 
-    <string name="shelf_quick_picks">クイック ミックス</string>
 
-    <string name="shelf_listen_again">もう一度聴く</string>
 
-    <string name="shelf_mixed_for_you">ミックス</string>
 
-    <string name="shelf_similar_to">%1$s に似ている曲</string>
 
-    <string name="shelf_forgotten_favorites">よく聴いたお気に入りの曲</string>
 
-    <string name="shelf_recommended_music_videos">おすすめのミュージック ビデオ</string>
 
-    <string name="shelf_from_your_library">ライブラリから</string>
 
-    <string name="shelf_charts">チャート</string>
 
-    <string name="shelf_new_releases">最新リリース</string>
 
-    <string name="shelf_top_music_videos">人気のミュージック ビデオ</string>
 
-    <string name="shelf_for_you">あなたへのおすすめ</string>
 
-    <string name="shelf_energy_boosters">エネルギー チャージ</string>
 
-    <string name="shelf_feel_good">気分アップ</string>
 
-    <string name="shelf_commute">通勤・通学</string>
 
-    <string name="shelf_workout">ワークアウト</string>
 
-    <string name="shelf_focus">集中</string>
 
-    <string name="shelf_relax">リラックス</string>
 
-    <string name="shelf_sleep">睡眠</string>
 
-    <string name="shelf_party">パーティー</string>
 
-    <string name="shelf_romance">ロマンス</string>
 
-    <string name="shelf_sad">哀愁</string>
 
-    <string name="shelf_100_on_repeat">リピート再生中</string>
 
-    <string name="shelf_new_albums_singles">最新アルバム＆シングル</string>
 
-    <string name="shelf_hits_today">今日のヒット曲</string>
 
-    <string name="shelf_artists_on_the_rise">注目のアーティスト</string>
 
-    <string name="shelf_top_tunes_right_now">注目の曲</string>
 
-    <string name="shelf_concerts">コンサート</string>
 
-    <string name="shelf_shorts">ショート</string>
 
-    <string name="shelf_single">シングル</string>
 
-    <string name="shelf_chart">チャート</string>
 
-    <string name="shelf_song_item">曲</string>
 
-    <string name="shelf_from_the_community">コミュニティより</string>
 
-    <string name="shelf_youtube_charts">YouTube チャート</string>
 
-    <string name="shelf_trending">急上昇</string>
 
-    <string name="shelf_recents">最近</string>
 
-    <string name="subscriptions">登録チャンネル</string>
 
-    <string name="card_views_format">%1$s 回視聴</string>
 
-    <string name="card_plays_format">%1$s 回再生</string>
 
-    <string name="card_songs_format">%1$s 曲</string>
 
 
     <plurals name="track_count_plural">
@@ -1280,8 +1206,6 @@
     <string name="song_cache_unlimited_subtitle">上限なし。キャッシュされた音声はストレージがいっぱいになるまで増え続けます。</string>
     <string name="clear_song_cache_title">曲キャッシュを消去しますか？</string>
     <string name="clear_song_cache_warning">キャッシュ済みの曲はすべて削除され、キャッシュ済みの曲フォルダは空になります。次回再生時に再びストリーミングされます。</string>
-    <string name="import_spotify">リンクから追加</string>
-    <string name="import_spotify_subtitle">Spotify、YouTube Music、YouTube</string>
     <string name="local_playlist_subtitle">%1$d 曲 · この端末内</string>
     <string name="lossless_output_permission_denied">近くのデバイスの権限がオフです</string>
     <string name="lossless_output_permission_denied_detail">タップして設定を開き、「近くのデバイス」を許可してください — 許可しないと Bluetooth コーデックを読み取れません</string>
@@ -1291,7 +1215,6 @@
     <string name="spotify">Spotify</string>
     <string name="spotify_connect_subtitle">サインインしてプレイリストを読み込みます。再生は YouTube Music を使います。</string>
     <string name="spotify_disconnect">切断</string>
-    <string name="spotify_empty_playlists">このアカウントにはプレイリストがありません</string>
     <string name="spotify_empty_tracks">このプレイリストには曲がありません</string>
     <string name="spotify_import_button">インポート</string>
     <string name="spotify_import_description">Spotify、YouTube Music、YouTube のプレイリストのリンクを貼り付けてください。Spotify の曲は YouTube Music で照合されます。</string>
@@ -1310,7 +1233,6 @@
     <string name="spotify_library_subtitle">あなたの Spotify プレイリスト</string>
     <string name="spotify_sign_in">Spotify でサインイン</string>
     <string name="spotify_use_spdc_token">sp_dc トークンを使用</string>
-    <string name="spotify_track_unavailable">その曲は YouTube Music で見つかりません</string>
     <string name="artist_signatures">アーティストの署名</string>
     <string name="artist_signatures_subtitle">Apple Musicにタイトルロゴがない場合に手書きの署名を表示します</string>
     <string name="artist_signatures_url">署名APIのURL</string>
@@ -1398,8 +1320,6 @@
     <string name="direct_source_stream_in_party">Listen Together パーティー中はオフ</string>
     <string name="direct_source_stream">ソースから直接ストリーミング</string>
     <string name="find_your_mood">気分で探す</string>
-    <string name="progressive_blur">段階的なぼかし</string>
-    <string name="glass_performance">ガラスのパフォーマンス向上</string>
     <string name="remove_from_history">履歴から削除</string>
     <string name="remove_from_history_failed">履歴から削除できませんでした</string>
     <string name="addon_blocked_title">この曲は再生できません</string>

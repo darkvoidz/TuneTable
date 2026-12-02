@@ -139,7 +139,6 @@
     <string name="widget_previous">Précédent</string>
     <string name="widget_artwork">Pochette d\'album</string>
     <string name="widget_nothing_played">Rien n\'a encore été joué</string>
-    <string name="widget_open_tunetable">Ouvrir TuneTable</string>
     <string name="widget_preview_title">Titre de la chanson</string>
     <string name="widget_preview_artist">Artiste</string>
     <string name="widget_pill_label">Lecture en cours 4×1</string>
@@ -611,7 +610,6 @@
     <string name="webdav_not_configured">Connectez un serveur dans Sources</string>
     <string name="webdav_empty">Aucun fichier audio trouvé sur le serveur WebDAV. Vérifiez l\'URL dans les Paramètres.</string>
     <string name="webdav_description">Reliez TuneTable à un dossier de musique WebDAV : votre dossier Musique Nextcloud ou n\'importe quel serveur compatible WebDAV.</string>
-    <string name="webdav_server_url">URL du serveur</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Déconnecter</string>
     <string name="webdav_test_failed">Impossible de l\'atteindre : %1$s</string>
@@ -645,11 +643,6 @@
     <string name="delete_playlist_confirmation">Supprimer « %1$s » ? Appuyez de nouveau pour confirmer.</string>
     <string name="delete_download_confirmation">Retirer « %1$s » de cet appareil ? Appuyez de nouveau pour confirmer.</string>
     <string name="running">En cours</string>
-    <string name="version_alignment_status">%1$s · %2$s</string>
-    <string name="version_cut_not_fetched">non récupéré</string>
-    <string name="version_cut_fetching">récupération</string>
-    <string name="version_cut_measuring">analyse</string>
-    <string name="version_cut_aligned">aligné</string>
     <string name="automix_enabled_subtitle">Chronomètre et mélange chaque transition à partir des morceaux eux-mêmes. Désactivez-le si le téléphone chauffe ou si la lecture saccade.</string>
     <string name="automix_disabled_subtitle">Chronomètre et mélange les transitions automatiquement, sans curseur. Les performances peuvent varier sur les appareils plus lents.</string>
     <string name="automix_models_downloading">Téléchargement d\'Automix (%1$d Mo)… %2$d%%. Les morceaux s\'enchaînent en fondu normal jusqu\'à la fin.</string>
@@ -660,8 +653,6 @@
     <string name="automix_models_failed">Impossible de télécharger le modèle. Vérifiez votre connexion et réessayez.</string>
     <string name="automix_model_delete_title">Supprimer le modèle Automix ?</string>
     <string name="automix_model_delete_warning">Cela libère %1$d Mo et désactive Automix. Le réactiver téléchargera à nouveau le modèle.</string>
-    <string name="advanced_automix">Automix avancé</string>
-    <string name="advanced_automix_subtitle">Mixe comme un DJ : garde les temps calés, place chaque changement sur le temps et coupe entre les morceaux qui ne se mélangent pas. Aucun traitement supplémentaire.</string>
     <string name="no_lyrics_sources_enabled">Aucune. Les paroles ne seront pas récupérées.</string>
     <string name="song_cache_large_subtitle">Conserve jusqu\'à %1$s d\'audio téléchargé sur le disque. Cela peut occuper une part importante de votre espace libre.</string>
     <string name="song_cache_limit_subtitle">Conserve l\'audio téléchargé sur le disque pour une recherche instantanée et de nouvelles écoutes</string>
@@ -705,11 +696,9 @@
     <string name="listen_together_using_default">Serveur intégré utilisé</string>
     <string name="listen_together_remove_server">Supprimer le serveur</string>
     <string name="listen_together_switched_to_default">Passé au serveur par défaut</string>
-    <string name="listen_together_custom_server_saved">Serveur personnalisé enregistré</string>
     <string name="listen_together_create">Créer une session</string>
     <string name="listen_together_create_subtitle">Obtenez un code à partager avec vos amis</string>
     <string name="listen_together_create_footer">Vous recevez un code de six caractères. Quiconque l\'a peut rejoindre, jusqu\'à %1$d appareils, le vôtre compris.</string>
-    <string name="listen_together_profile">Votre profil de session</string>
     <string name="listen_together_nickname_hint">Pseudo pour cette session</string>
     <string name="listen_together_party_size">Taille de la session</string>
     <string name="listen_together_party_size_subtitle">Choisissez de 2 à 10 auditeurs</string>
@@ -717,18 +706,6 @@
     <string name="listen_together_remove">Retirer</string>
     <string name="listen_together_activity">Activité récente</string>
     <string name="listen_together_activity_footer">Cette session uniquement · plus récentes d\'abord · jusqu\'à 100 actions</string>
-    <string name="listen_together_activity_played">A lancé la lecture</string>
-    <string name="listen_together_activity_paused">A mis en pause</string>
-    <string name="listen_together_activity_seeked">S\'est déplacé dans le titre</string>
-    <string name="listen_together_activity_skipped">A passé au suivant</string>
-    <string name="listen_together_activity_went_back">Est revenu en arrière</string>
-    <string name="listen_together_activity_added">A ajouté à la file</string>
-    <string name="listen_together_activity_removed_track">A retiré un titre de la file</string>
-    <string name="listen_together_activity_cleared">A vidé les titres à venir</string>
-    <string name="listen_together_activity_reordered">A réorganisé la file</string>
-    <string name="listen_together_activity_removed_member">A retiré un auditeur</string>
-    <string name="listen_together_activity_changed_size">A modifié la taille de la session</string>
-    <string name="listen_together_activity_updated">A mis à jour la session</string>
     <string name="listen_together_join">Rejoindre une session</string>
     <string name="listen_together_join_action">Rejoindre</string>
     <string name="listen_together_code_hint">Six lettres ou chiffres</string>
@@ -759,7 +736,6 @@
     <string name="listen_together_share_link">Partager le lien</string>
     <string name="listen_together_scan_qr">Scanner le code QR</string>
     <string name="listen_together_scan_qr_subtitle">Vos amis peuvent le scanner pour rejoindre.</string>
-    <string name="listen_together_invite">Inviter</string>
     <string name="listen_together_host_only">Vous seul contrôlez la musique</string>
     <string name="listen_together_host_only_subtitle">Les autres écoutent avec vous et peuvent mettre en pause sur leur propre appareil</string>
     <string name="listen_together_host_only_notice">Seul l\'hôte peut contrôler la musique</string>
@@ -773,8 +749,6 @@
     <string name="listen_together_custom_server_switch_and_join">Changer et rejoindre</string>
     <string name="listen_together_official_server_dialog_title">Passer au serveur officiel ?</string>
     <string name="listen_together_official_server_dialog_message">Cette session est hébergée sur le serveur officiel de TuneTable.\n\nVoulez-vous revenir au serveur officiel et rejoindre la session %1$s ?</string>
-    <string name="listen_together_switch_failed_stayed_in_party">Impossible de rejoindre la session : %1$s. Vous restez dans la session %2$s.</string>
-    <string name="listen_together_switch_failed">Impossible de rejoindre la session : %1$s.</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">URL de serveur invalide. Saisissez une adresse valide (ex. https://your-server.com)</string>
@@ -839,11 +813,8 @@
 
     <string name="brand_account">Compte de marque</string>
 
-    <string name="card_plays_format">%1$s écoutes</string>
 
-    <string name="card_songs_format">%1$s morceaux</string>
 
-    <string name="card_views_format">%1$s vues</string>
 
     <string name="channel_session_unavailable">Aucune session ici — ouvrez d\'abord YouTube Music</string>
 
@@ -893,9 +864,7 @@
 
     <string name="listen_as">Écouter en tant que</string>
 
-    <string name="lyrics_debug_logs">Journaux de débogage des paroles</string>
 
-    <string name="lyrics_debug_logs_subtitle">Affiche les requêtes API en direct dans le panneau des paroles</string>
 
     <string name="manage_accounts">Gérer les comptes</string>
 
@@ -910,14 +879,9 @@
     <string name="loudness_normalization">Normalisation du volume</string>
     <string name="loudness_normalization_subtitle">Ramène chaque titre à la même intensité sonore</string>
     <string name="loudness_off_on_speaker">Désactiver sur le haut-parleur du téléphone</string>
-    <string name="loudness_target">Intensité cible</string>
-    <string name="loudness_target_subtitle">Plus bas pour un casque ; plus fort pour la voiture ou le haut-parleur du téléphone</string>
-    <string name="loudness_target_value">%1$s LUFS</string>
-    <string name="pipeline_loudness">Intensité</string>
     <string name="pipeline_loudness_gain">Gain</string>
     <string name="pipeline_loudness_measured">Mesurée</string>
     <string name="pipeline_bit_exact">Bit-exact</string>
-    <string name="loudness_measuring">Mesure…</string>
     <string name="loudness_gain_db">%1$s dB</string>
     <string name="loudness_lufs">%1$s LUFS</string>
 
@@ -937,79 +901,42 @@
 
     <string name="selected_account">Compte sélectionné</string>
 
-    <string name="shelf_100_on_repeat">En boucle</string>
 
-    <string name="shelf_artists_on_the_rise">Artistes émergents</string>
 
-    <string name="shelf_chart">Classement</string>
 
-    <string name="shelf_charts">Classements</string>
 
-    <string name="shelf_commute">Trajet</string>
 
-    <string name="shelf_concerts">Concerts</string>
 
-    <string name="shelf_energy_boosters">Plein d\'énergie</string>
 
-    <string name="shelf_featured_playlists_for_you">Playlists recommandées pour vous</string>
 
-    <string name="shelf_feel_good">Bonne humeur</string>
 
-    <string name="shelf_focus">Concentration</string>
 
-    <string name="shelf_for_you">Pour vous</string>
 
-    <string name="shelf_forgotten_favorites">Favoris oubliés</string>
 
-    <string name="shelf_from_the_community">De la communauté</string>
 
-    <string name="shelf_from_your_library">De votre bibliothèque</string>
 
-    <string name="shelf_hits_today">Tubes du moment</string>
 
-    <string name="shelf_listen_again">Réécouter</string>
 
-    <string name="shelf_mixed_for_you">Mix pour vous</string>
 
-    <string name="shelf_new_albums_singles">Nouveaux albums &amp; singles</string>
 
-    <string name="shelf_new_releases">Nouveautés</string>
 
-    <string name="shelf_party">Fête</string>
 
-    <string name="shelf_quick_picks">Sélection rapide</string>
 
-    <string name="shelf_recents">Récents</string>
 
-    <string name="shelf_recommended_music_videos">Clips recommandés</string>
 
-    <string name="shelf_relax">Détente</string>
 
-    <string name="shelf_romance">Romance</string>
 
-    <string name="shelf_sad">Mélancolie</string>
 
-    <string name="shelf_shorts">Shorts</string>
 
-    <string name="shelf_similar_to">Similaire à %1$s</string>
 
-    <string name="shelf_single">Single</string>
 
-    <string name="shelf_sleep">Sommeil</string>
 
-    <string name="shelf_song_item">Morceau</string>
 
-    <string name="shelf_top_music_videos">Meilleurs clips vidéo</string>
 
-    <string name="shelf_top_tunes_right_now">Morceaux incontournables</string>
 
-    <string name="shelf_trending">Tendances</string>
 
-    <string name="shelf_trending_community_playlists">Playlists communautaires tendances</string>
 
-    <string name="shelf_workout">Sport &amp; Fitness</string>
 
-    <string name="shelf_youtube_charts">Classements YouTube</string>
 
     <string name="sort_date_added_oldest">Date d\'ajout (plus anciens)</string>
 
@@ -1032,7 +959,6 @@
 
     <string name="subscribe">S\'abonner</string>
 
-    <string name="subscriptions">Abonnements</string>
 
     <string name="switch_account">Changer de compte</string>
 
@@ -1303,8 +1229,6 @@
     <string name="song_cache_unlimited_subtitle">Aucune limite. L\'audio en cache peut grandir jusqu\'à remplir votre stockage.</string>
     <string name="clear_song_cache_title">Vider le cache audio ?</string>
     <string name="clear_song_cache_warning">Tous les titres en cache seront supprimés et le dossier des titres en cache sera vidé. Ils seront à nouveau diffusés en streaming à la prochaine lecture.</string>
-    <string name="import_spotify">Ajouter via un lien</string>
-    <string name="import_spotify_subtitle">Spotify, YouTube Music ou YouTube</string>
     <string name="local_playlist_subtitle">%1$d titres · Sur cet appareil</string>
     <string name="lossless_output_permission_denied">L\'autorisation Appareils à proximité est désactivée</string>
     <string name="lossless_output_permission_denied_detail">Touchez pour ouvrir les paramètres et autoriser Appareils à proximité — sans elle, votre codec Bluetooth ne peut pas être lu</string>
@@ -1314,7 +1238,6 @@
     <string name="spotify">Spotify</string>
     <string name="spotify_connect_subtitle">Connectez-vous pour charger vos playlists. La lecture utilise YouTube Music.</string>
     <string name="spotify_disconnect">Déconnecter</string>
-    <string name="spotify_empty_playlists">Aucune playlist sur ce compte</string>
     <string name="spotify_empty_tracks">Cette playlist ne contient aucun titre</string>
     <string name="spotify_import_button">Importer</string>
     <string name="spotify_import_description">Collez le lien d\'une playlist Spotify, YouTube Music ou YouTube. Les titres Spotify sont recherchés sur YouTube Music.</string>
@@ -1333,7 +1256,6 @@
     <string name="spotify_library_subtitle">Vos playlists Spotify</string>
     <string name="spotify_sign_in">Se connecter avec Spotify</string>
     <string name="spotify_use_spdc_token">Utiliser un jeton sp_dc</string>
-    <string name="spotify_track_unavailable">Impossible de trouver ce titre sur YouTube Music</string>
     <string name="artist_signatures">Signatures d\'artistes</string>
     <string name="artist_signatures_subtitle">Affiche une signature manuscrite quand Apple Music n\'a pas de logo de titre</string>
     <string name="artist_signatures_url">URL de l\'API de signatures</string>
@@ -1421,8 +1343,6 @@
     <string name="direct_source_stream_in_party">Désactivé pendant une fête Listen Together</string>
     <string name="direct_source_stream">Flux direct depuis la source</string>
     <string name="find_your_mood">Trouvez votre humeur</string>
-    <string name="progressive_blur">Flou progressif</string>
-    <string name="glass_performance">Meilleures performances du verre</string>
     <string name="remove_from_history">Retirer de l\'historique</string>
     <string name="remove_from_history_failed">Impossible de retirer de l\'historique</string>
     <string name="addon_blocked_title">Impossible de lire ce titre</string>

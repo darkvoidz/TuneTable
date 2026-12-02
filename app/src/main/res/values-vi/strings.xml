@@ -147,7 +147,6 @@
     <string name="widget_previous">Trước</string>
     <string name="widget_artwork">Ảnh bìa album</string>
     <string name="widget_nothing_played">Chưa phát bài nào</string>
-    <string name="widget_open_tunetable">Mở TuneTable</string>
     <string name="widget_preview_title">Tên bài hát</string>
     <string name="widget_preview_artist">Nghệ sĩ</string>
     <string name="widget_pill_label">Đang phát 4×1</string>
@@ -635,7 +634,6 @@
     <string name="webdav_not_configured">Kết nối máy chủ trong mục Nguồn</string>
     <string name="webdav_empty">Không tìm thấy tệp âm thanh nào trên máy chủ WebDAV. Kiểm tra URL trong Cài đặt.</string>
     <string name="webdav_description">Trỏ TuneTable tới thư mục nhạc WebDAV — thư mục Music trên Nextcloud của bạn hoặc bất kỳ máy chủ nào hỗ trợ WebDAV.</string>
-    <string name="webdav_server_url">URL máy chủ</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Ngắt kết nối</string>
     <string name="webdav_test_failed">Không thể kết nối: %1$s</string>
@@ -670,11 +668,6 @@
     <string name="delete_playlist_confirmation">Xóa “%1$s”? Nhấn lần nữa để xác nhận.</string>
     <string name="delete_download_confirmation">Xóa “%1$s” khỏi thiết bị này? Nhấn lần nữa để xác nhận.</string>
     <string name="running">Đang chạy</string>
-    <string name="version_alignment_status">%1$s · %2$s</string>
-    <string name="version_cut_not_fetched">chưa tải</string>
-    <string name="version_cut_fetching">đang tải</string>
-    <string name="version_cut_measuring">đang phân tích</string>
-    <string name="version_cut_aligned">đã khớp</string>
     <string name="automix_enabled_subtitle">Tự động căn thời gian và hòa âm từng đoạn chuyển bài dựa trên bản nhạc. Tắt đi nếu điện thoại nóng lên hoặc nhạc bị giật lag.</string>
     <string name="automix_disabled_subtitle">Tự động căn thời gian và hòa âm đoạn chuyển bài mà không cần thanh trượt. Hiệu năng có thể khác nhau trên các thiết bị yếu hơn.</string>
     <string name="automix_models_downloading">Đang tải Automix (%1$d MB)… %2$d%%. Cho đến khi xong, bài hát chuyển bằng crossfade thông thường.</string>
@@ -685,8 +678,6 @@
     <string name="automix_models_failed">Không thể tải mô hình. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="automix_model_delete_title">Xóa mô hình Automix?</string>
     <string name="automix_model_delete_warning">Thao tác này giải phóng %1$d MB và tắt Automix. Bật lại Automix sẽ tải lại mô hình.</string>
-    <string name="advanced_automix">Automix nâng cao</string>
-    <string name="advanced_automix_subtitle">Trộn nhạc như DJ: giữ nhịp khớp nhau, chuyển bài đúng phách và cắt giữa những bài không hòa hợp. Không xử lý thêm.</string>
     <string name="no_lyrics_sources_enabled">Không có. Sẽ không tải lời bài hát.</string>
     <string name="song_cache_large_subtitle">Lưu tối đa %1$s âm thanh đã tải trên ổ đĩa. Tùy chọn này có thể chiếm dung lượng đáng kể trong bộ nhớ trống của bạn.</string>
     <string name="song_cache_limit_subtitle">Lưu trữ âm thanh đã tải trên đĩa để tua nhanh và phát lại tức thì</string>
@@ -743,57 +734,10 @@
     <string name="loudness_normalization">Chuẩn hóa âm lượng</string>
     <string name="loudness_normalization_subtitle">Cân bằng âm lượng giữa các bài hát</string>
     <string name="loudness_off_on_speaker">Tắt trên loa điện thoại</string>
-    <string name="loudness_target">Âm lượng mục tiêu</string>
-    <string name="loudness_target_subtitle">Nhỏ hơn hợp với tai nghe; lớn hơn hợp với ô tô hoặc loa điện thoại</string>
-    <string name="loudness_target_value">%1$s LUFS</string>
-    <string name="loudness_measuring">Đang đo…</string>
     <string name="loudness_gain_db">%1$s dB</string>
     <string name="loudness_lufs">%1$s LUFS</string>
     <string name="blur_unfocused_lyrics">Làm mờ lời không tập trung</string>
     <string name="blur_unfocused_lyrics_subtitle">Tập trung vào câu hát hiện tại</string>
-    <string name="lyrics_debug_logs">Nhật ký gỡ lỗi lời bài hát</string>
-    <string name="lyrics_debug_logs_subtitle">Hiển thị truy vấn API và hoạt động lấy dữ liệu trên bảng lời bài hát</string>
-    <string name="shelf_trending_community_playlists">Danh sách phát cộng đồng thịnh hành</string>
-    <string name="shelf_featured_playlists_for_you">Danh sách phát đề xuất cho bạn</string>
-    <string name="shelf_quick_picks">Lựa chọn nhanh</string>
-    <string name="shelf_listen_again">Nghe lại</string>
-    <string name="shelf_mixed_for_you">Dành riêng cho bạn</string>
-    <string name="shelf_similar_to">Tương tự như %1$s</string>
-    <string name="shelf_forgotten_favorites">Giai điệu quen thuộc</string>
-    <string name="shelf_recommended_music_videos">Video âm nhạc đề xuất</string>
-    <string name="shelf_from_your_library">Từ thư viện của bạn</string>
-    <string name="shelf_charts">Bảng xếp hạng</string>
-    <string name="shelf_new_releases">Bản phát hành mới</string>
-    <string name="shelf_top_music_videos">Video âm nhạc hàng đầu</string>
-    <string name="shelf_for_you">Dành cho bạn</string>
-    <string name="shelf_energy_boosters">Tiếp thêm năng lượng</string>
-    <string name="shelf_feel_good">Cảm xúc tích cực</string>
-    <string name="shelf_commute">Trên đường đi</string>
-    <string name="shelf_workout">Tập luyện</string>
-    <string name="shelf_focus">Tập trung</string>
-    <string name="shelf_relax">Thư giãn</string>
-    <string name="shelf_sleep">Giấc ngủ</string>
-    <string name="shelf_party">Tiệc tùng</string>
-    <string name="shelf_romance">Lãng mạn</string>
-    <string name="shelf_sad">Tâm trạng buồn</string>
-    <string name="shelf_100_on_repeat">Nghe đi nghe lại</string>
-    <string name="shelf_new_albums_singles">Album &amp; đĩa đơn mới</string>
-    <string name="shelf_hits_today">Bản hit hôm nay</string>
-    <string name="shelf_artists_on_the_rise">Nghệ sĩ đang lên</string>
-    <string name="shelf_top_tunes_right_now">Giai điệu hàng đầu hiện nay</string>
-    <string name="shelf_concerts">Buổi hòa nhạc</string>
-    <string name="shelf_shorts">Shorts nổi bật</string>
-    <string name="shelf_single">Đĩa đơn</string>
-    <string name="shelf_chart">Bảng xếp hạng</string>
-    <string name="shelf_song_item">Bài hát</string>
-    <string name="shelf_from_the_community">Từ cộng đồng</string>
-    <string name="shelf_youtube_charts">Bảng xếp hạng YouTube</string>
-    <string name="shelf_trending">Thịnh hành</string>
-    <string name="shelf_recents">Gần đây</string>
-    <string name="subscriptions">Đã đăng ký</string>
-    <string name="card_views_format">%1$s lượt xem</string>
-    <string name="card_plays_format">%1$s lượt phát</string>
-    <string name="card_songs_format">%1$s bài hát</string>
 
     <string name="lyrics_offset">Lyrics offset</string>
 
@@ -1001,7 +945,6 @@
 
     <string name="pipeline_pcm_format">PCM Format</string>
 
-    <string name="pipeline_loudness">Loudness</string>
 
     <string name="pipeline_loudness_gain">Gain</string>
 
@@ -1062,7 +1005,6 @@
     <string name="listen_together_using_default">Đang sử dụng máy chủ mặc định</string>
     <string name="listen_together_remove_server">Xóa máy chủ</string>
     <string name="listen_together_switched_to_default">Đã chuyển sang máy chủ mặc định</string>
-    <string name="listen_together_custom_server_saved">Đã lưu máy chủ tùy chỉnh</string>
 
     <string name="listen_together_create">Create a party</string>
 
@@ -1102,7 +1044,6 @@
     <string name="listen_together_create_sheet_subtitle">Chọn cách bạn xuất hiện và số người có thể tham gia.</string>
     <string name="listen_together_creating">Đang tạo…</string>
     <string name="listen_together_full">Bữa tiệc đã đầy</string>
-    <string name="listen_together_invite">Mời</string>
     <string name="listen_together_invite_title">Mời bạn bè vào bữa tiệc</string>
     <string name="listen_together_join_existing">Tham gia bữa tiệc có sẵn</string>
     <string name="listen_together_join_question">Tham gia bữa tiệc của %1$s?</string>
@@ -1133,7 +1074,6 @@
 
 
     <string name="party_queue_full">Queue is full (maximum %d songs in party)</string>
-    <string name="listen_together_profile">Your party profile</string>
     <string name="listen_together_nickname_hint">Nickname for this party</string>
     <string name="listen_together_party_size">Party size</string>
     <string name="listen_together_party_size_subtitle">Choose 2–10 listeners</string>
@@ -1141,25 +1081,11 @@
     <string name="listen_together_remove">Remove</string>
     <string name="listen_together_activity">Recent activity</string>
     <string name="listen_together_activity_footer">This session only · latest first · up to 100 actions</string>
-    <string name="listen_together_activity_played">Started playback</string>
-    <string name="listen_together_activity_paused">Paused playback</string>
-    <string name="listen_together_activity_seeked">Sought in the track</string>
-    <string name="listen_together_activity_skipped">Skipped ahead</string>
-    <string name="listen_together_activity_went_back">Went back</string>
-    <string name="listen_together_activity_added">Added to the queue</string>
-    <string name="listen_together_activity_removed_track">Removed a queued track</string>
-    <string name="listen_together_activity_cleared">Cleared upcoming tracks</string>
-    <string name="listen_together_activity_reordered">Reordered the queue</string>
-    <string name="listen_together_activity_removed_member">Removed a listener</string>
-    <string name="listen_together_activity_changed_size">Changed party size</string>
-    <string name="listen_together_activity_updated">Updated the party</string>
     <string name="listen_together_custom_server_dialog_title">Join party on custom server?</string>
     <string name="listen_together_custom_server_dialog_message">This party is hosted on an external server:\n\n%1$s\n\nDo you want to switch your party server and join party %2$s?</string>
     <string name="listen_together_custom_server_switch_and_join">Switch &amp; Join</string>
     <string name="listen_together_official_server_dialog_title">Switch to official server?</string>
     <string name="listen_together_official_server_dialog_message">This party is hosted on the official TuneTable server.\n\nDo you want to switch back to the official server and join party %1$s?</string>
-    <string name="listen_together_switch_failed_stayed_in_party">Couldn’t join party: %1$s. Remaining in party %2$s.</string>
-    <string name="listen_together_switch_failed">Couldn’t join party: %1$s.</string>
     <string name="cast_dialog_title">Cast</string>
     <string name="cast_dialog_subtitle">Play on a Chromecast or Google Cast speaker</string>
     <string name="cast_searching">Looking for devices…</string>
@@ -1219,8 +1145,6 @@
     <string name="song_cache_unlimited_subtitle">Không giới hạn. Âm thanh trong bộ nhớ đệm có thể tăng cho đến khi đầy bộ nhớ.</string>
     <string name="clear_song_cache_title">Xóa bộ nhớ đệm bài hát?</string>
     <string name="clear_song_cache_warning">Tất cả bài hát trong bộ nhớ đệm sẽ bị xóa và thư mục bài hát trong bộ nhớ đệm sẽ trống. Chúng sẽ được phát trực tuyến lại vào lần phát tiếp theo.</string>
-    <string name="import_spotify">Thêm từ liên kết</string>
-    <string name="import_spotify_subtitle">Spotify, YouTube Music hoặc YouTube</string>
     <string name="local_playlist_subtitle">%1$d bài hát · Trên thiết bị này</string>
     <string name="lossless_output_permission_denied">Quyền thiết bị gần đang tắt</string>
     <string name="lossless_output_permission_denied_detail">Nhấn để mở Cài đặt và cho phép Thiết bị gần — thiếu quyền này chúng tôi không đọc được bộ giải mã Bluetooth của bạn</string>
@@ -1230,7 +1154,6 @@
     <string name="spotify">Spotify</string>
     <string name="spotify_connect_subtitle">Đăng nhập để tải danh sách phát của bạn. Phát nhạc dùng YouTube Music.</string>
     <string name="spotify_disconnect">Ngắt kết nối</string>
-    <string name="spotify_empty_playlists">Không có danh sách phát nào trên tài khoản này</string>
     <string name="spotify_empty_tracks">Danh sách phát này không có bài hát</string>
     <string name="spotify_import_button">Nhập</string>
     <string name="spotify_import_description">Dán liên kết danh sách phát Spotify, YouTube Music hoặc YouTube. Bài hát Spotify được tìm trên YouTube Music.</string>
@@ -1249,7 +1172,6 @@
     <string name="spotify_library_subtitle">Danh sách phát Spotify của bạn</string>
     <string name="spotify_sign_in">Đăng nhập bằng Spotify</string>
     <string name="spotify_use_spdc_token">Dùng token sp_dc</string>
-    <string name="spotify_track_unavailable">Không tìm thấy bài hát đó trên YouTube Music</string>
     <string name="artist_signatures">Chữ ký nghệ sĩ</string>
     <string name="artist_signatures_subtitle">Hiển thị chữ ký tay khi Apple Music không có logo tiêu đề</string>
     <string name="artist_signatures_url">URL API chữ ký</string>
@@ -1337,8 +1259,6 @@
     <string name="direct_source_stream_in_party">Tắt khi bạn đang trong bữa tiệc Listen Together</string>
     <string name="direct_source_stream">Phát trực tiếp từ nguồn</string>
     <string name="find_your_mood">Tìm tâm trạng của bạn</string>
-    <string name="progressive_blur">Làm mờ dần</string>
-    <string name="glass_performance">Hiệu năng kính tốt hơn</string>
     <string name="remove_from_history">Xóa khỏi lịch sử</string>
     <string name="remove_from_history_failed">Không thể xóa khỏi lịch sử</string>
     <string name="addon_blocked_title">Không thể phát bài hát này</string>
