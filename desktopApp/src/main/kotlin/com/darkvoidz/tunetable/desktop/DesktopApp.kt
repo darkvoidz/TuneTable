@@ -2887,11 +2887,11 @@ fun BitChordDesktopApp() {
                     playSongs(songs, at)
                     // Pick up where the other device was, once this one has the song open.
                     if (takeOver.positionMs > 1_000) {
-                        repeat(50) {
+                        for (attempt in 0 until 50) {
                             val state = playbackEngine.state.value
                             if (state.durationMs > 0L && liveQueue.current?.videoId == songs[at].videoId) {
                                 playbackEngine.seekTo(takeOver.positionMs)
-                                return@repeat
+                                break
                             }
                             kotlinx.coroutines.delay(100)
                         }
@@ -2918,12 +2918,13 @@ fun BitChordDesktopApp() {
     }
     // What plays here, for a phone watching this PC: on every change, and every
     // few seconds while it plays so its playhead stays in step.
-    LaunchedEffect(playback.isPlaying, liveQueue.current?.videoId, playback.volume) {
+    LaunchedEffect(playback.isPlaying, liveQueue.current?.videoId, playback.volume, playback.durationMs > 0L) {
         while (true) {
             val state = playbackEngine.state.value
             DesktopConnect.publish(
                 NowPlaying(
-                    song = liveQueue.current?.toConnectSong(),
+                    // With its length, for the phone's scrubber while it is the remote.
+                    song = liveQueue.current?.toConnectSong()?.copy(durationMs = state.durationMs.coerceAtLeast(0L)),
                     isPlaying = state.isPlaying,
                     positionMs = state.positionMs,
                     sampledAtMs = System.currentTimeMillis(),
