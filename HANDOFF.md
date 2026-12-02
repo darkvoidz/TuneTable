@@ -130,6 +130,9 @@ Gotchas:
   5. Closing the window (X) doesn't quit: the music keeps playing. It's the "close to tray"
      setting, on by default, and the tray icon is easy to miss in Windows' hidden-icons area.
      Plan: X quits by default; keeping it running in the tray becomes an opt-in.
+  6. Memory: ~700 MB on Windows. Ideas: -Xmx 512m → ~256-320m with eager uncommit, a smaller
+     image cache, free covers/Skia surfaces while hidden or minimised, keep heavy parts (ONNX
+     Automix analyser) unloaded until used. Measure on Windows before/after.
   4. Experiment: offer the PC (and Cast devices) to Android's own output panel
      (MediaRoute2ProviderService). The user's phone is a OnePlus (OxygenOS panel), which may
      ignore app-provided routes — try it in a test build and keep it only if it shows up.
