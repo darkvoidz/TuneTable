@@ -297,4 +297,10 @@
     <string name="connect_pair_wrong">코드가 일치하지 않습니다. 다시 시도하세요.</string>
     <string name="connect_pair_expired">코드가 만료되었습니다. PC에서 새 코드를 표시하세요.</string>
     <string name="connect_unreachable">%1$s에 연결할 수 없습니다. TuneTable이 열려 있나요?</string>
+    <string name="connect_add_pc">PC 연결</string>
+    <string name="connect_add_pc_subtitle">PC가 여기 없으면</string>
+    <string name="connect_address_prompt">PC에서: 재생 위치 → 주소로 휴대폰 추가를 열고 이것을 입력하세요. 코드는 2분 동안 유효합니다.</string>
+    <string name="connect_address_label">주소</string>
+    <string name="connect_code_label">코드</string>
+    <string name="connect_no_network">먼저 Wi-Fi에 연결하세요.</string>
 </resources>

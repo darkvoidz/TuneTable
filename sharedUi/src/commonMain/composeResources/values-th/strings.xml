@@ -217,4 +217,10 @@
     <string name="connect_pair_wrong">รหัสไม่ตรงกัน ลองอีกครั้ง</string>
     <string name="connect_pair_expired">รหัสหมดอายุแล้ว แสดงรหัสใหม่บน PC</string>
     <string name="connect_unreachable">ติดต่อ %1$s ไม่ได้ TuneTable เปิดอยู่หรือไม่</string>
+    <string name="connect_add_pc">เชื่อมต่อ PC</string>
+    <string name="connect_add_pc_subtitle">หาก PC ของคุณไม่อยู่ในรายการนี้</string>
+    <string name="connect_address_prompt">บน PC: เล่นบน → เพิ่มโทรศัพท์ด้วยที่อยู่ แล้วพิมพ์ข้อมูลนี้ รหัสใช้ได้สองนาที</string>
+    <string name="connect_address_label">ที่อยู่</string>
+    <string name="connect_code_label">รหัส</string>
+    <string name="connect_no_network">เชื่อมต่อ Wi-Fi ก่อน</string>
 </resources>

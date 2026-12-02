@@ -217,4 +217,10 @@
     <string name="connect_pair_wrong">Kode tidak cocok. Coba lagi.</string>
     <string name="connect_pair_expired">Kode sudah kedaluwarsa. Tampilkan kode baru di PC.</string>
     <string name="connect_unreachable">Tidak dapat menjangkau %1$s. Apakah TuneTable terbuka di sana?</string>
+    <string name="connect_add_pc">Hubungkan PC</string>
+    <string name="connect_add_pc_subtitle">Jika PC Anda tidak ada di sini</string>
+    <string name="connect_address_prompt">Di PC: Putar di → Tambah ponsel lewat alamat, lalu ketik ini. Kode berlaku dua menit.</string>
+    <string name="connect_address_label">Alamat</string>
+    <string name="connect_code_label">Kode</string>
+    <string name="connect_no_network">Sambungkan ke Wi-Fi dulu.</string>
 </resources>

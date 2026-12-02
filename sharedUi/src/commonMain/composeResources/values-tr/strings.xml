@@ -217,4 +217,10 @@
     <string name="connect_pair_wrong">Kod eşleşmedi. Tekrar dene.</string>
     <string name="connect_pair_expired">Kodun süresi doldu. PC\'de yeni bir kod göster.</string>
     <string name="connect_unreachable">%1$s cihazına ulaşılamadı. TuneTable açık mı?</string>
+    <string name="connect_add_pc">Bilgisayar bağla</string>
+    <string name="connect_add_pc_subtitle">Bilgisayarın burada yoksa</string>
+    <string name="connect_address_prompt">Bilgisayarda: Şurada çal → Adresle telefon ekle\'yi aç ve bunları yaz. Kod iki dakika geçerlidir.</string>
+    <string name="connect_address_label">Adres</string>
+    <string name="connect_code_label">Kod</string>
+    <string name="connect_no_network">Önce bir Wi-Fi\'a bağlan.</string>
 </resources>

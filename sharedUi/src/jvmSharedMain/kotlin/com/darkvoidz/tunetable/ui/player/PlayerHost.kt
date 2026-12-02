@@ -185,6 +185,17 @@ interface PlayerHost {
      */
     suspend fun playOnConnectDevice(deviceId: String, code: String?): ConnectResult = ConnectResult.UNREACHABLE
 
+    /** Whether this device takes part in TuneTable Connect at all; false hides "Connect a PC". */
+    val connectSupported: Boolean get() = false
+
+    /**
+     * For a PC that can't find this device by itself: this device's address
+     * and a fresh code, to type on the PC. Null when there is no network.
+     */
+    fun showConnectAddressCode(): Pair<String, String>? = null
+
+    fun hideConnectAddressCode() = Unit
+
     /** The device picker the output drawer's Cast row opens, in the pipeline dialog's card. */
     @Composable
     fun CastDialog(hazeState: HazeState, onDismiss: () -> Unit) = Unit

@@ -146,6 +146,29 @@ object PhoneConnect {
         return PlayOnResult.Done
     }
 
+    /**
+     * For a PC that can't hear this phone on the network — on another router,
+     * say — but can reach it: this phone's address and a fresh code to type on
+     * the PC (Play on → Add a phone by address). Null with no network address.
+     */
+    fun showAddressCode(): Pair<String, String>? {
+        val address = localAddress() ?: return null
+        return address to server.showCode()
+    }
+
+    fun hideAddressCode() = server.hideCode()
+
+    /** This phone's IPv4 address on its Wi-Fi (or whatever local network it is on), for the PC to type. */
+    private fun localAddress(): String? = runCatching {
+        java.net.NetworkInterface.getNetworkInterfaces().toList()
+            .filter { it.isUp && !it.isLoopback }
+            .sortedByDescending { it.name.startsWith("wlan") }
+            .flatMap { it.inetAddresses.toList() }
+            .filterIsInstance<java.net.Inet4Address>()
+            .firstOrNull { it.isSiteLocalAddress }
+            ?.hostAddress
+    }.getOrNull()
+
     /** Brings the music back to the phone, playing on here if it was. Main thread. */
     fun bringBack() {
         speaker?.takeIf { it.active }?.stop(resumeHere = true)
@@ -279,19 +302,22 @@ object PhoneConnect {
         val nearby = discovery.devices.value.associateBy { it.deviceId }
         val paired = keys.all()
         val on = speaker?.takeIf { it.active }?.deviceId
-        _peers.value = (nearby.keys + paired.keys).distinct()
+        val open = sessions.value.filterValues { it.isOpen }
+        _peers.value = (nearby.keys + paired.keys + open.keys).distinct()
             .map { id ->
                 val seen = nearby[id]
                 Peer(
                     deviceId = id,
-                    name = seen?.name ?: paired[id] ?: "PC",
-                    kind = seen?.kind ?: ConnectDeviceKind.DESKTOP,
-                    nearby = seen != null,
+                    name = seen?.name ?: open[id]?.peer?.name ?: paired[id] ?: "PC",
+                    kind = seen?.kind ?: open[id]?.peer?.kind ?: ConnectDeviceKind.DESKTOP,
+                    // A PC that reached this phone by its address is as good as
+                    // heard: the connection it opened is the way to it.
+                    nearby = seen != null || id in open,
                     paired = id in paired,
                     active = id == on,
                 )
             }
-            // Only what can be picked now: nearby ones, or the one playing.
+            // Only what can be picked now: nearby or connected ones, or the one playing.
             .filter { it.nearby || it.active }
             .sortedWith(compareByDescending<Peer> { it.active }.thenByDescending { it.paired }.thenBy { it.name })
     }

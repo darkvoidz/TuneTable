@@ -217,4 +217,10 @@
     <string name="connect_pair_wrong">यह कोड मेल नहीं खाया। फिर से कोशिश करें।</string>
     <string name="connect_pair_expired">यह कोड समाप्त हो गया। PC पर नया कोड दिखाएँ।</string>
     <string name="connect_unreachable">%1$s तक नहीं पहुँच सके। क्या वहाँ TuneTable खुला है?</string>
+    <string name="connect_add_pc">PC कनेक्ट करें</string>
+    <string name="connect_add_pc_subtitle">अगर आपका PC यहाँ नहीं दिख रहा</string>
+    <string name="connect_address_prompt">PC पर: यहाँ चलाएँ → पते से फ़ोन जोड़ें, और ये लिखें। कोड दो मिनट तक चलता है।</string>
+    <string name="connect_address_label">पता</string>
+    <string name="connect_code_label">कोड</string>
+    <string name="connect_no_network">पहले वाई-फ़ाई से जुड़ें।</string>
 </resources>

@@ -210,6 +210,12 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
     }
 
+    override val connectSupported: Boolean get() = true
+
+    override fun showConnectAddressCode(): Pair<String, String>? = PhoneConnect.showAddressCode()
+
+    override fun hideConnectAddressCode() = PhoneConnect.hideAddressCode()
+
     override suspend fun playOnConnectDevice(deviceId: String, code: String?): ConnectResult {
         // One speaker at a time: Cast or the watch lets go first, quietly.
         withContext(Dispatchers.Main) {

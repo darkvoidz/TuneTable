@@ -546,7 +546,7 @@ private fun Modifier.outputCard(active: Boolean): Modifier {
 @Composable
 private fun ConnectRows() {
     val devices by PlayerPlatform.host.connectDevices.collectAsStateWithLifecycle()
-    if (devices.isEmpty()) return
+    if (!PlayerPlatform.host.connectSupported && devices.isEmpty()) return
     val scope = rememberCoroutineScope()
     var pairing by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf<String?>(null) }
@@ -589,6 +589,111 @@ private fun ConnectRows() {
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 2.dp),
             )
         }
+    }
+    if (PlayerPlatform.host.connectSupported) ConnectByAddress()
+}
+
+/**
+ * "Connect a PC": for a PC that can't find this phone by itself — one behind
+ * another router, as on an office network — but can reach it. Shows this
+ * phone's address and a code to type on the PC; once the PC is in, it is
+ * listed above like any other.
+ */
+@Composable
+private fun ConnectByAddress() {
+    val haptics = rememberHaptics()
+    var open by remember { mutableStateOf(false) }
+    var shown by remember { mutableStateOf<Pair<String, String>?>(null) }
+    DisposableEffect(open) {
+        shown = if (open) PlayerPlatform.host.showConnectAddressCode() else null
+        onDispose { if (open) PlayerPlatform.host.hideConnectAddressCode() }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ROW_SHAPE)
+            .outputCard(false)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                haptics.play(Haptic.Select)
+                open = !open
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(40.dp).clip(CircleShape).accentTile(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Computer, contentDescription = null, tint = Accent.TileGlyph, modifier = Modifier.size(21.dp))
+        }
+        Spacer(Modifier.width(13.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.connect_add_pc),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White.copy(alpha = 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(Res.string.connect_add_pc_subtitle),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.55f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.55f),
+            modifier = Modifier.size(20.dp),
+        )
+    }
+    if (open) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(ROW_SHAPE)
+                .background(Color.White.copy(alpha = 0.05f))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            val pair = shown
+            if (pair == null) {
+                Text(stringResource(Res.string.connect_no_network), style = MaterialTheme.typography.labelMedium, color = Accent.Icon)
+            } else {
+                Text(
+                    text = stringResource(Res.string.connect_address_prompt),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.8f),
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AddressCodeCell(stringResource(Res.string.connect_address_label), pair.first, Modifier.weight(1.6f))
+                    AddressCodeCell(stringResource(Res.string.connect_code_label), pair.second.chunked(1).joinToString(" "), Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddressCodeCell(label: String, value: String, modifier: Modifier) {
+    Column(
+        modifier
+            .clip(ROW_SHAPE)
+            .background(Color.Black.copy(alpha = 0.25f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.55f))
+        Spacer(Modifier.height(2.dp))
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = Color.White,
+            maxLines = 1,
+        )
     }
 }
 

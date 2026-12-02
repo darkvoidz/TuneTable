@@ -217,4 +217,10 @@
     <string name="connect_pair_wrong">O código não confere. Tente de novo.</string>
     <string name="connect_pair_expired">O código expirou. Mostre um novo no PC.</string>
     <string name="connect_unreachable">Não foi possível alcançar %1$s. O TuneTable está aberto lá?</string>
+    <string name="connect_add_pc">Conectar um PC</string>
+    <string name="connect_add_pc_subtitle">Se o seu PC não aparece aqui</string>
+    <string name="connect_address_prompt">No PC: Tocar em → Adicionar um telefone pelo endereço, e digite isto. O código vale por dois minutos.</string>
+    <string name="connect_address_label">Endereço</string>
+    <string name="connect_code_label">Código</string>
+    <string name="connect_no_network">Conecte-se a uma rede Wi-Fi primeiro.</string>
 </resources>

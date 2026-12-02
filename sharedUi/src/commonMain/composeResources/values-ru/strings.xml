@@ -217,4 +217,10 @@
     <string name="connect_pair_wrong">Код не совпадает. Попробуйте ещё раз.</string>
     <string name="connect_pair_expired">Срок действия кода истёк. Покажите новый на ПК.</string>
     <string name="connect_unreachable">Не удаётся связаться с %1$s. TuneTable там открыт?</string>
+    <string name="connect_add_pc">Подключить ПК</string>
+    <string name="connect_add_pc_subtitle">Если вашего ПК здесь нет</string>
+    <string name="connect_address_prompt">На ПК: Воспроизвести на → Добавить телефон по адресу и введите это. Код действует две минуты.</string>
+    <string name="connect_address_label">Адрес</string>
+    <string name="connect_code_label">Код</string>
+    <string name="connect_no_network">Сначала подключитесь к Wi-Fi.</string>
 </resources>
