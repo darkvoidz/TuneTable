@@ -1671,4 +1671,6 @@
     <string name="link_import_added">\'%1$s\' נוסף לספרייה שלך</string>
     <string name="receive_beta_updates">קבלת עדכוני בטא</string>
     <string name="receive_beta_updates_subtitle">קבלו גרסאות ניסיון לפני כולם. ייתכנו בהן באגים. כיבוי משאיר את הבטא עד לעדכון היציב הבא.</string>
+    <string name="save_replay_as_playlist">שמירה כפלייליסט</string>
+    <string name="replay_playlist_saved">‏„%1$s” נשמר בפלייליסטים שלך</string>
 </resources>

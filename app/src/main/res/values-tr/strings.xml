@@ -1618,4 +1618,6 @@
     <string name="link_import_added">\'%1$s\' kitaplığına eklendi</string>
     <string name="receive_beta_updates">Beta güncellemelerini al</string>
     <string name="receive_beta_updates_subtitle">Test sürümlerini herkesten önce al. Hata içerebilirler. Kapatınca beta, bir sonraki kararlı güncellemeye kadar kalır.</string>
+    <string name="save_replay_as_playlist">Çalma listesi olarak kaydet</string>
+    <string name="replay_playlist_saved">“%1$s” çalma listelerine kaydedildi</string>
 </resources>

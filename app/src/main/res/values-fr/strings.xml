@@ -1667,4 +1667,6 @@
     <string name="link_import_added">« %1$s » ajoutée à votre bibliothèque</string>
     <string name="receive_beta_updates">Recevoir les mises à jour bêta</string>
     <string name="receive_beta_updates_subtitle">Recevez les versions de test avant tout le monde. Elles peuvent contenir des bugs. Désactivé, la bêta reste jusqu’à la prochaine version stable.</string>
+    <string name="save_replay_as_playlist">Enregistrer en playlist</string>
+    <string name="replay_playlist_saved">« %1$s » enregistrée dans vos playlists</string>
 </resources>

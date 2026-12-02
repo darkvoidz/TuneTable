@@ -1661,4 +1661,6 @@
     <string name="link_import_added">\'%1$s\' zur Mediathek hinzugefügt</string>
     <string name="receive_beta_updates">Beta-Updates erhalten</string>
     <string name="receive_beta_updates_subtitle">Testversionen vor allen anderen bekommen. Sie können Fehler haben. Beim Ausschalten bleibt die Beta bis zum nächsten stabilen Update.</string>
+    <string name="save_replay_as_playlist">Als Playlist speichern</string>
+    <string name="replay_playlist_saved">„%1$s“ in deinen Playlists gespeichert</string>
 </resources>

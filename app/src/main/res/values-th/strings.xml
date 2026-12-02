@@ -1638,4 +1638,6 @@
     <string name="link_import_added">เพิ่ม \'%1$s\' ลงในคลังแล้ว</string>
     <string name="receive_beta_updates">รับอัปเดตเบต้า</string>
     <string name="receive_beta_updates_subtitle">รับเวอร์ชันทดสอบก่อนใคร อาจมีข้อบกพร่อง เมื่อปิด เบต้าจะยังอยู่จนกว่าจะมีอัปเดตเวอร์ชันเสถียรถัดไป</string>
+    <string name="save_replay_as_playlist">บันทึกเป็นเพลย์ลิสต์</string>
+    <string name="replay_playlist_saved">บันทึก “%1$s” ในเพลย์ลิสต์ของคุณแล้ว</string>
 </resources>

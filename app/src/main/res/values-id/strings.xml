@@ -1632,4 +1632,6 @@
     <string name="link_import_added">\'%1$s\' ditambahkan ke koleksimu</string>
     <string name="receive_beta_updates">Terima pembaruan beta</string>
     <string name="receive_beta_updates_subtitle">Dapatkan versi uji lebih dulu. Mungkin ada bug. Jika dimatikan, beta tetap terpasang sampai pembaruan stabil berikutnya.</string>
+    <string name="save_replay_as_playlist">Simpan sebagai playlist</string>
+    <string name="replay_playlist_saved">“%1$s” disimpan ke playlist kamu</string>
 </resources>

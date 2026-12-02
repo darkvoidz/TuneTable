@@ -1632,4 +1632,6 @@
     <string name="link_import_added">已将“%1$s”添加到资料库</string>
     <string name="receive_beta_updates">接收测试版更新</string>
     <string name="receive_beta_updates_subtitle">抢先获取测试版本，可能存在问题。关闭后，测试版会保留到下一个正式更新。</string>
+    <string name="save_replay_as_playlist">保存为歌单</string>
+    <string name="replay_playlist_saved">已将“%1$s”保存到你的歌单</string>
 </resources>

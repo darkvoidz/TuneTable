@@ -1514,4 +1514,6 @@
     <string name="link_import_added">Added \'%1$s\' to your library</string>
     <string name="receive_beta_updates">Receive beta updates</string>
     <string name="receive_beta_updates_subtitle">Get test versions before everyone else. They can have bugs. Turning this off keeps the beta until the next stable update.</string>
+    <string name="save_replay_as_playlist">Save as a playlist</string>
+    <string name="replay_playlist_saved">Saved “%1$s” to your playlists</string>
 </resources>

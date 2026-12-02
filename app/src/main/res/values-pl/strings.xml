@@ -1713,4 +1713,6 @@
     <string name="link_import_added">Dodano „%1$s” do biblioteki</string>
     <string name="receive_beta_updates">Otrzymuj aktualizacje beta</string>
     <string name="receive_beta_updates_subtitle">Dostawaj wersje testowe przed innymi. Mogą zawierać błędy. Po wyłączeniu beta zostaje do następnej stabilnej aktualizacji.</string>
+    <string name="save_replay_as_playlist">Zapisz jako playlistę</string>
+    <string name="replay_playlist_saved">Zapisano „%1$s” w twoich playlistach</string>
 </resources>

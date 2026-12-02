@@ -1705,4 +1705,6 @@
     <string name="link_import_added">«%1$s» добавлен в медиатеку</string>
     <string name="receive_beta_updates">Получать бета-обновления</string>
     <string name="receive_beta_updates_subtitle">Получайте тестовые версии раньше всех. В них могут быть ошибки. После отключения бета останется до следующего стабильного обновления.</string>
+    <string name="save_replay_as_playlist">Сохранить как плейлист</string>
+    <string name="replay_playlist_saved">«%1$s» сохранён в ваших плейлистах</string>
 </resources>

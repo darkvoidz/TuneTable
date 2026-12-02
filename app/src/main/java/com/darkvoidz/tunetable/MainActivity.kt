@@ -3284,6 +3284,7 @@ private fun TuneTableApp(
                                 contentPadding = listPadding,
                                 listState = replayListState,
                                 landingPage = replayLandingPage,
+                                onSaveAsPlaylist = { saveReplayAsPlaylist(viewModel, replay, replayLabel, context, showQueueNotice) },
                             )
                         } else if (pageRoute == AppRoute.Spotify) {
                             SpotifyLibraryScreen(
@@ -7100,6 +7101,43 @@ private fun crateItemsOf(homeState: UiState<List<HomeShelf>>): List<ShelfItem> =
  * Out here rather than a val in [TuneTableApp], whose body is at the JVM's
  * limit for one method.
  */
+/**
+ * The Replay's top songs for the period on show, as a new private playlist named after it
+ * ("Replay · December 2026"). On YouTube Music when signed in, otherwise on this device.
+ */
+private fun saveReplayAsPlaylist(
+    viewModel: MainViewModel,
+    replay: com.darkvoidz.tunetable.ui.replay.ReplayState,
+    replayLabel: String,
+    context: android.content.Context,
+    showNotice: (String) -> Unit,
+) {
+    val summary = replay.summary ?: return
+    val songs = summary.songs.map { it.song }.distinctBy { it.videoId }.take(REPLAY_PLAYLIST_SIZE)
+    if (songs.isEmpty()) return
+    val today = java.time.LocalDate.now()
+    val locale = java.util.Locale.getDefault()
+    val when_ = when (replay.period) {
+        com.darkvoidz.tunetable.data.stats.ReplayPeriod.THIS_WEEK -> context.getString(R.string.replay_this_week)
+        com.darkvoidz.tunetable.data.stats.ReplayPeriod.THIS_MONTH ->
+            today.format(java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+        com.darkvoidz.tunetable.data.stats.ReplayPeriod.THIS_YEAR -> today.year.toString()
+        com.darkvoidz.tunetable.data.stats.ReplayPeriod.ALL_TIME -> context.getString(R.string.all_time)
+    }
+    val title = "$replayLabel · $when_"
+    viewModel.createPlaylistWithVideoIds(
+        title = title,
+        privacy = com.darkvoidz.tunetable.data.model.PlaylistPrivacy.PRIVATE,
+        videoIds = songs.map { it.videoId },
+        songs = songs,
+    ) { browseId, savedTitle, _ ->
+        showNotice(context.getString(if (browseId != null) R.string.replay_playlist_saved else R.string.failed, savedTitle))
+        browseId?.let { viewModel.openDetail(it, savedTitle, "${songs.size} songs", songs.first().thumbnailUrl) }
+    }
+}
+
+private const val REPLAY_PLAYLIST_SIZE = 100
+
 private fun playRadioAs(playRadio: (Song, QueueSource) -> Unit, song: Song, source: QueueSource, asVideo: Boolean) {
     if (song.isVideo) {
         if (asVideo) MusicOnlyPlayback.keep(song.videoId) else MusicOnlyPlayback.letGo(song.videoId)

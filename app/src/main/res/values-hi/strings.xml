@@ -1661,4 +1661,6 @@
     <string name="link_import_added">\'%1$s\' आपकी लाइब्रेरी में जोड़ा गया</string>
     <string name="receive_beta_updates">बीटा अपडेट पाएँ</string>
     <string name="receive_beta_updates_subtitle">टेस्ट वर्ज़न सबसे पहले पाएँ। इनमें बग हो सकते हैं। बंद करने पर बीटा अगले स्टेबल अपडेट तक रहेगा।</string>
+    <string name="save_replay_as_playlist">प्लेलिस्ट के रूप में सेव करें</string>
+    <string name="replay_playlist_saved">“%1$s” आपकी प्लेलिस्ट में सेव हो गई</string>
 </resources>
