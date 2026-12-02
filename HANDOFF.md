@@ -3,66 +3,110 @@
 Paste this file (or its link) into a new session to carry on.
 
 ## About the user and how we work
-- Not a coder: tests by installing APKs sent to them. Wants a **mockup before any design change**.
-- Never push to `kushagrasinghx/BitChord` (upstream). Never press "Sync fork". Push to `main` only with the user's OK.
-- The user runs releases: Actions → Release, tag `vX.Y.Z`, branch `main`. Release notes come from `docs/releases/<tag>.md` **on main**.
+- Not a coder: tests by installing APKs sent to them **in the chat** (they prefer that to GitHub
+  builds). Wants a **mockup before any design change**.
+- Never push to `kushagrasinghx/BitChord` (upstream). Never press "Sync fork". Push to `main` only
+  with the user's explicit OK ("push it to main" / "merge it").
+- The user runs releases: Actions → Release, tag `vX.Y.Z`, branch `main`. Release notes come from
+  `docs/releases/<tag>.md` **on main**.
 - Commit trailer:
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and a `Claude-Session:` line.
 - Only push after a build/test **actually succeeds** (check the exit code).
 - The user sometimes works on the same branches from another session — fetch before pushing.
+- Keep the user's email and personal details out of anything sent outside.
+
+## Signing test APKs in a new session
+Test APKs must be signed with the release key, or they won't install over the user's app.
+The user attaches two files to the first message:
+- `KEYSTORE_BASE64.txt` — the key as base64 text.
+- `README-KEEP-SAFE.txt` — alias (`tunetable`) and the store/key passwords.
+
+Set it up **outside the repo** (in the session's scratchpad), never commit or echo it:
+1. `base64 -d KEYSTORE_BASE64.txt > <scratchpad>/release-key/tunetable-release.jks`
+2. Write `keystore.properties` in the repo root (it is git-ignored; see
+   `keystore.properties.example`): `storeFile=<that .jks path>`, `storePassword=…`,
+   `keyAlias=tunetable`, `keyPassword=…`.
+3. Copy it (and `local.properties`, if any) into worktrees when building there; remove after.
+Real releases are signed by the Release workflow from the GitHub secrets `KEYSTORE_BASE64` /
+`KEYSTORE_PASSWORD`, so they never need this.
 
 ## Repo
-- `darkvoidz/TuneTable`, a fork of BitChord. Package `com.darkvoidz.tunetable`. KMP: app, shared, sharedUi, tv, wearos.
+- `darkvoidz/TuneTable`, a fork of BitChord. Package `com.darkvoidz.tunetable`.
+  KMP: app, shared, sharedUi, tv, wearos, and (on `desktop`) desktopApp.
 - Branches:
-  - `main` — **v1.0.7** (code 8), merged; the user runs the Release workflow.
-  - `release-1.0.7` — what 1.0.7 was released from (same as main).
-  - `release-1.0.8` — fixes for the next update. So far: Add from link at the top of the full Playlists page. Version not bumped yet; no notes yet.
-  - `turntable-2.0` — the 2.0 work; has everything from main and from release-1.0.7.
-- Fixes go on **both** the current release branch (now release-1.0.8) and 2.0.
+  - `main` — **v1.0.8**, released.
+  - `release-1.0.9` — next update. So far: type a colour code in the accent picker; workflows on
+    Node 24 actions; a clean-up of unused code/strings/files. Version not bumped, no notes yet.
+    Latest test APK: 1.0.9 test2.
+  - `turntable-2.0` — the 2.0 work; has everything from main and release-1.0.9. Latest test APK:
+    test30.
+  - `desktop` — the Windows app (from 2.0): `desktopApp/`. Every push builds the Windows
+    installer on GitHub (Actions → Desktop (Windows) → TuneTable-Windows).
+- Fixes go on **both** the current release branch (now release-1.0.9) and 2.0 (cherry-pick -x).
+- The **TV app is kept as is** — the user wants to work on it later; don't clean it up.
 - Website: GitHub Pages from `docs/` → darkvoidz.github.io/TuneTable.
-- `ROADMAP.md` (2.0 branch): Next up = tidy up Home; parked ideas listed there.
+- `ROADMAP.md` (2.0 branch): Next up and "Later in 2.0" ideas (incl. USB stick for the car, one
+  play count across every client).
 
-## Releasing (as done for 1.0.7)
-1. On the release branch: bump `tunetableVersionCode`/`tunetableVersionName` in the root `build.gradle.kts`, write `docs/releases/vX.Y.Z.md`, build and test.
-2. Put the branch on `main` (a fast-forward) — only when the user explicitly says so ("push it to main"); the safety check blocks it otherwise.
+## Releasing (as done for 1.0.7 and 1.0.8)
+1. On the release branch: bump `tunetableVersionCode`/`tunetableVersionName` in the root
+   `build.gradle.kts`, write `docs/releases/vX.Y.Z.md`, build and test.
+2. Put the branch on `main` (a fast-forward) — only when the user explicitly says so.
 3. The user runs Actions → Release → tag `vX.Y.Z`, branch `main`.
 
 ## Pending pull requests (on hold, the user's call)
-- #3 SMB server discovery and #4 LinkPlay/WiiM output, by Taykun345. Only string-file clashes with today's code. #3 looked reasonable (needs build, safety review, method-size check); #4 is large and untested on hardware.
-
-1.0.7 contains: Add from link (Spotify playlists/albums without a Spotify login, YouTube Music/YouTube playlists and albums), landscape album page (sleeve left, tracks right, Play/Shuffle/+ in the top bar via `TopBarExtras`), Home hides videos and plays audio by default, the player's heart level with the title, Neon output/lyrics icons, and a build fix.
+- #3 SMB server discovery and #4 LinkPlay/WiiM output, by Taykun345.
 
 ## Building locally (this sandbox)
-Add to `app/build.gradle.kts`, never commit:
+Add to `app/build.gradle.kts` (and `tv/build.gradle.kts` for the TV app), never commit:
 - after the `UPDATE_APK_PREFIX` line:
   `externalNativeBuild { cmake { arguments += "-DFETCHCONTENT_SOURCE_DIR_OBOE=/opt/deps/oboe" } } // TEMP local build`
 - `compileSdk = 36` (real value 37).
 
 Then:
-- `./gradlew --no-daemon -q :app:assembleProdRelease -x :app:checkProdReleaseAarMetadata`
-- Tests: `:app:testDevDebugUnitTest -x checkDevDebugAarMetadata`, `:sharedUi:jvmTest`, `:shared:jvmTest`.
+- `./gradlew --no-daemon -q :app:assembleProdRelease :app:testDevDebugUnitTest -x :app:checkProdReleaseAarMetadata -x checkDevDebugAarMetadata`
+- Also `:shared:jvmTest`, `:sharedUi:jvmTest`, `:wearos:compileProdReleaseKotlin`.
+- Universal APK: `app/build/outputs/apk/prod/release/app-prod-universal-release.apk`.
 - `kotlin_module ... incompatible version` lines are harmless noise.
 - Undo with `sed -i '/\/\/ TEMP local build$/d'` and set compileSdk back to 37.
-- `local.properties` and `keystore.properties` live in the main checkout; copy them into worktrees and remove after.
-- open.spotify.com can't be reached from the sandbox: Spotify parsing is covered by `SpotifyLibraryTest`, the fetch only on the phone.
+- Desktop: `./gradlew :desktopApp:compileKotlin :desktopApp:test -Pbitchord.target=linux`
+  (Maven sometimes answers 429 — retry). Run it on a virtual screen with `Xvfb :78` +
+  `SKIKO_RENDER_API=SOFTWARE` and `./gradlew :desktopApp:run -Pbitchord.target=linux`.
+- open.spotify.com and YouTube playback can't be reached from the sandbox.
 
 Gotchas:
-- **`MainActivity.TuneTableApp` is at the JVM 64KB method limit** ("Method too large"). Every new val/lambda in it counts. Put new code in top-level helper functions/composables (see `RecordRoomRoute`, `LinkImportRoute`, `playRadioAs`, `SideBySideBarsInLandscape`).
-- Anything a page draws under the top bar's row is blurred. To put a button there, lend it to the bar with `TopBarExtras.Lend { … }` (FrostedTopBar.kt).
+- **`MainActivity.TuneTableApp` is at the JVM 64KB method limit** ("Method too large"). Put new
+  code in top-level helper functions/composables (see `RecordRoomRoute`, `LinkImportRoute`,
+  `playRadioAs`, `SideBySideBarsInLandscape`).
+- Anything a page draws under the top bar's row is blurred. To put a button there, lend it to the
+  bar with `TopBarExtras.Lend { … }` (FrostedTopBar.kt).
 - Material icons need their own import, e.g. `import androidx.compose.material.icons.rounded.HighQuality`.
+- Desktop natives (`desktopApp/native/**`) use JNI names `Java_com_darkvoidz_tunetable_desktop_…`;
+  keep them in step if a class moves. The desktop build ships trimmed ONNX Runtime and icon jars
+  ("Slimming the packages" in `desktopApp/build.gradle.kts`).
 
 ## 2.0 so far (on turntable-2.0)
-- Turntable player, the ☕ knob sheet, Vinyl Sound (rebuilt engine; presets Light / Classic / Worn / Lo-fi / Slowed / Custom; speeds 16⅔ 0.8×, 33⅓ 0.91×, 45, 78 1.15×; Lo-fi 0.91×). Turning Vinyl Sound off and on brings back the preset that was on.
-- Turntable switch at the top of Settings, sleep timer spin-down, Now spinning share card (merged from the user's own branch).
-- Crate digging: one style (Classic), heart / Play / shuffle, sleeve opens the album; source chips For you / Made for vinyl / New releases / Your library / Your artists / Mixed with ↻; "Made for vinyl" follows the Vinyl Sound preset and has a Sound row; "Dig for new records" at the end; one-time Vinyl Sound hint.
-- Record shelf (12 spines per shelf).
-- Landscape: tabs and mini player side by side in one row (scrolling doesn't fold them); Crate digging and Your shelf two-column; album page as in 1.0.7.
-- Audio quality page; style-aware switches.
-- 2.0 text translated into 19 languages.
-- Latest test APK: **test22**.
+- Turntable mode (switch at the top of Settings): the record player, also in the landscape player;
+  real scrubbing by turning the record; the ☕ knob sheet; spin-down sleep timer; the "Now
+  spinning" share card (spinning record, with a link) whether Turntable mode is on or off.
+- Vinyl Sound (presets Light / Classic / Worn / Lo-fi / Slowed / Custom; speeds 16⅔ 0.8×,
+  33⅓ 0.91×, 45, 78 1.15×; Lo-fi 0.91×).
+- Crate digging (sources For you / Made for vinyl / New releases / Your library / Your artists /
+  Mixed, ↻, Sound row) and the Record shelf; both two-column in landscape.
+- Landscape: tabs and mini player side by side; album page sleeve-left, tracks-right.
+- Home: Playlists chip with icons; Jump back in.
+- Audio quality page; 2.0 text in 19 languages.
+
+## Desktop (on `desktop`)
+- BitChord's desktop app, renamed to TuneTable, Inter font, TuneTable icons.
+- TuneTable look: Settings → Appearance → Style (the phone's five) and Accent colour; floating
+  rounded sidebar; player bar along the bottom (64dp, 16dp corners). A Windows 11 look is still to
+  come (mockup approved earlier: Mica, Segoe UI, Windows accent).
+- Connect (phone ↔ PC on the same Wi-Fi): the shared core and the PC side are done; the **phone
+  side is next** (PC in the audio-output list, code entry, "Playing on PC", steering the PC).
 
 ## Open items
-- User testing test22 and 1.0.8 test1.
-- 1.0.7 released from main (the user runs the workflow).
-- Tidy up Home (mockup first).
-- Parked ideas in ROADMAP.md.
+- User testing: 2.0 test30, 1.0.9 test2, the Windows build.
+- Connect: the phone side.
+- Desktop: Windows 11 look; port the rest of TuneTable's features.
+- Tidy up Home (mockup first); parked ideas in ROADMAP.md.
