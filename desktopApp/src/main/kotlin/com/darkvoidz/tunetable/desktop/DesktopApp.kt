@@ -4162,7 +4162,7 @@ private fun DesktopTopBar(
                     Icon(
                         Icons.Rounded.VolumeUp,
                         DesktopStrings["d_volume", "Volume"],
-                        tint = DesktopSecondary,
+                        tint = DesktopAccent,
                         modifier = Modifier.size(17.dp),
                     )
                     Spacer(Modifier.width(8.dp))
@@ -4171,6 +4171,9 @@ private fun DesktopTopBar(
                         onValueChange = onVolumeChange,
                         idleHeight = 4.dp,
                         activeHeight = 8.dp,
+                        // The style's accent, as the phone's player draws its bars.
+                        activeColor = com.darkvoidz.tunetable.ui.theme.Accent.Fill,
+                        inactiveColor = DesktopAccent.copy(alpha = 0.22f),
                         modifier = Modifier.width(78.dp),
                     )
                     Spacer(Modifier.width(5.dp))
@@ -4178,7 +4181,7 @@ private fun DesktopTopBar(
                         Icon(
                             Icons.Rounded.Headphones,
                             DesktopStrings["audio_output", "Audio output"],
-                            tint = DesktopSecondary,
+                            tint = DesktopAccent,
                             modifier = Modifier.size(19.dp),
                         )
                     }
@@ -4187,7 +4190,7 @@ private fun DesktopTopBar(
                         Icon(
                             TuneTableIcons.LyricsQuote,
                             DesktopStrings["lyrics", "Lyrics"],
-                            tint = if (sidePanel == DesktopSidePanel.LYRICS) Color.White else DesktopSecondary,
+                            tint = if (sidePanel == DesktopSidePanel.LYRICS) DesktopAccent else DesktopAccent.copy(alpha = 0.7f),
                             modifier = Modifier.size(19.dp),
                         )
                     }
@@ -4195,7 +4198,7 @@ private fun DesktopTopBar(
                         Icon(
                             TuneTableIcons.Queue,
                             DesktopStrings["queue", "Queue"],
-                            tint = if (sidePanel == DesktopSidePanel.QUEUE) Color.White else DesktopSecondary,
+                            tint = if (sidePanel == DesktopSidePanel.QUEUE) DesktopAccent else DesktopAccent.copy(alpha = 0.7f),
                             modifier = Modifier.size(19.dp),
                         )
                     }

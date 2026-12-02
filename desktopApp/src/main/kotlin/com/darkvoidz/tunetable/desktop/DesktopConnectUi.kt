@@ -74,7 +74,7 @@ internal fun DesktopConnectButton() {
             Icon(
                 Icons.Rounded.Devices,
                 DesktopStrings["d_connect_play_on", "Play on"],
-                tint = DesktopSecondary,
+                tint = DesktopAccent,
                 modifier = Modifier.size(19.dp),
             )
         }

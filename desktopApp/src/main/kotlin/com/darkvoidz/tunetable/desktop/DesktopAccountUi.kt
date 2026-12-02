@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.desktop
 
+import com.darkvoidz.tunetable.ui.theme.accentTile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -78,14 +79,14 @@ internal fun DesktopAccountButton(
                 Modifier
                     .size(26.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.14f))
-                    .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape),
+                    // The style's round icon tile, as on the phone's Settings.
+                    .accentTile(),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     Icons.Rounded.Person,
                     DesktopStrings["accounts", "Accounts"],
-                    tint = Color.White.copy(alpha = 0.85f),
+                    tint = com.darkvoidz.tunetable.ui.theme.Accent.TileGlyph,
                     modifier = Modifier.size(16.dp),
                 )
             }
