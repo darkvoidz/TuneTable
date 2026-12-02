@@ -35,11 +35,12 @@ Real releases are signed by the Release workflow from the GitHub secrets `KEYSTO
   KMP: app, shared, sharedUi, tv, wearos, and (on `desktop`) desktopApp.
 - Branches:
   - `main` — **v1.0.8**, released.
-  - `release-1.0.9` — next update. So far: type a colour code in the accent picker; workflows on
-    Node 24 actions; a clean-up of unused code/strings/files. Version not bumped, no notes yet.
-    Latest test APK: 1.0.9 test2.
-  - `turntable-2.0` — the 2.0 work; has everything from main and release-1.0.9. Latest test APK:
-    test30.
+  - `release-1.0.9` — next update. So far: type a colour code in the accent picker; the Cast
+    popup's badge ring; workflows on Node 24 actions; a clean-up of unused code/strings/files.
+    Version not bumped, no notes yet. Latest test APK: 1.0.9 test2.
+  - `turntable-2.0` — the 2.0 work; has everything from main and release-1.0.9. Version code 20
+    (2.0-beta), above every 1.0.x, so 2.0 builds install over them (not the other way round).
+    Latest test APK: test38.
   - `desktop` — the Windows app (from 2.0): `desktopApp/`. Every push builds the Windows
     installer on GitHub (Actions → Desktop (Windows) → TuneTable-Windows).
 - Fixes go on **both** the current release branch (now release-1.0.9) and 2.0 (cherry-pick -x).
@@ -102,11 +103,17 @@ Gotchas:
 - TuneTable look: Settings → Appearance → Style (the phone's five) and Accent colour; floating
   rounded sidebar; player bar along the bottom (64dp, 16dp corners). A Windows 11 look is still to
   come (mockup approved earlier: Mica, Segoe UI, Windows accent).
-- Connect (phone ↔ PC on the same Wi-Fi): the shared core and the PC side are done; the **phone
-  side is next** (PC in the audio-output list, code entry, "Playing on PC", steering the PC).
+- Two looks (Settings → Appearance → Look): TuneTable (styles, accent, rounded panels) and
+  Windows 11 (Mica/Acrylic, Windows accent, system font, flat sidebar, full-width player).
+- Windows 11 caption buttons drawn by the app (no WS_SYSMENU, so DWM draws none); one copy at a
+  time (DesktopSingleInstance); trimmed ONNX/icon jars ("Slimming the packages").
+- Connect works end to end: the PC is a RemoteSpeaker on the phone (PcSpeaker), pairing by code,
+  "Connect a PC" / "Add a phone by address" for networks where discovery can't cross (the user's
+  office: phone 192.168.29.x, PC behind a second router on 192.168.10.x — the PC can reach the
+  phone, not the other way). Songs picked on either side play where the music is; the phone
+  takes the PC's running order (NowPlaying.upNext); the phone's slider is the PC's volume.
 
 ## Open items
-- User testing: 2.0 test30, 1.0.9 test2, the Windows build.
-- Connect: the phone side.
-- Desktop: Windows 11 look; port the rest of TuneTable's features.
+- User testing: 2.0 test38 with the newest Windows build (Connect song sync, volume).
+- Desktop: port the rest of TuneTable's features.
 - Tidy up Home (mockup first); parked ideas in ROADMAP.md.
