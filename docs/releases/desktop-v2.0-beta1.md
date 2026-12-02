@@ -18,9 +18,11 @@ If you installed an earlier test build, uninstall it first.
   - Pair your phone with a 4-digit code, or add it by address when they're on different networks.
   - Songs picked on either device play where the music is, and the queue stays in step.
   - The phone's volume slider controls the PC.
+  - Connect needs the TuneTable 2.0 beta on your phone. The current 1.0.x phone app can't connect yet.
 - **Windows media controls**: the media card and keyboard media keys show and control the right song.
 - **Windows 11 window buttons**: minimise, maximise and close.
 - **Only one copy runs at a time**: opening it again brings the open window to the front.
 - **Smaller downloads.**
 
 TuneTable is based on BitChord, by its contributors.
+
