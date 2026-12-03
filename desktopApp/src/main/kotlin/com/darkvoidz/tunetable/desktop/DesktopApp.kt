@@ -3218,6 +3218,7 @@ fun TuneTableDesktopApp() {
                             },
                             onToggleLike = { toggleLike(current) },
                             onOpenMenu = { playerMenuOpen = true },
+                            accountName = activeAccount?.name?.takeIf(String::isNotBlank),
                             windowWidth = windowWidth,
                             windowHeight = windowHeight,
                         ) else NowPlayingScreen(
@@ -3331,7 +3332,7 @@ fun TuneTableDesktopApp() {
                                 if (fullArt) {
                                     Modifier
                                         .align(Alignment.BottomEnd)
-                                        .padding(end = fullArtSide, bottom = 28.dp)
+                                        .padding(end = fullArtSide, bottom = 45.dp)
                                         .size(44.dp)
                                 } else {
                                     Modifier

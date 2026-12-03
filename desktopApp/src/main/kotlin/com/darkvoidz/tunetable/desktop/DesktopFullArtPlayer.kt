@@ -27,6 +27,12 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Speaker
+import androidx.compose.runtime.mutableStateOf
+import com.darkvoidz.tunetable.ui.player.PlayerOutputSheets
+import com.darkvoidz.tunetable.ui.player.rememberPlayerOutputName
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -84,14 +90,18 @@ internal fun BoxScope.DesktopFullArtPlayer(
     onSeekFraction: (Float) -> Unit,
     onToggleLike: () -> Unit,
     onOpenMenu: () -> Unit,
+    accountName: String?,
     windowWidth: Dp,
     windowHeight: Dp,
 ) {
     val palette = rememberDesktopArtworkPalette(song.thumbnailUrl)
     val accent = lerp(palette.primary, Color.White, 0.35f)
     val visualizer by DesktopAppearanceSettings.visualizer.collectAsState()
+    val haze = remember { HazeState() }
+    var outputOpen by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
+      Box(Modifier.fillMaxSize().hazeSource(haze)) {
         Crossfade(song.thumbnailUrl, animationSpec = tween(600), label = "fullArt") { url ->
             DesktopArtwork(
                 url = url,
@@ -147,7 +157,7 @@ internal fun BoxScope.DesktopFullArtPlayer(
         Column(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = side, end = side, bottom = 138.dp)
+                .padding(start = side, end = side, bottom = 156.dp)
                 .widthIn(max = windowWidth * 0.68f),
         ) {
             Text(
@@ -185,7 +195,7 @@ internal fun BoxScope.DesktopFullArtPlayer(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(start = side, end = side, bottom = 28.dp),
+                .padding(start = side, end = side, bottom = 16.dp),
         ) {
             FullArtProgress(position, isPlaying, durationMs, accent, onSeekFraction)
             Spacer(Modifier.height(14.dp))
@@ -243,7 +253,43 @@ internal fun BoxScope.DesktopFullArtPlayer(
                 RoundButton(Icons.Rounded.SkipNext, Color.White, "Next", enabled = hasNext, onClick = onNext)
                 RoundButton(Icons.Rounded.MoreHoriz, Color.White, "More", onClick = onOpenMenu)
             }
+            // Where the music is playing, as under the classic player's controls; opens the
+            // same Audio output sheet, with this PC's outputs and TuneTable Connect phones.
+            Row(
+                Modifier
+                    .align(Alignment.End)
+                    .padding(top = 6.dp)
+                    .clip(RoundedCornerShape(50))
+                    .clickable { outputOpen = true }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Rounded.Speaker,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.7f),
+                    modifier = Modifier.size(15.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = rememberPlayerOutputName(accountName),
+                    color = Color.White.copy(alpha = 0.7f),
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 260.dp),
+                )
+            }
         }
+      }
+    }
+    if (outputOpen) {
+        PlayerOutputSheets(
+            hazeState = haze,
+            accountName = accountName,
+            isPlaying = isPlaying,
+            onDismiss = { outputOpen = false },
+        )
     }
 }
 
