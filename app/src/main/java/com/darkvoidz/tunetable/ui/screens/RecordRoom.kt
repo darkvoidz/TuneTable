@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -415,15 +414,15 @@ private fun CrateBody(
         // Turned sideways, the crate goes on the left and its details on the right.
         val landscape = maxWidth > maxHeight
         val side = if (landscape) {
-            minOf((maxWidth / 2 - 24.dp) / 1.63f, maxHeight - CRATE_EXTRA - 12.dp, 300.dp).coerceAtLeast(96.dp)
+            minOf((maxWidth / 2 - 24.dp) / 1.63f, maxHeight - 76.dp, 300.dp).coerceAtLeast(96.dp)
         } else {
-            minOf((maxWidth - 32.dp) / 1.63f, maxHeight - CRATE_EXTRA - 192.dp, 300.dp).coerceAtLeast(140.dp)
+            minOf((maxWidth - 32.dp) / 1.63f, maxHeight - 320.dp, 300.dp).coerceAtLeast(140.dp)
         }
         val art: @Composable (Modifier) -> Unit = { m ->
             Box(
                 m
                     .fillMaxWidth()
-                    .height(side + CRATE_EXTRA)
+                    .height(side + 64.dp)
                     .pointerInput(items.size) {
                         detectVerticalDragGestures(
                             onDragEnd = {
@@ -444,55 +443,36 @@ private fun CrateBody(
                     },
                 contentAlignment = Alignment.TopCenter,
             ) {
-                // The next records, standing in the crate: a little wider than
-                // the one pulled out above them, so their edges show either side
-                // of it and their tops between it and the crate's lip.
+                // The sleeves behind, peeking over the crate's lip.
                 for (behind in 3 downTo 1) {
                     val item = items.getOrNull(index + behind) ?: continue
                     AsyncImage(
                         model = item.thumbnailUrl?.artworkAt(CARD_ART_PX),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        // Only its top shows; the rest is cut off inside the
-                        // crate rather than hanging out under it.
-                        alignment = Alignment.TopCenter,
                         modifier = Modifier
-                            .padding(top = side * 0.5f + (34 - behind * 12).dp)
-                            .size(
-                                width = side * (1.14f - behind * 0.04f),
-                                height = minOf(side * (1.14f - behind * 0.04f), side * 0.5f + CRATE_EXTRA - (34 - behind * 12).dp - 12.dp),
-                            )
-                            .graphicsLayer { alpha = 1f - (behind - 1) * 0.12f }
-                            .shadow(10.dp, RoundedCornerShape(8.dp))
-                            .clip(RoundedCornerShape(8.dp))
+                            .padding(top = (40 + behind * 16).dp)
+                            .size(side * (1f - behind * 0.05f))
+                            .graphicsLayer { rotationX = -10f; alpha = 1f - behind * 0.18f }
+                            .shadow(8.dp, RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(10.dp))
                             .background(Color(0xFF2A2A2A)),
                     )
                 }
-                // The crate, in front of them: a hand-hole at the top, the
-                // count at the bottom.
+                // The crate.
                 Box(
                     Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .height(CRATE_BOX_HEIGHT)
-                        .shadow(12.dp, RoundedCornerShape(14.dp))
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Brush.verticalGradient(listOf(Color(0xFF6B4423), Color(0xFF4A2E17)))),
+                        .padding(horizontal = 40.dp)
+                        .height(60.dp)
+                        .clip(RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF6B4A2E), Color(0xFF3F2A19)))),
+                    contentAlignment = Alignment.BottomCenter,
                 ) {
-                    // The top edge catching the light.
-                    Box(Modifier.fillMaxWidth().height(2.dp).background(Color.White.copy(alpha = 0.14f)))
-                    Box(
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 14.dp)
-                            .size(width = 64.dp, height = 14.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF2D1B0D)),
-                    )
                     Text(
                         "${index + 1} / ${items.size}",
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+                        modifier = Modifier.padding(bottom = 14.dp),
                         color = Color.White.copy(alpha = 0.6f),
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 3.sp,
@@ -694,15 +674,10 @@ fun RecordShelfPage(
     val resume = jumpBackIn?.let { jb -> list.firstOrNull { it.browseId == jb.browseId } ?: jb }
     var picked by remember { mutableStateOf(resume ?: list.first()) }
     var started by remember { mutableStateOf<String?>(null) }
-    // The top three stand face out on the first shelf; the rest go edge on,
-    // grouped once per list, not on every tap that raises a spine.
-    val faceOut = remember(list) { list.take(FACE_OUT) }
-    val shelves = remember(list) { list.drop(FACE_OUT).chunked(SPINES_PER_SHELF) }
+    // Grouped once per list, not on every tap that raises a spine.
+    val shelves = remember(list) { list.chunked(SPINES_PER_SHELF) }
     val shelvesList: @Composable (Modifier, PaddingValues) -> Unit = { m, padding ->
     LazyColumn(m, contentPadding = padding) {
-        if (faceOut.isNotEmpty()) item {
-            FaceOutShelf(faceOut, picked = picked, onPick = { picked = it })
-        }
         items(shelves) { shelf ->
             Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
                 Row(
@@ -720,21 +695,17 @@ fun RecordShelfPage(
                     }
                     repeat(SPINES_PER_SHELF - shelf.size) { Spacer(Modifier.weight(1f)) }
                 }
-                ShelfPlank()
+                // The plank.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp)
+                        .height(12.dp)
+                        .shadow(6.dp, RoundedCornerShape(3.dp))
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF7A5638), Color(0xFF4A321F)))),
+                )
             }
-        }
-        // The most played, with how often.
-        if (list.isNotEmpty()) item {
-            Text(
-                stringResource(R.string.top_albums),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 28.dp, bottom = 4.dp),
-            )
-        }
-        items(list.take(TOP_LIST)) { entry ->
-            TopAlbumRow(entry, picked = entry == picked, onClick = { picked = entry })
         }
     }
     }
@@ -871,107 +842,13 @@ private fun Spine(entry: RankedEntry, raised: Boolean, onClick: () -> Unit, modi
             modifier = Modifier
                 .align(Alignment.Center)
                 .graphicsLayer { rotationZ = -90f }
-                // Its own width, not the spine's, so it runs the spine's length.
-                .requiredWidth(140.dp),
-        )
-    }
-}
-
-/** The plank a shelf's records stand on. */
-@Composable
-private fun ShelfPlank() {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .height(12.dp)
-            .shadow(6.dp, RoundedCornerShape(3.dp))
-            .clip(RoundedCornerShape(3.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF7A5638), Color(0xFF4A321F)))),
-    )
-}
-
-/** The first shelf: the most played records face out, the third leaning on the second. */
-@Composable
-private fun FaceOutShelf(entries: List<RankedEntry>, picked: RankedEntry, onPick: (RankedEntry) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 18.dp)) {
-        val cover = minOf((maxWidth - 32.dp - 16.dp) / 3.3f, 132.dp)
-        Column {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                entries.forEachIndexed { i, entry ->
-                    val raised = entry == picked
-                    val lift by animateDpAsState(if (raised) -14.dp else 0.dp, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow), label = "face out")
-                    AsyncImage(
-                        model = entry.artworkUrl?.artworkAt(CARD_ART_PX),
-                        contentDescription = entry.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(cover)
-                            .graphicsLayer {
-                                translationY = lift.toPx()
-                                if (i == 2) {
-                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f)
-                                    rotationZ = -5f
-                                }
-                            }
-                            .shadow(8.dp, RoundedCornerShape(4.dp))
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(Color(0xFF333333))
-                            .clickable { onPick(entry) },
-                    )
-                }
-            }
-            ShelfPlank()
-        }
-    }
-}
-
-/** A row in the most played list: cover, title, and how many times it was played. */
-@Composable
-private fun TopAlbumRow(entry: RankedEntry, picked: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .background(if (picked) Accent.Fill.copy(alpha = 0.10f) else Color.Transparent)
-            .padding(horizontal = 18.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AsyncImage(
-            model = entry.artworkUrl?.artworkAt(CARD_ART_PX),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF333333)),
-        )
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(entry.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
-            entry.subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Text(
-            stringResource(R.string.shelf_plays, entry.plays),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = Accent.Icon,
+                .width(140.dp),
         )
     }
 }
 
 private const val SHELF_MAX = 40
 private const val SPINES_PER_SHELF = 12
-/** How many of the most played stand face out on the first shelf. */
-private const val FACE_OUT = 3
-/** How many go in the most played list under the shelves. */
-private const val TOP_LIST = 5
-/** How tall the crate is, under the records standing in it. */
-private val CRATE_BOX_HEIGHT = 76.dp
-/** The crate's height beyond the pulled-out sleeve: a gap where the next records show, then the crate. */
-private val CRATE_EXTRA = 8.dp + 30.dp + CRATE_BOX_HEIGHT
 
 /** The crate's place, kept while the app runs — see [CrateBody]. */
 /** Landscape: the room left for the mini player and tabs along the bottom. */
