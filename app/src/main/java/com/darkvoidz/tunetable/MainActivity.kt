@@ -73,6 +73,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -6990,6 +6992,10 @@ private fun SideBySideBarsInLandscape(
     }
 }
 
+/** How much the bars along the bottom take above the navigation bar, on Crate digging. */
+private val CRATE_BARS_WITH_PLAYER = 88.dp
+private val CRATE_BARS = 76.dp
+
 /**
  * Crate digging's and Your shelf's pages, set up out here rather than inline in
  * [TuneTableApp], whose body is already at the JVM's limit for one method.
@@ -7023,7 +7029,13 @@ private fun RecordRoomRoute(
                     onPlay(BrowseTarget(id, item.title, item.subtitle, item.thumbnailUrl, MainViewModel.browseTypeOf(id)))
                 }
             },
-            contentPadding = contentPadding,
+            // Not the lists' padding, which leaves extra room to scroll past
+            // the bars: the crate is one screen, so it only keeps clear of them.
+            contentPadding = PaddingValues(
+                top = contentPadding.calculateTopPadding(),
+                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                    if (nowPlaying != null) CRATE_BARS_WITH_PLAYER else CRATE_BARS,
+            ),
             isPlaying = isPlaying,
             onTogglePause = onTogglePause,
         )
