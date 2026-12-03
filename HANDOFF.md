@@ -156,6 +156,42 @@ Gotchas:
   47096324903): Graphite/Ambient, Neon gone, sidebar, the security fixes. Notes explain
   SmartScreen and that Smart App Control blocks it until it's signed. The user chose to release
   unsigned because signing will take a while.
+- **Desktop 2.0 beta 5** released 3 Dec (desktop-v2.0-beta5, pre-release, unsigned, run
+  47128336663): the **full-art player** (DesktopFullArtPlayer.kt: cover fills the window, big
+  lowercase title, small controls bottom right, progress bar, Up next) with Full art / Cover /
+  Turntable chips, and a **visualizer** (DesktopVisualizer.kt: 2048-pt FFT on the audio thread,
+  56 log-spaced bars, fed from DesktopAudioEngine.play() only while shown; setting off by
+  default). The user hadn't tried it on Windows before release.
+- After beta 5, on `desktop` (not released): an **audio output caption/button** in the full-art
+  player (opens the shared Audio output sheet via the new public `PlayerOutputSheets` /
+  `rememberPlayerOutputName` in sharedUi PlayerOutputSheets.kt — the user had noticed it
+  missing), and a **small album cover beside the title** (Zune-like, the user's idea).
+- **Panorama style (in progress, branch `desktop-panorama`, NOT on desktop yet):** a Zune-desktop
+  style for the whole app. Mockups: full-art player artifact JWsP8wq7J8jiQ8EFC7u34Y; whole app
+  artifact 9gwZr6L2GtzZYJj7VQnfzi (home, library, artist, album) — the user said "looks good".
+  The user's rule: the player layout is set by the style, only in Settings — **Panorama = the
+  full-art player; every other style = the regular player with the Turntable mode switch**. So
+  the layout chips are gone from the player, the "Full-art player" setting is gone, Settings
+  shows Visualizer only in Panorama and Turntable mode only outside it (turntable is off on
+  Home/bar in Panorama). Built so far (commit on desktop-panorama, test build run 47157582672,
+  version 2.0-panorama-test2, artifact "TuneTable-Windows" — the user downloads it from Actions;
+  this sandbox can't download artifacts): `DesktopLook.Extra.PANORAMA`, `panorama`, `coverLit`
+  (Ambient or Panorama: cover-lit page via DesktopAmbientTracker), flush chrome, near-black page;
+  no sidebar — `DesktopPanoramaNav` under the top bar (home/explore/library 36sp, history/
+  downloads/local music 17sp, search field, settings gear); the whole app in **Outfit**
+  (composeResources/font/outfit_*.ttf, OFL in docs/licenses/Outfit-OFL.txt, NOTICE.md); faint
+  huge section name behind the page (DesktopPageBackdrop `ghost`); artist name 112sp lowercase
+  running off the banner; album/playlist titles 64sp lowercase; SectionTitle lowercase 27sp.
+  Checked by running the app under Xvfb (style set in ~/.java/.userPrefs/<encoded node>/
+  prefs.xml, key `tunetable_style.0`); YouTube is blocked here, so artist/album pages and the
+  bar with a song were not seen. **Still to do:** the Library as side-by-side panorama sections
+  (LibraryScreen lives in sharedUi, shared with the phone — needs a desktop-only layout or a
+  slot), Home/Explore tabs as pivot words, the player bar's thin accent progress line, maybe the
+  accent from the cover; then the user tests, then merge desktop-panorama into desktop and
+  release beta 6. Later Panorama ideas: a font choice (Inter/Outfit/Nunito/Manrope/Windows).
+- **Rust for desktop?** The user asked; advised against (loses the shared Kotlin code with the
+  phone, NewPipe Extractor is Java-only, months to get back to today). Offered instead: work on
+  memory/size/start-up in the current app. The user left it there.
 - TuneTable look: Settings → Appearance → Style and Accent colour; floating
   rounded sidebar; player bar along the bottom (64dp, 16dp corners). A Windows 11 look is still to
   come (mockup approved earlier: Mica, Segoe UI, Windows accent).
@@ -170,6 +206,8 @@ Gotchas:
   takes the PC's running order (NowPlaying.upNext); the phone's slider is the PC's volume.
 
 ## Open items
+- **Where we stopped (3 Dec):** desktop Panorama test build 47157582672 was building; the user
+  left before trying it. Next: their feedback on it, then the Library panorama.
 - **Next phone beta (the user's request):** a setting to show labels under the tab bar icons;
   icons only stays the default. Mockup first. (Also in ROADMAP.md → Next up.)
 - **Before 2.0 stable — Connect on public Wi-Fi (the user's request):** Connect traffic is not
@@ -249,6 +287,7 @@ Gotchas:
   month; new artists; compare with last period; Turntable share card. And YouTube Music data in
   Replay (roadmap item 6): Google Takeout import for the past + YT Music history to keep up;
   waiting on the user's OK for a mockup.
-- User testing: 2.0 beta 2 on the phone, and the Windows build with Graphite/Ambient.
+- User testing: 2.0 beta 2 on the phone, desktop beta 5 (full-art player), and the Panorama
+  test build.
 - Desktop: port the rest of TuneTable's features.
 - Tidy up Home (mockup first); parked ideas in ROADMAP.md.

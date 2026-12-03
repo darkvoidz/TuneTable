@@ -9,6 +9,10 @@
   filters, Your playlists, Recently played, Top picks, the Crate and Shelf
   cards, the feed's shelves) and mock up a cleaner version first.
 
+- **Desktop Panorama style** (Zune-inspired, mockup approved, in progress on
+  `desktop-panorama`) — finish the Library as side-by-side sections and the page tabs as
+  pivot words, then test and release. Later: a font choice.
+
 ## Before 2.0 stable
 
 - **Connect on public Wi-Fi** — encrypt Connect's traffic and make pairing safe against
