@@ -4354,9 +4354,6 @@ private fun DesktopSidebar(
             DesktopSidebarItem(TuneTableIcons.Library, "Library", !settingsOpen && destination == DesktopDestination.LIBRARY) {
                 onDestinationSelected(DesktopDestination.LIBRARY)
             }
-            DesktopSidebarItem(TuneTableIcons.Search, "Search", !settingsOpen && destination == DesktopDestination.SEARCH) {
-                onDestinationSelected(DesktopDestination.SEARCH)
-            }
             Spacer(Modifier.height(6.dp))
             HorizontalDivider(color = desktopChromeDivider())
             Spacer(Modifier.height(12.dp))
@@ -4371,7 +4368,7 @@ private fun DesktopSidebar(
             ) {
                 onDestinationSelected(DesktopDestination.DOWNLOADS)
             }
-            DesktopSidebarItem(TuneTableIcons.Library, "Local Music", !settingsOpen && destination == DesktopDestination.LOCAL_MUSIC) {
+            DesktopSidebarItem(TuneTableIcons.MusicNote, "Local Music", !settingsOpen && destination == DesktopDestination.LOCAL_MUSIC) {
                 onDestinationSelected(DesktopDestination.LOCAL_MUSIC)
             }
             Spacer(Modifier.height(6.dp))
