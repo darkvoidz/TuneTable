@@ -104,10 +104,10 @@ private val GLYPH_SLOT = 40.dp
  * taller, which is not what a bigger glyph is being asked for. At 32 there is
  * still 4dp of clearance to the slot's edge on every side.
  */
-private val GLYPH_SIZE = 30.dp
+private val GLYPH_SIZE = 28.dp
 
 /** The spinner that stands in for the play glyph, kept in proportion to it. */
-private val SPINNER_SIZE = 22.dp
+private val SPINNER_SIZE = 20.dp
 
 /**
  * The gap between the two transport controls.
@@ -124,10 +124,11 @@ private val SPINNER_SIZE = 22.dp
 private val TRANSPORT_GAP = 8.dp
 
 /**
- * Vertical padding, which with the 40dp artwork sets the bar's height at 56dp
- * and so its pill radius at 28.
+ * Vertical padding, which with the 34dp cover and its ring (5.5dp each side)
+ * sets the bar's height at 59dp: a little taller than the 56dp tab pill under
+ * it, so the two read as a pair without the song's two lines being squeezed.
  */
-private val ROW_PADDING_VERTICAL = 9.dp
+private val ROW_PADDING_VERTICAL = 7.dp
 
 /**
  * Horizontal padding, deliberately larger than the vertical.
@@ -150,7 +151,7 @@ private val ROW_PADDING_HORIZONTAL = 12.dp
  * back to matching [SongRow].
  */
 /** The cover: a circle, with the progress ring drawn round it. */
-private val ART_SIZE = 42.dp
+private val ART_SIZE = 34.dp
 
 /** The space between the cover and the ring round it. */
 private val RING_GAP = 3.dp
@@ -361,8 +362,8 @@ internal fun Modifier.playerDockArt(dock: PlayerDock?, corner: Dp): Modifier {
         .graphicsLayer { alpha = if (dock.coversMiniArt) 0f else 1f }
 }
 
-/** The mini player's cover for a music video: 16:9 at the cover's 40dp height. */
-private val VIDEO_ART_WIDTH = 71.dp
+/** The mini player's cover for a music video: 16:9 at the cover's 34dp height. */
+private val VIDEO_ART_WIDTH = 60.dp
 
 /** Frosted mini player that rides just above the floating tab bar. */
 @OptIn(ExperimentalHazeMaterialsApi::class)
@@ -674,4 +675,4 @@ internal fun MiniPlayerNextGlyph(tint: Color, motion: PlayerSkipMotion) {
     )
 }
 
-private val NEXT_GLYPH_SIZE = 25.dp
+private val NEXT_GLYPH_SIZE = 24.dp
