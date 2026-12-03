@@ -417,29 +417,46 @@ private fun CrateBody(
         val side = if (landscape) {
             minOf((maxWidth / 2 - 24.dp) / 1.63f, maxHeight - CRATE_EXTRA - 12.dp, 300.dp).coerceAtLeast(96.dp)
         } else {
-            minOf((maxWidth - 32.dp) / 1.63f, maxHeight - CRATE_EXTRA - 192.dp, 300.dp).coerceAtLeast(140.dp)
+            minOf((maxWidth - 24.dp) / 1.63f, maxHeight - CRATE_EXTRA - 192.dp, 300.dp).coerceAtLeast(140.dp)
         }
         val art: @Composable (Modifier) -> Unit = { m ->
             Box(
                 m
                     .fillMaxWidth()
                     .height(side + CRATE_EXTRA)
-                    .pointerInput(items.size) {
+                    .pointerInput(items.size, side) {
+                        // A flick carries the sleeve on out of the way it was
+                        // going, then the next one rises out of the crate (or
+                        // the one before drops back in from above) and settles.
+                        val settle = spring<Float>(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)
                         detectVerticalDragGestures(
                             onDragEnd = {
                                 scope.launch {
                                     val d = drag.value
-                                    when {
-                                        d < -120f && index < items.lastIndex -> { step(1) }
-                                        d > 120f && index > 0 -> { step(-1) }
+                                    val by = when {
+                                        d < -CRATE_FLICK.toPx() && index < items.lastIndex -> 1
+                                        d > CRATE_FLICK.toPx() && index > 0 -> -1
+                                        else -> 0
                                     }
-                                    drag.snapTo(0f)
+                                    if (by == 0) {
+                                        drag.animateTo(0f, settle)
+                                        return@launch
+                                    }
+                                    val away = side.toPx() * 0.9f
+                                    drag.animateTo(
+                                        if (by == 1) -away else away,
+                                        androidx.compose.animation.core.tween(150, easing = androidx.compose.animation.core.FastOutLinearInEasing),
+                                    )
+                                    step(by)
+                                    drag.snapTo(if (by == 1) away * 0.55f else -away * 0.55f)
+                                    drag.animateTo(0f, settle)
                                 }
                             },
-                            onDragCancel = { scope.launch { drag.animateTo(0f) } },
+                            onDragCancel = { scope.launch { drag.animateTo(0f, settle) } },
                         ) { change, amount ->
                             change.consume()
-                            scope.launch { drag.snapTo(drag.value + amount) }
+                            // A little slower than the finger, like a sleeve with some weight.
+                            scope.launch { drag.snapTo(drag.value + amount * 0.6f) }
                         }
                     },
                 contentAlignment = Alignment.TopCenter,
@@ -504,8 +521,10 @@ private fun CrateBody(
                     Modifier
                         .padding(top = 8.dp)
                         .graphicsLayer {
-                            translationY = drag.value * 0.6f
-                            rotationZ = -3f + drag.value / 80f
+                            translationY = drag.value
+                            rotationZ = -3f + drag.value / 50f
+                            // Fades as it leaves, and in as the next one arrives.
+                            alpha = (1f - abs(drag.value) / (side.toPx() * 1.1f)).coerceIn(0f, 1f)
                         }
                         .clickable { onOpen(current) },
                 ) {
@@ -968,6 +987,8 @@ private const val SPINES_PER_SHELF = 12
 private const val FACE_OUT = 3
 /** How many go in the most played list under the shelves. */
 private const val TOP_LIST = 5
+/** How far a sleeve has to be pulled before letting go moves to the next record. */
+private val CRATE_FLICK = 48.dp
 /** How tall the crate is, under the records standing in it. */
 private val CRATE_BOX_HEIGHT = 76.dp
 /** The crate's height beyond the pulled-out sleeve: a gap where the next records show, then the crate. */
