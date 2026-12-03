@@ -49,6 +49,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -154,11 +155,28 @@ internal fun BoxScope.DesktopFullArtPlayer(
 
         val side = (windowWidth * 0.06f).coerceIn(28.dp, 72.dp)
         val titleSize = (windowWidth.value * 0.07f).coerceIn(40f, 112f)
-        Column(
+        // A small cover beside the words, as the Zune HD showed it, so the album's own art is
+        // seen whole even where the full-window copy is cropped.
+        val coverSize = (titleSize * 1.25f).coerceIn(72f, 132f).dp
+        Row(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = side, end = side, bottom = 156.dp)
-                .widthIn(max = windowWidth * 0.68f),
+                .padding(start = side, end = side, bottom = 156.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+        DesktopArtwork(
+            url = song.thumbnailUrl,
+            modifier = Modifier
+                .padding(end = 22.dp, bottom = 4.dp)
+                .size(coverSize)
+                .shadow(18.dp, RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color.White.copy(alpha = 0.08f)),
+            contentScale = ContentScale.Crop,
+            px = 360,
+        )
+        Column(
+            Modifier.widthIn(max = windowWidth * 0.62f),
         ) {
             Text(
                 text = song.artist.lowercase(),
@@ -188,6 +206,7 @@ internal fun BoxScope.DesktopFullArtPlayer(
                     modifier = Modifier.padding(top = 10.dp),
                 )
             }
+        }
         }
 
         // The bottom strip: up next at the left, progress across, controls at the right.
