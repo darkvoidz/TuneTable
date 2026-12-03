@@ -265,6 +265,11 @@ import com.darkvoidz.tunetable.desktopapp.resources.inter_bold
 import com.darkvoidz.tunetable.desktopapp.resources.inter_extrabold
 import com.darkvoidz.tunetable.desktopapp.resources.inter_medium
 import com.darkvoidz.tunetable.desktopapp.resources.inter_regular
+import com.darkvoidz.tunetable.desktopapp.resources.outfit_regular
+import com.darkvoidz.tunetable.desktopapp.resources.outfit_medium
+import com.darkvoidz.tunetable.desktopapp.resources.outfit_semibold
+import com.darkvoidz.tunetable.desktopapp.resources.outfit_bold
+import com.darkvoidz.tunetable.desktopapp.resources.outfit_extrabold
 import com.darkvoidz.tunetable.desktopapp.resources.inter_semibold
 import com.darkvoidz.tunetable.data.model.ArtistPage
 import com.darkvoidz.tunetable.data.model.BrowseItem
@@ -355,7 +360,7 @@ private val DesktopBarEdge = Color(0x1AFFFFFF)
 internal val DesktopAccent: Color get() = com.darkvoidz.tunetable.ui.theme.Accent.Icon
 
 /** The sidebar's and top bar's glyphs: the accent, or white in Ambient, where the cover's glow can swallow the accent. */
-internal val DesktopChromeIcon: Color get() = if (DesktopLook.ambient) Color.White else DesktopAccent
+internal val DesktopChromeIcon: Color get() = if (DesktopLook.coverLit) Color.White else DesktopAccent
 
 /** Deleting, signing out, and anything that failed — the one place a colour survives, as on Android. */
 internal val DesktopDestructive = Color(0xFFFF453A)
@@ -451,7 +456,14 @@ internal fun desktopColorScheme() = darkColorScheme(
 @Composable
 internal fun desktopTypography(): Typography {
     // The Windows 11 look sets in Windows' own face (Segoe UI, the platform's default sans).
-    val inter = if (DesktopLook.windows11) FontFamily.Default else FontFamily(
+    val inter = if (DesktopLook.windows11) FontFamily.Default else if (DesktopLook.panorama) FontFamily(
+        // Panorama sets the whole app in Outfit: round, geometric, made for big lowercase words.
+        composeFont(Res.font.outfit_regular, FontWeight.W400),
+        composeFont(Res.font.outfit_medium, FontWeight.W500),
+        composeFont(Res.font.outfit_semibold, FontWeight.W600),
+        composeFont(Res.font.outfit_bold, FontWeight.W700),
+        composeFont(Res.font.outfit_extrabold, FontWeight.W800),
+    ) else FontFamily(
         composeFont(Res.font.inter_regular, FontWeight.W400),
         composeFont(Res.font.inter_medium, FontWeight.W500),
         composeFont(Res.font.inter_semibold, FontWeight.W600),
@@ -2984,7 +2996,7 @@ fun TuneTableDesktopApp() {
             LocalContentColor provides Color.White,
             LocalNowPlaying provides selectedSong,
         ) {
-            if (DesktopLook.ambient) DesktopAmbientTracker(selectedSong?.thumbnailUrl)
+            if (DesktopLook.coverLit) DesktopAmbientTracker(selectedSong?.thumbnailUrl)
             DesktopFrame(
                 // The phone's page is black, not the near-black of its cards.
                 containerColor = DesktopLook.page,
@@ -2994,6 +3006,12 @@ fun TuneTableDesktopApp() {
                         artworkUrl = replaySummary.songs.firstOrNull()?.song?.thumbnailUrl
                             .takeIf { overlays.replay },
                         transparentBase = transparentBase,
+                        // Panorama: the section's name, huge and faint, behind its page.
+                        ghost = when {
+                            !DesktopLook.panorama || openedCollection != null || openedArtist != null -> null
+                            overlays.settingsPage != null -> "settings"
+                            else -> destination.label.lowercase()
+                        },
                     )
                 },
                 modifier = Modifier.onPreviewKeyEvent { event ->
@@ -3088,6 +3106,24 @@ fun TuneTableDesktopApp() {
                         canGoBack = navHistory.isNotEmpty(),
                         onBack = ::goBack,
                     )
+                    if (DesktopLook.panorama && !compact) {
+                        DesktopPanoramaNav(
+                            destination = destination,
+                            settingsOpen = overlays.settingsPage != null,
+                            query = query,
+                            onQueryChange = { text ->
+                                editQuery(text)
+                                if (destination != DesktopDestination.SEARCH || overlays.settingsPage != null) {
+                                    selectDestination(DesktopDestination.SEARCH)
+                                }
+                            },
+                            onSearch = ::search,
+                            onDestinationSelected = ::selectDestination,
+                            onOpenSettings = ::openSettings,
+                            focusSearch = searchFocusRequested,
+                            onSearchFocused = { searchFocusRequested = false },
+                        )
+                    }
                     DesktopConnectBanner()
                     }
                 },
@@ -3198,7 +3234,9 @@ fun TuneTableDesktopApp() {
                                 )
                             }
                             ?: current
-                        val fullArt by DesktopAppearanceSettings.fullArtPlayer.collectAsState()
+                        // Panorama has the full-art player; every other style the classic one,
+                        // with or without the turntable.
+                        val fullArt = DesktopLook.panorama
                         if (fullArt) DesktopFullArtPlayer(
                             song = playerSong,
                             isPlaying = playback.isPlaying,
@@ -3321,7 +3359,6 @@ fun TuneTableDesktopApp() {
                             windowWidth = windowWidth,
                             windowHeight = windowHeight,
                         )
-                        DesktopPlayerLayoutChips()
                         if (playerMenuOpen) {
                             // Where the player's "…" sits: in the classic layout, the right
                             // column's credits row at the right edge of the centred two-column
@@ -3894,7 +3931,8 @@ fun TuneTableDesktopApp() {
                         // errors and signing in.
                         destination == DesktopDestination.LISTEN_NOW && youtubeSignedIn &&
                             homeState is UiState.Success -> {
-                            val turntable by DesktopPlayerSettings.turntableMode.collectAsState()
+                            val turntableSetting by DesktopPlayerSettings.turntableMode.collectAsState()
+                            val turntable = turntableSetting && !DesktopLook.panorama
                             val recent = remoteHistory.ifEmpty { history }
                             val resume = selectedSong ?: recent.firstOrNull()
                             DesktopHome(
@@ -4245,7 +4283,7 @@ private fun DesktopTopBar(
                         idleHeight = 4.dp,
                         activeHeight = 8.dp,
                         // The style's accent, as the phone's player draws its bars.
-                        activeColor = if (DesktopLook.ambient) Color.White else com.darkvoidz.tunetable.ui.theme.Accent.Fill,
+                        activeColor = if (DesktopLook.coverLit) Color.White else com.darkvoidz.tunetable.ui.theme.Accent.Fill,
                         inactiveColor = DesktopChromeIcon.copy(alpha = 0.22f),
                         modifier = Modifier.width(78.dp),
                     )
@@ -4457,6 +4495,90 @@ private fun DesktopSidebar(
     }
 }
 
+/**
+ * Panorama's navigation, in place of the sidebar: the three main sections as big lowercase words,
+ * the rest of the app's places smaller beside them, and search and Settings at the far end.
+ */
+@Composable
+private fun DesktopPanoramaNav(
+    destination: DesktopDestination,
+    settingsOpen: Boolean,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onDestinationSelected: (DesktopDestination) -> Unit,
+    onOpenSettings: () -> Unit,
+    focusSearch: Boolean,
+    onSearchFocused: () -> Unit,
+) {
+    val searchFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusSearch) {
+        if (focusSearch) {
+            runCatching { searchFocusRequester.requestFocus() }
+            onSearchFocused()
+        }
+    }
+    val queued by DesktopDownloadQueue.active.collectAsState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = DesktopPageGutter - 2.dp, end = 18.dp, top = 2.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        listOf(
+            DesktopDestination.LISTEN_NOW to DesktopStrings["home", "Home"],
+            DesktopDestination.EXPLORE to "Explore",
+            DesktopDestination.LIBRARY to "Library",
+        ).forEach { (place, label) ->
+            PanoramaNavWord(label, !settingsOpen && destination == place, big = true) { onDestinationSelected(place) }
+        }
+        Spacer(Modifier.width(10.dp))
+        listOf(
+            DesktopDestination.HISTORY to "History",
+            DesktopDestination.DOWNLOADS to (if (queued.isEmpty()) "Downloads" else "Downloads · ${queued.size}"),
+            DesktopDestination.LOCAL_MUSIC to "Local Music",
+        ).forEach { (place, label) ->
+            PanoramaNavWord(label, !settingsOpen && destination == place, big = false) { onDestinationSelected(place) }
+        }
+        Spacer(Modifier.weight(1f))
+        DesktopSearchField(
+            query = query,
+            onQueryChange = onQueryChange,
+            onSearch = onSearch,
+            focusRequester = searchFocusRequester,
+            modifier = Modifier.width(240.dp).padding(bottom = 6.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Box(Modifier.padding(bottom = 4.dp)) {
+            DesktopToolbarButton(onClick = onOpenSettings, size = 36.dp) {
+                Icon(
+                    Icons.Rounded.Settings,
+                    "Settings",
+                    tint = if (settingsOpen) Color.White else Color.White.copy(alpha = 0.6f),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PanoramaNavWord(label: String, selected: Boolean, big: Boolean, onClick: () -> Unit) {
+    Text(
+        label.lowercase(),
+        color = Color.White.copy(alpha = if (selected) 1f else if (big) 0.34f else 0.45f),
+        fontSize = if (big) 36.sp else 17.sp,
+        fontWeight = if (big) FontWeight.Bold else FontWeight.SemiBold,
+        letterSpacing = if (big) (-0.8).sp else 0.sp,
+        maxLines = 1,
+        modifier = Modifier
+            .padding(end = if (big) 6.dp else 2.dp, bottom = if (big) 0.dp else 7.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = if (big) 8.dp else 8.dp, vertical = 2.dp),
+    )
+}
+
 @Composable
 private fun DesktopSidebarItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -4610,7 +4732,7 @@ private fun DesktopPlayerBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val turntable by DesktopPlayerSettings.turntableMode.collectAsState()
-            if (win11 || !turntable) {
+            if (win11 || !turntable || DesktopLook.panorama) {
                 // The cover as it is, square with a small radius — the record only in Turntable mode.
                 DesktopArtwork(song.thumbnailUrl, Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)), px = ROW_ART_PX)
             } else {
@@ -4873,7 +4995,7 @@ private fun DesktopFrame(
                         // The sidebar runs the full height of the window, its head the window's
                         // caption; the player's bar and the page share the column beside it.
                         Row(Modifier.fillMaxSize()) {
-                            if (!compact) sidebar()
+                            if (!compact && !DesktopLook.panorama) sidebar()
                             Column(Modifier.weight(1f).fillMaxHeight()) {
                             topBar(compact)
                             Row(Modifier.fillMaxWidth().weight(1f)) {
@@ -4948,7 +5070,7 @@ private fun DesktopFrame(
  * ink so a page of text stays readable over it.
  */
 @Composable
-private fun DesktopPageBackdrop(artworkUrl: String?, transparentBase: Boolean) {
+private fun DesktopPageBackdrop(artworkUrl: String?, transparentBase: Boolean, ghost: String? = null) {
     Box(
         Modifier
             .fillMaxSize()
@@ -4956,6 +5078,22 @@ private fun DesktopPageBackdrop(artworkUrl: String?, transparentBase: Boolean) {
     ) {
         if (artworkUrl == null) {
             DesktopLook.pageGlow?.let { Box(Modifier.fillMaxWidth().fillMaxHeight(0.6f).background(it)) }
+            if (ghost != null) {
+                Text(
+                    ghost,
+                    color = Color.White.copy(alpha = 0.045f),
+                    fontSize = 260.sp,
+                    lineHeight = 240.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-10).sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier
+                        .wrapContentWidth(Alignment.Start, unbounded = true)
+                        .padding(start = 8.dp, top = 96.dp),
+                )
+            }
             return@Box
         }
         DesktopMesh(artworkUrl)
@@ -5169,7 +5307,24 @@ private fun DesktopArtistBanner(url: String?, name: String, palette: DesktopArtw
                 ),
             ),
         )
-        Text(
+        if (DesktopLook.panorama) {
+            // Panorama: the name huge and lowercase, running off the right edge.
+            Text(
+                name.lowercase(),
+                fontSize = 112.sp,
+                lineHeight = 104.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-4).sp,
+                color = Color.White,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .wrapContentWidth(Alignment.Start, unbounded = true)
+                    .padding(start = DesktopPageGutter - 6.dp, bottom = 4.dp),
+            )
+        } else Text(
             name,
             style = MaterialTheme.typography.displaySmall,
             fontWeight = FontWeight.Bold,
@@ -5940,27 +6095,25 @@ private fun DesktopSettingsScreen(
             if (section == DesktopSettingsSection.APPEARANCE) item {
                 SettingsGroup(DesktopStrings["appearance", "Appearance"]) {
                     DesktopStyleSettings()
-                    val fullArtPlayer by DesktopAppearanceSettings.fullArtPlayer.collectAsState()
-                    SettingsToggle(
-                        "Full-art player",
-                        "The cover fills the window, with the song's name set large over it",
-                        fullArtPlayer,
-                        DesktopAppearanceSettings::setFullArtPlayer,
-                    )
-                    val visualizer by DesktopAppearanceSettings.visualizer.collectAsState()
-                    SettingsToggle(
-                        "Visualizer",
-                        "Bars that move with the music, along the bottom of the full-art player",
-                        visualizer,
-                        DesktopAppearanceSettings::setVisualizer,
-                    )
-                    val turntable by DesktopPlayerSettings.turntableMode.collectAsState()
-                    SettingsToggle(
-                        DesktopStrings["turntable_mode", "Turntable mode"],
-                        "A record player in place of the cover — on Home, in the player and its bar",
-                        turntable,
-                        DesktopPlayerSettings::setTurntableMode,
-                    )
+                    // Panorama brings its own player, the full-art one; the other styles have
+                    // the classic player, as a cover or a turntable.
+                    if (DesktopLook.panorama) {
+                        val visualizer by DesktopAppearanceSettings.visualizer.collectAsState()
+                        SettingsToggle(
+                            "Visualizer",
+                            "Bars that move with the music, along the bottom of the player",
+                            visualizer,
+                            DesktopAppearanceSettings::setVisualizer,
+                        )
+                    } else {
+                        val turntable by DesktopPlayerSettings.turntableMode.collectAsState()
+                        SettingsToggle(
+                            DesktopStrings["turntable_mode", "Turntable mode"],
+                            "A record player in place of the cover — on Home, in the player and its bar",
+                            turntable,
+                            DesktopPlayerSettings::setTurntableMode,
+                        )
+                    }
                     val reduceDynamicBlur by DesktopAppearanceSettings.reduceDynamicBlur.collectAsState()
                     SettingsToggle(
                         DesktopStrings["reduce_dynamic_blur", "Reduce dynamic blur"],
@@ -6689,7 +6842,17 @@ private fun DesktopCollectionPage(
                             letterSpacing = 1.2.sp,
                         )
                         Spacer(Modifier.height(8.dp))
-                        Text(
+                        if (DesktopLook.panorama) {
+                            Text(
+                                collection.title.lowercase(),
+                                fontSize = 64.sp,
+                                lineHeight = 62.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = (-2).sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        } else Text(
                             collection.title,
                             style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold,
@@ -7390,7 +7553,11 @@ private fun SectionTitle(
 ) {
     Row(Modifier.fillMaxWidth().padding(horizontal = gutter), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            if (DesktopLook.panorama) {
+                Text(title.lowercase(), fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
+            } else {
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            }
             if (subtitle.isNotBlank()) Text(subtitle, color = DesktopSecondary, style = MaterialTheme.typography.bodyMedium)
         }
         trailing?.invoke()
