@@ -3198,7 +3198,29 @@ fun TuneTableDesktopApp() {
                                 )
                             }
                             ?: current
-                        NowPlayingScreen(
+                        val fullArt by DesktopAppearanceSettings.fullArtPlayer.collectAsState()
+                        if (fullArt) DesktopFullArtPlayer(
+                            song = playerSong,
+                            isPlaying = playback.isPlaying,
+                            isLoading = playback.isLoading,
+                            position = playerPosition,
+                            durationMs = playback.durationMs,
+                            upNext = liveQueue.songs.getOrNull(liveQueue.index + 1),
+                            hasPrevious = liveQueue.hasPrevious,
+                            hasNext = liveQueue.hasNext,
+                            liked = current.videoId in likedIds,
+                            onPlayPause = ::togglePlayPauseFromUser,
+                            onNext = ::playNext,
+                            onPrevious = ::playPrevious,
+                            onSeekFraction = { fraction ->
+                                val duration = playbackEngine.state.value.durationMs
+                                if (duration > 0) seekPlayer((fraction * duration).toLong())
+                            },
+                            onToggleLike = { toggleLike(current) },
+                            onOpenMenu = { playerMenuOpen = true },
+                            windowWidth = windowWidth,
+                            windowHeight = windowHeight,
+                        ) else NowPlayingScreen(
                             song = playerSong,
                             isPlaying = playback.isPlaying,
                             isLoading = playback.isLoading,
@@ -3298,15 +3320,25 @@ fun TuneTableDesktopApp() {
                             windowWidth = windowWidth,
                             windowHeight = windowHeight,
                         )
+                        DesktopPlayerLayoutChips()
                         if (playerMenuOpen) {
-                            // Where the player's "…" sits: the right column's credits row, at
-                            // the right edge of the centred two-column layout.
+                            // Where the player's "…" sits: in the classic layout, the right
+                            // column's credits row at the right edge of the centred two-column
+                            // layout; in the full-art one, the last of the bottom-right buttons.
                             val columnEdge = minOf(windowWidth, 1100.dp) / 2 - 47.dp
+                            val fullArtSide = (windowWidth * 0.06f).coerceIn(28.dp, 72.dp)
                             Box(
-                                Modifier
-                                    .align(Alignment.Center)
-                                    .offset(x = columnEdge)
-                                    .size(34.dp),
+                                if (fullArt) {
+                                    Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(end = fullArtSide, bottom = 28.dp)
+                                        .size(44.dp)
+                                } else {
+                                    Modifier
+                                        .align(Alignment.Center)
+                                        .offset(x = columnEdge)
+                                        .size(34.dp)
+                                },
                             ) {
                                 DesktopSongMenuFor(
                                     song = playerSong,
@@ -5907,6 +5939,20 @@ private fun DesktopSettingsScreen(
             if (section == DesktopSettingsSection.APPEARANCE) item {
                 SettingsGroup(DesktopStrings["appearance", "Appearance"]) {
                     DesktopStyleSettings()
+                    val fullArtPlayer by DesktopAppearanceSettings.fullArtPlayer.collectAsState()
+                    SettingsToggle(
+                        "Full-art player",
+                        "The cover fills the window, with the song's name set large over it",
+                        fullArtPlayer,
+                        DesktopAppearanceSettings::setFullArtPlayer,
+                    )
+                    val visualizer by DesktopAppearanceSettings.visualizer.collectAsState()
+                    SettingsToggle(
+                        "Visualizer",
+                        "Bars that move with the music, along the bottom of the full-art player",
+                        visualizer,
+                        DesktopAppearanceSettings::setVisualizer,
+                    )
                     val turntable by DesktopPlayerSettings.turntableMode.collectAsState()
                     SettingsToggle(
                         DesktopStrings["turntable_mode", "Turntable mode"],
