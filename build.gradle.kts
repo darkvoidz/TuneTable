@@ -42,7 +42,7 @@ buildscript {
  * release tag's alone.
  */
 extra["tunetableVersionCode"] = 20
-extra["tunetableVersionName"] = "2.0-beta"
+extra["tunetableVersionName"] = "2.0-beta1"
 
 /*
  * Bump this by hand before cutting each sideloaded test build ("beta2",
