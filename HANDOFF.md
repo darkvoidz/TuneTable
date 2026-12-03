@@ -170,6 +170,8 @@ Gotchas:
   takes the PC's running order (NowPlaying.upNext); the phone's slider is the PC's volume.
 
 ## Open items
+- **Next phone beta (the user's request):** a setting to show labels under the tab bar icons;
+  icons only stays the default. Mockup first. (Also in ROADMAP.md → Next up.)
 - **Before 2.0 stable — Connect on public Wi-Fi (the user's request):** Connect traffic is not
   encrypted, and the 4-digit pairing code can be brute-forced offline by anyone who recorded the
   pairing handshake on the same network (they then hold the pairing key and can steer playback).
