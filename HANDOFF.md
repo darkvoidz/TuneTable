@@ -182,8 +182,8 @@ Gotchas:
   session controller check, updater SHA-256 check, backup exclusions, phone module sandbox,
   Listen Together invite confirmation, sign-in WebViews.
 - **Mini player:** 59dp on turntable-2.0 (cover 34dp, padding 7dp; was 71dp), in beta 2. The
-  user picked "between A and B" from the mockup. MiniPlayer.kt is identical on main, so it could
-  go into a 1.0.11 — offered, not answered yet.
+  user picked "between A and B" from the mockup and confirmed 59dp is perfect. MiniPlayer.kt is
+  identical on main, so it could also go into a 1.0.11 for the 1.0 app — only if the user asks.
 - **Record shelf rethink (the user's request):** they're not convinced by the shelf, since it
   shows the same "most played albums" as Replay. Ideas given so far: keep both and link them
   (rejected for now), or make the shelf **your collection** (saved/liked albums) so Replay =
