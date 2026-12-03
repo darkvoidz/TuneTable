@@ -188,7 +188,8 @@ class PcSpeaker internal constructor(
             // follows — to that song in the queue, or with it put in next and moved to.
             sentId = songId
             val at = indexOf(player, songId)
-            val upNext = state.upNext?.takeIf { it.firstOrNull()?.videoId == songId }
+            // Only YouTube songs are taken into this phone's queue: see [isYouTubeId].
+            val upNext = state.upNext?.filter { it.isYouTubeId }?.takeIf { it.firstOrNull()?.videoId == songId }
             when {
                 at != null -> player.seekTo(at, 0L)
                 // A song picked on the PC: the phone's queue takes the PC's running order from it,
@@ -201,7 +202,8 @@ class PcSpeaker internal constructor(
                 }
                 else -> {
                     val next = (player.currentMediaItemIndex + 1).coerceAtMost(player.mediaItemCount)
-                    player.addMediaItem(next, (state.song ?: return).toSong().toMediaItem())
+                    val song = state.song?.takeIf { it.isYouTubeId } ?: return
+                    player.addMediaItem(next, song.toSong().toMediaItem())
                     player.seekTo(next, 0L)
                 }
             }

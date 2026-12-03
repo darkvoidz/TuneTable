@@ -31,6 +31,8 @@ class ConnectServer(
     private var server: ServerSocket? = null
     private var job: Job? = null
 
+    private val handshakes = java.util.concurrent.Semaphore(MAX_PENDING_HANDSHAKES)
+
     private var code: String? = null
     private var codeUntil = 0L
     private var wrongGuesses = 0
@@ -72,7 +74,20 @@ class ConnectServer(
         job = scope.launch(Dispatchers.IO) {
             while (isActive) {
                 val client = runCatching { socket.accept() }.getOrNull() ?: break
-                launch { admit(client) }
+                // A device that hasn't proved itself yet gets a few seconds and one of a few
+                // places; more than that at once is turned away, so a flood from the network
+                // can't run this one out of threads or memory.
+                if (!handshakes.tryAcquire()) {
+                    runCatching { client.close() }
+                    continue
+                }
+                launch {
+                    try {
+                        admit(client)
+                    } finally {
+                        handshakes.release()
+                    }
+                }
             }
         }
     }
@@ -139,5 +154,6 @@ class ConnectServer(
         const val CODE_LIFETIME_MS = 120_000L
         const val MAX_WRONG_GUESSES = 5
         private const val HANDSHAKE_TIMEOUT_MS = 5_000
+        private const val MAX_PENDING_HANDSHAKES = 8
     }
 }

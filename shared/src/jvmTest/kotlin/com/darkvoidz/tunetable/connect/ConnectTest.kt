@@ -146,4 +146,32 @@ class ConnectTest {
         discovery.heard(beacon("tv-id", "TV"), "10.0.0.7")
         assertEquals(listOf("tv-id"), discovery.devices.value.map { it.deviceId })
     }
+
+    @Test
+    fun aTakeOverKeepsOnlyYouTubeSongs() {
+        val yt1 = ConnectSong("dQw4w9WgXcQ", "One", "x")
+        val yt2 = ConnectSong("abcdefghijk", "Two", "y")
+        val webdav = ConnectSong("webdav:http://192.168.1.2/secret.mp3", "Nope", "z")
+        val clean = TakeOver(listOf(webdav, yt1, webdav, yt2), index = 3, positionMs = 9_000).sanitized() as TakeOver
+        assertEquals(listOf(yt1, yt2), clean.queue)
+        assertEquals(1, clean.index)
+        assertEquals(9_000, clean.positionMs)
+        // Starting on a refused song: the next kept one plays, from its start.
+        val moved = TakeOver(listOf(yt1, webdav, yt2), index = 1, positionMs = 9_000).sanitized() as TakeOver
+        assertEquals(1, moved.index)
+        assertEquals(0, moved.positionMs)
+        assertNull(TakeOver(listOf(webdav), index = 0, positionMs = 0).sanitized())
+    }
+
+    @Test
+    fun anEndlessLineBeforePairingIsCutOff() = runBlocking {
+        java.net.Socket("127.0.0.1", server.localPort).use { socket ->
+            val out = socket.getOutputStream()
+            val chunk = ByteArray(64 * 1024) { 'a'.code.toByte() }
+            // Far past the handshake limit; the server hangs up rather than keep reading.
+            val failed = runCatching { repeat(64) { out.write(chunk); out.flush() } }.isFailure
+            val closed = failed || socket.getInputStream().read() == -1
+            assertTrue(closed, "the server should drop a connection sending an endless line")
+        }
+    }
 }
