@@ -1531,6 +1531,7 @@
     <string name="replay_year_summary_title">Dein %1$s</string>
     <string name="replay_year_summary_artists">Top-Künstler</string>
     <string name="replay_year_summary_songs">Top-Songs</string>
+    <string name="replay_year_save_note">Deine Top-Songs aus %1$s</string>
     <string name="replay_year_summary_minutes">Gehörte Minuten</string>
     <string name="replay_year_mute">Story stummschalten</string>
     <string name="replay_year_unmute">Story-Ton einschalten</string>

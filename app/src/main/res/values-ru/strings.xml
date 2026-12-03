@@ -1575,6 +1575,7 @@
     <string name="replay_year_summary_title">Ваш %1$s</string>
     <string name="replay_year_summary_artists">Лучшие исполнители</string>
     <string name="replay_year_summary_songs">Лучшие песни</string>
+    <string name="replay_year_save_note">Ваши любимые треки за %1$s</string>
     <string name="replay_year_summary_minutes">Минут прослушано</string>
     <string name="replay_year_mute">Выключить звук истории</string>
     <string name="replay_year_unmute">Включить звук истории</string>

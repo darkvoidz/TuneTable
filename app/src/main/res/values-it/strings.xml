@@ -1475,6 +1475,7 @@
     <string name="replay_year_summary_title">Il tuo %1$s</string>
     <string name="replay_year_summary_artists">Artisti preferiti</string>
     <string name="replay_year_summary_songs">Brani preferiti</string>
+    <string name="replay_year_save_note">I tuoi brani più ascoltati del %1$s</string>
     <string name="replay_year_summary_minutes">Minuti ascoltati</string>
     <string name="replay_year_mute">Disattiva l’audio della storia</string>
     <string name="replay_year_unmute">Riattiva l’audio della storia</string>

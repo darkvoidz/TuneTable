@@ -1442,6 +1442,7 @@
     <string name="replay_year_summary_title">%1$s của bạn</string>
     <string name="replay_year_summary_artists">Nghệ sĩ hàng đầu</string>
     <string name="replay_year_summary_songs">Bài hát hàng đầu</string>
+    <string name="replay_year_save_note">Những bài hát hàng đầu của bạn năm %1$s</string>
     <string name="replay_year_summary_minutes">Số phút đã nghe</string>
     <string name="replay_year_mute">Tắt tiếng câu chuyện</string>
     <string name="replay_year_unmute">Bật tiếng câu chuyện</string>

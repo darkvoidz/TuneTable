@@ -1537,6 +1537,7 @@
     <string name="replay_year_summary_title">Votre %1$s</string>
     <string name="replay_year_summary_artists">Artistes préférés</string>
     <string name="replay_year_summary_songs">Titres préférés</string>
+    <string name="replay_year_save_note">Tes titres les plus écoutés de %1$s</string>
     <string name="replay_year_summary_minutes">Minutes écoutées</string>
     <string name="replay_year_mute">Couper le son de la story</string>
     <string name="replay_year_unmute">Réactiver le son de la story</string>

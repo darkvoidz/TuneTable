@@ -4,6 +4,12 @@ import androidx.compose.runtime.snapshotFlow
 import com.darkvoidz.tunetable.ui.haptics.Haptic
 import com.darkvoidz.tunetable.ui.haptics.rememberHaptics
 import android.content.Context
+import com.darkvoidz.tunetable.ui.theme.Accent
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.Animatable
@@ -111,6 +117,12 @@ fun ReplayYearStories(
     onShare: (YearSlide) -> Unit,
     /** Holds everything while something (the share sheet) is up in front. */
     paused: Boolean = false,
+    /** Saves the year's top songs as a playlist, from the last card. Null hides the button. */
+    onSave: (() -> Unit)? = null,
+    /** How saving the year as a playlist is going. */
+    save: YearSave = YearSave.Idle,
+    /** Opens the playlist once saved. */
+    onOpenSaved: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -294,7 +306,17 @@ fun ReplayYearStories(
                     onClose = onClose,
                 )
 
-                if (ready) {
+                if (ready && slide == YearSlide.SUMMARY && onSave != null) {
+                    // The last card ends on the year saved or shared.
+                    YearSaveBar(
+                        year = year.year,
+                        save = save,
+                        onSave = onSave,
+                        onShare = { onShare(slide) },
+                        onOpenSaved = onOpenSaved,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                } else if (ready) {
                     Box(
                         Modifier
                             .align(Alignment.BottomEnd)
@@ -315,6 +337,107 @@ fun ReplayYearStories(
                 }
             }
         }
+    }
+}
+
+/** Where saving the year as a playlist has got to. */
+sealed interface YearSave {
+    data object Idle : YearSave
+    data object Saving : YearSave
+    data class Saved(val title: String) : YearSave
+    data object Failed : YearSave
+}
+
+/**
+ * The bottom of the last card: Save as a playlist, wide and white, with Share
+ * beside it; once saved, a note above it to open the playlist.
+ */
+@Composable
+private fun YearSaveBar(
+    year: Int,
+    save: YearSave,
+    onSave: () -> Unit,
+    onShare: () -> Unit,
+    onOpenSaved: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val done = save is YearSave.Saved
+    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 14.dp)) {
+        if (save is YearSave.Saved) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xEB141414))
+                    .clickable(onClick = onOpenSaved)
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.replay_playlist_saved, save.title),
+                    color = Color.White,
+                    fontSize = 13.5.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.open), color = Accent.Icon, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .weight(1f)
+                    .height(52.dp)
+                    .clip(CircleShape)
+                    .background(if (done) Color.White.copy(alpha = 0.16f) else Color.White)
+                    .clickable(enabled = save == YearSave.Idle || save == YearSave.Failed, onClick = onSave),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val ink = if (done) Color.White else Color(0xFF1A0E16)
+                if (save == YearSave.Saving) {
+                    CircularProgressIndicator(color = ink, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                } else {
+                    Icon(
+                        if (done) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.PlaylistAdd,
+                        contentDescription = null,
+                        tint = ink,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    stringResource(if (done) R.string.saved else R.string.save_replay_as_playlist),
+                    color = ink,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 16.sp,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.18f))
+                    .clickable(onClick = onShare),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.IosShare,
+                    contentDescription = stringResource(R.string.share_my_replay),
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        Text(
+            stringResource(R.string.replay_year_save_note, year.toString()),
+            color = Color.White.copy(alpha = 0.7f),
+            fontSize = 12.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        )
     }
 }
 

@@ -1502,6 +1502,7 @@
     <string name="replay_year_summary_title">你的 %1$s</string>
     <string name="replay_year_summary_artists">热门艺人</string>
     <string name="replay_year_summary_songs">热门歌曲</string>
+    <string name="replay_year_save_note">你的 %1$s 年度热门歌曲</string>
     <string name="replay_year_summary_minutes">收听分钟数</string>
     <string name="replay_year_mute">将故事静音</string>
     <string name="replay_year_unmute">取消故事静音</string>

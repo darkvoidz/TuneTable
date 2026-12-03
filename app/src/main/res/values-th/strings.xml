@@ -1508,6 +1508,7 @@
     <string name="replay_year_summary_title">%1$s ของคุณ</string>
     <string name="replay_year_summary_artists">ศิลปินยอดนิยม</string>
     <string name="replay_year_summary_songs">เพลงยอดนิยม</string>
+    <string name="replay_year_save_note">เพลงยอดนิยมของคุณในปี %1$s</string>
     <string name="replay_year_summary_minutes">จำนวนนาทีที่ฟัง</string>
     <string name="replay_year_mute">ปิดเสียงสตอรี่</string>
     <string name="replay_year_unmute">เปิดเสียงสตอรี่</string>
