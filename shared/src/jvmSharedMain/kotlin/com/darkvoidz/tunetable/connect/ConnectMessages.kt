@@ -153,3 +153,30 @@ fun ConnectMessage.toLine(): String = ConnectJson.encodeToString(ConnectMessage.
 /** A line back into its message, or null if it isn't one this version reads. */
 fun connectMessageOf(line: String): ConnectMessage? =
     runCatching { ConnectJson.decodeFromString(ConnectMessage.serializer(), line) }.getOrNull()
+
+/**
+ * Whether [ConnectSong.videoId] is a plain YouTube video id, the only kind Connect carries.
+ * Anything else (a WebDAV, local-file or addon id) is refused on arrival: those ids name a
+ * file or address for this device to open, and a paired device should not get to choose one.
+ */
+val ConnectSong.isYouTubeId: Boolean get() = YOUTUBE_VIDEO_ID.matches(videoId)
+
+private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
+
+/**
+ * [this], with what a paired device may not ask for taken out: a [TakeOver] keeps only the
+ * songs with YouTube ids, its position moved to match.
+ */
+fun ConnectMessage.sanitized(): ConnectMessage? = when (this) {
+    is TakeOver -> {
+        val kept = queue.withIndex().filter { it.value.isYouTubeId }
+        if (kept.isEmpty()) {
+            null
+        } else {
+            val at = kept.indexOfFirst { it.index >= index }.let { if (it < 0) kept.lastIndex else it }
+            val samePlace = kept[at].index == index
+            copy(queue = kept.map { it.value }, index = at, positionMs = if (samePlace) positionMs else 0L)
+        }
+    }
+    else -> this
+}

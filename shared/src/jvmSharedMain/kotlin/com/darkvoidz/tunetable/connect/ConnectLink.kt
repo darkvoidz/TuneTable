@@ -50,7 +50,7 @@ class ConnectSession internal constructor(
     suspend fun receive(): ConnectMessage? = withContext(Dispatchers.IO) {
         while (true) {
             val line = try {
-                reader.readLine()
+                with(ConnectLink) { reader.readBoundedLine(ConnectLink.MAX_MESSAGE_CHARS) }
             } catch (_: SocketTimeoutException) {
                 // Quiet for a while: see whether it is still there.
                 if (!send(Ping)) return@withContext null
@@ -58,7 +58,7 @@ class ConnectSession internal constructor(
             } catch (_: Exception) {
                 null
             } ?: return@withContext null
-            val message = connectMessageOf(line) ?: continue
+            val message = connectMessageOf(line)?.sanitized() ?: continue
             if (message == Ping) {
                 send(Pong)
                 continue
@@ -145,5 +145,35 @@ object ConnectLink {
         flush()
     }
 
-    internal fun BufferedReader.readMessage(): ConnectMessage? = readLine()?.let(::connectMessageOf)
+    /**
+     * One handshake message. Capped, because it is read before the other side has proved
+     * anything: a plain readLine would let any device on the network send one endless line
+     * and fill this one's memory.
+     */
+    internal fun BufferedReader.readMessage(): ConnectMessage? =
+        readBoundedLine(MAX_HANDSHAKE_CHARS)?.let(::connectMessageOf)
+
+    /** The longest handshake line accepted: a Hello with a long device name fits many times over. */
+    internal const val MAX_HANDSHAKE_CHARS = 4_096
+
+    /** The longest message a paired device may send: a running order of 50 songs fits with room. */
+    internal const val MAX_MESSAGE_CHARS = 512 * 1024
+
+    /**
+     * The next line, or null at the end of the stream; an [java.io.IOException] if it runs
+     * past [max] characters, which ends the connection.
+     */
+    internal fun BufferedReader.readBoundedLine(max: Int): String? {
+        val line = StringBuilder()
+        while (true) {
+            val c = read()
+            when {
+                c == -1 -> return if (line.isEmpty()) null else line.toString()
+                c == '\n'.code -> return line.toString()
+                c == '\r'.code -> Unit
+                line.length >= max -> throw java.io.IOException("Connect message too long")
+                else -> line.append(c.toChar())
+            }
+        }
+    }
 }
