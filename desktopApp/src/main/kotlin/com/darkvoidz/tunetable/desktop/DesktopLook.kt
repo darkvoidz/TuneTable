@@ -101,8 +101,11 @@ internal object DesktopLook {
             Accent.colors = AccentColors(windowsAccent, windowsAccent)
         } else {
             val persistence = DesktopPersistence()
-            Accent.style = runCatching { AccentStyle.valueOf(persistence.string(KEY_STYLE, AccentStyle.SUBTLE.name)) }
+            val stored = runCatching { AccentStyle.valueOf(persistence.string(KEY_STYLE, AccentStyle.SUBTLE.name)) }
                 .getOrDefault(AccentStyle.SUBTLE)
+            // Neon isn't offered on the desktop; anyone who had it moves to Subtle.
+            Accent.style = if (stored == AccentStyle.NEON) AccentStyle.SUBTLE else stored
+            if (stored == AccentStyle.NEON) persistence.saveString(KEY_STYLE, AccentStyle.SUBTLE.name)
             val saved = persistence.string(KEY_ACCENT, accentChoices.first().first)
             Accent.colors = accentChoices.firstOrNull { it.first == saved }?.second ?: AccentColors.Icon
         }
@@ -215,7 +218,7 @@ internal fun Modifier.desktopSelected(selected: Boolean, shape: androidx.compose
 /** The text or glyph on a selected item. */
 internal fun desktopOnSelected(selected: Boolean): Color = if (selected) Accent.OnFill else DesktopSecondary
 
-/** Settings → Appearance: the five styles and the accent colour. */
+/** Settings → Appearance: the styles (the phone's, less Neon) and the accent colour. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DesktopStyleSettings() {
@@ -241,11 +244,10 @@ internal fun DesktopStyleSettings() {
         // Windows decides the colours in its own look.
         if (DesktopLook.windows11) return@Column
         Text("Style", fontWeight = FontWeight.Medium)
-        Text("How the accent colours the app — the same five styles as the phone", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
+        Text("How the accent colours the app — Subtle, Duotone, Deep or Glow", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
         FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(
                 AccentStyle.SUBTLE to "Subtle",
-                AccentStyle.NEON to "Neon",
                 AccentStyle.DUOTONE to "Duotone",
                 AccentStyle.DEEP to "Deep",
                 AccentStyle.GLOW to "Glow",
