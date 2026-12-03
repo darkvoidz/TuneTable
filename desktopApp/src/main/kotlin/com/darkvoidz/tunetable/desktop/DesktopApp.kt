@@ -4455,7 +4455,9 @@ private fun DesktopSidebarItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val lit = selected && !win11
-        Icon(icon, label, tint = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else if (selected) Color.White else DesktopSecondary, modifier = Modifier.size(18.dp))
+        // The icons wear the accent, like the top bar's; on the selected pill they take the
+        // pill's own text colour so they stay readable on it.
+        Icon(icon, label, tint = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else DesktopAccent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(
             label,
