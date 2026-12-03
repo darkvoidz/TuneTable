@@ -23,9 +23,8 @@ import org.graalvm.polyglot.Context
 import org.graalvm.polyglot.HostAccess
 import org.graalvm.polyglot.proxy.ProxyExecutable
 import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.time.Duration
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -92,52 +91,103 @@ private data class DesktopHttpResponse(
 /** A JSON object that must enter Graal as a guest value, not a host object. */
 private data class DesktopJsJson(val value: String)
 
-/** Minimal blocking HTTP bridge used only from the restricted module context. */
+/**
+ * Minimal blocking HTTP bridge used only from the restricted module context, held to
+ * [DesktopModuleSandbox]'s rules as the phone's modules are: HTTPS to the internet only, the
+ * home network only for a module served from it, never link-local addresses, redirects
+ * checked hop by hop, and answers no larger than 8 MB.
+ */
 private object DesktopModuleHttp {
     private const val USER_AGENT =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 
-    private val client = HttpClient.newBuilder()
+    private val baseClient = okhttp3.OkHttpClient.Builder()
         .connectTimeout(Duration.ofSeconds(20))
-        .followRedirects(HttpClient.Redirect.NORMAL)
+        .readTimeout(Duration.ofSeconds(30))
+        .callTimeout(Duration.ofSeconds(45))
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
 
-    fun get(url: String): DesktopHttpResponse = request(url, "GET", emptyMap(), null)
+    /** Remote modules: every resolved address is checked; private ones are refused. */
+    private val remoteClient = baseClient.newBuilder().dns(DesktopSandboxDns(allowPrivate = false)).build()
+
+    /** Modules served from a private literal or localhost keep LAN access; link-local is still refused. */
+    private val localClient = baseClient.newBuilder().dns(DesktopSandboxDns(allowPrivate = true)).build()
+
+    private fun clientFor(base: String) =
+        if (DesktopModuleSandbox.baseAllowsPrivate(base)) localClient else remoteClient
+
+    /** A module index or a module's code: HTTPS, unless self-hosted on this network. */
+    fun get(url: String): DesktopHttpResponse {
+        check(DesktopModuleSandbox.allowsModuleDownload(url)) { "Modules must be served over HTTPS" }
+        return request(url, "GET", emptyMap(), null, fetchBase = url)
+    }
 
     fun request(
         url: String,
         method: String,
         headers: Map<String, String>,
         body: String?,
+        fetchBase: String,
     ): DesktopHttpResponse {
-        val builder = HttpRequest.newBuilder(URI.create(url))
-            .timeout(Duration.ofSeconds(30))
-        val supplied = headers.keys.any { it.equals("user-agent", ignoreCase = true) }
-        if (!supplied) builder.header("User-Agent", USER_AGENT)
-        headers.forEach { (key, value) ->
-            // Java's HTTP client rejects a few connection-managed headers.
-            runCatching { builder.header(key, value) }
+        var currentUrl = url
+        var currentHeaders = headers
+        repeat(DesktopModuleSandbox.MAX_REDIRECTS + 1) {
+            check(DesktopModuleSandbox.allowsDestination(currentUrl, fetchBase)) {
+                "Module network destination is not permitted"
+            }
+            val builder = okhttp3.Request.Builder().url(currentUrl)
+            var supplied = false
+            currentHeaders.forEach { (key, value) ->
+                runCatching { builder.header(key, value) }
+                if (key.equals("user-agent", ignoreCase = true)) supplied = true
+            }
+            if (!supplied) builder.header("User-Agent", USER_AGENT)
+            val payload = (body ?: "").toByteArray(Charsets.UTF_8)
+            val media = "application/json; charset=utf-8".toMediaType()
+            when (method.uppercase(Locale.ROOT)) {
+                "POST" -> builder.post(payload.toRequestBody(media))
+                "PUT" -> builder.put(payload.toRequestBody(media))
+                "DELETE" -> if (body == null) builder.delete() else builder.delete(payload.toRequestBody(media))
+                "HEAD" -> builder.head()
+                else -> builder.get()
+            }
+            clientFor(fetchBase).newCall(builder.build()).execute().use { response ->
+                if (response.code in 300..399) {
+                    val next = response.header("Location")
+                        ?.let { response.request.url.resolve(it)?.toString() }
+                        ?: error("Module redirect without a usable Location")
+                    currentHeaders = DesktopModuleSandbox.headersForRedirect(currentUrl, next, currentHeaders)
+                    currentUrl = next
+                    return@repeat
+                }
+                val responseBody = response.body
+                check(responseBody.contentLength() <= DesktopModuleSandbox.MAX_RESPONSE_BYTES) {
+                    "Module response exceeded the size limit"
+                }
+                val bytes = responseBody.byteStream().use { readBounded(it, DesktopModuleSandbox.MAX_RESPONSE_BYTES) }
+                return DesktopHttpResponse(
+                    status = response.code,
+                    body = bytes.toString(Charsets.UTF_8),
+                    headers = response.headers.toMultimap().mapKeys { it.key.lowercase(Locale.ROOT) }
+                        .mapValues { it.value.joinToString(",") },
+                )
+            }
         }
-        val publisher = if (body == null) {
-            HttpRequest.BodyPublishers.noBody()
-        } else {
-            HttpRequest.BodyPublishers.ofString(body)
+        error("Module request followed too many redirects")
+    }
+
+    private fun readBounded(input: java.io.InputStream, max: Long): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(16 * 1024)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) return out.toByteArray()
+            check(out.size() + read <= max) { "Module response exceeded the size limit" }
+            out.write(buffer, 0, read)
         }
-        when (method.uppercase(Locale.ROOT)) {
-            "POST" -> builder.POST(publisher)
-            "PUT" -> builder.PUT(publisher)
-            "DELETE" -> if (body == null) builder.DELETE() else builder.method("DELETE", publisher)
-            "HEAD" -> builder.method("HEAD", HttpRequest.BodyPublishers.noBody())
-            else -> builder.GET()
-        }
-        val response = client.send(builder.build(), HttpResponse.BodyHandlers.ofString())
-        return DesktopHttpResponse(
-            status = response.statusCode(),
-            body = response.body(),
-            headers = response.headers().map().mapKeys { it.key.lowercase(Locale.ROOT) }
-                .mapValues { it.value.joinToString(",") },
-        )
     }
 }
 
@@ -161,7 +211,7 @@ private class DesktopModuleEngine(
             val method = args.getOrNull(1)?.asString() ?: "GET"
             val headers = args.getOrNull(2)?.asString()?.let(::parseHeaders).orEmpty()
             val body = args.getOrNull(3)?.asString()
-            val response = DesktopModuleHttp.request(resolveUrl(url), method, headers, body)
+            val response = DesktopModuleHttp.request(resolveUrl(url), method, headers, body, fetchBase = baseUrl)
             buildJsonObject {
                 put("status", response.status)
                 put("ok", response.status in 200..299)
@@ -210,7 +260,26 @@ private class DesktopModuleEngine(
         }
     }
 
+    /** Whether the watchdog stopped this engine; a stopped one is loaded afresh next time. */
+    @Volatile var stopped = false
+        private set
+
     fun call(functionName: String, args: List<Any?>): String {
+        check(!stopped) { "Module was stopped" }
+        // A module that never returns (a loop with no await in it) never comes back to the wait
+        // below, so the deadline there can't catch it: this closes the whole context instead.
+        val guard = WATCHDOG.schedule({
+            stopped = true
+            runCatching { context.close(true) }
+        }, CALL_TIMEOUT_NS, java.util.concurrent.TimeUnit.NANOSECONDS)
+        try {
+            return callGuarded(functionName, args)
+        } finally {
+            guard.cancel(false)
+        }
+    }
+
+    private fun callGuarded(functionName: String, args: List<Any?>): String {
         val function = context.getBindings("js").getMember("__spine_mod")
             ?.getMember(functionName)
         check(function != null && function.canExecute()) {
@@ -274,6 +343,11 @@ private class DesktopModuleEngine(
 
     private companion object {
         const val CALL_TIMEOUT_NS = 45_000_000_000L
+
+        val WATCHDOG: java.util.concurrent.ScheduledExecutorService =
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor { runnable ->
+                Thread(runnable, "module-watchdog").apply { isDaemon = true }
+            }
 
         fun preprocessModuleCode(jsCode: String): String {
             val code = jsCode.trim()
@@ -401,7 +475,7 @@ private class DesktopModuleManager {
         withContext(Dispatchers.IO) {
             runCatching {
                 val key = moduleKey(indexUrl, module.id)
-                engines[key]?.let { return@runCatching it }
+                engines[key]?.takeIf { !it.stopped }?.let { return@runCatching it }
                 val downloadUrl = URI.create(indexUrl).resolve(module.download).toString()
                 val response = DesktopModuleHttp.get(downloadUrl)
                 check(response.status in 200..299) { "Module ${module.id} returned HTTP ${response.status}" }

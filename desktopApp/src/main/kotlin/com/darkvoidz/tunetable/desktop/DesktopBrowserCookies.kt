@@ -121,7 +121,9 @@ internal object DesktopBrowserCookies {
     private fun readFirefox(database: Path): Result = query(database) { connection ->
         val cookies = LinkedHashMap<String, String>()
         connection.prepareStatement(
-            "SELECT name, value FROM moz_cookies WHERE host LIKE '%youtube.com'",
+            // youtube.com and its subdomains only: a bare '%youtube.com' also matched names such
+            // as notyoutube.com, whose cookies would have gone out with the YouTube session.
+            "SELECT name, value FROM moz_cookies WHERE host IN ('youtube.com', '.youtube.com') OR host LIKE '%.youtube.com'",
         ).use { statement ->
             statement.executeQuery().use { rows ->
                 while (rows.next()) {
@@ -146,7 +148,8 @@ internal object DesktopBrowserCookies {
             var undecipherable = 0
             var appBoundSigningCookie = false
             connection.prepareStatement(
-                "SELECT host_key, name, value, encrypted_value FROM cookies WHERE host_key LIKE '%youtube.com'",
+                "SELECT host_key, name, value, encrypted_value FROM cookies " +
+                    "WHERE host_key IN ('youtube.com', '.youtube.com') OR host_key LIKE '%.youtube.com'",
             ).use { statement ->
                 statement.executeQuery().use { rows ->
                     while (rows.next()) {
