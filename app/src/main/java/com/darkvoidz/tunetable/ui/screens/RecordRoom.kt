@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -92,6 +91,13 @@ import com.darkvoidz.tunetable.data.settings.VinylPreset
 import com.darkvoidz.tunetable.data.settings.VinylSettings
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.zIndex
 
 // ---- Home ----------------------------------------------------------------
 
@@ -387,6 +393,9 @@ private fun CrateBody(
         CrateMemory.index = index
     }
     val drag = remember { Animatable(0f) }
+    // How far the record peeks out of the sleeve: back inside for a new
+    // sleeve, then sliding out once the sleeve has nearly settled.
+    val peek = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val current = items[index.coerceIn(0, items.lastIndex)]
     val step: (Int) -> Unit = { by -> index = (index + by).coerceIn(0, items.lastIndex) }
@@ -447,8 +456,13 @@ private fun CrateBody(
                                         if (by == 1) -away else away,
                                         androidx.compose.animation.core.tween(150, easing = androidx.compose.animation.core.FastOutLinearInEasing),
                                     )
+                                    peek.snapTo(0f)
                                     step(by)
                                     drag.snapTo(if (by == 1) away * 0.55f else -away * 0.55f)
+                                    launch {
+                                        kotlinx.coroutines.delay(220)
+                                        peek.animateTo(1f, androidx.compose.animation.core.tween(650, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                                    }
                                     drag.animateTo(0f, settle)
                                 }
                             },
@@ -528,7 +542,7 @@ private fun CrateBody(
                         }
                         .clickable { onOpen(current) },
                 ) {
-                    SleeveWithRecord(coverUrl = current.thumbnailUrl, size = side, spinning = spinningThis, sharp = true, out = out)
+                    SleeveWithRecord(coverUrl = current.thumbnailUrl, size = side, spinning = spinningThis, sharp = true, out = out, peek = peek.value)
                 }
                 // Says which record is on, while it is.
                 if (out > 0.01f && !landscape) {
@@ -670,8 +684,9 @@ private fun CrateBody(
 // ---- Record shelf ----------------------------------------------------------
 
 /**
- * Your most played albums, all time, as record spines on shelves. Tapping a
- * spine pulls it out: it rises off the shelf and its sleeve shows below.
+ * Your most played albums as record-store bins you flip through sideways: one
+ * for all time, one for this month. The record in the middle faces you; tap it
+ * to open the album, or a record either side to flip to it.
  */
 @Composable
 fun RecordShelfPage(
@@ -682,20 +697,24 @@ fun RecordShelfPage(
     onTogglePause: () -> Unit = {},
     /**
      * The album or playlist the last song was played from — Home's old "Jump
-     * back in" — pulled out first when the shelf opens. Null when there is none.
+     * back in". The all-time bin opens on it when it is there; otherwise it
+     * gets a row of its own at the top. Null when there is none.
      */
     jumpBackIn: RankedEntry? = null,
     /** The release the player is playing from, so its Play shows Pause. */
     playingFrom: String? = null,
 ) {
-    var albums by remember { mutableStateOf<List<RankedEntry>?>(null) }
+    var allTime by remember { mutableStateOf<List<RankedEntry>?>(null) }
+    var month by remember { mutableStateOf<List<RankedEntry>>(emptyList()) }
     LaunchedEffect(Unit) {
-        albums = runCatching { ListeningStats.summary(ReplayPeriod.ALL_TIME).albums }
+        suspend fun load(period: ReplayPeriod) = runCatching { ListeningStats.summary(period).albums }
             .getOrDefault(emptyList())
             .filter { it.browseId != null }
             .take(SHELF_MAX)
+        allTime = load(ReplayPeriod.ALL_TIME)
+        month = load(ReplayPeriod.THIS_MONTH)
     }
-    val list = albums
+    val list = allTime
     if (list == null) {
         Box(Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
@@ -708,285 +727,198 @@ fun RecordShelfPage(
         }
         return
     }
-    // Opens on where you left off: that record if it is on the shelf, else
-    // pulled out on its own; the most played otherwise.
-    val resume = jumpBackIn?.let { jb -> list.firstOrNull { it.browseId == jb.browseId } ?: jb }
-    var picked by remember { mutableStateOf(resume ?: list.first()) }
+    val resumeAt = jumpBackIn?.let { jb -> list.indexOfFirst { it.browseId == jb.browseId } } ?: -1
     var started by remember { mutableStateOf<String?>(null) }
-    // The top three stand face out on the first shelf; the rest go edge on,
-    // grouped once per list, not on every tap that raises a spine.
-    val faceOut = remember(list) { list.take(FACE_OUT) }
-    val shelves = remember(list) { list.drop(FACE_OUT).chunked(SPINES_PER_SHELF) }
-    val shelvesList: @Composable (Modifier, PaddingValues) -> Unit = { m, padding ->
-    LazyColumn(m, contentPadding = padding) {
-        if (faceOut.isNotEmpty()) item {
-            FaceOutShelf(faceOut, picked = picked, onPick = { picked = it })
-        }
-        items(shelves) { shelf ->
-            Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp).height(150.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    shelf.forEach { entry ->
-                        Spine(
-                            entry = entry,
-                            raised = entry == picked,
-                            onClick = { picked = entry },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    repeat(SPINES_PER_SHELF - shelf.size) { Spacer(Modifier.weight(1f)) }
-                }
-                ShelfPlank()
-            }
-        }
-        // The most played, with how often.
-        if (list.isNotEmpty()) item {
-            Text(
-                stringResource(R.string.top_albums),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 28.dp, bottom = 4.dp),
-            )
-        }
-        items(list.take(TOP_LIST)) { entry ->
-            TopAlbumRow(entry, picked = entry == picked, onClick = { picked = entry })
-        }
-    }
-    }
-    val playButton: @Composable (Dp) -> Unit = { size ->
-        RecordPlayButton(
-            recordId = picked.browseId,
-            isPlaying = isPlaying,
-            onPlay = { onPlay(picked) },
-            onTogglePause = onTogglePause,
-            size = size,
-            started = if (playingFrom == picked.browseId) picked.browseId else started,
-            onStarted = { started = it },
-            modifier = Modifier.size(size),
-        )
-    }
-    val playsLine: @Composable () -> String = {
-        if (picked.browseId == jumpBackIn?.browseId) {
-            stringResource(R.string.jump_back_in)
-        } else {
-            stringResource(R.string.shelf_plays, picked.plays)
-        }
-    }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-    val top = contentPadding.calculateTopPadding()
-    if (maxWidth > maxHeight) {
-        // Sideways: the picked record in a panel on the left, the shelves on the right.
-        val bottom = minOf(contentPadding.calculateBottomPadding(), CRATE_LANDSCAPE_BOTTOM)
-        Row(Modifier.fillMaxSize().padding(top = top - TopBarContentGap, bottom = bottom)) {
-            BoxWithConstraints(
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val landscape = maxWidth > maxHeight
+            // As big as the screen allows: sideways, the height is what runs short.
+            val big = if (landscape) minOf(maxHeight * 0.42f, 190.dp) else minOf(maxWidth * 0.48f, 210.dp)
+            Column(
                 Modifier
-                    .padding(start = 16.dp, end = 14.dp, top = 4.dp, bottom = 12.dp)
-                    .width(minOf(this@BoxWithConstraints.maxWidth * 0.38f, 320.dp))
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { onOpen(picked) }
-                    .padding(14.dp),
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding()),
             ) {
-                // The sleeve as big as the panel's height leaves room for under it.
-                val sleeve = minOf((maxWidth - 8.dp) / 1.45f, maxHeight - 96.dp).coerceAtLeast(64.dp)
-                Column(Modifier.fillMaxSize()) {
-                    SleeveWithRecord(coverUrl = picked.artworkUrl, size = sleeve, spinning = true)
-                    Spacer(Modifier.weight(1f))
-                    Text(picked.title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
-                    picked.subtitle?.let {
-                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            playsLine(),
-                            color = Accent.Icon,
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.weight(1f),
-                        )
-                        playButton(44.dp)
-                    }
-                }
-            }
-            shelvesList(Modifier.weight(1f).fillMaxHeight(), PaddingValues(end = 8.dp, bottom = 12.dp))
-        }
-    } else {
-    Column(Modifier.fillMaxSize().padding(top = top)) {
-            Text(
-                stringResource(R.string.shelf_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
-            )
-        // The chosen record's sleeve, held at the top while the shelves scroll under it.
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { onOpen(picked) }
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SleeveWithRecord(coverUrl = picked.artworkUrl, size = 84.dp, spinning = true)
-                Spacer(Modifier.width(30.dp))
-                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Text(picked.title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
-                    picked.subtitle?.let {
-                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Text(
-                        playsLine(),
-                        color = Accent.Icon,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(top = 6.dp),
+                Text(
+                    stringResource(R.string.record_shelf_card),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
+                )
+                if (jumpBackIn != null && resumeAt < 0) {
+                    JumpBackInRow(
+                        entry = jumpBackIn,
+                        onOpen = { onOpen(jumpBackIn) },
+                        play = {
+                            RecordPlayButton(
+                                recordId = jumpBackIn.browseId,
+                                isPlaying = isPlaying,
+                                onPlay = { onPlay(jumpBackIn) },
+                                onTogglePause = onTogglePause,
+                                size = 44.dp,
+                                started = if (playingFrom == jumpBackIn.browseId) jumpBackIn.browseId else started,
+                                onStarted = { started = it },
+                                modifier = Modifier.size(44.dp),
+                            )
+                        },
                     )
                 }
-                playButton(48.dp)
-            }
-        shelvesList(Modifier.weight(1f), PaddingValues(bottom = contentPadding.calculateBottomPadding()))
-    }
-    }
-    }
-    }
-}
-
-/** One record on the shelf, edge on: a slice of its cover, its title down the spine. */
-@Composable
-private fun Spine(entry: RankedEntry, raised: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    // Raised by moving it, not by padding: the spring overshoots, and a
-    // padding taken below zero on the way is a crash.
-    val lift by animateDpAsState(if (raised) -20.dp else 0.dp, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow), label = "spine")
-    Box(
-        modifier
-            .height(150.dp)
-            .graphicsLayer { translationY = lift.toPx() }
-            .clip(RoundedCornerShape(3.dp))
-            .clickable(onClick = onClick),
-    ) {
-        AsyncImage(
-            model = entry.artworkUrl?.artworkAt(CARD_ART_PX),
-            contentDescription = entry.title,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().background(Color(0xFF333333)),
-        )
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (raised) 0.25f else 0.45f)))
-        Text(
-            entry.title.uppercase(),
-            color = Color.White,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 1.2.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .graphicsLayer { rotationZ = -90f }
-                // Its own width, not the spine's, so it runs the spine's length.
-                .requiredWidth(140.dp),
-        )
-    }
-}
-
-/** The plank a shelf's records stand on. */
-@Composable
-private fun ShelfPlank() {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .height(12.dp)
-            .shadow(6.dp, RoundedCornerShape(3.dp))
-            .clip(RoundedCornerShape(3.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF7A5638), Color(0xFF4A321F)))),
-    )
-}
-
-/** The first shelf: the most played records face out, the third leaning on the second. */
-@Composable
-private fun FaceOutShelf(entries: List<RankedEntry>, picked: RankedEntry, onPick: (RankedEntry) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 18.dp)) {
-        val cover = minOf((maxWidth - 32.dp - 16.dp) / 3.3f, 132.dp)
-        Column {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                entries.forEachIndexed { i, entry ->
-                    val raised = entry == picked
-                    val lift by animateDpAsState(if (raised) -14.dp else 0.dp, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow), label = "face out")
-                    AsyncImage(
-                        model = entry.artworkUrl?.artworkAt(CARD_ART_PX),
-                        contentDescription = entry.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(cover)
-                            .graphicsLayer {
-                                translationY = lift.toPx()
-                                if (i == 2) {
-                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f)
-                                    rotationZ = -5f
-                                }
-                            }
-                            .shadow(8.dp, RoundedCornerShape(4.dp))
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(Color(0xFF333333))
-                            .clickable { onPick(entry) },
+                val bin: @Composable (Int, List<RankedEntry>, Dp, Int) -> Unit = { title, entries, cover, first ->
+                    FlipBin(
+                        title = stringResource(title),
+                        entries = entries,
+                        cover = cover,
+                        firstPage = first,
+                        jumpBackInId = jumpBackIn?.browseId,
+                        onOpen = onOpen,
+                        play = { entry, size ->
+                            RecordPlayButton(
+                                recordId = entry.browseId,
+                                isPlaying = isPlaying,
+                                onPlay = { onPlay(entry) },
+                                onTogglePause = onTogglePause,
+                                size = size,
+                                started = if (playingFrom == entry.browseId) entry.browseId else started,
+                                onStarted = { started = it },
+                                modifier = Modifier.size(size),
+                            )
+                        },
                     )
                 }
+                if (list.isNotEmpty()) bin(R.string.all_time, list, big, resumeAt.coerceAtLeast(0))
+                // This month only once there is more than one record to flip through.
+                if (month.size > 1) bin(R.string.this_month, month, big * 0.74f, 0)
             }
-            ShelfPlank()
         }
     }
 }
 
-/** A row in the most played list: cover, title, and how many times it was played. */
+/** Where you left off, when it isn't one of your most played. */
 @Composable
-private fun TopAlbumRow(entry: RankedEntry, picked: Boolean, onClick: () -> Unit) {
+private fun JumpBackInRow(entry: RankedEntry, onOpen: () -> Unit, play: @Composable () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .background(if (picked) Accent.Fill.copy(alpha = 0.10f) else Color.Transparent)
-            .padding(horizontal = 18.dp, vertical = 7.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(onClick = onOpen)
+            .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
             model = entry.artworkUrl?.artworkAt(CARD_ART_PX),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF333333)),
+            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFF333333)),
         )
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(entry.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.jump_back_in), color = Accent.Icon, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+            Text(entry.title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
             entry.subtitle?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        play()
+    }
+}
+
+/**
+ * One bin of records, flipped through sideways: the one in the middle faces
+ * you, the ones either side lean away from it, and what's in the middle is
+ * named underneath with its play count and a Play button.
+ */
+@Composable
+private fun FlipBin(
+    title: String,
+    entries: List<RankedEntry>,
+    cover: Dp,
+    firstPage: Int,
+    jumpBackInId: String?,
+    onOpen: (RankedEntry) -> Unit,
+    play: @Composable (RankedEntry, Dp) -> Unit,
+) {
+    val pager = rememberPagerState(initialPage = firstPage.coerceIn(0, entries.lastIndex)) { entries.size }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
         Text(
-            stringResource(R.string.shelf_plays, entry.plays),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = Accent.Icon,
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 18.dp),
         )
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+            // Each record takes half a cover's width, so its neighbours tuck in
+            // behind the one in the middle.
+            val step = cover * BIN_STEP
+            HorizontalPager(
+                state = pager,
+                contentPadding = PaddingValues(horizontal = (maxWidth - step) / 2),
+                pageSize = PageSize.Fixed(step),
+                beyondViewportPageCount = 3,
+                flingBehavior = PagerDefaults.flingBehavior(state = pager, pagerSnapDistance = PagerSnapDistance.atMost(8)),
+                modifier = Modifier.fillMaxWidth().height(cover + 24.dp),
+            ) { page ->
+                // How far this record is from the middle, in records: negative on the left.
+                val d = (page - pager.currentPage) - pager.currentPageOffsetFraction
+                val far = abs(d).coerceAtMost(1f)
+                Box(
+                    Modifier
+                        .fillMaxHeight()
+                        .zIndex(-abs(d)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AsyncImage(
+                        model = entries[page].artworkUrl?.artworkAt(if (page == pager.currentPage) HEADER_ART_PX else CARD_ART_PX),
+                        contentDescription = entries[page].title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .requiredSize(cover)
+                            .graphicsLayer {
+                                cameraDistance = 14f * density
+                                rotationY = (-d * 50f).coerceIn(-50f, 50f)
+                                scaleX = 1f - 0.16f * far
+                                scaleY = 1f - 0.16f * far
+                                alpha = 1f - 0.3f * abs(d).coerceAtMost(2.5f) / 2.5f
+                            }
+                            .shadow(if (far < 0.5f) 18.dp else 8.dp, RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color(0xFF333333))
+                            .clickable {
+                                if (page == pager.currentPage) onOpen(entries[page])
+                                else scope.launch { pager.animateScrollToPage(page) }
+                            },
+                    )
+                }
+            }
+        }
+        val current = entries[pager.currentPage.coerceIn(0, entries.lastIndex)]
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(current.title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
+                current.subtitle?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    if (current.browseId == jumpBackInId) stringResource(R.string.jump_back_in) else stringResource(R.string.shelf_plays, current.plays),
+                    color = Accent.Icon,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            play(current, 44.dp)
+        }
     }
 }
 
 private const val SHELF_MAX = 40
-private const val SPINES_PER_SHELF = 12
-/** How many of the most played stand face out on the first shelf. */
-private const val FACE_OUT = 3
-/** How many go in the most played list under the shelves. */
-private const val TOP_LIST = 5
+/** How far apart records sit in a bin, as a share of a cover's width. */
+private const val BIN_STEP = 0.5f
 /** How far a sleeve has to be pulled before letting go moves to the next record. */
 private val CRATE_FLICK = 48.dp
 /** How tall the crate is, under the records standing in it. */
@@ -1030,6 +962,8 @@ fun SleeveWithRecord(
     sharp: Boolean = false,
     /** 0 to 1: how far the sleeve has slid aside to let the record all the way out. */
     out: Float = 0f,
+    /** 0 to 1: how far the record has come out of the sleeve to peek out at rest; 0 is all the way in. */
+    peek: Float = 1f,
 ) {
     // The record's turn picks up speed as it starts and runs down as it
     // stops, rather than switching on and off; at rest it asks for no frames.
@@ -1066,10 +1000,11 @@ fun SleeveWithRecord(
             Modifier
                 // Out to the right as it slides from the sleeve; the pair then
                 // sits centred, so the whole record stays on the screen.
-                .offset(x = size * (0.38f - 0.045f * out))
+                .offset(x = size * (0.38f * peek - 0.045f * out))
                 .size(size * 0.96f)
                 .align(Alignment.Center)
-                .graphicsLayer { rotationZ = angle.floatValue },
+                // It rolls a little as it slides out.
+                .graphicsLayer { rotationZ = angle.floatValue - 70f * (1f - peek) },
         ) { VinylDisc(coverUrl) }
         AsyncImage(
             model = coverUrl?.artworkAt(if (sharp) HEADER_ART_PX else CARD_ART_PX),
