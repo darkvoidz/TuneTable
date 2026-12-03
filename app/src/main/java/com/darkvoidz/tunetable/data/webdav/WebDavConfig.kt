@@ -105,5 +105,7 @@ object WebDavConfig {
 }
 
 /** Publishes the saved server's credentials to the shared HTTP client. */
-fun WebDavAuth.update(url: String, username: String, password: String) =
-    update(WebDavConfig.hostOf(url), WebDavConfig.basicAuthHeader(username, password))
+fun WebDavAuth.update(url: String, username: String, password: String) {
+    val uri = runCatching { java.net.URI(WebDavConfig.normalizeUrl(url)) }.getOrNull()
+    update(uri?.scheme, WebDavConfig.hostOf(url), uri?.port ?: -1, WebDavConfig.basicAuthHeader(username, password))
+}
