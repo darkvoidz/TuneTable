@@ -20,7 +20,7 @@ class AddonTransportAuthTest {
     @Test
     fun addonRequestsDoNotInheritWebDavCredentials() {
         val server = MockWebServer().apply { start() }
-        WebDavAuth.update(server.url("/").host, "Basic dXNlcjpwYXNz")
+        WebDavAuth.update("http", server.url("/").host, server.port, "Basic dXNlcjpwYXNz")
         try {
             server.enqueue(MockResponse().setBody("{}"))
             AddonClient.client
@@ -43,7 +43,7 @@ class AddonTransportAuthTest {
                 server.takeRequest().getHeader("Authorization"),
             )
         } finally {
-            WebDavAuth.update(null, null)
+            WebDavAuth.update(null, null, -1, null)
             server.shutdown()
         }
     }
@@ -51,7 +51,7 @@ class AddonTransportAuthTest {
     @Test
     fun moduleIndexRequestsDoNotInheritWebDavCredentials() = runBlocking {
         val server = MockWebServer().apply { start() }
-        WebDavAuth.update(server.url("/").host, "Basic dXNlcjpwYXNz")
+        WebDavAuth.update("http", server.url("/").host, server.port, "Basic dXNlcjpwYXNz")
         try {
             server.enqueue(MockResponse().setBody("""{"category:music":[]}"""))
             val result = ModuleManager().fetchIndex(server.url("/index.json").toString())
@@ -61,7 +61,7 @@ class AddonTransportAuthTest {
                 server.takeRequest().getHeader("Authorization"),
             )
         } finally {
-            WebDavAuth.update(null, null)
+            WebDavAuth.update(null, null, -1, null)
             server.shutdown()
         }
     }
@@ -69,7 +69,7 @@ class AddonTransportAuthTest {
     @Test
     fun addonStreamProbeDoesNotInheritWebDavCredentials() = runBlocking {
         val server = MockWebServer().apply { start() }
-        WebDavAuth.update(server.url("/").host, "Basic dXNlcjpwYXNz")
+        WebDavAuth.update("http", server.url("/").host, server.port, "Basic dXNlcjpwYXNz")
         try {
             server.enqueue(
                 MockResponse()
@@ -83,7 +83,7 @@ class AddonTransportAuthTest {
                 server.takeRequest().getHeader("Authorization"),
             )
         } finally {
-            WebDavAuth.update(null, null)
+            WebDavAuth.update(null, null, -1, null)
             server.shutdown()
         }
     }
