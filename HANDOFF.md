@@ -152,10 +152,10 @@ Gotchas:
   ModuleSandboxPolicy: HTTPS only, LAN only for self-hosted modules, never link-local, redirects
   checked, 8 MB cap; module code over HTTPS; a watchdog stops a module that never returns). The
   browser cookie import takes youtube.com and its subdomains only.
-- **Desktop not released since beta 3.** Everything above (styles, Neon gone, sidebar, security)
-  is on `desktop` (last Windows build of the styles: run 47052825250). The user will publish the
-  next desktop release themselves (probably 2.0-beta4); write
-  `docs/releases/desktop-v2.0-beta4.md` first if asked.
+- **Desktop 2.0 beta 4** released 3 Dec (desktop-v2.0-beta4, pre-release, unsigned; run
+  47096324903): Graphite/Ambient, Neon gone, sidebar, the security fixes. Notes explain
+  SmartScreen and that Smart App Control blocks it until it's signed. The user chose to release
+  unsigned because signing will take a while.
 - TuneTable look: Settings → Appearance → Style and Accent colour; floating
   rounded sidebar; player bar along the bottom (64dp, 16dp corners). A Windows 11 look is still to
   come (mockup approved earlier: Mica, Segoe UI, Windows accent).
@@ -194,7 +194,7 @@ Gotchas:
   near the top; link to v2.0-beta2), plus a promo image (drawn, marked "Illustration"; the user
   was told to add real screenshots). Advice given: leave the desktop app out of this post, or
   mention it honestly (unsigned: SmartScreen warning; Smart App Control blocks it outright), and
-  release desktop beta 4 first so people don't get beta 3 without today's security fixes.
+  desktop beta 4 is now out.
 - **Desktop fixes to do (from the user's testing):**
   1. Done: the Settings page scroll bar.
   2. Connect: after moving the music from the PC to the phone, the PC's seek bar stops moving,
