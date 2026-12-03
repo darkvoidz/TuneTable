@@ -354,6 +354,9 @@ private val DesktopBarEdge = Color(0x1AFFFFFF)
 /** The accent as the style draws a lit glyph — Settings → Appearance → Style. */
 internal val DesktopAccent: Color get() = com.darkvoidz.tunetable.ui.theme.Accent.Icon
 
+/** The sidebar's and top bar's glyphs: the accent, or white in Ambient, where the cover's glow can swallow the accent. */
+internal val DesktopChromeIcon: Color get() = if (DesktopLook.ambient) Color.White else DesktopAccent
+
 /** Deleting, signing out, and anything that failed — the one place a colour survives, as on Android. */
 internal val DesktopDestructive = Color(0xFFFF453A)
 
@@ -4199,7 +4202,7 @@ private fun DesktopTopBar(
                     Icon(
                         Icons.Rounded.VolumeUp,
                         DesktopStrings["d_volume", "Volume"],
-                        tint = DesktopAccent,
+                        tint = DesktopChromeIcon,
                         modifier = Modifier.size(17.dp),
                     )
                     Spacer(Modifier.width(8.dp))
@@ -4209,8 +4212,8 @@ private fun DesktopTopBar(
                         idleHeight = 4.dp,
                         activeHeight = 8.dp,
                         // The style's accent, as the phone's player draws its bars.
-                        activeColor = com.darkvoidz.tunetable.ui.theme.Accent.Fill,
-                        inactiveColor = DesktopAccent.copy(alpha = 0.22f),
+                        activeColor = if (DesktopLook.ambient) Color.White else com.darkvoidz.tunetable.ui.theme.Accent.Fill,
+                        inactiveColor = DesktopChromeIcon.copy(alpha = 0.22f),
                         modifier = Modifier.width(78.dp),
                     )
                     Spacer(Modifier.width(5.dp))
@@ -4218,7 +4221,7 @@ private fun DesktopTopBar(
                         Icon(
                             Icons.Rounded.Headphones,
                             DesktopStrings["audio_output", "Audio output"],
-                            tint = DesktopAccent,
+                            tint = DesktopChromeIcon,
                             modifier = Modifier.size(19.dp),
                         )
                     }
@@ -4227,7 +4230,7 @@ private fun DesktopTopBar(
                         Icon(
                             TuneTableIcons.LyricsQuote,
                             DesktopStrings["lyrics", "Lyrics"],
-                            tint = if (sidePanel == DesktopSidePanel.LYRICS) DesktopAccent else DesktopAccent.copy(alpha = 0.7f),
+                            tint = if (sidePanel == DesktopSidePanel.LYRICS) DesktopChromeIcon else DesktopChromeIcon.copy(alpha = 0.7f),
                             modifier = Modifier.size(19.dp),
                         )
                     }
@@ -4235,7 +4238,7 @@ private fun DesktopTopBar(
                         Icon(
                             TuneTableIcons.Queue,
                             DesktopStrings["queue", "Queue"],
-                            tint = if (sidePanel == DesktopSidePanel.QUEUE) DesktopAccent else DesktopAccent.copy(alpha = 0.7f),
+                            tint = if (sidePanel == DesktopSidePanel.QUEUE) DesktopChromeIcon else DesktopChromeIcon.copy(alpha = 0.7f),
                             modifier = Modifier.size(19.dp),
                         )
                     }
@@ -4462,7 +4465,7 @@ private fun DesktopSidebarItem(
         val lit = selected && !win11
         // The icons wear the accent, like the top bar's; on the selected pill they take the
         // pill's own text colour so they stay readable on it.
-        Icon(icon, label, tint = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else DesktopAccent, modifier = Modifier.size(18.dp))
+        Icon(icon, label, tint = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else DesktopChromeIcon, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(
             label,
