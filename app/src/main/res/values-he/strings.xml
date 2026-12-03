@@ -1541,6 +1541,7 @@
     <string name="replay_year_summary_title">ה-%1$s שלך</string>
     <string name="replay_year_summary_artists">אמנים מובילים</string>
     <string name="replay_year_summary_songs">שירים מובילים</string>
+    <string name="replay_year_save_note">השירים המובילים שלך ב־%1$s</string>
     <string name="replay_year_summary_minutes">דקות האזנה</string>
     <string name="replay_year_mute">השתקת הסיפור</string>
     <string name="replay_year_unmute">ביטול השתקת הסיפור</string>

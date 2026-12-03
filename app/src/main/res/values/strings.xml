@@ -1415,6 +1415,7 @@
     <string name="replay_year_summary_title">Your %1$s</string>
     <string name="replay_year_summary_artists">Top artists</string>
     <string name="replay_year_summary_songs">Top songs</string>
+    <string name="replay_year_save_note">Your top songs of %1$s</string>
     <string name="replay_year_summary_minutes">Minutes listened</string>
     <string name="replay_year_mute">Mute the story</string>
     <string name="replay_year_unmute">Unmute the story</string>

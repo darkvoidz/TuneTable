@@ -1583,6 +1583,7 @@
     <string name="replay_year_summary_title">Twój %1$s</string>
     <string name="replay_year_summary_artists">Najlepsi wykonawcy</string>
     <string name="replay_year_summary_songs">Najlepsze utwory</string>
+    <string name="replay_year_save_note">Twoje najczęściej słuchane utwory z %1$s</string>
     <string name="replay_year_summary_minutes">Przesłuchane minuty</string>
     <string name="replay_year_mute">Wycisz historię</string>
     <string name="replay_year_unmute">Włącz dźwięk historii</string>

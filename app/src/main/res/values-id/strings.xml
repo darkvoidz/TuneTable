@@ -1502,6 +1502,7 @@
     <string name="replay_year_summary_title">%1$s kamu</string>
     <string name="replay_year_summary_artists">Artis teratas</string>
     <string name="replay_year_summary_songs">Lagu teratas</string>
+    <string name="replay_year_save_note">Lagu teratasmu di %1$s</string>
     <string name="replay_year_summary_minutes">Menit didengarkan</string>
     <string name="replay_year_mute">Bisukan cerita</string>
     <string name="replay_year_unmute">Bunyikan cerita</string>

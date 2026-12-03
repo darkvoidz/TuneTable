@@ -1488,6 +1488,7 @@
     <string name="replay_year_summary_title">%1$s yılın</string>
     <string name="replay_year_summary_artists">En iyi sanatçılar</string>
     <string name="replay_year_summary_songs">En iyi şarkılar</string>
+    <string name="replay_year_save_note">%1$s yılında en çok dinlediğin şarkılar</string>
     <string name="replay_year_summary_minutes">Dinlenen dakika</string>
     <string name="replay_year_mute">Hikâyenin sesini kapat</string>
     <string name="replay_year_unmute">Hikâyenin sesini aç</string>

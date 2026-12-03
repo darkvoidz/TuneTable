@@ -1508,6 +1508,7 @@
     <string name="replay_year_summary_title">Tu %1$s</string>
     <string name="replay_year_summary_artists">Artistas principales</string>
     <string name="replay_year_summary_songs">Canciones principales</string>
+    <string name="replay_year_save_note">Tus canciones más escuchadas de %1$s</string>
     <string name="replay_year_summary_minutes">Minutos escuchados</string>
     <string name="replay_year_mute">Silenciar la historia</string>
     <string name="replay_year_unmute">Activar el sonido de la historia</string>

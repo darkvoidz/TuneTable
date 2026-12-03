@@ -1366,6 +1366,7 @@
     <string name="replay_year_summary_title">나의 %1$s</string>
     <string name="replay_year_summary_artists">톱 아티스트</string>
     <string name="replay_year_summary_songs">톱 곡</string>
+    <string name="replay_year_save_note">%1$s 나의 인기곡</string>
     <string name="replay_year_summary_minutes">감상한 시간(분)</string>
     <string name="replay_year_mute">스토리 음소거</string>
     <string name="replay_year_unmute">스토리 음소거 해제</string>

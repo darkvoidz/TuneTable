@@ -5385,6 +5385,8 @@ private fun TuneTableApp(
             year = replayYear,
             open = yearStoryOpen,
             onClose = { yearStoryOpen = false },
+            onSave = { year, done -> saveYearAsPlaylist(viewModel, year, replayLabel, done) },
+            onOpenPlaylist = { id, title -> viewModel.openDetail(id, title, "", null) },
         )
 
         // ---- Track menu ----
@@ -7149,6 +7151,27 @@ private fun saveReplayAsPlaylist(
 }
 
 private const val REPLAY_PLAYLIST_SIZE = 100
+
+/** The year story's top songs as a new private playlist, "Replay · 2026"; see [saveReplayAsPlaylist]. */
+private fun saveYearAsPlaylist(
+    viewModel: MainViewModel,
+    year: com.darkvoidz.tunetable.ui.replay.year.ReplayYear,
+    replayLabel: String,
+    done: (String?, String) -> Unit,
+) {
+    val songs = year.data.summary.songs.map { it.song }.distinctBy { it.videoId }.take(REPLAY_PLAYLIST_SIZE)
+    val title = "$replayLabel · ${year.year}"
+    if (songs.isEmpty()) {
+        done(null, title)
+        return
+    }
+    viewModel.createPlaylistWithVideoIds(
+        title = title,
+        privacy = com.darkvoidz.tunetable.data.model.PlaylistPrivacy.PRIVATE,
+        videoIds = songs.map { it.videoId },
+        songs = songs,
+    ) { browseId, savedTitle, _ -> done(browseId, savedTitle) }
+}
 
 private fun playRadioAs(playRadio: (Song, QueueSource) -> Unit, song: Song, source: QueueSource, asVideo: Boolean) {
     if (song.isVideo) {

@@ -1531,6 +1531,7 @@
     <string name="replay_year_summary_title">आपका %1$s</string>
     <string name="replay_year_summary_artists">टॉप कलाकार</string>
     <string name="replay_year_summary_songs">टॉप गाने</string>
+    <string name="replay_year_save_note">%1$s के आपके टॉप गाने</string>
     <string name="replay_year_summary_minutes">सुने गए मिनट</string>
     <string name="replay_year_mute">स्टोरी म्यूट करें</string>
     <string name="replay_year_unmute">स्टोरी अनम्यूट करें</string>

@@ -1503,6 +1503,7 @@
     <string name="replay_year_summary_title">あなたの%1$s</string>
     <string name="replay_year_summary_artists">トップアーティスト</string>
     <string name="replay_year_summary_songs">トップソング</string>
+    <string name="replay_year_save_note">%1$s のトップソング</string>
     <string name="replay_year_summary_minutes">再生時間（分）</string>
     <string name="replay_year_mute">ストーリーをミュート</string>
     <string name="replay_year_unmute">ストーリーのミュートを解除</string>
