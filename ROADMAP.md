@@ -13,6 +13,10 @@
   afterwards from a recorded pairing). Fine at home; needed before 2.0 stable.
 - **Rename the last BitChord names** on desktop (keyring id, lyrics tag), with a "back up
   first" line in the notes.
+- **Rethink the Record shelf** — today it shows your most played albums, which Replay's Top
+  albums already does. One idea: make it your collection (saved/liked albums) instead.
+  Mockups first.
+- **Code-sign the Windows app** (SignPath Foundation), so Smart App Control stops blocking it.
 
 Ideas for after the current 2.0 features are finished. Each gets a detailed
 mockup before it is built.

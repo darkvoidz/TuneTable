@@ -41,13 +41,15 @@ Real releases are signed by the Release workflow from the GitHub secrets `KEYSTO
     clean-up, Node 24 workflows. (The user said "1.9.1" for the hotfix; a BitChord tag v1.9.1
     already exists, so 1.0.10 was picked with the user.)
   - `release-1.0.9` — same as main (1.0.10). Fixes for a 1.0.11 would go here.
-  - `turntable-2.0` — the 2.0 work; has everything from main and release-1.0.9. Version code 20
-    (2.0-beta), above every 1.0.x, so 2.0 builds install over them (not the other way round).
-    **2.0 beta 1** (version name `2.0-beta1`, code 20) started 3 Dec as a pre-release (Release run
-    47062970838 — check it published)
-    (v2.0-beta1) from this branch — nothing went on main. Next betas: `2.0-beta2` code 21, etc.
-    Latest test APK: test40 (mini player 59dp). The beta-1 release ran before that change, so
-    the 59dp mini player is first in beta 2.
+  - `turntable-2.0` — the 2.0 work; has everything from main and release-1.0.9. Version codes
+    20+ (2.0-beta), above every 1.0.x, so 2.0 builds install over them (not the other way round).
+    **2.0 beta 2** (version name `2.0-beta2`, code 21) released 3 Dec as a pre-release
+    (v2.0-beta2, Release run 47084993742, published with both APKs). Beta 1 (v2.0-beta1, code
+    20) came out earlier the same day; the user may delete it (they were told how: release, then
+    the tag — this session can't). Nothing from 2.0 is on main. Next beta: `2.0-beta3` code 22.
+    Latest test APK: test44 (= beta 2).
+  - `test-shelf-crate` — where test builds 41–44 were made before the user approved them; all of
+    it is now on turntable-2.0 (same tree as b8c283dd's parent). Can be deleted.
   - `desktop` — the Windows app (from 2.0): `desktopApp/`. Every push builds the Windows
     installer on GitHub (Actions → Desktop (Windows) → TuneTable-Windows).
     Desktop releases: Actions → Desktop (Windows) → Run workflow, branch `desktop`, version
@@ -116,7 +118,19 @@ Gotchas:
 - Vinyl Sound (presets Light / Classic / Worn / Lo-fi / Slowed / Custom; speeds 16⅔ 0.8×,
   33⅓ 0.91×, 45, 78 1.15×; Lo-fi 0.91×).
 - Crate digging (sources For you / Made for vinyl / New releases / Your library / Your artists /
-  Mixed, ↻, Sound row) and the Record shelf; both two-column in landscape.
+  Mixed, ↻, Sound row); two-column in landscape. Beta 2: bigger record (the crate uses its own
+  bottom padding, `CRATE_BARS*` in RecordRoomRoute, instead of the lists' 210dp), the next three
+  records standing in a taller crate with a hand-hole, a smooth flick (the sleeve carries on out
+  and fades, the next rises from the crate), and the record slides out of each new sleeve
+  (`peek` in SleeveWithRecord) after a flick. The user is happy with the size.
+- Record shelf (beta 2): "flip bins" — your most played albums in two sideways bins, All time
+  and This month (HorizontalPager, `FlipBin` in RecordRoom.kt, neighbours rotated/zIndexed);
+  Jump back in opens the all-time bin on it, or gets its own row. **The user isn't convinced by
+  the shelf as a concept** (it overlaps Replay's Top albums) — see Open items.
+- Year story (REPLAY'26 on Home, ui/replay/year): the last card has **Save as a playlist** beside
+  Share (`YearSaveBar`, `YearSave`; saveYearAsPlaylist in MainActivity, "Replay · 2026", top 100
+  songs); turns to Saved with an Open note. Added because the year story never reaches the Replay
+  page, where the only Save button was.
 - Landscape: tabs and mini player side by side; album page sleeve-left, tracks-right.
 - Home: Playlists chip with icons; Jump back in.
 - Audio quality page; 2.0 text in 19 languages.
@@ -167,9 +181,20 @@ Gotchas:
   desktop module sandbox and cookie filter (above). Checked and fine: exported components, media
   session controller check, updater SHA-256 check, backup exclusions, phone module sandbox,
   Listen Together invite confirmation, sign-in WebViews.
-- **Mini player:** 59dp on turntable-2.0 (cover 34dp, padding 7dp; was 71dp). The user picked
-  "between A and B" from the mockup. MiniPlayer.kt is identical on main, so it could go into a
-  1.0.11 if the user wants it in 1.0.x.
+- **Mini player:** 59dp on turntable-2.0 (cover 34dp, padding 7dp; was 71dp), in beta 2. The
+  user picked "between A and B" from the mockup. MiniPlayer.kt is identical on main, so it could
+  go into a 1.0.11 — offered, not answered yet.
+- **Record shelf rethink (the user's request):** they're not convinced by the shelf, since it
+  shows the same "most played albums" as Replay. Ideas given so far: keep both and link them
+  (rejected for now), or make the shelf **your collection** (saved/liked albums) so Replay =
+  what you played, shelf = what you own. Mockups first. Shelf mockups: artifact
+  SqhXy4ESS4mJnmALpgizEj (A wall display, B spines, C flip bin — chosen, D cube unit).
+- **Reddit post for 2.0 beta 2:** written and sent (title "TuneTable 2.0 beta: my free,
+  open-source YouTube Music app for Android now has a turntable you can play"; an AI disclaimer
+  near the top; link to v2.0-beta2), plus a promo image (drawn, marked "Illustration"; the user
+  was told to add real screenshots). Advice given: leave the desktop app out of this post, or
+  mention it honestly (unsigned: SmartScreen warning; Smart App Control blocks it outright), and
+  release desktop beta 4 first so people don't get beta 3 without today's security fixes.
 - **Desktop fixes to do (from the user's testing):**
   1. Done: the Settings page scroll bar.
   2. Connect: after moving the music from the PC to the phone, the PC's seek bar stops moving,
@@ -191,7 +216,8 @@ Gotchas:
   4. Experiment: offer the PC (and Cast devices) to Android's own output panel
      (MediaRoute2ProviderService). The user's phone is a OnePlus (OxygenOS panel), which may
      ignore app-provided routes — try it in a test build and keep it only if it shows up.
-- **Code signing (Windows):** Smart App Control blocks the unsigned installer on the user's PC.
+- **Code signing (Windows):** Smart App Control blocks the unsigned installer on the user's PC
+  (no "Run anyway" there, unlike SmartScreen; the portable zip is blocked too).
   Prepared on desktop: `docs/code-signing.md` (policy page), `.signpath/artifact-configuration.xml`,
   and the workflow step (runs only when secret `SIGNPATH_API_TOKEN` and variables
   `SIGNPATH_ORGANIZATION_ID` / `SIGNPATH_PROJECT_SLUG` exist). Still to do: the policy page on
@@ -209,8 +235,8 @@ Gotchas:
     old id when the new one has nothing, save under the new id, so sign-ins carry over;
   - the lyrics tag `BITCHORD_LYRICS` (DesktopEmbeddedLyrics, and the phone's own copy): write
     `TUNETABLE_LYRICS`, keep reading the old one, so lyrics already in files still show.
-- **2.0 beta 1** (v2.0-beta1, pre-release, 3 Dec; Release run 47062970838). Point the desktop beta's notes at it
-  ("Connect needs TuneTable 2.0 beta on your phone").
+- Point the next desktop beta's notes at the phone beta ("Connect needs TuneTable 2.0 beta on
+  your phone", link to the newest phone beta, not v2.0-beta1, which may be deleted).
 - Release pages: separate for now (phone `vX`, desktop `desktop-vX`). For 2.0 stable, maybe one
   shared page with APKs + Windows files (the Release workflow would also build Windows, and the
   desktop update check would also read `v…` releases). The user hasn't decided.
@@ -221,6 +247,6 @@ Gotchas:
   month; new artists; compare with last period; Turntable share card. And YouTube Music data in
   Replay (roadmap item 6): Google Takeout import for the past + YT Music history to keep up;
   waiting on the user's OK for a mockup.
-- User testing: 2.0 test40 (mini player 59dp) and the Windows build with Graphite/Ambient.
+- User testing: 2.0 beta 2 on the phone, and the Windows build with Graphite/Ambient.
 - Desktop: port the rest of TuneTable's features.
 - Tidy up Home (mockup first); parked ideas in ROADMAP.md.
