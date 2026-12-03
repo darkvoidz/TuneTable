@@ -2981,6 +2981,7 @@ fun TuneTableDesktopApp() {
             LocalContentColor provides Color.White,
             LocalNowPlaying provides selectedSong,
         ) {
+            if (DesktopLook.ambient) DesktopAmbientTracker(selectedSong?.thumbnailUrl)
             DesktopFrame(
                 // The phone's page is black, not the near-black of its cards.
                 containerColor = DesktopLook.page,
@@ -4321,6 +4322,13 @@ private fun DesktopSidebar(
         if (DesktopLook.windows11) {
             // Windows 11: the sidebar is the window's material itself, as in Windows' own apps.
             Modifier.width(220.dp).fillMaxHeight()
+        } else if (DesktopLook.graphite) {
+            // Graphite: a flush panel with a hairline down its right edge.
+            Modifier
+                .width(220.dp)
+                .fillMaxHeight()
+                .background(DesktopLook.panel)
+                .drawBehind { drawRect(DesktopLook.hairline, topLeft = Offset(size.width - 1.dp.toPx(), 0f), size = Size(1.dp.toPx(), size.height)) }
         } else {
             Modifier
                 .padding(start = 10.dp, top = 10.dp, bottom = 10.dp)
@@ -4530,13 +4538,14 @@ private fun DesktopPlayerBar(
 ) {
     val win11 = DesktopLook.windows11
     // Windows 11: flush along the foot of the window, Media Player's way; otherwise a floating bar.
-    val shape = if (win11) androidx.compose.ui.graphics.RectangleShape else DesktopLook.BarShape
+    val flush = DesktopLook.flush
+    val shape = if (flush) androidx.compose.ui.graphics.RectangleShape else DesktopLook.BarShape
     val ink = DesktopLook.onBar
     val faint = ink.copy(alpha = 0.55f)
     Box(
         Modifier
             .then(
-                if (win11) {
+                if (flush) {
                     Modifier.fillMaxWidth().height(72.dp)
                 } else {
                     Modifier
@@ -4551,8 +4560,9 @@ private fun DesktopPlayerBar(
             .background(DesktopLook.barBrush)
             .then(DesktopLook.outline?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
             .then(
-                if (win11) {
-                    Modifier.drawBehind { drawRect(Color.White.copy(alpha = 0.07f), size = Size(size.width, 1.dp.toPx())) }
+                if (flush) {
+                    val line = if (win11) Color.White.copy(alpha = 0.07f) else DesktopLook.hairline
+                    Modifier.drawBehind { drawRect(line, size = Size(size.width, 1.dp.toPx())) }
                 } else {
                     Modifier
                 },
@@ -7400,7 +7410,7 @@ private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
                         if (win11) {
                             Modifier
                         } else {
-                            val wash = 0.05f * com.darkvoidz.tunetable.ui.theme.Accent.washScale
+                            val wash = 0.05f * DesktopLook.washScale
                             Modifier.background(
                                 Brush.linearGradient(
                                     listOf(
@@ -7653,3 +7663,22 @@ internal fun ConnectSong.toSong() = Song(
     durationText = durationText,
     albumName = album,
 )
+
+/** Keeps Ambient's colours on the playing song's cover, easing from one song's to the next. */
+@Composable
+private fun DesktopAmbientTracker(artworkUrl: String?) {
+    val palette = rememberDesktopArtworkPalette(artworkUrl)
+    val fallback = artworkUrl == null
+    val primary by androidx.compose.animation.animateColorAsState(
+        if (fallback) com.darkvoidz.tunetable.ui.theme.Accent.Start else palette.primary,
+        androidx.compose.animation.core.tween(900),
+    )
+    val secondary by androidx.compose.animation.animateColorAsState(
+        if (fallback) com.darkvoidz.tunetable.ui.theme.Accent.End else palette.secondary,
+        androidx.compose.animation.core.tween(900),
+    )
+    SideEffect {
+        DesktopLook.ambientPrimary = primary
+        DesktopLook.ambientSecondary = secondary
+    }
+}
