@@ -6,6 +6,14 @@
   filters, Your playlists, Recently played, Top picks, the Crate and Shelf
   cards, the feed's shelves) and mock up a cleaner version first.
 
+## Before 2.0 stable
+
+- **Connect on public Wi-Fi** — encrypt Connect's traffic and make pairing safe against
+  someone recording it on the same network (today the 4-digit code can be worked out
+  afterwards from a recorded pairing). Fine at home; needed before 2.0 stable.
+- **Rename the last BitChord names** on desktop (keyring id, lyrics tag), with a "back up
+  first" line in the notes.
+
 Ideas for after the current 2.0 features are finished. Each gets a detailed
 mockup before it is built.
 
