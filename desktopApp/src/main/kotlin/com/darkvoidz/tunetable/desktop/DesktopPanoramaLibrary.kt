@@ -113,17 +113,7 @@ internal fun DesktopPanoramaLibrary(
         modifier = modifier
             .fillMaxSize()
             .padding(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding())
-            // The wheel turns the strip: a mouse has no sideways wheel, and the
-            // page has nothing to scroll up or down.
-            .onPointerEvent(PointerEventType.Scroll) { event ->
-                val change = event.changes.firstOrNull() ?: return@onPointerEvent
-                val delta = change.scrollDelta
-                val step = if (kotlin.math.abs(delta.x) > kotlin.math.abs(delta.y)) delta.x else delta.y
-                if (step != 0f) {
-                    listState.dispatchRawDelta(step * WHEEL_STEP_PX)
-                    change.consume()
-                }
-            },
+            .panoramaWheel(listState),
         contentAlignment = Alignment.CenterStart,
     ) {
         LazyRow(
@@ -155,11 +145,27 @@ internal fun DesktopPanoramaLibrary(
     }
 }
 
+/**
+ * The wheel turns a Panorama strip: a mouse has no sideways wheel, and the page
+ * has nothing to scroll up or down.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+internal fun Modifier.panoramaWheel(listState: LazyListState): Modifier =
+    onPointerEvent(PointerEventType.Scroll) { event ->
+        val change = event.changes.firstOrNull() ?: return@onPointerEvent
+        val delta = change.scrollDelta
+        val step = if (kotlin.math.abs(delta.x) > kotlin.math.abs(delta.y)) delta.x else delta.y
+        if (step != 0f) {
+            listState.dispatchRawDelta(step * WHEEL_STEP_PX)
+            change.consume()
+        }
+    }
+
 private class StartTile(val label: String, val icon: ImageVector, val alpha: Float, val onClick: () -> Unit)
 
 /** A section: its word, with the tiles drawn over its lower part. */
 @Composable
-private fun PanoramaSection(title: String, onTitleClick: (() -> Unit)?, content: @Composable () -> Unit) {
+internal fun PanoramaSection(title: String, onTitleClick: (() -> Unit)?, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(-TITLE_OVERLAP)) {
         Text(
             text = title,
@@ -177,7 +183,7 @@ private fun PanoramaSection(title: String, onTitleClick: (() -> Unit)?, content:
 
 /** [count] tiles in [columns] columns, filled down each column first, as the strip reads left to right. */
 @Composable
-private fun TileGrid(columns: Int, count: Int, tile: @Composable (Int) -> Unit) {
+internal fun TileGrid(columns: Int, count: Int, tile: @Composable (Int) -> Unit) {
     val rows = if (columns == 0) 0 else (count + columns - 1) / columns
     Row(horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
         repeat(columns) { column ->
@@ -193,7 +199,7 @@ private fun TileGrid(columns: Int, count: Int, tile: @Composable (Int) -> Unit) 
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CoverTile(item: ShelfItem, onClick: () -> Unit, onSecondary: () -> Unit) {
+internal fun CoverTile(item: ShelfItem, onClick: () -> Unit, onSecondary: () -> Unit) {
     Box(
         Modifier
             .size(TILE)
@@ -254,9 +260,12 @@ private fun AccentTile(label: String, icon: ImageVector, alpha: Float, onClick: 
     }
 }
 
-private val TILE = 124.dp
-private val TILE_GAP = 8.dp
-private val SECTION_GAP = 72.dp
+internal val PANORAMA_TILE = 124.dp
+internal val PANORAMA_TILE_GAP = 8.dp
+internal val PANORAMA_SECTION_GAP = 72.dp
+private val TILE = PANORAMA_TILE
+private val TILE_GAP = PANORAMA_TILE_GAP
+private val SECTION_GAP = PANORAMA_SECTION_GAP
 
 /** How far the covers ride up over their section's word. */
 private val TITLE_OVERLAP = 26.dp

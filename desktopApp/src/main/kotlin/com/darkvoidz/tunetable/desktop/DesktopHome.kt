@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -83,6 +84,10 @@ internal fun DesktopHome(
     onPlayRecent: (Song) -> Unit,
     onItemClick: (ShelfItem, String?) -> Unit,
 ) {
+    if (DesktopLook.panorama) {
+        PanoramaHome(shelves, recent, resume, isPlaying && playingNow, playingNow, listState, contentPadding, onResume, onPlayRecent, onItemClick)
+        return
+    }
     var filter by remember { mutableStateOf(HomeFilter.ALL) }
     val quickPicks = remember(shelves) { quickPicksOf(shelves) }
     val rows = remember(shelves, filter, quickPicks) {
@@ -332,3 +337,176 @@ private fun greeting(): String = when (LocalTime.now().hour) {
 
 /** How strongly the hero takes the accent: a hint in the Windows 11 look. */
 private fun heroWash(): Float = if (DesktopLook.windows11) 0.4f else 1f
+
+/**
+ * Home in the Panorama style, laid out as the Library is: sections side by side in
+ * one row that scrolls sideways, each under a big thin word. First the greeting,
+ * over what to pick up and the chips; then Recently played, the quick picks and
+ * the feed's shelves. Song shelves are lists, the rest covers.
+ */
+@Composable
+private fun PanoramaHome(
+    shelves: List<HomeShelf>,
+    recent: List<Song>,
+    resume: Song?,
+    isPlaying: Boolean,
+    playingNow: Boolean,
+    listState: LazyListState,
+    contentPadding: PaddingValues,
+    onResume: () -> Unit,
+    onPlayRecent: (Song) -> Unit,
+    onItemClick: (ShelfItem, String?) -> Unit,
+) {
+    var filter by remember { mutableStateOf(HomeFilter.ALL) }
+    val quickPicks = remember(shelves) { quickPicksOf(shelves) }
+    val rows = remember(shelves, filter, quickPicks) {
+        val picked = if (filter == HomeFilter.ALL) quickPicks.mapNotNull { it.first.browseId }.toSet() else emptySet()
+        shelves.mapNotNull { shelf ->
+            shelf.copy(items = shelf.items.filterNot { it.browseId != null && it.browseId in picked }).filteredBy(filter)
+        }
+    }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .padding(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding())
+            .panoramaWheel(listState),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        LazyRow(
+            state = listState,
+            contentPadding = PaddingValues(start = 56.dp, end = 140.dp),
+            horizontalArrangement = Arrangement.spacedBy(PANORAMA_SECTION_GAP),
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            item(key = "greeting") {
+                PanoramaSection(greeting().lowercase(), onTitleClick = null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        if (resume != null) PanoramaResume(resume, isPlaying, playingNow, onResume)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            HomeFilter.entries.forEach { option ->
+                                val on = option == filter
+                                Box(
+                                    Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(if (on) Accent.Solid else Color.Transparent)
+                                        .then(if (on) Modifier else Modifier.background(Color.White.copy(alpha = 0.08f)))
+                                        .clickable { filter = option }
+                                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                                ) {
+                                    Text(option.label.lowercase(), fontSize = 15.sp, color = if (on) Accent.OnSolid else Color.White)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (filter == HomeFilter.ALL && recent.isNotEmpty()) item(key = "recent") {
+                PanoramaSection("recently played", onTitleClick = null) {
+                    SongColumns(recent.take(PANORAMA_SONGS)) { song ->
+                        PanoramaSongRow(song.title, song.artist, song.thumbnailUrl) { onPlayRecent(song) }
+                    }
+                }
+            }
+            if (filter == HomeFilter.ALL && quickPicks.isNotEmpty()) item(key = "picks") {
+                val shown = quickPicks.take(PANORAMA_ROWS * 3)
+                PanoramaSection("quick picks", onTitleClick = null) {
+                    TileGrid(columns = (shown.size + PANORAMA_ROWS - 1) / PANORAMA_ROWS, count = shown.size) { index ->
+                        val (item, shelf) = shown[index]
+                        CoverTile(item, onClick = { onItemClick(item, shelf) }, onSecondary = {})
+                    }
+                }
+            }
+            items(rows, key = { "shelf:" + it.title }) { shelf ->
+                PanoramaSection(shelf.title.lowercase(), onTitleClick = null) {
+                    val songs = shelf.items.count { it.videoId != null } * 2 > shelf.items.size
+                    if (songs) {
+                        SongColumns(shelf.items.take(PANORAMA_SONGS)) { item ->
+                            PanoramaSongRow(item.title, item.subtitle, item.thumbnailUrl) { onItemClick(item, shelf.title) }
+                        }
+                    } else {
+                        val shown = shelf.items.take(PANORAMA_ROWS * 3)
+                        TileGrid(columns = (shown.size + PANORAMA_ROWS - 1) / PANORAMA_ROWS, count = shown.size) { index ->
+                            val item = shown[index]
+                            CoverTile(item, onClick = { onItemClick(item, shelf.title) }, onSecondary = {})
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** What to pick up, as one big cover with its name on it. */
+@Composable
+private fun PanoramaResume(song: Song, isPlaying: Boolean, playingNow: Boolean, onResume: () -> Unit) {
+    Box(
+        Modifier
+            .size(256.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(Color.White.copy(alpha = 0.06f))
+            .clickable(onClick = onResume),
+    ) {
+        DesktopArtwork(song.thumbnailUrl, Modifier.matchParentSize(), px = 512)
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
+        Row(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(song.title, fontSize = 18.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(song.artist, fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).background(Accent.Solid),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = when {
+                        isPlaying -> "Pause"
+                        playingNow -> "Play"
+                        else -> "Resume"
+                    },
+                    tint = Accent.OnSolid,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Up to eight songs, four to a column, read down then across. */
+@Composable
+private fun <T> SongColumns(items: List<T>, row: @Composable (T) -> Unit) {
+    // Below the word rather than over it, as covers are: a word behind text reads as neither.
+    Row(Modifier.padding(top = 34.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        items.chunked(PANORAMA_SONGS / 2).forEach { column ->
+            Column(verticalArrangement = Arrangement.spacedBy(PANORAMA_TILE_GAP)) {
+                column.forEach { row(it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PanoramaSongRow(title: String, subtitle: String, thumbnailUrl: String?, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .width(300.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .desktopHoverWash()
+            .clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DesktopArtwork(thumbnailUrl, Modifier.size(56.dp).clip(RoundedCornerShape(2.dp)), px = 160)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, fontSize = 14.sp, color = DesktopSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+private const val PANORAMA_ROWS = 3
+private const val PANORAMA_SONGS = 8
