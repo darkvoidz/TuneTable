@@ -106,12 +106,11 @@ internal fun DesktopEqualizerDialog(onDismiss: () -> Unit) {
         // Off, the apparatus below reads as unavailable rather than merely idle: dimmed, and it
         // stops answering the pointer, so nobody drags a band wondering why nothing changed.
         val alpha by animateFloatAsState(if (enabled) 1f else 0.38f, label = "equalizerEnabled")
-        Column(
+        DesktopScrollColumn(
             Modifier
                 .graphicsLayer { this.alpha = alpha }
                 .then(if (enabled) Modifier else Modifier.pointerInput(Unit) {})
-                .then(desktopPanelBody(cardMax = 520.dp))
-                .verticalScroll(rememberScrollState()),
+                .then(desktopPanelBody(cardMax = 520.dp)),
         ) {
             Spacer(Modifier.height(14.dp))
             ModeTabs(mode, DesktopEqualizerSettings::setMode)

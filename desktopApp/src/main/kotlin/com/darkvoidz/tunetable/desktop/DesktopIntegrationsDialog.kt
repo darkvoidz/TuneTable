@@ -12,10 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -24,6 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +42,10 @@ import androidx.compose.ui.unit.sp
 import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.ui.icons.TuneTableIcons
 import java.util.Locale
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
@@ -56,15 +62,20 @@ internal fun DesktopIntegrationsDialog(
     onOpenLastfm: () -> Unit,
     onOpenListenBrainz: () -> Unit,
     onOpenDiscordToken: () -> Unit,
+    /** The Spotify Canvas page, where the sp_dc cookie can be pasted. */
+    onOpenSpotifyToken: () -> Unit,
+    /** The browsers a sign-in window can open in; empty off Windows. */
+    browsers: List<DesktopBrowserSignIn.Browser>,
+    spotifyCookie: String,
+    onSpotifyCookieChange: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var choosing by remember { mutableStateOf<DiscordChoice?>(null) }
     var editing by remember { mutableStateOf<DiscordField?>(null) }
+    val signIn = rememberBrowserSignIn()
 
     DesktopDialogPanel(onDismiss = onDismiss, maxWidth = 460) {
-        Column(
-            desktopPanelBody(cardMax = 620.dp).verticalScroll(rememberScrollState()),
-        ) {
+        DesktopScrollColumn(desktopPanelBody(cardMax = 620.dp)) {
             Text(
                 DesktopStrings["account_integrations", "Account & integrations"],
                 style = MaterialTheme.typography.titleMedium,
@@ -72,7 +83,8 @@ internal fun DesktopIntegrationsDialog(
                 color = Color.White,
                 modifier = Modifier.padding(start = panelInset(20.dp), end = panelInset(20.dp), top = 18.dp, bottom = 12.dp),
             )
-            DiscordSection(song, onOpenDiscordToken, onChoose = { choosing = it }, onEdit = { editing = it })
+            DiscordSection(song, onOpenDiscordToken, browsers, signIn, onChoose = { choosing = it }, onEdit = { editing = it })
+            SpotifySection(spotifyCookie, onSpotifyCookieChange, onOpenSpotifyToken, browsers, signIn)
             ScrobblingSection(onOpenLastfm, onOpenListenBrainz)
         }
         DesktopCardRule()
@@ -110,6 +122,8 @@ internal fun DesktopIntegrationsDialog(
 private fun DiscordSection(
     song: Song?,
     onOpenDiscordToken: () -> Unit,
+    browsers: List<DesktopBrowserSignIn.Browser>,
+    signIn: BrowserSignIn,
     onChoose: (DiscordChoice) -> Unit,
     onEdit: (DiscordField) -> Unit,
 ) {
@@ -269,26 +283,168 @@ private fun DiscordSection(
         )
     }
 
-    // The account route stays the alternative, and only while the local client
-    // is not answering; see [DesktopDiscordRpc].
-    if (!local) {
-        PanelGroup(
-            footer = "Signing in with a token grants full account access, and account " +
-                "automation is against Discord's terms. Use it only if you accept that risk.",
-        ) {
+    // The account route: the alternative to the Discord app, used only while the app is not
+    // answering (see [DesktopDiscordRpc]), but always offered, so it can be set up ahead.
+    PanelGroup(
+        header = DesktopStrings["discord_account", "Discord account"],
+        footer = signIn.error(SERVICE_DISCORD) ?: (
+            (if (local && token.isBlank()) "Not needed while the Discord app is running on this computer. " else "") +
+                "Signing in grants full account access, and account automation is against " +
+                "Discord's terms. Use it only if you accept that risk."
+            ),
+    ) {
+        if (token.isNotBlank()) {
             PanelActionRow(
-                title = if (token.isBlank()) "Enter a token instead" else "Disconnect",
-                subtitle = if (token.isBlank()) {
-                    "Use this if Discord is not running on this computer"
-                } else {
-                    "Signed in as @$username"
-                },
-                destructive = token.isNotBlank(),
-                onClick = { if (token.isBlank()) onOpenDiscordToken() else DesktopDiscordRpc.signOut() },
+                title = DesktopStrings["spotify_disconnect", "Disconnect"],
+                subtitle = "Signed in as @$username",
+                destructive = true,
+                onClick = DesktopDiscordRpc::signOut,
+            )
+        } else {
+            browsers.firstOrNull()?.let { browser ->
+                BrowserSignInRow(
+                    title = DesktopStrings["sign_in_discord", "Sign in to Discord"],
+                    service = SERVICE_DISCORD,
+                    browser = browser,
+                    signIn = signIn,
+                    capture = { b ->
+                        val found = DesktopBrowserSignIn.captureDiscord(b)
+                        DesktopDiscordRpc.signIn(found).getOrElse { error("Discord rejected that sign-in.") }
+                    },
+                )
+                DesktopCardRule()
+            }
+            PanelActionRow(
+                title = "Enter a token instead",
+                subtitle = "Paste your Discord account token",
+                destructive = false,
+                onClick = onOpenDiscordToken,
             )
         }
     }
 }
+
+/** Spotify: the sp_dc cookie Spotify Canvas reads with, by signing in or by pasting it. */
+@Composable
+private fun SpotifySection(
+    cookie: String,
+    onCookieChange: (String) -> Unit,
+    onOpenToken: () -> Unit,
+    browsers: List<DesktopBrowserSignIn.Browser>,
+    signIn: BrowserSignIn,
+) {
+    PanelGroup(
+        header = DesktopStrings["spotify", "Spotify"],
+        footer = signIn.error(SERVICE_SPOTIFY)
+            ?: "For Spotify Canvas, the short looping videos behind the player. Playback stays on YouTube Music.",
+    ) {
+        if (cookie.isNotBlank()) {
+            PanelActionRow(
+                title = DesktopStrings["spotify_disconnect", "Disconnect"],
+                subtitle = "Signed in",
+                destructive = true,
+                onClick = {
+                    DesktopSpotifyToken.setCookie("")
+                    onCookieChange("")
+                },
+            )
+        } else {
+            browsers.firstOrNull()?.let { browser ->
+                BrowserSignInRow(
+                    title = DesktopStrings["spotify_sign_in", "Sign in with Spotify"],
+                    service = SERVICE_SPOTIFY,
+                    browser = browser,
+                    signIn = signIn,
+                    capture = { b ->
+                        val found = DesktopBrowserSignIn.captureSpotify(b)
+                        DesktopSpotifyToken.setCookie(found)
+                        onCookieChange(found)
+                    },
+                )
+                DesktopCardRule()
+            }
+            PanelActionRow(
+                title = DesktopStrings["spotify_use_spdc_token", "Use sp_dc token"],
+                subtitle = "Paste the cookie from a browser that is signed in to Spotify",
+                destructive = false,
+                onClick = onOpenToken,
+            )
+        }
+    }
+}
+
+/** One sign-in through a browser window at a time, and the last error of each service. */
+@Stable
+private class BrowserSignIn(private val scope: CoroutineScope) {
+    var running by mutableStateOf<String?>(null)
+        private set
+    private val errors = mutableStateMapOf<String, String>()
+    private var job: Job? = null
+
+    fun error(service: String): String? = errors[service]
+
+    fun start(service: String, browser: DesktopBrowserSignIn.Browser, capture: suspend (DesktopBrowserSignIn.Browser) -> Unit) {
+        if (running != null) return
+        errors.remove(service)
+        running = service
+        job = scope.launch {
+            try {
+                capture(browser)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                errors[service] = failure.message ?: "Could not complete the sign-in."
+            } finally {
+                running = null
+                job = null
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberBrowserSignIn(): BrowserSignIn {
+    val scope = rememberCoroutineScope()
+    return remember(scope) { BrowserSignIn(scope) }
+}
+
+/** "Sign in with …": opens a separate browser window, then Continue once signed in there. */
+@Composable
+private fun BrowserSignInRow(
+    title: String,
+    service: String,
+    browser: DesktopBrowserSignIn.Browser,
+    signIn: BrowserSignIn,
+    capture: suspend (DesktopBrowserSignIn.Browser) -> Unit,
+) {
+    val busy = signIn.running == service
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .desktopRowClickable(onClick = { signIn.start(service, browser, capture) })
+            .padding(horizontal = panelInset(14.dp), vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White)
+            Text(
+                if (busy) "Sign in in the ${browser.name} window, then press Continue" else "Opens a separate ${browser.name} window just for this",
+                style = MaterialTheme.typography.bodySmall,
+                color = DesktopSecondary,
+            )
+        }
+        if (busy) {
+            CircularProgressIndicator(color = DesktopAccent, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(10.dp))
+            TextButton(onClick = { DesktopBrowserSignIn.finish() }) {
+                Text(DesktopStrings["continue_label", "Continue"], color = DesktopAccent)
+            }
+        }
+    }
+}
+
+private const val SERVICE_DISCORD = "discord"
+private const val SERVICE_SPOTIFY = "spotify"
 
 @Composable
 private fun ScrobblingSection(onOpenLastfm: () -> Unit, onOpenListenBrainz: () -> Unit) {

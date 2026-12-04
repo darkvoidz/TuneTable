@@ -143,7 +143,38 @@ internal object DesktopBrowserSignIn {
     }
 
     /** Opens [browser] normally for sign-in, then reads the finished session in a headless pass. */
-    suspend fun capture(browser: Browser): String = withContext(kotlinx.coroutines.Dispatchers.IO) {
+    suspend fun capture(browser: Browser): String =
+        session(browser, MUSIC_URL, "YouTube Music") { cdp ->
+            cdp.cookieHeader("youtube.com").takeIf(DesktopBrowserCookies::hasSigningSecret)
+        }
+
+    /**
+     * Spotify's `sp_dc` cookie, from a sign-in in [browser]: what Spotify Canvas reads with, as
+     * the phone's "Sign in with Spotify" does in its WebView.
+     */
+    suspend fun captureSpotify(browser: Browser): String =
+        session(browser, SPOTIFY_LOGIN_URL, "Spotify") { cdp ->
+            cdp.cookies("spotify.com")["sp_dc"]?.takeIf(String::isNotBlank)
+        }
+
+    /**
+     * The Discord account token, from a sign-in in [browser]: the same token the phone's Discord
+     * sign-in reads out of the web app's local storage, for rich presence without the Discord app.
+     */
+    suspend fun captureDiscord(browser: Browser): String =
+        session(browser, DISCORD_LOGIN_URL, "Discord") { cdp -> cdp.discordToken() }
+
+    /**
+     * The sign-in itself: [startUrl] in an ordinary window of [browser], then, once that window
+     * is closed (or Continue pressed), the same profile headless for [read] to find the session
+     * in. [what] names the service in the error when no session turns up.
+     */
+    private suspend fun session(
+        browser: Browser,
+        startUrl: String,
+        what: String,
+        read: (DevTools) -> String?,
+    ): String = withContext(kotlinx.coroutines.Dispatchers.IO) {
         val profile = environmentPath("LOCALAPPDATA", "AppData/Local")
             .resolve("TuneTable")
             .resolve("Browser Sign In")
@@ -159,7 +190,7 @@ internal object DesktopBrowserSignIn {
             "--no-first-run",
             "--no-default-browser-check",
             "--new-window",
-            MUSIC_URL,
+            startUrl,
         )
         var captureProcess: Process? = null
         var cdp: DevTools? = null
@@ -199,11 +230,10 @@ internal object DesktopBrowserSignIn {
             val endpoint = waitForEndpoint(portFile, readerProcess)
             cdp = DevTools(endpoint)
             repeat(CAPTURE_POLLS) {
-                val header = cdp.youtubeCookieHeader()
-                if (DesktopBrowserCookies.hasSigningSecret(header)) return@withContext header
+                runCatching { read(cdp) }.getOrNull()?.let { return@withContext it }
                 delay(POLL_INTERVAL_MS)
             }
-            error("${browser.name} has no signed-in YouTube Music session. Try again, and close the window (or press Continue) only once YouTube Music shows your account.")
+            error("${browser.name} has no signed-in $what session. Try again, and close the window (or press Continue) only once $what shows your account.")
         } catch (cancelled: CancellationException) {
             throw cancelled
         } finally {
@@ -250,7 +280,7 @@ internal object DesktopBrowserSignIn {
                 val path = lines[1].trim()
                 if (port != null && path.startsWith("/")) return URI("ws://127.0.0.1:$port$path")
             }
-            if (!process.isAlive) error("The browser closed before YouTube Music opened.")
+            if (!process.isAlive) error("The browser closed before it could be read.")
             delay(STARTUP_POLL_MS)
         }
         error("Could not connect to ${portFile.parent.fileName}. Close its other sign-in window and try again.")
@@ -297,13 +327,15 @@ internal object DesktopBrowserSignIn {
             waiting.clear()
         }
 
-        fun command(method: String): JsonObject {
+        fun command(method: String, params: JsonObject? = null, sessionId: String? = null): JsonObject {
             val id = sequence.incrementAndGet()
             val response = CompletableFuture<JsonObject>()
             waiting[id] = response
             val request = buildJsonObject {
                 put("id", id)
                 put("method", method)
+                if (params != null) put("params", params)
+                if (sessionId != null) put("sessionId", sessionId)
             }
             try {
                 socket.sendText(request.toString(), true).get(10, TimeUnit.SECONDS)
@@ -315,7 +347,8 @@ internal object DesktopBrowserSignIn {
             }
         }
 
-        fun youtubeCookieHeader(): String {
+        /** Every cookie the profile holds for [site] and its subdomains, by name. */
+        fun cookies(site: String): Map<String, String> {
             val cookies = command("Storage.getCookies")["result"]
                 ?.jsonObject
                 ?.get("cookies")
@@ -325,12 +358,50 @@ internal object DesktopBrowserSignIn {
             cookies.forEach { element ->
                 val cookie = element.jsonObject
                 val domain = cookie["domain"]?.jsonPrimitive?.content.orEmpty().removePrefix(".")
-                if (domain != "youtube.com" && !domain.endsWith(".youtube.com")) return@forEach
+                if (domain != site && !domain.endsWith(".$site")) return@forEach
                 val name = cookie["name"]?.jsonPrimitive?.content.orEmpty()
                 val value = cookie["value"]?.jsonPrimitive?.content.orEmpty()
                 if (name.isNotBlank() && value.isNotBlank()) jar[name] = value
             }
-            return jar.entries.joinToString("; ") { "${it.key}=${it.value}" }
+            return jar
+        }
+
+        fun cookieHeader(site: String): String =
+            cookies(site).entries.joinToString("; ") { "${it.key}=${it.value}" }
+
+        /** The tab [discordToken] reads from, opened once. */
+        private var discordSession: String? = null
+
+        /**
+         * Discord keeps the signed-in token in `localStorage.token` on discord.com. Its web app
+         * hides `localStorage` from scripts once it boots, so this reads it from a plain file on
+         * the same origin (robots.txt), where nothing of Discord's runs. Null until the page has
+         * loaded or when nobody is signed in.
+         */
+        fun discordToken(): String? {
+            val session = discordSession ?: run {
+                val target = command("Target.createTarget", buildJsonObject { put("url", DISCORD_STORAGE_URL) })["result"]
+                    ?.jsonObject?.get("targetId")?.jsonPrimitive?.content ?: return null
+                command(
+                    "Target.attachToTarget",
+                    buildJsonObject {
+                        put("targetId", target)
+                        put("flatten", true)
+                    },
+                )["result"]?.jsonObject?.get("sessionId")?.jsonPrimitive?.content
+                    ?.also { discordSession = it }
+                    ?: return null
+            }
+            val value = command(
+                "Runtime.evaluate",
+                buildJsonObject {
+                    put("expression", "location.origin === 'https://discord.com' ? (localStorage.getItem('token') || '') : ''")
+                    put("returnByValue", true)
+                },
+                sessionId = session,
+            )["result"]?.jsonObject?.get("result")?.jsonObject?.get("value")?.jsonPrimitive?.content.orEmpty()
+            // Stored as a JSON string, quotes and all.
+            return value.trim().removeSurrounding("\"").takeIf { it.isNotBlank() }
         }
 
         fun closeBrowser() {
@@ -344,6 +415,9 @@ internal object DesktopBrowserSignIn {
     }
 
     private const val MUSIC_URL = "https://music.youtube.com/"
+    private const val SPOTIFY_LOGIN_URL = "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F"
+    private const val DISCORD_LOGIN_URL = "https://discord.com/login"
+    private const val DISCORD_STORAGE_URL = "https://discord.com/robots.txt"
     private const val DEVTOOLS_ACTIVE_PORT = "DevToolsActivePort"
     private const val STARTUP_POLLS = 200
     private const val STARTUP_POLL_MS = 100L

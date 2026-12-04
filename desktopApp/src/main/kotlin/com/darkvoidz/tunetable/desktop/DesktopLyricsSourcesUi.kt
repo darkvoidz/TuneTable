@@ -90,11 +90,10 @@ internal fun DesktopLyricsSourcesDialog(
         // window, taking Reset and Done with it. A plain Column inside, not a lazy list — the
         // drag-reorder measures itself against the rows it has, and a lazy list would recycle one
         // out from under the pointer.
-        Column(
+        DesktopScrollColumn(
             Modifier
                 .fillMaxWidth()
-                .then(desktopPanelBody(cardMax = 340.dp))
-                .verticalScroll(rememberScrollState()),
+                .then(desktopPanelBody(cardMax = 340.dp)),
         ) {
             ReorderableSourceList(order, enabled, onReorder, onToggle)
         }

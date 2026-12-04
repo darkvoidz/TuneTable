@@ -3891,6 +3891,10 @@ fun TuneTableDesktopApp() {
                                     onOpenLastfm = { overlays.lastfmLogin = true },
                                     onOpenListenBrainz = { overlays.listenBrainzToken = true },
                                     onOpenDiscordToken = { overlays.discordToken = true },
+                                    onOpenSpotifyToken = { overlays.settingsPage = DesktopSettingsPage.SPOTIFY_CANVAS },
+                                    browsers = interactiveSignInBrowsers,
+                                    spotifyCookie = spotifyCanvasCookie,
+                                    onSpotifyCookieChange = { spotifyCanvasCookie = it },
                                     onDismiss = ::goBack,
                                 )
                                 DesktopSettingsPage.LICENSES -> DesktopLicensesPage(onDismiss = ::goBack)
