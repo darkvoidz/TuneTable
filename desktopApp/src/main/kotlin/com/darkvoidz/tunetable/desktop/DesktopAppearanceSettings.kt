@@ -17,16 +17,10 @@ internal object DesktopAppearanceSettings {
     private val _reduceAnimation = flag(KEY_REDUCE_ANIMATION, false)
     private val _reduceDynamicBlur = flag(KEY_REDUCE_DYNAMIC_BLUR, false)
     private val _hideVolumeBar = flag(KEY_HIDE_VOLUME_BAR, false)
-    private val _fullArtPlayer = flag(KEY_FULL_ART_PLAYER, true)
     private val _visualizer = flag(KEY_VISUALIZER, false)
-
-    /** The player shows the cover across the whole window, rather than the classic layout. */
-    val fullArtPlayer: StateFlow<Boolean> = _fullArtPlayer
 
     /** Bars that move with the music along the bottom of the full-art player. */
     val visualizer: StateFlow<Boolean> = _visualizer
-
-    fun setFullArtPlayer(value: Boolean) = write(KEY_FULL_ART_PLAYER, value, _fullArtPlayer)
 
     fun setVisualizer(value: Boolean) = write(KEY_VISUALIZER, value, _visualizer)
 
@@ -56,6 +50,5 @@ internal object DesktopAppearanceSettings {
     internal const val KEY_REDUCE_ANIMATION = "reduce_animation"
     internal const val KEY_REDUCE_DYNAMIC_BLUR = "reduce_dynamic_blur"
     internal const val KEY_HIDE_VOLUME_BAR = "hide_volume_bar"
-    internal const val KEY_FULL_ART_PLAYER = "full_art_player"
     internal const val KEY_VISUALIZER = "now_playing_visualizer"
 }

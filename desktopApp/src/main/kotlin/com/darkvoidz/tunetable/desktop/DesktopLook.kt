@@ -89,22 +89,32 @@ internal object DesktopLook {
      * bar flush against the window's edges) and Ambient (the page lit by the playing song's cover).
      * While one is picked the shared pages draw in Subtle, and [Accent.style] stays SUBTLE.
      */
-    enum class Extra(val label: String) { GRAPHITE("Graphite"), AMBIENT("Ambient") }
+    enum class Extra(val label: String) { GRAPHITE("Graphite"), AMBIENT("Ambient"), PANORAMA("Panorama") }
 
     private var extra: Extra? by mutableStateOf(null)
 
     val graphite: Boolean get() = !windows11 && extra == Extra.GRAPHITE
     val ambient: Boolean get() = !windows11 && extra == Extra.AMBIENT
 
+    /**
+     * Panorama, after the Zune desktop software: no sidebar, the sections as big lowercase words
+     * across the top, huge page titles, the page near-black and lit by the playing cover, and the
+     * full-art player.
+     */
+    val panorama: Boolean get() = !windows11 && extra == Extra.PANORAMA
+
+    /** The page takes its colours from the playing song's cover: Ambient and Panorama. */
+    val coverLit: Boolean get() = ambient || panorama
+
     /** The sidebar and player bar run edge to edge, not floating: Windows 11 and Graphite. */
-    val flush: Boolean get() = windows11 || graphite
+    val flush: Boolean get() = windows11 || graphite || panorama
 
     /** Ambient's two colours, from the playing song's cover; set by [DesktopAmbientTracker]. */
     var ambientPrimary: Color by mutableStateOf(Color(0xFF3A2D5C))
     var ambientSecondary: Color by mutableStateOf(Color(0xFF1F3B5A))
 
     /** How much of the accent washes over menus and Settings cards: none in Graphite or Ambient. */
-    val washScale: Float get() = if (graphite || ambient) 0f else Accent.washScale
+    val washScale: Float get() = if (graphite || ambient || panorama) 0f else Accent.washScale
 
     fun isExtra(e: Extra): Boolean = extra == e
 
@@ -216,7 +226,8 @@ internal object DesktopLook {
 
     /** The page behind everything. */
     val page: Color get() = if (windows11) Color(0xFF202020) else if (graphite) Color(0xFF1B1B1D)
-    else if (ambient) lerp(Color(0xFF0B0B0D), ambientPrimary, 0.16f) else when (Accent.style) {
+    else if (ambient) lerp(Color(0xFF0B0B0D), ambientPrimary, 0.16f)
+    else if (panorama) lerp(Color(0xFF080708), ambientPrimary, 0.06f) else when (Accent.style) {
         AccentStyle.NEON -> Color(0xFF000000)
         AccentStyle.DEEP -> Accent.Start.withLightness(0.055f)
         AccentStyle.DUOTONE -> lerp(Color(0xFF0E0E10), Accent.End, 0.07f)
@@ -227,6 +238,7 @@ internal object DesktopLook {
     /** The light across the top of the page, in the styles that have one. */
     val pageGlow: Brush? get() = if (windows11 || graphite) null
     else if (ambient) Brush.verticalGradient(listOf(ambientPrimary.copy(alpha = 0.38f), ambientSecondary.copy(alpha = 0.14f), Color.Transparent))
+    else if (panorama) Brush.verticalGradient(listOf(ambientPrimary.copy(alpha = 0.30f), ambientSecondary.copy(alpha = 0.08f), Color.Transparent))
     else when (Accent.style) {
         AccentStyle.GLOW -> Brush.verticalGradient(listOf(Accent.Start.copy(alpha = 0.30f), Accent.End.copy(alpha = 0.10f), Color.Transparent))
         AccentStyle.DUOTONE -> Brush.verticalGradient(listOf(Accent.Start.copy(alpha = 0.22f), Accent.End.copy(alpha = 0.10f), Color.Transparent))
@@ -235,7 +247,7 @@ internal object DesktopLook {
     }
 
     /** A menu's or dialog's fill: a step up from the page, in the style. */
-    val menu: Color get() = if (graphite) Color(0xFF242427) else if (ambient) lerp(page, Color.White, 0.09f) else when (Accent.style) {
+    val menu: Color get() = if (graphite) Color(0xFF242427) else if (coverLit) lerp(page, Color.White, 0.09f) else when (Accent.style) {
         AccentStyle.NEON -> Color(0xFF0D0D0D)
         AccentStyle.DEEP -> Accent.Start.withLightness(0.13f)
         AccentStyle.DUOTONE -> lerp(Color(0xFF1E1E21), Accent.End, 0.16f)
@@ -244,7 +256,7 @@ internal object DesktopLook {
     }
 
     /** The sidebar panel's fill. */
-    val panel: Color get() = if (graphite) Color(0xFF151517) else if (ambient) Color.White.copy(alpha = 0.06f) else when (Accent.style) {
+    val panel: Color get() = if (graphite) Color(0xFF151517) else if (panorama) Color.Transparent else if (ambient) Color.White.copy(alpha = 0.06f) else when (Accent.style) {
         AccentStyle.NEON -> Color(0xFF0D0D0D)
         AccentStyle.DEEP -> Accent.Start.withLightness(0.10f).copy(alpha = 0.85f)
         AccentStyle.DUOTONE -> lerp(Color(0xFF1A1A1D), Accent.End, 0.14f).copy(alpha = 0.85f)
@@ -256,6 +268,7 @@ internal object DesktopLook {
     val barBrush: Brush get() = if (windows11) SolidColor(Color(0xEE1C1C1C))
     else if (graphite) SolidColor(Color(0xFF151517))
     else if (ambient) SolidColor(lerp(page, Color.White, 0.10f))
+    else if (panorama) SolidColor(Color(0xF0080708))
     else when (Accent.style) {
         AccentStyle.NEON -> SolidColor(Color(0xFF0D0D0D))
         AccentStyle.DEEP -> SolidColor(Accent.Start.withLightness(0.30f))
@@ -264,14 +277,14 @@ internal object DesktopLook {
     }
 
     /** Glyphs and text on [barBrush]. */
-    val onBar: Color get() = if (windows11 || graphite || ambient) Color.White else when (Accent.style) {
+    val onBar: Color get() = if (windows11 || graphite || coverLit) Color.White else when (Accent.style) {
         AccentStyle.NEON -> Accent.Icon
         AccentStyle.SUBTLE -> if (Accent.Start.luminance() > 0.6f) Color.Black else Color.White
         else -> Color.White
     }
 
     /** Neon's thin outline round the bar and panel; nothing in the other styles. */
-    val outline: Color? get() = if (windows11 || graphite || ambient) null else Accent.Outline
+    val outline: Color? get() = if (windows11 || graphite || coverLit) null else Accent.Outline
 
     /** Graphite's hairline between the sidebar, the page and the player bar. */
     val hairline: Color = Color(0xFF2B2B2F)
@@ -310,7 +323,7 @@ internal fun DesktopStyleSettings() {
         // Windows decides the colours in its own look.
         if (DesktopLook.windows11) return@Column
         Text("Style", fontWeight = FontWeight.Medium)
-        Text("How the accent colours the app — Graphite and Ambient are made for the desktop", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
+        Text("How the accent colours the app — Graphite, Ambient and Panorama are made for the desktop", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
         FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val phoneStyles = listOf(
                 AccentStyle.SUBTLE to "Subtle",
@@ -318,7 +331,7 @@ internal fun DesktopStyleSettings() {
                 AccentStyle.DEEP to "Deep",
                 AccentStyle.GLOW to "Glow",
             ).map { (style, label) ->
-                Triple(label, { !DesktopLook.graphite && !DesktopLook.ambient && Accent.style == style }, { DesktopLook.setStyle(style) })
+                Triple(label, { !DesktopLook.graphite && !DesktopLook.coverLit && Accent.style == style }, { DesktopLook.setStyle(style) })
             }
             val desktopStyles = DesktopLook.Extra.entries.map { e ->
                 Triple(e.label, { DesktopLook.isExtra(e) }, { DesktopLook.pickExtra(e) })
