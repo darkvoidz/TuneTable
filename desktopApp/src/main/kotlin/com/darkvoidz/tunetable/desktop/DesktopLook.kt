@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.desktop
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -112,8 +114,16 @@ internal object DesktopLook {
         DesktopPersistence().saveString(KEY_STYLE, e.name)
     }
 
-    /** Windows' accent, lightened as Windows itself shows it on a dark surface. */
-    private val windowsAccent: Color by lazy {
+    /**
+     * Windows' accent, lightened as Windows itself shows it on a dark surface. Read on first use,
+     * then again by [refreshWindowsAccent], so a change made in Windows' Settings arrives without
+     * a restart.
+     */
+    private var cachedWindowsAccent: Color? = null
+    private val windowsAccent: Color
+        get() = cachedWindowsAccent ?: readWindowsAccent().also { cachedWindowsAccent = it }
+
+    private fun readWindowsAccent(): Color {
         val fromRegistry = runCatching {
             val out = ProcessBuilder("reg", "query", "HKCU\\Software\\Microsoft\\Windows\\DWM", "/v", "AccentColor")
                 .redirectErrorStream(true).start().inputStream.bufferedReader().readText()
@@ -122,7 +132,21 @@ internal object DesktopLook {
             val abgr = hex.toLong(16)
             Color(red = ((abgr and 0xFF)).toInt(), green = ((abgr shr 8) and 0xFF).toInt(), blue = ((abgr shr 16) and 0xFF).toInt())
         }.getOrNull()
-        (fromRegistry ?: Color(0xFF0078D4)).withLightness(0.70f)
+        return (fromRegistry ?: Color(0xFF0078D4)).withLightness(0.70f)
+    }
+
+    /**
+     * Reads Windows' accent again and, in the Windows 11 look, takes it up if it has changed.
+     * Called whenever the window gets focus back: the accent is changed in Windows' own Settings,
+     * so coming back from there is when a new one can have arrived. The registry is read off the
+     * main thread; the colour is set back on the caller's.
+     */
+    suspend fun refreshWindowsAccent() {
+        if (!windows11) return
+        val fresh = withContext(Dispatchers.IO) { readWindowsAccent() }
+        if (fresh == cachedWindowsAccent) return
+        cachedWindowsAccent = fresh
+        if (windows11) Accent.colors = AccentColors(fresh, fresh)
     }
 
     private fun applyAccent() {

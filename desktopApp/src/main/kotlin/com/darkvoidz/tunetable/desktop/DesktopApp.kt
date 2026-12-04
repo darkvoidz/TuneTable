@@ -48,6 +48,7 @@ import com.darkvoidz.tunetable.ui.player.PlayerBack
 import com.darkvoidz.tunetable.ui.player.RepeatModes
 import com.darkvoidz.tunetable.ui.player.rememberMixPulse
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableLongStateOf
 import com.darkvoidz.tunetable.data.model.QueueTier
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -676,7 +677,9 @@ fun TuneTableDesktopApp() {
     var crossfadeSeconds by remember { mutableStateOf(persistence.string("crossfade_seconds", "0").toIntOrNull()?.coerceIn(0, 12) ?: 0) }
     var downloadQuality by remember { mutableStateOf(persistence.string("download_quality", "LOSSLESS")) }
     var trayIconEnabled by remember { mutableStateOf(persistence.boolean("tray_icon", true)) }
-    var closeToTray by remember { mutableStateOf(persistence.boolean("close_to_tray", true)) }
+    // Off unless chosen: with it on, the window's X left the music playing behind a tray icon
+    // Windows tucks out of sight, which read as the app refusing to close.
+    var closeToTray by remember { mutableStateOf(persistence.boolean("close_to_tray", false)) }
     // The three the FFmpeg engine unlocked: none of them could exist while JavaFX owned the decode,
     // because none of them can be done without the samples themselves.
     var spatialAudio by remember { mutableStateOf(persistence.boolean("spatial_audio", false)) }
@@ -1737,6 +1740,9 @@ fun TuneTableDesktopApp() {
     // While the music is on a phone, the top bar shows and steers what plays there.
     val connectRemote by DesktopConnect.remote.collectAsState()
     val connectState by DesktopConnect.remoteState.collectAsState()
+    // Where the phone's playhead is now: its last report carried forward on this computer's clock,
+    // so the bar runs between reports. Read only inside the bars' progress, never here.
+    val remotePlayhead = rememberRemotePlayhead(connectState.takeIf { connectRemote != null })
 
     // The shared player reads the playhead off this one object, and only where it
     // draws it — see PlaybackPosition — so a tick never recomposes the player.
@@ -2356,6 +2362,12 @@ fun TuneTableDesktopApp() {
     DisposableEffect(tray, trayIconEnabled) {
         if (trayIconEnabled) tray.start()
         onDispose { tray.stop() }
+    }
+    // The Windows 11 look follows Windows' accent: a change made in Windows' Settings is picked up
+    // as soon as the window is back in front, with no restart.
+    val appWindowInfo = LocalWindowInfo.current
+    LaunchedEffect(appWindowInfo.isWindowFocused) {
+        if (appWindowInfo.isWindowFocused) DesktopLook.refreshWindowsAccent()
     }
     // Deliberately not a key on the effect above.
     DisposableEffect(trayIconEnabled, closeToTray) {
@@ -3057,7 +3069,7 @@ fun TuneTableDesktopApp() {
                             liveQueue.hasPrevious || playback.positionMs > BACK_RESTARTS_AFTER_MS
                         },
                         progress = when {
-                            connectRemote != null -> 0f
+                            connectRemote != null -> remotePlayhead.fraction()
                             playback.durationMs > 0L -> playback.positionMs.toFloat() / playback.durationMs.toFloat()
                             else -> 0f
                         },
@@ -3125,7 +3137,11 @@ fun TuneTableDesktopApp() {
                             isLoading = !remote && playback.isLoading,
                             previousEnabled = remote || liveQueue.hasPrevious || playback.positionMs > BACK_RESTARTS_AFTER_MS,
                             progress = {
-                                if (!remote && playback.durationMs > 0L) playback.positionMs.toFloat() / playback.durationMs.toFloat() else 0f
+                                when {
+                                    remote -> remotePlayhead.fraction()
+                                    playback.durationMs > 0L -> playback.positionMs.toFloat() / playback.durationMs.toFloat()
+                                    else -> 0f
+                                }
                             },
                             shuffle = shuffle,
                             repeatMode = repeatMode,
@@ -7732,3 +7748,49 @@ private fun DesktopAmbientTracker(artworkUrl: String?) {
         DesktopLook.ambientSecondary = secondary
     }
 }
+
+/**
+ * The playhead of a song playing on the phone, as a fraction of the song.
+ *
+ * The phone reports its position when something changes and every few seconds while it plays.
+ * Between reports the position is carried forward from when the report *arrived here*, on this
+ * computer's clock: the phone's own timestamp is on the phone's clock, which needn't agree.
+ * Without this the bar sat at the start for as long as the music was on the phone, through
+ * every song after the first.
+ */
+internal class RemotePlayhead {
+    var state: NowPlaying? = null
+    var receivedAtMs: Long = 0L
+    var nowMs by mutableLongStateOf(System.currentTimeMillis())
+
+    fun fraction(): Float {
+        val s = state ?: return 0f
+        val duration = s.song?.durationMs ?: 0L
+        if (duration <= 0L) return 0f
+        val elapsed = if (s.isPlaying) (nowMs - receivedAtMs).coerceAtLeast(0L) else 0L
+        return ((s.positionMs + elapsed).toFloat() / duration).coerceIn(0f, 1f)
+    }
+}
+
+@Composable
+internal fun rememberRemotePlayhead(state: NowPlaying?): RemotePlayhead {
+    val playhead = remember { RemotePlayhead() }
+    // A new report: the playhead it carries, as of now.
+    SideEffect {
+        if (playhead.state != state) {
+            playhead.state = state
+            playhead.receivedAtMs = System.currentTimeMillis()
+            playhead.nowMs = playhead.receivedAtMs
+        }
+    }
+    val playing = state?.isPlaying == true
+    LaunchedEffect(playing) {
+        while (playing) {
+            playhead.nowMs = System.currentTimeMillis()
+            delay(REMOTE_PLAYHEAD_TICK_MS)
+        }
+    }
+    return playhead
+}
+
+private const val REMOTE_PLAYHEAD_TICK_MS = 250L
