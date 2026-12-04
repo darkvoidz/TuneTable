@@ -591,6 +591,8 @@ fun TuneTableDesktopApp() {
     val libraryGridState = rememberLazyGridState()
     /** A Library shelf's "Show all", open as a grid in place of the page. */
     var libraryShowAll by remember { mutableStateOf<HomeShelf?>(null) }
+    /** Where the Panorama Library's strip stands, kept across visits like the list's. */
+    val panoramaLibraryListState = remember { LazyListState() }
     /** Where the one back button in the top bar goes: every place visited, oldest first. */
     val navHistory = remember { mutableStateListOf<DesktopNavEntry>() }
     /** Set while [goBack] puts a place back, so that move is not itself recorded as a visit. */
@@ -4103,6 +4105,21 @@ fun TuneTableDesktopApp() {
                                     .takeIf { libraryShowAll?.title == PLAYLISTS_SHELF },
                             )
                         }
+                        // Panorama lays a loaded library out as sections side by side; signed
+                        // out, loading and errors keep the shared page's messages.
+                        destination == DesktopDestination.LIBRARY && DesktopLook.panorama &&
+                            libraryState is UiState.Success -> DesktopPanoramaLibrary(
+                            shelves = (libraryState as UiState.Success<LibraryPage>).data.shelves,
+                            links = libraryLinks.map { it.item },
+                            deviceItems = libraryDeviceItems,
+                            listState = panoramaLibraryListState,
+                            onItemClick = ::openLibraryItem,
+                            onItemSecondary = { item -> if (item.videoId != null) openMenu(item.toSong()) },
+                            onShowAll = { shelf -> libraryShowAll = shelf },
+                            onNewPlaylist = { overlays.playlistDialog = true },
+                            onReplay = { overlays.replay = true },
+                            contentPadding = sharedPagePadding,
+                        )
                         destination == DesktopDestination.LIBRARY -> LibraryScreen(
                             signedIn = youtubeSignedIn,
                             state = libraryState,
