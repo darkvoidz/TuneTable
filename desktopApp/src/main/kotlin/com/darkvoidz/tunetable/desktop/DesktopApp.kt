@@ -3630,8 +3630,15 @@ fun TuneTableDesktopApp() {
                     },
                 ) { openMenu ->
                 pageMenu = openMenu
-                Box(
-                    Modifier
+                // Panorama turns the page, Metro's way, when it changes: see PanoramaTurnstileHost.
+                val pageKey = listOf(
+                    overlays.settingsPage, overlays.replay, openedArtist?.browseId, openedCollection?.browseId,
+                    destination, selectedMoodGenre?.title, libraryShowAll?.title,
+                )
+                PanoramaTurnstileHost(
+                    pageKey = pageKey,
+                    enabled = DesktopLook.panorama,
+                    modifier = Modifier
                         .fillMaxSize()
                         .pointerInput(Unit) {
                             awaitPointerEventScope {
@@ -5137,9 +5144,10 @@ private fun DesktopPageBackdrop(artworkUrl: String?, transparentBase: Boolean, g
         if (artworkUrl == null) {
             DesktopLook.pageGlow?.let { Box(Modifier.fillMaxWidth().fillMaxHeight(0.6f).background(it)) }
             if (ghost != null) {
+                val sweep = rememberGhostSweep(ghost)
                 Text(
                     ghost,
-                    color = Color.White.copy(alpha = 0.045f),
+                    color = Color.White.copy(alpha = 0.045f * sweep),
                     fontSize = 260.sp,
                     lineHeight = 240.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -5149,7 +5157,8 @@ private fun DesktopPageBackdrop(artworkUrl: String?, transparentBase: Boolean, g
                     overflow = TextOverflow.Clip,
                     modifier = Modifier
                         .wrapContentWidth(Alignment.Start, unbounded = true)
-                        .padding(start = 8.dp, top = 96.dp),
+                        .padding(start = 8.dp, top = 96.dp)
+                        .graphicsLayer { translationX = (1f - sweep) * 220.dp.toPx() },
                 )
             }
             return@Box

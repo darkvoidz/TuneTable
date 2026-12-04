@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -93,6 +93,7 @@ internal fun DesktopPanoramaLibrary(
             videoId = null,
             browseId = YtMusicRepository.LIKED_MUSIC,
         )
+    PanoramaTurnstileStrip()
     val onDeviceTitle = DesktopStrings["on_device", "On device"]
     val startTiles = buildList {
         add(StartTile(liked.title, Icons.Rounded.Favorite, 1f) { onItemClick(liked) })
@@ -124,18 +125,19 @@ internal fun DesktopPanoramaLibrary(
             modifier = Modifier.fillMaxWidth(),
         ) {
             item(key = "start") {
-                PanoramaSection(DesktopStrings["d_start", "start"], onTitleClick = null) {
-                    TileGrid(columns = 2, count = startTiles.size) { index ->
+                PanoramaSection(DesktopStrings["d_start", "start"], onTitleClick = null, turn = 0) {
+                    TileGrid(columns = 2, count = startTiles.size, turn = 0) { index ->
                         val tile = startTiles[index]
                         AccentTile(tile.label, tile.icon, tile.alpha, tile.onClick)
                     }
                 }
             }
-            items(sections, key = { "shelf:${it.title}" }) { shelf ->
+            itemsIndexed(sections, key = { _, it -> "shelf:${it.title}" }) { position, shelf ->
                 val shown = shelf.items.take(ROWS * MAX_COLUMNS)
                 val columns = (shown.size + ROWS - 1) / ROWS
-                PanoramaSection(shelf.title.lowercase(), onTitleClick = { onShowAll(shelf) }) {
-                    TileGrid(columns = columns, count = shown.size) { index ->
+                val turn = (position + 1) * TURN_PER_SECTION
+                PanoramaSection(shelf.title.lowercase(), onTitleClick = { onShowAll(shelf) }, turn = turn) {
+                    TileGrid(columns = columns, count = shown.size, turn = turn) { index ->
                         val item = shown[index]
                         CoverTile(item, onClick = { onItemClick(item) }, onSecondary = { onItemSecondary(item) })
                     }
@@ -163,9 +165,12 @@ internal fun Modifier.panoramaWheel(listState: LazyListState): Modifier =
 
 private class StartTile(val label: String, val icon: ImageVector, val alpha: Float, val onClick: () -> Unit)
 
-/** A section: its word, with the tiles drawn over its lower part. */
+/**
+ * A section: its word, with the tiles drawn over its lower part. [turn] is where it comes in the
+ * page's turnstile: the word swings in at [turn], its columns after it.
+ */
 @Composable
-internal fun PanoramaSection(title: String, onTitleClick: (() -> Unit)?, content: @Composable () -> Unit) {
+internal fun PanoramaSection(title: String, onTitleClick: (() -> Unit)?, turn: Int = 0, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(-TITLE_OVERLAP)) {
         Text(
             text = title,
@@ -175,7 +180,8 @@ internal fun PanoramaSection(title: String, onTitleClick: (() -> Unit)?, content
             letterSpacing = (-1).sp,
             color = Color.White.copy(alpha = 0.62f),
             maxLines = 1,
-            modifier = if (onTitleClick != null) Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onTitleClick) else Modifier,
+            modifier = Modifier.panoramaTurnstile(turn)
+                .then(if (onTitleClick != null) Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = onTitleClick) else Modifier),
         )
         content()
     }
@@ -183,11 +189,11 @@ internal fun PanoramaSection(title: String, onTitleClick: (() -> Unit)?, content
 
 /** [count] tiles in [columns] columns, filled down each column first, as the strip reads left to right. */
 @Composable
-internal fun TileGrid(columns: Int, count: Int, tile: @Composable (Int) -> Unit) {
+internal fun TileGrid(columns: Int, count: Int, turn: Int = 0, tile: @Composable (Int) -> Unit) {
     val rows = if (columns == 0) 0 else (count + columns - 1) / columns
     Row(horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
         repeat(columns) { column ->
-            Column(verticalArrangement = Arrangement.spacedBy(TILE_GAP)) {
+            Column(Modifier.panoramaTurnstile(turn + 1 + column), verticalArrangement = Arrangement.spacedBy(TILE_GAP)) {
                 repeat(rows) { row ->
                     val index = column * rows + row
                     if (index < count) tile(index)
@@ -271,6 +277,9 @@ private val SECTION_GAP = PANORAMA_SECTION_GAP
 private val TITLE_OVERLAP = 26.dp
 private const val TILE_ART_PX = 256
 private const val ROWS = 3
+
+/** Turnstile steps a section takes: its word and up to three columns. */
+internal const val TURN_PER_SECTION = 4
 private const val MAX_COLUMNS = 3
 
 /** Pixels the strip moves per wheel notch. */

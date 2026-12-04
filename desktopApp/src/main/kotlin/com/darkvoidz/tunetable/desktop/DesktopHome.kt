@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -365,6 +366,7 @@ private fun PanoramaHome(
             shelf.copy(items = shelf.items.filterNot { it.browseId != null && it.browseId in picked }).filteredBy(filter)
         }
     }
+    PanoramaTurnstileStrip()
     Box(
         Modifier
             .fillMaxSize()
@@ -380,8 +382,8 @@ private fun PanoramaHome(
             modifier = Modifier.fillMaxWidth(),
         ) {
             item(key = "greeting") {
-                PanoramaSection(greeting().lowercase(), onTitleClick = null) {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                PanoramaSection(greeting().lowercase(), onTitleClick = null, turn = 0) {
+                    Column(Modifier.panoramaTurnstile(1), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         if (resume != null) PanoramaResume(resume, isPlaying, playingNow, onResume)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             HomeFilter.entries.forEach { option ->
@@ -402,31 +404,32 @@ private fun PanoramaHome(
                 }
             }
             if (filter == HomeFilter.ALL && recent.isNotEmpty()) item(key = "recent") {
-                PanoramaSection("recently played", onTitleClick = null) {
-                    SongColumns(recent.take(PANORAMA_SONGS)) { song ->
+                PanoramaSection("recently played", onTitleClick = null, turn = TURN_PER_SECTION) {
+                    SongColumns(recent.take(PANORAMA_SONGS), turn = TURN_PER_SECTION) { song ->
                         PanoramaSongRow(song.title, song.artist, song.thumbnailUrl) { onPlayRecent(song) }
                     }
                 }
             }
             if (filter == HomeFilter.ALL && quickPicks.isNotEmpty()) item(key = "picks") {
                 val shown = quickPicks.take(PANORAMA_ROWS * 3)
-                PanoramaSection("quick picks", onTitleClick = null) {
-                    TileGrid(columns = (shown.size + PANORAMA_ROWS - 1) / PANORAMA_ROWS, count = shown.size) { index ->
+                PanoramaSection("quick picks", onTitleClick = null, turn = 2 * TURN_PER_SECTION) {
+                    TileGrid(columns = (shown.size + PANORAMA_ROWS - 1) / PANORAMA_ROWS, count = shown.size, turn = 2 * TURN_PER_SECTION) { index ->
                         val (item, shelf) = shown[index]
                         CoverTile(item, onClick = { onItemClick(item, shelf) }, onSecondary = {})
                     }
                 }
             }
-            items(rows, key = { "shelf:" + it.title }) { shelf ->
-                PanoramaSection(shelf.title.lowercase(), onTitleClick = null) {
+            itemsIndexed(rows, key = { _, it -> "shelf:" + it.title }) { position, shelf ->
+                val turn = (position + 3) * TURN_PER_SECTION
+                PanoramaSection(shelf.title.lowercase(), onTitleClick = null, turn = turn) {
                     val songs = shelf.items.count { it.videoId != null } * 2 > shelf.items.size
                     if (songs) {
-                        SongColumns(shelf.items.take(PANORAMA_SONGS)) { item ->
+                        SongColumns(shelf.items.take(PANORAMA_SONGS), turn = turn) { item ->
                             PanoramaSongRow(item.title, item.subtitle, item.thumbnailUrl) { onItemClick(item, shelf.title) }
                         }
                     } else {
                         val shown = shelf.items.take(PANORAMA_ROWS * 3)
-                        TileGrid(columns = (shown.size + PANORAMA_ROWS - 1) / PANORAMA_ROWS, count = shown.size) { index ->
+                        TileGrid(columns = (shown.size + PANORAMA_ROWS - 1) / PANORAMA_ROWS, count = shown.size, turn = turn) { index ->
                             val item = shown[index]
                             CoverTile(item, onClick = { onItemClick(item, shelf.title) }, onSecondary = {})
                         }
@@ -478,11 +481,11 @@ private fun PanoramaResume(song: Song, isPlaying: Boolean, playingNow: Boolean, 
 
 /** Up to eight songs, four to a column, read down then across. */
 @Composable
-private fun <T> SongColumns(items: List<T>, row: @Composable (T) -> Unit) {
+private fun <T> SongColumns(items: List<T>, turn: Int = 0, row: @Composable (T) -> Unit) {
     // Below the word rather than over it, as covers are: a word behind text reads as neither.
     Row(Modifier.padding(top = 34.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-        items.chunked(PANORAMA_SONGS / 2).forEach { column ->
-            Column(verticalArrangement = Arrangement.spacedBy(PANORAMA_TILE_GAP)) {
+        items.chunked(PANORAMA_SONGS / 2).forEachIndexed { index, column ->
+            Column(Modifier.panoramaTurnstile(turn + 1 + index), verticalArrangement = Arrangement.spacedBy(PANORAMA_TILE_GAP)) {
                 column.forEach { row(it) }
             }
         }
