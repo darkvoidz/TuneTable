@@ -7,6 +7,9 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.darkvoidz.tunetable.data.model.Song
@@ -19,6 +22,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -36,8 +43,13 @@ import kotlinx.serialization.json.Json
  * screen are the remote. The other way round, a paired PC can send its music
  * here ([TakeOver]) and steer the phone's player while it plays here.
  *
- * Runs while the app does: started by [TuneTableApplication], with a Wi-Fi
- * multicast lock held so the PCs' beacons get through the radio's filter.
+ * Started by [TuneTableApplication]. The server that lets a paired PC reach
+ * this phone listens for as long as the app runs, which costs nothing while no
+ * one connects. Finding PCs is another matter: beacons out every two seconds,
+ * and a Wi-Fi multicast lock so theirs get through the radio's filter, which
+ * also lets every other broadcast on the network wake the phone. So that runs
+ * only while TuneTable is on screen or a PC is connected, and stops
+ * [DISCOVERY_LINGER_MS] after neither is true.
  */
 object PhoneConnect {
 
@@ -70,6 +82,9 @@ object PhoneConnect {
     private val discovery by lazy { ConnectDiscovery(me, CONNECT_PORT) }
     private var multicastLock: WifiManager.MulticastLock? = null
 
+    /** TuneTable is on screen. */
+    private val onScreen = MutableStateFlow(false)
+
     private val sessions = MutableStateFlow<Map<String, ConnectSession>>(emptyMap())
     private val _peers = MutableStateFlow<List<Peer>>(emptyList())
 
@@ -89,14 +104,46 @@ object PhoneConnect {
             val wifi = app.getSystemService(Context.WIFI_SERVICE) as WifiManager
             multicastLock = wifi.createMulticastLock("tunetable-connect").apply {
                 setReferenceCounted(false)
-                acquire()
             }
         }
+        // Called from Application.onCreate, on the main thread the lifecycle wants.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onStart(owner: LifecycleOwner) { onScreen.value = true }
+                override fun onStop(owner: LifecycleOwner) { onScreen.value = false }
+            },
+        )
         scope.launch {
             runCatching { server.start(scope) }
-            runCatching { discovery.start(scope) }
             launch { discovery.devices.collect { refreshPeers() } }
+            launch {
+                // A PC playing this phone's music always has a session open, so
+                // an open session covers the speaker too.
+                combine(onScreen, sessions) { shown, open -> shown || open.isNotEmpty() }
+                    .distinctUntilChanged()
+                    .collectLatest { wanted ->
+                        if (wanted) {
+                            discover(true)
+                        } else {
+                            // Not for a quick trip to another app.
+                            delay(DISCOVERY_LINGER_MS)
+                            discover(false)
+                        }
+                    }
+            }
             publishLoop()
+        }
+    }
+
+    /** Beacons and the multicast lock, on or off together. Only from the collector above. */
+    private fun discover(on: Boolean) {
+        if (on) {
+            runCatching { multicastLock?.takeIf { !it.isHeld }?.acquire() }
+            runCatching { discovery.start(scope) }
+        } else {
+            runCatching { discovery.stop() }
+            runCatching { multicastLock?.takeIf { it.isHeld }?.release() }
+            refreshPeers()
         }
     }
 
@@ -275,17 +322,33 @@ object PhoneConnect {
     private suspend fun publishLoop() {
         var last: NowPlaying? = null
         var lastSent = 0L
+        var lastPeers = emptySet<String>()
         while (true) {
+            // Asleep, not checking every second, while no PC is connected.
+            if (sessions.value.isEmpty()) {
+                lastPeers = emptySet()
+                sessions.first { it.isNotEmpty() }
+            }
             delay(PUBLISH_CHECK_MS)
             if (sessions.value.isEmpty() || speaker?.active == true) continue
             val state = withContext(Dispatchers.Main) { localPlayer()?.let(::snapshotOf) } ?: continue
             val now = System.currentTimeMillis()
-            val changed = last?.let { it.song != state.song || it.isPlaying != state.isPlaying } ?: true
-            if (!changed && now - lastSent < PUBLISH_EVERY_MS) continue
+            val peers = sessions.value.keys
+            val changed = peers != lastPeers ||
+                last?.let { it.song != state.song || it.isPlaying != state.isPlaying || jumped(it, state) } ?: true
+            // Paused, the PC's view stands still: nothing to repeat until something changes.
+            if (!changed && (!state.isPlaying || now - lastSent < PUBLISH_EVERY_MS)) continue
             last = state
             lastSent = now
+            lastPeers = peers
             for (session in sessions.value.values) session.send(state)
         }
+    }
+
+    /** The playhead isn't where [before] said it would be by now: a seek, or a stall. */
+    private fun jumped(before: NowPlaying, now: NowPlaying): Boolean {
+        val expected = before.positionMs + if (before.isPlaying) now.sampledAtMs - before.sampledAtMs else 0L
+        return kotlin.math.abs(now.positionMs - expected) > SEEK_JUMP_MS
     }
 
     private fun snapshotOf(player: Player): NowPlaying = NowPlaying(
@@ -351,6 +414,12 @@ object PhoneConnect {
     private const val KEY_DEVICE_ID = "device_id"
     private const val PUBLISH_CHECK_MS = 1_000L
     private const val PUBLISH_EVERY_MS = 4_000L
+
+    /** How far off the expected playhead counts as a seek worth telling the PCs about at once. */
+    private const val SEEK_JUMP_MS = 1_500L
+
+    /** How long finding PCs keeps on after TuneTable leaves the screen with no PC connected. */
+    private const val DISCOVERY_LINGER_MS = 30_000L
 }
 
 /** A queue entry as Connect carries it. */
