@@ -322,6 +322,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -2971,34 +2975,51 @@ fun TuneTableDesktopApp() {
             }
         })
     }
-    // What plays here, for a phone watching this PC: on every change, and every
-    // few seconds while it plays so its playhead stays in step.
-    LaunchedEffect(playback.isPlaying, liveQueue.current?.videoId, playback.volume, playback.durationMs > 0L) {
-        var first = true
-        while (true) {
-            val state = playbackEngine.state.value
-            DesktopConnect.publish(
-                NowPlaying(
-                    // With its length, for the phone's scrubber while it is the remote.
-                    song = liveQueue.current?.toConnectSong()?.copy(durationMs = state.durationMs.coerceAtLeast(0L)),
-                    isPlaying = state.isPlaying,
-                    positionMs = state.positionMs,
-                    sampledAtMs = System.currentTimeMillis(),
-                    volume = state.volume,
-                    hasPrevious = liveQueue.hasPrevious,
-                    hasNext = liveQueue.hasNext,
-                    // The running order from here, with the first report after a change, so a phone
-                    // that is the remote shows what is coming here too.
-                    upNext = if (first) {
-                        liveQueue.songs.drop(liveQueue.index).take(CONNECT_QUEUE_AHEAD).map { it.toConnectSong() }
-                    } else {
-                        null
-                    },
-                ),
-            )
-            first = false
-            if (!state.isPlaying) break
-            kotlinx.coroutines.delay(3_000)
+    // What plays here, for a phone watching this PC: on every change, and every few seconds while
+    // it plays so its playhead stays in step.
+    //
+    // Driven by the player's own state flow and the queue's snapshot state, not by recomposition:
+    // with the window minimised or closed to the tray Compose draws no frames, so an effect keyed
+    // on the player's state never restarted, the reports stopped, and the phone's seek bar stood
+    // still. Nothing runs while no phone is connected, and nothing wakes between reports.
+    LaunchedEffect(playbackEngine) {
+        var lastSongId: String? = null
+        DesktopConnect.hasSessions.collectLatest { connected ->
+            if (!connected) return@collectLatest
+            lastSongId = null
+            combine(
+                playbackEngine.state.map { listOf(it.isPlaying, it.volume, it.durationMs > 0L) }.distinctUntilChanged(),
+                snapshotFlow { liveQueue.current?.videoId }.distinctUntilChanged(),
+            ) { playerKey, songId -> playerKey to songId }.collectLatest { (playerKey, _) ->
+                val playing = playerKey[0] == true
+                while (true) {
+                    val state = playbackEngine.state.value
+                    val current = liveQueue.current
+                    val songChanged = current?.videoId != lastSongId
+                    lastSongId = current?.videoId
+                    DesktopConnect.publish(
+                        NowPlaying(
+                            // With its length, for the phone's scrubber while it is the remote.
+                            song = current?.toConnectSong()?.copy(durationMs = state.durationMs.coerceAtLeast(0L)),
+                            isPlaying = state.isPlaying,
+                            positionMs = state.positionMs,
+                            sampledAtMs = System.currentTimeMillis(),
+                            volume = state.volume,
+                            hasPrevious = liveQueue.hasPrevious,
+                            hasNext = liveQueue.hasNext,
+                            // The running order from here, with the first report after a new song,
+                            // so a phone that is the remote shows what is coming here too.
+                            upNext = if (songChanged) {
+                                liveQueue.songs.drop(liveQueue.index).take(CONNECT_QUEUE_AHEAD).map { it.toConnectSong() }
+                            } else {
+                                null
+                            },
+                        ),
+                    )
+                    if (!playing) break
+                    kotlinx.coroutines.delay(CONNECT_REPORT_EVERY_MS)
+                }
+            }
         }
     }
 
@@ -7978,3 +7999,6 @@ internal fun rememberRemotePlayhead(state: NowPlaying?): RemotePlayhead {
 }
 
 private const val REMOTE_PLAYHEAD_TICK_MS = 250L
+
+/** How often the PC re-reports what it plays to a phone watching it, while playing. */
+private const val CONNECT_REPORT_EVERY_MS = 3_000L

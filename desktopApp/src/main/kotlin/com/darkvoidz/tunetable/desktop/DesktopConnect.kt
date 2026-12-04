@@ -23,6 +23,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.darkvoidz.tunetable.connect.RefusalReason
 import com.darkvoidz.tunetable.connect.ConnectSong
@@ -87,6 +91,11 @@ internal object DesktopConnect {
     private val discovery by lazy { ConnectDiscovery(me, CONNECT_PORT) }
 
     private val sessions = MutableStateFlow<Map<String, ConnectSession>>(emptyMap())
+
+    /** Whether any phone is connected: nothing is reported, or watched for reporting, without one. */
+    val hasSessions: StateFlow<Boolean> = sessions.map { it.isNotEmpty() }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.Eagerly, false)
     private val _peers = MutableStateFlow<List<Peer>>(emptyList())
     private val _remote = MutableStateFlow<String?>(null)
     private val _remoteState = MutableStateFlow<NowPlaying?>(null)
