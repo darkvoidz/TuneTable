@@ -15,7 +15,8 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int) {
     Record("LauncherRecord", R.mipmap.ic_icon_record, R.string.app_icon_record),
     Grooves("LauncherGrooves", R.mipmap.ic_icon_grooves, R.string.app_icon_grooves),
     Solid("LauncherSolid", R.mipmap.ic_icon_solid, R.string.app_icon_solid),
-    Label("LauncherLabel", R.mipmap.ic_icon_label, R.string.app_icon_label);
+    Label("LauncherLabel", R.mipmap.ic_icon_label, R.string.app_icon_label),
+    Pastel("LauncherPastel", R.mipmap.ic_icon_pastel, R.string.app_icon_pastel);
 
     private fun component(context: Context) =
         ComponentName(context.packageName, "com.darkvoidz.tunetable.$alias")

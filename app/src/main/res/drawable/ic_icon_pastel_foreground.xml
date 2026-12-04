@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Pastel: a flat dark record with the two slanted Ts cut out in the lilac. -->
+    <path android:fillColor="#FF2B1F2B" android:pathData="M24,54a30,30 0 1,0 60,0a30,30 0 1,0 -60,0" />
+    <!-- The two slanted Ts. -->
+    <group android:pivotX="54" android:pivotY="54" android:rotation="-30"
+        android:scaleX="0.66" android:scaleY="0.66"
+        android:translateX="0.746" android:translateY="-0.522">
+        <path android:strokeColor="#FFC8BBFF" android:strokeWidth="10" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M34,42L56,42M45,42L45,62M52,56L74,56M63,56L63,76" />
+    </group>
+</vector>
