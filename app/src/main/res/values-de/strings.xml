@@ -216,6 +216,8 @@
     <string name="reduce_dynamic_blur_subtitle">Ersetzt Milchglas-Effekte durch einfarbige Flächen in der ganzen App</string>
     <string name="disable_blend_effects">Mischeffekte deaktivieren</string>
     <string name="disable_blend_effects_subtitle">Zeigt Player-Symbole, Text und dunkle Menüs in reinem Weiß, statt sie mit dem Cover einzufärben</string>
+    <string name="tab_labels">Tab-Namen</string>
+    <string name="tab_labels_subtitle">Zeigt den Namen jedes Tabs unter seinem Symbol</string>
     <string name="full_screen_cover_art">Vollbild-Cover</string>
     <string name="animated_cover_art">Animiertes Cover</string>
     <string name="synced_lyrics">Synchronisierte Songtexte</string>

@@ -217,6 +217,8 @@
     <string name="reduce_dynamic_blur_subtitle">Remplace le verre dépoli par des couleurs unies dans toute l\'application</string>
     <string name="disable_blend_effects">Désactiver les effets de fusion</string>
     <string name="disable_blend_effects_subtitle">Affiche les icônes, le texte et les menus sombres du lecteur en blanc pur, sans les teinter avec la pochette</string>
+    <string name="tab_labels">Noms des onglets</string>
+    <string name="tab_labels_subtitle">Affiche le nom de chaque onglet sous son icône</string>
     <string name="full_screen_cover_art">Pochette plein écran</string>
     <string name="animated_cover_art">Pochette animée</string>
     <string name="synced_lyrics">Paroles synchronisées</string>

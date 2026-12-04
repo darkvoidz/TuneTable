@@ -575,6 +575,13 @@ object AppSettings {
      */
     val disableBlendEffects = MutableStateFlow(false)
 
+    /**
+     * Shows each tab's name under its icon in the floating tab bar: Settings →
+     * Appearance → Tab names. Off by default (icons only). The bar keeps its
+     * size either way: the icon gets smaller to make room for the name.
+     */
+    val tabLabels = MutableStateFlow(false)
+
     /** Real backdrop-sampled glass (blur, lens refraction) on the floating nav bar, Android 12+ only. */
     val liquidGlass: StateFlow<Boolean> = MutableStateFlow(false)
 
@@ -1209,6 +1216,7 @@ object AppSettings {
         VideoThumbnails.square = squareVideoThumbnails.value
         smartVersionAlignment.value = prefs.getBoolean(KEY_SMART_VERSION_ALIGNMENT, true)
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
+        tabLabels.value = prefs.getBoolean(KEY_TAB_LABELS, false)
         accentMode.value = prefs.getString(KEY_ACCENT_MODE, null)
             ?.let { saved -> AccentMode.entries.firstOrNull { it.name == saved } }
             ?: AccentMode.ICON
@@ -1771,6 +1779,11 @@ object AppSettings {
     fun setDisableBlendEffects(value: Boolean) {
         disableBlendEffects.value = value
         prefs.edit().putBoolean(KEY_DISABLE_BLEND_EFFECTS, value).apply()
+    }
+
+    fun setTabLabels(value: Boolean) {
+        tabLabels.value = value
+        prefs.edit().putBoolean(KEY_TAB_LABELS, value).apply()
     }
 
     fun setHighPerformanceMode(value: Boolean) {
@@ -2608,6 +2621,7 @@ object AppSettings {
     private const val KEY_ACCENT_STYLE = "accent_style"
     private const val DEFAULT_ACCENT_COLOR = 0xFFFF7A59.toInt()
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
+    private const val KEY_TAB_LABELS = "tab_labels"
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
     private const val KEY_TRANSLATION_LANGUAGE = "translation_language"

@@ -73,6 +73,7 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LocalOffer
@@ -1161,6 +1162,22 @@ fun SettingsScreen(
                     subtitle = appFont.description(),
                     value = appFont.localizedLabel(),
                     onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
+                )
+            }
+            val tabLabelsTitle = stringResource(R.string.tab_labels)
+            row(tabLabelsTitle, "tab", "tabs", "labels", "names", "tab bar", "navigation") {
+                val tabLabels by AppSettings.tabLabels.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.TextFields,
+                    title = tabLabelsTitle,
+                    subtitle = stringResource(R.string.tab_labels_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = tabLabels,
+                            onCheckedChange = AppSettings::setTabLabels,
+                        )
+                    },
+                    onClick = { AppSettings.setTabLabels(!tabLabels) },
                 )
             }
             val reduceAnimationTitle = stringResource(R.string.reduce_animation)

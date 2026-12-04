@@ -33,6 +33,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -204,6 +207,7 @@ fun FloatingBottomBar(
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val showLabels by AppSettings.tabLabels.collectAsStateWithLifecycle()
     // The glass settle is exactly the motion "reduce animation" promises to
     // drop — snapping both the indicator's travel and the glyph's pop to
     // their target leaves the tap itself instant rather than eased.
@@ -390,6 +394,7 @@ fun FloatingBottomBar(
                         unselectedTint = adaptiveTint?.copy(alpha = 0.65f) ?: tabIdleTint(),
                         onClick = { if (collapsed) onExpand() else onTabSelected(index) },
                         onActiveTabTap = { if (!collapsed) onActiveTabTap() },
+                        showLabel = showLabels,
                         modifier = Modifier
                             .size(TAB_SLOT)
                             // The others fade as they fold out of sight.
@@ -412,6 +417,8 @@ private fun BottomBarItem(
     /** Overrides the theme's primary/onSurfaceVariant tint — see the glass branch above. */
     selectedTint: Color? = null,
     unselectedTint: Color? = null,
+    /** The tab's name under a smaller glyph, inside the same circle — see [AppSettings.tabLabels]. */
+    showLabel: Boolean = false,
 ) {
     // The same spring the indicator rides, so the glyph arriving and the glass
     // arriving are one movement rather than two that nearly agree.
@@ -447,21 +454,62 @@ private fun BottomBarItem(
                 onClick()
             },
     ) {
-        // Icons only: the label is still the icon's description, so TalkBack
-        // reads each tab's name.
-        Icon(
-            imageVector = tab.icon,
-            contentDescription = tab.label,
-            tint = tint,
-            modifier = Modifier
-                .size(TAB_GLYPH)
-                .graphicsLayer {
+        if (showLabel) {
+            // The circle keeps its size: the glyph steps down to make room, and
+            // the name shrinks to fit where a language's word is long
+            // (Библиотека, Entdecken) rather than spill past the circle.
+            // TalkBack reads the name from the text itself.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                 },
-        )
+            ) {
+                Icon(
+                    imageVector = tab.icon,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(TAB_GLYPH_WITH_LABEL),
+                )
+                BasicText(
+                    text = tab.label,
+                    style = tabLabelStyle().copy(letterSpacing = 0.sp, textAlign = TextAlign.Center, lineHeight = 11.sp),
+                    color = { tint },
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 10.sp, stepSize = 0.5.sp),
+                    modifier = Modifier
+                        .padding(top = TAB_ICON_LABEL_GAP)
+                        .width(TAB_LABEL_WIDTH),
+                )
+            }
+        } else {
+            // Icons only: the label is still the icon's description, so TalkBack
+            // reads each tab's name.
+            Icon(
+                imageVector = tab.icon,
+                contentDescription = tab.label,
+                tint = tint,
+                modifier = Modifier
+                    .size(TAB_GLYPH)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    },
+            )
+        }
     }
 }
+
+/** The glyph when the tab's name sits under it, so the pair fits the same circle. */
+private val TAB_GLYPH_WITH_LABEL = 20.dp
+
+/**
+ * How wide a name may run: about the circle's width a little below its middle,
+ * where the name sits, so a long one shrinks before it reaches the edge.
+ */
+private val TAB_LABEL_WIDTH = 42.dp
 
 /** The tab pill's own height: one tab's circle and the inset round it. */
 val FLOATING_TAB_PILL_HEIGHT: Dp get() = TAB_SLOT + PILL_INSET * 2
