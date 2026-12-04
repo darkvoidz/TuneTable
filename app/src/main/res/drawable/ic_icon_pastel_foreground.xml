@@ -9,7 +9,7 @@
     <group android:pivotX="54" android:pivotY="54" android:rotation="-30"
         android:scaleX="0.44" android:scaleY="0.44"
         android:translateX="0.497" android:translateY="-0.348">
-        <path android:strokeColor="#FFC8BBFF" android:strokeWidth="10" android:strokeLineCap="round"
+        <path android:strokeColor="#FFBCAEFF" android:strokeWidth="10" android:strokeLineCap="round"
             android:strokeLineJoin="round" android:pathData="M34,42L56,42M45,42L45,62M52,56L74,56M63,56L63,76" />
     </group>
 </vector>
