@@ -3,6 +3,6 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Pastel: a flat soft lilac, a light take on the brand purple. -->
-    <path android:fillColor="#FFC8BBFF" android:pathData="M0,0h108v108h-108Z" />
+    <!-- Pastel: a flat pastel orchid, the coral-to-purple gradient's midpoint lightened. -->
+    <path android:fillColor="#FFEFA6DD" android:pathData="M0,0h108v108h-108Z" />
 </vector>
