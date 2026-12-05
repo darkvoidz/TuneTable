@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Ink: only the two slanted Ts, in the record's dark, on no background. -->
+    <group android:pivotX="54" android:pivotY="54" android:rotation="-30"
+        android:scaleX="0.95" android:scaleY="0.95"
+        android:translateX="1" android:translateY="-0.7">
+        <path android:strokeColor="#FF2B1F2B" android:strokeWidth="10" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M34,42L56,42M45,42L45,62M52,56L74,56M63,56L63,76" />
+    </group>
+</vector>
