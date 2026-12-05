@@ -345,8 +345,22 @@
             android:name=".LauncherPastel"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_icon_pastel"
-            android:roundIcon="@mipmap/ic_icon_pastel"
+            android:icon="@mipmap/ic_icon_cutout"
+            android:roundIcon="@mipmap/ic_icon_cutout"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherInk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_icon_ink"
+            android:roundIcon="@mipmap/ic_icon_ink"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
