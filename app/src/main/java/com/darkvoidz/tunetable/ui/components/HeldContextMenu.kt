@@ -63,7 +63,7 @@ import kotlin.math.roundToInt
  *
  * What lifts is the item exactly as it was drawn — see [HeldItem] — so a
  * grid tile comes up as that tile and a search row as that row. It sits on a
- * frosted plate so it reads as picked up rather than pasted over the blur.
+ * solid plate so it reads as picked up rather than pasted over the blur.
  *
  * Only a hold opens this. The ⋮ opens the same actions hung off itself instead
  * (see [IosMenuPopover]) — the button is already where the finger is, while a
@@ -146,11 +146,9 @@ fun <T : Any> HeldContextMenu(
 
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val plain by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
-    // Plain white or black at half strength, so the blur shows through as
-    // frost rather than the surface greys reading as a flat slab over it. With
-    // no blur behind there is nothing for that to frost, so the plate firms up
-    // to stay legible over the bare scrim.
-    val plate = (if (dark) Color.Black else Color.White).copy(alpha = if (reduceDynamicBlur) 0.85f else 0.5f)
+    // The same solid slab as the ⋯ menu (issue #8): a see-through plate let the
+    // blurred page show through the actions and read as a transparent menu.
+    val plate = iosMenuColors().fill
     val hairline = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)
     // The scrim does less work when the blur is there to push the page back,
     // and more when it is the only thing doing it.
@@ -240,8 +238,8 @@ fun <T : Any> HeldContextMenu(
                 Modifier
                     // Taps between rows land on the menu, not the scrim under it.
                     .pointerInput(Unit) {}
-                    // The same frosted plate the held item sits on, so the
-                    // item and its menu read as one thing lifted off the page.
+                    // The same plate the held item sits on, so the item and
+                    // its menu read as one thing lifted off the page.
                     .iosMenuPanel(fillOverride = plate, rimOverride = hairline)
                     .padding(vertical = 8.dp),
             ) {
