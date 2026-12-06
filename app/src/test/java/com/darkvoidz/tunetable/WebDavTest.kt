@@ -161,11 +161,36 @@ class WebDavTest {
     @Test
     fun authorizesOnlyConfiguredHost() {
         WebDavAuth.update("https://cloud.example.com/music", "user", "pass")
-        assertTrue(WebDavAuth.shouldAuthorize("cloud.example.com"))
-        assertFalse(WebDavAuth.shouldAuthorize("other.example.com"))
+        assertTrue(WebDavAuth.shouldAuthorize("https", "cloud.example.com", 443))
+        assertTrue(WebDavAuth.shouldAuthorize("https", "CLOUD.example.com", -1))
+        assertFalse(WebDavAuth.shouldAuthorize("https", "other.example.com", 443))
         assertNotNull(WebDavAuth.authHeader)
         WebDavAuth.update("", "", "")
-        assertFalse(WebDavAuth.shouldAuthorize("cloud.example.com"))
+        assertFalse(WebDavAuth.shouldAuthorize("https", "cloud.example.com", 443))
+    }
+
+    @Test
+    fun credentialNeverLeavesTheServersExactOrigin() {
+        WebDavAuth.update("https://cloud.example.com/music", "user", "pass")
+        try {
+            // Same host name, another port: something else may be listening there.
+            assertFalse(WebDavAuth.shouldAuthorizeUrl("https://cloud.example.com:8443/song.flac"))
+            // Same host name over plain http: the password would cross the network unencrypted.
+            assertFalse(WebDavAuth.shouldAuthorizeUrl("http://cloud.example.com/song.flac"))
+            assertNull(WebDavCoilAuth.authHeaderFor("http://cloud.example.com/cover.jpg"))
+            assertTrue(WebDavAuth.shouldAuthorizeUrl("https://cloud.example.com/Music/song.flac"))
+            assertTrue(WebDavAuth.shouldAuthorizeUrl("https://cloud.example.com:443/Music/song.flac"))
+        } finally {
+            WebDavAuth.update("", "", "")
+        }
+        WebDavAuth.update("http://192.168.1.20:8080/dav", "user", "pass")
+        try {
+            assertTrue(WebDavAuth.shouldAuthorizeUrl("http://192.168.1.20:8080/dav/song.mp3"))
+            assertFalse(WebDavAuth.shouldAuthorizeUrl("http://192.168.1.20/dav/song.mp3"))
+            assertFalse(WebDavAuth.shouldAuthorizeUrl("http://192.168.1.20:9999/dav/song.mp3"))
+        } finally {
+            WebDavAuth.update("", "", "")
+        }
     }
 
     @Test

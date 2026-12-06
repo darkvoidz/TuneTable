@@ -74,6 +74,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
@@ -941,6 +942,11 @@ internal fun PlayerActionRow(
     onListenTogether: () -> Unit,
     /** Opens [ListenTogetherMembersSheet] rather than settings directly. */
     onOpenListenTogetherMembers: () -> Unit,
+    /**
+     * The output's name, written beside its bare glyph (issue #7); null
+     * where [OutputCaption] carries it under the row instead.
+     */
+    outputName: String? = null,
 ) {
     // Where the sound goes sits at the left, as a devices control does; lyrics
     // and the queue sit together at the right.
@@ -1010,6 +1016,7 @@ internal fun PlayerActionRow(
                     }
                 } else {
                     OutputPartyPill(
+                        outputName = outputName,
                         onOutput = onOpenOutput,
                         onParty = onListenTogether,
                         onOpenMembers = onOpenListenTogetherMembers,
@@ -1180,6 +1187,8 @@ internal fun CircleGlyph(
     contentDescription: String,
     onClick: () -> Unit,
     active: Boolean = false,
+    /** The glyph's colour while [active], in place of white: the liked heart's red under None. */
+    activeTint: Color? = null,
     haptic: Haptic = Haptic.Tap,
     modifier: Modifier = Modifier,
 ) {
@@ -1221,7 +1230,7 @@ internal fun CircleGlyph(
             Icon(
                 imageVector = glyph,
                 contentDescription = contentDescription,
-                tint = Color.White,
+                tint = if (active) activeTint ?: Color.White else Color.White,
                 modifier = Modifier.size(19.dp),
             )
         }
@@ -1492,6 +1501,19 @@ private const val BOTTOM_ACTIVE_TILE_ALPHA = 0.62f
 // the capsule lopsided or shifts the queue control beside it.
 private val PILL_SEGMENT_WIDTH = 64.dp
 
+/** Insets of a segment holding a name: the glyph keeps its own side's breathing room. */
+private val PILL_NAME_START = 14.dp
+private val PILL_NAME_END = 16.dp
+
+/**
+ * The inset before a bare glyph that has its name beside it: where the glyph
+ * sits in a [BOTTOM_ACTION_SIZE] box of its own, so it keeps its place.
+ */
+private val BARE_NAME_START = 10.dp
+
+/** The longest the output's name runs before it is cut short, leaving lyrics and the queue their room. */
+private val PILL_NAME_MAX = 112.dp
+
 /**
  * Optical sizes, not equal ones.
  *
@@ -1596,6 +1618,8 @@ private fun PillDivider() {
  */
 @Composable
 private fun OutputPartyPill(
+    /** See [PlayerActionRow]'s parameter of the same name. */
+    outputName: String?,
     onOutput: () -> Unit,
     onParty: () -> Unit,
     /** Who's in it, before the settings page — see [ListenTogetherMembersSheet]. */
@@ -1604,28 +1628,14 @@ private fun OutputPartyPill(
     val badge = rememberPartyBadge()
     val shown by PlayerSettings.showListenTogetherButton.collectAsStateWithLifecycle()
     val output = rememberOutputGlyph()
+    val outputFormat by PlayerPlatform.host.outputFormat.collectAsStateWithLifecycle()
+    // The same shine the caption takes: this track has the DAC to itself.
+    val nameShines = outputFormat.bitPerfect || outputFormat.dacLimited
     // Party half hidden only outside a party: once in one, this is the way to
     // who's in it. Without it the output glyph stands alone, drawn like the
     // lyrics and queue glyphs either side rather than as half a capsule.
-    if (!shown && !badge.inParty) {
-        BottomGlyph(
-            icon = output.icon,
-            iconSize = output.size * (BOTTOM_ICON_SIZE / PILL_OUTPUT_SIZE),
-            contentDescription = stringResource(Res.string.audio_output),
-            onClick = onOutput,
-            vibrant = true,
-        )
-        return
-    }
-    Pill {
-        PillSegment(
-            icon = output.icon,
-            iconSize = output.size,
-            contentDescription = stringResource(Res.string.audio_output),
-            onClick = onOutput,
-            vibrant = true,
-        )
-        PillDivider()
+    // Listen Together's half: the person, lit with the count while in a party.
+    val partySegment: @Composable () -> Unit = {
         PillSegment(
             // Person rather than Groups: the three-person glyph is drawn half
             // the height of Headphones and wider than the segment holding it,
@@ -1647,6 +1657,50 @@ private fun OutputPartyPill(
             highlighted = badge.inParty,
             trailingLabel = badge.members.takeIf { badge.inParty }?.toString(),
         )
+    }
+    if (outputName != null) {
+        // The output's glyph with its name written beside it, bare, as the
+        // lyrics and queue glyphs are (issue #7); Listen Together, when it's
+        // there, keeps a capsule of its own after it.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PillSegment(
+                icon = output.icon,
+                iconSize = output.size * (BOTTOM_ICON_SIZE / PILL_OUTPUT_SIZE),
+                contentDescription = stringResource(Res.string.audio_output),
+                onClick = onOutput,
+                vibrant = true,
+                name = outputName,
+                nameShines = nameShines,
+                nameStart = BARE_NAME_START,
+                width = BOTTOM_ACTION_SIZE,
+            )
+            if (shown || badge.inParty) {
+                Spacer(Modifier.width(4.dp))
+                Pill { partySegment() }
+            }
+        }
+        return
+    }
+    if (!shown && !badge.inParty) {
+        BottomGlyph(
+            icon = output.icon,
+            iconSize = output.size * (BOTTOM_ICON_SIZE / PILL_OUTPUT_SIZE),
+            contentDescription = stringResource(Res.string.audio_output),
+            onClick = onOutput,
+            vibrant = true,
+        )
+        return
+    }
+    Pill {
+        PillSegment(
+            icon = output.icon,
+            iconSize = output.size,
+            contentDescription = stringResource(Res.string.audio_output),
+            onClick = onOutput,
+            vibrant = true,
+        )
+        PillDivider()
+        partySegment()
     }
 }
 
@@ -1714,13 +1768,28 @@ private fun PillSegment(
     width: Dp = PILL_SEGMENT_WIDTH,
     /** See [BottomGlyph], where the same flag means the same thing. */
     vibrant: Boolean = false,
+    /**
+     * Text after the icon that sizes the segment to fit it, rather than
+     * [width]: the output's name (issue #7).
+     */
+    name: String? = null,
+    /** [name] drawn with the bit-perfect shine — see [OutputCaption]. */
+    nameShines: Boolean = false,
+    /** The inset before the icon when there is a [name]. */
+    nameStart: Dp = PILL_NAME_START,
 ) {
     val haptics = rememberHaptics()
     val lastTap = remember { mutableLongStateOf(-tapWindowMs) }
     val chrome = LocalPlayerChrome.current
     Box(
         modifier = Modifier
-            .width(width)
+            .then(
+                if (name != null) {
+                    Modifier.widthIn(min = width).padding(start = nameStart, end = PILL_NAME_END)
+                } else {
+                    Modifier.width(width)
+                },
+            )
             .height(BOTTOM_ACTION_SIZE)
             // Round the highlight and both fades, not inside them — see [CircleGlyph].
             .additiveChrome(chrome && !vibrant)
@@ -1783,6 +1852,30 @@ private fun PillSegment(
                             tint = tint,
                             modifier = Modifier.size(currentSize),
                         )
+                    }
+                    if (name != null) {
+                        Spacer(Modifier.width(7.dp))
+                        val nameStyle = MaterialTheme.typography.labelMedium.copy(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        if (nameShines) {
+                            ShimmerText(
+                                text = name,
+                                style = nameStyle,
+                                baseAlpha = 0.75f,
+                                modifier = Modifier.widthIn(max = PILL_NAME_MAX),
+                            )
+                        } else {
+                            Text(
+                                text = name,
+                                style = nameStyle,
+                                color = tint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = PILL_NAME_MAX),
+                            )
+                        }
                     }
                     if (trailingLabel != null) {
                         Spacer(Modifier.width(4.dp))

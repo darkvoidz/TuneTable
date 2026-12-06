@@ -31,6 +31,10 @@ on:
         description: "Mark as the latest release"
         type: boolean
         default: true
+      prerelease:
+        description: "Pre-release (a beta: offered only to people with Receive beta updates on)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -140,14 +144,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag }}
           LATEST: ${{ inputs.latest }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
           notes="$RUNNER_TEMP/notes/$TAG.md"
           if [ -f "$notes" ]; then notes_args=(--notes-file "$notes"); else notes_args=(--generate-notes); fi
+          # A pre-release is never "latest", whatever the other box says.
+          pre_args=()
+          if [ "$PRERELEASE" = "true" ]; then pre_args=(--prerelease); LATEST=false; fi
           gh release create "$TAG" dist/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$SHA" \
             --title "TuneTable ${TAG#v}" \
             --latest="$LATEST" \
+            "${pre_args[@]}" \
             "${notes_args[@]}"
         shell: bash
 

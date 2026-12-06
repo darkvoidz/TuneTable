@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -108,6 +109,8 @@ fun ReplayScreen(
     onOpenAlbum: (String?, String, String?, String?) -> Unit,
     onShare: () -> Unit,
     contentPadding: PaddingValues,
+    /** Saves the period's top songs as a playlist; null hides the row. */
+    onSaveAsPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
     landingPage: ReplayStoryPage = ReplayStoryPage.INTRO,
@@ -196,6 +199,14 @@ fun ReplayScreen(
                         ReplayActionRow(TuneTableIcons.Play, stringResource(R.string.play_your_replay), dark) {
                             onOpenStory(ReplayStoryPage.INTRO)
                         }
+                    }
+                    if (onSaveAsPlaylist != null) item("save-playlist") {
+                        ReplayActionRow(
+                            Icons.AutoMirrored.Rounded.PlaylistAdd,
+                            stringResource(R.string.save_replay_as_playlist),
+                            dark,
+                            onSaveAsPlaylist,
+                        )
                     }
 
                     chart(

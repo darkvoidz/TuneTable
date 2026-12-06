@@ -30,6 +30,10 @@ data class AccentColors(val start: Color, val end: Color) {
          * One chosen colour, run into a deeper, slightly turned version of
          * itself so a gradient still has somewhere to go.
          */
+        /** No accent: plain white for a dark theme, black for a light one. */
+        fun mono(dark: Boolean): AccentColors =
+            if (dark) AccentColors(Color.White, Color.White) else AccentColors(Color.Black, Color.Black)
+
         fun single(color: Color): AccentColors {
             val (h, s, v) = color.toHsv()
             return AccentColors(color, Color.hsv((h + 28f) % 360f, s, (v * 0.78f).coerceIn(0f, 1f)))
@@ -71,8 +75,20 @@ object Accent {
     /** The style in force — see [AccentStyle]. */
     var style: AccentStyle by mutableStateOf(AccentStyle.SUBTLE)
 
+    /**
+     * No accent chosen (Settings → Accent colour → None): [colors] are plain
+     * white or black, and nothing is washed with them.
+     */
+    var none: Boolean by mutableStateOf(false)
+
+    /**
+     * The liked heart under None: red, as BitChord's was, since white or black
+     * would say nothing about it being liked. Null to draw it in the accent.
+     */
+    val likedRed: Color? get() = if (none) LIKED_RED else null
+
     /** How much of the usual accent wash goes over cards, menus and drawers. */
-    val washScale: Float get() = when (style) {
+    val washScale: Float get() = if (none) 0f else when (style) {
         AccentStyle.GLOW -> 1.4f
         AccentStyle.DUOTONE -> 1.8f
         AccentStyle.NEON -> 0f
@@ -114,7 +130,7 @@ object Accent {
     val headlineBrush: Brush get() = if (style == AccentStyle.NEON) brush else SolidColor(Icon)
 
     /** The round tile behind a Settings icon. */
-    val tileBrush: Brush get() = when (style) {
+    val tileBrush: Brush get() = if (none) SolidColor(Start.copy(alpha = NONE_TILE_ALPHA)) else when (style) {
         AccentStyle.DEEP -> SolidColor(Start.withLightness(0.30f))
         AccentStyle.DUOTONE -> SolidColor(Start)
         AccentStyle.NEON -> SolidColor(Color.Transparent)
@@ -122,12 +138,18 @@ object Accent {
     }
 
     /** The glyph on [tileBrush]. */
-    val TileGlyph: Color get() = when (style) {
+    val TileGlyph: Color get() = if (none) Start else when (style) {
         AccentStyle.DEEP -> Start.withLightness(0.82f)
         AccentStyle.DUOTONE -> OnSolid
         AccentStyle.NEON -> Icon
         else -> Color.White
     }
+
+    /**
+     * A glyph drawn on [brush], as the selected tab's is: white, but black on
+     * None's white in the dark theme, where white would vanish.
+     */
+    val OnBrush: Color get() = if (none && Start.luminance() > 0.5f) Color.Black else Color.White
 
     /** How thick Neon's outlines are drawn. */
     val OutlineWidth: Dp = 0.75.dp
@@ -183,11 +205,13 @@ object PlayerAccent {
 
     val style: AccentStyle get() = override ?: Accent.style
     val outlined: Boolean get() = style == AccentStyle.NEON
-    val Icon: Color get() = if (plain) Color.White else Accent.iconFor(style)
-    val Start: Color get() = Accent.Start
-    val End: Color get() = Accent.End
-    val Solid: Color get() = Accent.Solid
-    val OnSolid: Color get() = Accent.OnSolid
+    // Under None the player keeps to white whatever the app's theme: it is
+    // drawn over the cover, where None's black for the light theme would vanish.
+    val Icon: Color get() = if (plain || Accent.none) Color.White else Accent.iconFor(style)
+    val Start: Color get() = if (Accent.none) Color.White else Accent.Start
+    val End: Color get() = if (Accent.none) Color.White else Accent.End
+    val Solid: Color get() = if (Accent.none) Color.White else Accent.Solid
+    val OnSolid: Color get() = if (Accent.none) Color.Black else Accent.OnSolid
     val OutlineWidth: Dp get() = Accent.OutlineWidth
     val brush: Brush get() = Accent.brush
 }
@@ -270,3 +294,9 @@ fun accentGlowBrush(pageWidth: Float, pageHeight: Float, centreY: Float): Brush 
 /** Whether [accentGlow] draws anything on a page of [pageColor]. */
 fun accentGlowOn(pageColor: Color): Boolean =
     Accent.style == AccentStyle.GLOW && pageColor.luminance() < 0.5f
+
+/** The liked heart under None — see [Accent.likedRed]. */
+private val LIKED_RED = Color(0xFFFA2D48)
+
+/** None's icon tiles: a grey of the page's own ink rather than a solid disc of it. */
+private const val NONE_TILE_ALPHA = 0.16f

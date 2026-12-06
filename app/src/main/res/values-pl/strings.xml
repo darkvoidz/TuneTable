@@ -214,6 +214,10 @@
     <string name="reduce_dynamic_blur_subtitle">Zastępuje matowe szkło jednolitymi wypełnieniami w całej aplikacji</string>
     <string name="disable_blend_effects">Wyłącz efekty mieszania</string>
     <string name="disable_blend_effects_subtitle">Pokazuje ikony, tekst i ciemne menu odtwarzacza w czystej bieli zamiast barwić je kolorem okładki</string>
+    <string name="wide_tab_bar">Szeroki pasek kart</string>
+    <string name="wide_tab_bar_subtitle">Szeroki jak miniodtwarzacz, karty rozłożone równo</string>
+    <string name="tab_labels">Nazwy kart</string>
+    <string name="tab_labels_subtitle">Pokazuje nazwę każdej karty pod jej ikoną</string>
     <string name="full_screen_cover_art">Pełnoekranowa okładka</string>
     <string name="animated_cover_art">Animowana okładka</string>
     <string name="synced_lyrics">Zsynchronizowany tekst</string>
@@ -1583,6 +1587,7 @@
     <string name="replay_year_summary_title">Twój %1$s</string>
     <string name="replay_year_summary_artists">Najlepsi wykonawcy</string>
     <string name="replay_year_summary_songs">Najlepsze utwory</string>
+    <string name="replay_year_save_note">Twoje najczęściej słuchane utwory z %1$s</string>
     <string name="replay_year_summary_minutes">Przesłuchane minuty</string>
     <string name="replay_year_mute">Wycisz historię</string>
     <string name="replay_year_unmute">Włącz dźwięk historii</string>
@@ -1664,6 +1669,8 @@
     <string name="app_icon_grooves">Grooves</string>
     <string name="app_icon_solid">Solid</string>
     <string name="app_icon_label">Label</string>
+    <string name="app_icon_cutout">Cutout</string>
+    <string name="app_icon_ink">Ink</string>
     <string name="player_style_follow">Follow theme</string>
     <string name="player_style_follow_subtitle">Follows your app style — %1$s</string>
     <string name="player_style_own_subtitle">A style for the player alone, whatever the app uses</string>
@@ -1676,6 +1683,7 @@
     <string name="accent_style_glow">Glow</string>
     <string name="accent_style_duotone">Duotone</string>
     <string name="accent_style_neon">Neon</string>
+    <string name="accent_none">Brak</string>
     <string name="accent_app_icon">App icon</string>
     <string name="accent_system_colours">System colours</string>
     <string name="accent_presets">Presets</string>
@@ -1711,4 +1719,8 @@
     <string name="turntable_share_card_subtitle">Udostępniaj z odtwarzacza jako obraz do relacji</string>
     <string name="link_import_looking">Sprawdzanie linku…</string>
     <string name="link_import_added">Dodano „%1$s” do biblioteki</string>
+    <string name="receive_beta_updates">Otrzymuj aktualizacje beta</string>
+    <string name="receive_beta_updates_subtitle">Dostawaj wersje testowe przed innymi. Mogą zawierać błędy. Po wyłączeniu beta zostaje do następnej stabilnej aktualizacji.</string>
+    <string name="save_replay_as_playlist">Zapisz jako playlistę</string>
+    <string name="replay_playlist_saved">Zapisano „%1$s” w twoich playlistach</string>
 </resources>

@@ -226,6 +226,10 @@
     <string name="reduce_dynamic_blur_subtitle">Cambia el cristal esmerilado por fondos sólidos</string>
     <string name="disable_blend_effects">Desactivar efectos de fusión</string>
     <string name="disable_blend_effects_subtitle">Muestra los iconos, el texto y los menús oscuros del reproductor en blanco, sin teñirlos con la portada</string>
+    <string name="wide_tab_bar">Barra de pestañas ancha</string>
+    <string name="wide_tab_bar_subtitle">Tan ancha como el minirreproductor, con las pestañas repartidas</string>
+    <string name="tab_labels">Nombres de pestañas</string>
+    <string name="tab_labels_subtitle">Muestra el nombre de cada pestaña bajo su icono</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">Cristal refractante real en la barra de navegación flotante. Solo Android 12+; usa más GPU.</string>
     <string name="liquid_glass_unavailable">Requiere Android 12 o posterior</string>
@@ -1508,6 +1512,7 @@
     <string name="replay_year_summary_title">Tu %1$s</string>
     <string name="replay_year_summary_artists">Artistas principales</string>
     <string name="replay_year_summary_songs">Canciones principales</string>
+    <string name="replay_year_save_note">Tus canciones más escuchadas de %1$s</string>
     <string name="replay_year_summary_minutes">Minutos escuchados</string>
     <string name="replay_year_mute">Silenciar la historia</string>
     <string name="replay_year_unmute">Activar el sonido de la historia</string>
@@ -1589,6 +1594,8 @@
     <string name="app_icon_grooves">Grooves</string>
     <string name="app_icon_solid">Solid</string>
     <string name="app_icon_label">Label</string>
+    <string name="app_icon_cutout">Cutout</string>
+    <string name="app_icon_ink">Ink</string>
     <string name="player_style_follow">Follow theme</string>
     <string name="player_style_follow_subtitle">Follows your app style — %1$s</string>
     <string name="player_style_own_subtitle">A style for the player alone, whatever the app uses</string>
@@ -1601,6 +1608,7 @@
     <string name="accent_style_glow">Glow</string>
     <string name="accent_style_duotone">Duotone</string>
     <string name="accent_style_neon">Neon</string>
+    <string name="accent_none">Ninguno</string>
     <string name="accent_app_icon">App icon</string>
     <string name="accent_system_colours">System colours</string>
     <string name="accent_presets">Presets</string>
@@ -1636,4 +1644,8 @@
     <string name="turntable_share_card_subtitle">Comparte desde el reproductor como imagen para tu historia</string>
     <string name="link_import_looking">Buscando el enlace…</string>
     <string name="link_import_added">\'%1$s\' se añadió a tu biblioteca</string>
+    <string name="receive_beta_updates">Recibir actualizaciones beta</string>
+    <string name="receive_beta_updates_subtitle">Prueba las versiones nuevas antes que nadie. Pueden tener errores. Al desactivarlo, la beta se queda hasta la próxima versión estable.</string>
+    <string name="save_replay_as_playlist">Guardar como playlist</string>
+    <string name="replay_playlist_saved">“%1$s” guardada en tus playlists</string>
 </resources>

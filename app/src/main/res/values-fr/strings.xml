@@ -217,6 +217,10 @@
     <string name="reduce_dynamic_blur_subtitle">Remplace le verre dépoli par des couleurs unies dans toute l\'application</string>
     <string name="disable_blend_effects">Désactiver les effets de fusion</string>
     <string name="disable_blend_effects_subtitle">Affiche les icônes, le texte et les menus sombres du lecteur en blanc pur, sans les teinter avec la pochette</string>
+    <string name="wide_tab_bar">Barre d\'onglets large</string>
+    <string name="wide_tab_bar_subtitle">Aussi large que le mini-lecteur, onglets répartis</string>
+    <string name="tab_labels">Noms des onglets</string>
+    <string name="tab_labels_subtitle">Affiche le nom de chaque onglet sous son icône</string>
     <string name="full_screen_cover_art">Pochette plein écran</string>
     <string name="animated_cover_art">Pochette animée</string>
     <string name="synced_lyrics">Paroles synchronisées</string>
@@ -1537,6 +1541,7 @@
     <string name="replay_year_summary_title">Votre %1$s</string>
     <string name="replay_year_summary_artists">Artistes préférés</string>
     <string name="replay_year_summary_songs">Titres préférés</string>
+    <string name="replay_year_save_note">Tes titres les plus écoutés de %1$s</string>
     <string name="replay_year_summary_minutes">Minutes écoutées</string>
     <string name="replay_year_mute">Couper le son de la story</string>
     <string name="replay_year_unmute">Réactiver le son de la story</string>
@@ -1618,6 +1623,8 @@
     <string name="app_icon_grooves">Grooves</string>
     <string name="app_icon_solid">Solid</string>
     <string name="app_icon_label">Label</string>
+    <string name="app_icon_cutout">Cutout</string>
+    <string name="app_icon_ink">Ink</string>
     <string name="player_style_follow">Follow theme</string>
     <string name="player_style_follow_subtitle">Follows your app style — %1$s</string>
     <string name="player_style_own_subtitle">A style for the player alone, whatever the app uses</string>
@@ -1630,6 +1637,7 @@
     <string name="accent_style_glow">Glow</string>
     <string name="accent_style_duotone">Duotone</string>
     <string name="accent_style_neon">Neon</string>
+    <string name="accent_none">Aucune</string>
     <string name="accent_app_icon">App icon</string>
     <string name="accent_system_colours">System colours</string>
     <string name="accent_presets">Presets</string>
@@ -1665,4 +1673,8 @@
     <string name="turntable_share_card_subtitle">Partage depuis le lecteur en image pour ta story</string>
     <string name="link_import_looking">Recherche du lien…</string>
     <string name="link_import_added">« %1$s » ajoutée à votre bibliothèque</string>
+    <string name="receive_beta_updates">Recevoir les mises à jour bêta</string>
+    <string name="receive_beta_updates_subtitle">Recevez les versions de test avant tout le monde. Elles peuvent contenir des bugs. Désactivé, la bêta reste jusqu’à la prochaine version stable.</string>
+    <string name="save_replay_as_playlist">Enregistrer en playlist</string>
+    <string name="replay_playlist_saved">« %1$s » enregistrée dans vos playlists</string>
 </resources>

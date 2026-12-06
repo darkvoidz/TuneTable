@@ -211,6 +211,10 @@
     <string name="reduce_dynamic_blur_subtitle">アプリ全体ですりガラス効果を単色の塗りつぶしに置き換えます</string>
     <string name="disable_blend_effects">ブレンド効果をオフ</string>
     <string name="disable_blend_effects_subtitle">プレーヤーのアイコン、テキスト、ダークメニューをアートワークの色に染めず、白で表示します</string>
+    <string name="wide_tab_bar">ワイドなタブバー</string>
+    <string name="wide_tab_bar_subtitle">ミニプレーヤーと同じ幅で、タブを均等に配置</string>
+    <string name="tab_labels">タブ名</string>
+    <string name="tab_labels_subtitle">各タブのアイコンの下に名前を表示</string>
     <string name="full_screen_cover_art">全画面カバーアート</string>
     <string name="animated_cover_art">アニメーションカバーアート</string>
     <string name="synced_lyrics">同期歌詞</string>
@@ -1503,6 +1507,7 @@
     <string name="replay_year_summary_title">あなたの%1$s</string>
     <string name="replay_year_summary_artists">トップアーティスト</string>
     <string name="replay_year_summary_songs">トップソング</string>
+    <string name="replay_year_save_note">%1$s のトップソング</string>
     <string name="replay_year_summary_minutes">再生時間（分）</string>
     <string name="replay_year_mute">ストーリーをミュート</string>
     <string name="replay_year_unmute">ストーリーのミュートを解除</string>
@@ -1584,6 +1589,8 @@
     <string name="app_icon_grooves">Grooves</string>
     <string name="app_icon_solid">Solid</string>
     <string name="app_icon_label">Label</string>
+    <string name="app_icon_cutout">Cutout</string>
+    <string name="app_icon_ink">Ink</string>
     <string name="player_style_follow">Follow theme</string>
     <string name="player_style_follow_subtitle">Follows your app style — %1$s</string>
     <string name="player_style_own_subtitle">A style for the player alone, whatever the app uses</string>
@@ -1596,6 +1603,7 @@
     <string name="accent_style_glow">Glow</string>
     <string name="accent_style_duotone">Duotone</string>
     <string name="accent_style_neon">Neon</string>
+    <string name="accent_none">なし</string>
     <string name="accent_app_icon">App icon</string>
     <string name="accent_system_colours">System colours</string>
     <string name="accent_presets">Presets</string>
@@ -1631,4 +1639,8 @@
     <string name="turntable_share_card_subtitle">プレーヤーからストーリー用の画像としてシェア</string>
     <string name="link_import_looking">リンクを確認しています…</string>
     <string name="link_import_added">「%1$s」をライブラリに追加しました</string>
+    <string name="receive_beta_updates">ベータ版の更新を受け取る</string>
+    <string name="receive_beta_updates_subtitle">テスト版をいち早く受け取ります。不具合がある場合があります。オフにしても、次の安定版までベータ版のままです。</string>
+    <string name="save_replay_as_playlist">プレイリストとして保存</string>
+    <string name="replay_playlist_saved">「%1$s」をプレイリストに保存しました</string>
 </resources>

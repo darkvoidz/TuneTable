@@ -33,6 +33,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -198,12 +201,19 @@ fun FloatingBottomBar(
     fold: () -> Float = { if (collapsed) 1f else 0f },
     /** Asked for by a tap on the folded bar: bring the other tabs back. */
     onExpand: () -> Unit = {},
+    /**
+     * Stretched to the width it is given, the mini player's, with the tabs
+     * spread evenly across it (Settings → Appearance → Wide tab bar), rather
+     * than only as wide as its icons.
+     */
+    wide: Boolean = false,
 ) {
     val pillShape = RoundedCornerShape(percent = 50)
     val container = MaterialTheme.colorScheme.surfaceVariant
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val showLabels by AppSettings.tabLabels.collectAsStateWithLifecycle()
     // The glass settle is exactly the motion "reduce animation" promises to
     // drop — snapping both the indicator's travel and the glyph's pop to
     // their target leaves the tap itself instant rather than eased.
@@ -215,8 +225,21 @@ fun FloatingBottomBar(
     val currentSelectedIndex by rememberUpdatedState(selectedIndex)
 
     var rowSize by remember { mutableStateOf(IntSize.Zero) }
-    val gapPx = with(density) { TAB_GAP.toPx() }
     val n = tabs.size
+    // The width the bar may take, as its parent offers it: read in layout, so
+    // a wide bar can work out the gap that spreads its tabs across it.
+    var room by remember { mutableIntStateOf(0) }
+    val tabGap = if (wide && room > 0 && n > 1) {
+        with(density) {
+            // The mini player keeps [BAR_GUTTER] clear at either side inside
+            // the same width, so the bar does too, to end where it ends.
+            val spare = room - BAR_GUTTER.toPx() * 2 - PILL_INSET.toPx() * 2 - TAB_SLOT.toPx() * n
+            (spare / (n - 1)).toDp().coerceAtLeast(TAB_GAP)
+        }
+    } else {
+        TAB_GAP
+    }
+    val gapPx = with(density) { tabGap.toPx() }
 
     // Every tab is the same fixed circle, [TAB_SLOT] across, [TAB_GAP] apart,
     // so the bar is only as wide as its icons and tab i starts at i steps.
@@ -260,6 +283,11 @@ fun FloatingBottomBar(
 
     Box(
         modifier = modifier
+            .layout { measurable, constraints ->
+                if (constraints.hasBoundedWidth && room != constraints.maxWidth) room = constraints.maxWidth
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+            }
             .windowInsetsPadding(floatingBarInsets)
             .padding(bottom = NAV_BAR_LIFT)
             // Sized to its icons and centred by the column it sits in, rather
@@ -269,14 +297,16 @@ fun FloatingBottomBar(
                 if (neonFrost) {
                     // Neon's frosted charcoal, as its menus have.
                     Modifier.optimizedHazeEffect(state = hazeState, style = menuFrost(NEON_CHARCOAL, NEON_FROST_ALPHA))
-                } else if (reduceDynamicBlur) {
+                } else if (reduceDynamicBlur && !glassChrome) {
+                    // Deep stays solid; every other style is frost: see [glassChrome].
                     Modifier.background(container)
                 } else if (useGlass) {
                     Modifier.liquidGlass(shape = pillShape)
                 } else {
+                    // The mini player's frost, so the two read as one stack.
                     Modifier.optimizedHazeEffect(
                         state = hazeState,
-                        style = HazeMaterials.regular(container),
+                        style = HazeMaterials.thin(MaterialTheme.colorScheme.surface),
                     )
                 },
             )
@@ -293,7 +323,7 @@ fun FloatingBottomBar(
             val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
             val f = fold().coerceIn(0f, 1f)
             val slot = TAB_SLOT.roundToPx()
-            val step = slot + TAB_GAP.roundToPx()
+            val step = slot + tabGap.roundToPx()
             val shown = (placeable.width + (slot - placeable.width) * f).roundToInt()
             layout(shown, placeable.height) {
                 placeable.place((-selectedIndex * step * f).roundToInt(), 0)
@@ -367,7 +397,7 @@ fun FloatingBottomBar(
                         },
                     )
                 },
-            horizontalArrangement = Arrangement.spacedBy(TAB_GAP),
+            horizontalArrangement = Arrangement.spacedBy(tabGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // A real glass pill samples whatever artwork is behind it, not the
@@ -383,13 +413,14 @@ fun FloatingBottomBar(
                         tab = tab,
                         selected = selected,
                         glassSpec = glassSpec,
-                        // White on the accent circle.
-                        selectedTint = Color.White,
+                        // White on the accent circle; black on None's white one.
+                        selectedTint = Accent.OnBrush,
                         // Bright enough to read as tappable: near-white, or the
                         // style's own icon colour where it has one.
                         unselectedTint = adaptiveTint?.copy(alpha = 0.65f) ?: tabIdleTint(),
                         onClick = { if (collapsed) onExpand() else onTabSelected(index) },
                         onActiveTabTap = { if (!collapsed) onActiveTabTap() },
+                        showLabel = showLabels,
                         modifier = Modifier
                             .size(TAB_SLOT)
                             // The others fade as they fold out of sight.
@@ -412,6 +443,8 @@ private fun BottomBarItem(
     /** Overrides the theme's primary/onSurfaceVariant tint — see the glass branch above. */
     selectedTint: Color? = null,
     unselectedTint: Color? = null,
+    /** The tab's name under a smaller glyph, inside the same circle — see [AppSettings.tabLabels]. */
+    showLabel: Boolean = false,
 ) {
     // The same spring the indicator rides, so the glyph arriving and the glass
     // arriving are one movement rather than two that nearly agree.
@@ -447,21 +480,62 @@ private fun BottomBarItem(
                 onClick()
             },
     ) {
-        // Icons only: the label is still the icon's description, so TalkBack
-        // reads each tab's name.
-        Icon(
-            imageVector = tab.icon,
-            contentDescription = tab.label,
-            tint = tint,
-            modifier = Modifier
-                .size(TAB_GLYPH)
-                .graphicsLayer {
+        if (showLabel) {
+            // The circle keeps its size: the glyph steps down to make room, and
+            // the name shrinks to fit where a language's word is long
+            // (Библиотека, Entdecken) rather than spill past the circle.
+            // TalkBack reads the name from the text itself.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                 },
-        )
+            ) {
+                Icon(
+                    imageVector = tab.icon,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(TAB_GLYPH_WITH_LABEL),
+                )
+                BasicText(
+                    text = tab.label,
+                    style = tabLabelStyle().copy(letterSpacing = 0.sp, textAlign = TextAlign.Center, lineHeight = 11.sp),
+                    color = { tint },
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 10.sp, stepSize = 0.5.sp),
+                    modifier = Modifier
+                        .padding(top = TAB_ICON_LABEL_GAP)
+                        .width(TAB_LABEL_WIDTH),
+                )
+            }
+        } else {
+            // Icons only: the label is still the icon's description, so TalkBack
+            // reads each tab's name.
+            Icon(
+                imageVector = tab.icon,
+                contentDescription = tab.label,
+                tint = tint,
+                modifier = Modifier
+                    .size(TAB_GLYPH)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    },
+            )
+        }
     }
 }
+
+/** The glyph when the tab's name sits under it, so the pair fits the same circle. */
+private val TAB_GLYPH_WITH_LABEL = 20.dp
+
+/**
+ * How wide a name may run: about the circle's width a little below its middle,
+ * where the name sits, so a long one shrinks before it reaches the edge.
+ */
+private val TAB_LABEL_WIDTH = 42.dp
 
 /** The tab pill's own height: one tab's circle and the inset round it. */
 val FLOATING_TAB_PILL_HEIGHT: Dp get() = TAB_SLOT + PILL_INSET * 2

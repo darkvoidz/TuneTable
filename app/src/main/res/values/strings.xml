@@ -360,6 +360,8 @@
     <string name="app_icon_grooves">Grooves</string>
     <string name="app_icon_solid">Solid</string>
     <string name="app_icon_label">Label</string>
+    <string name="app_icon_cutout">Cutout</string>
+    <string name="app_icon_ink">Ink</string>
     <string name="theme">Theme</string>
     <string name="font">Font</string>
     <string name="font_default">Default</string>
@@ -375,6 +377,10 @@
     <string name="reduce_dynamic_blur_subtitle">Swaps frosted glass for solid fills across the app</string>
     <string name="disable_blend_effects">Disable blend effects</string>
     <string name="disable_blend_effects_subtitle">Shows player icons, text and dark menus in plain white instead of tinting them with the artwork</string>
+    <string name="wide_tab_bar">Wide tab bar</string>
+    <string name="wide_tab_bar_subtitle">As wide as the mini player, with the tabs spread out</string>
+    <string name="tab_labels">Tab names</string>
+    <string name="tab_labels_subtitle">Shows each tab\'s name under its icon</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">Real refracting glass on the floating nav bar. Android 12+ only; uses more GPU.</string>
     <string name="liquid_glass_unavailable">Requires Android 12 or newer</string>
@@ -502,6 +508,7 @@
     <string name="accent_style_glow">Glow</string>
     <string name="accent_style_duotone">Duotone</string>
     <string name="accent_style_neon">Neon</string>
+    <string name="accent_none">None</string>
     <string name="accent_app_icon">App icon</string>
     <string name="accent_system_colours">System colours</string>
     <string name="accent_presets">Presets</string>
@@ -1415,6 +1422,7 @@
     <string name="replay_year_summary_title">Your %1$s</string>
     <string name="replay_year_summary_artists">Top artists</string>
     <string name="replay_year_summary_songs">Top songs</string>
+    <string name="replay_year_save_note">Your top songs of %1$s</string>
     <string name="replay_year_summary_minutes">Minutes listened</string>
     <string name="replay_year_mute">Mute the story</string>
     <string name="replay_year_unmute">Unmute the story</string>
@@ -1512,4 +1520,8 @@
     <string name="turntable_share_card_subtitle">Share from the player as a picture for your story</string>
     <string name="link_import_looking">Looking up the link…</string>
     <string name="link_import_added">Added \'%1$s\' to your library</string>
+    <string name="receive_beta_updates">Receive beta updates</string>
+    <string name="receive_beta_updates_subtitle">Get test versions before everyone else. They can have bugs. Turning this off keeps the beta until the next stable update.</string>
+    <string name="save_replay_as_playlist">Save as a playlist</string>
+    <string name="replay_playlist_saved">Saved “%1$s” to your playlists</string>
 </resources>

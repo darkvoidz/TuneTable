@@ -135,6 +135,12 @@ enum class AccentMode {
     /** The app icon's coral-to-purple gradient. */
     ICON,
 
+    /**
+     * No accent at all, as BitChord looked (issue #9): white highlights on a
+     * plain black page in the dark theme, black on white in the light one.
+     */
+    NONE,
+
     /** One of the phone's own system colours (Android 12 and later). */
     SYSTEM,
 
@@ -484,6 +490,9 @@ object AppSettings {
     /** Show the output / Listen Together pill under the player's transport. */
     val showListenTogetherButton = MutableStateFlow(false)
 
+    /** Also offer pre-releases (betas) as updates, not only the latest stable release. */
+    val betaUpdates = MutableStateFlow(false)
+
     /** Freezes the main player's mesh gradient instead of letting it drift/crossfade. */
     val reduceAnimation = MutableStateFlow(false)
 
@@ -571,6 +580,20 @@ object AppSettings {
      * over what is behind them instead of blending the artwork's colour into them.
      */
     val disableBlendEffects = MutableStateFlow(false)
+
+    /**
+     * Shows each tab's name under its icon in the floating tab bar: Settings →
+     * Appearance → Tab names. Off by default (icons only). The bar keeps its
+     * size either way: the icon gets smaller to make room for the name.
+     */
+    val tabLabels = MutableStateFlow(false)
+
+    /**
+     * Stretches the floating tab bar to the mini player's width, its tabs
+     * spread evenly across it: Settings → Appearance → Wide tab bar. Off by
+     * default (the bar only as wide as its icons).
+     */
+    val wideTabBar = MutableStateFlow(false)
 
     /** Real backdrop-sampled glass (blur, lens refraction) on the floating nav bar, Android 12+ only. */
     val liquidGlass: StateFlow<Boolean> = MutableStateFlow(false)
@@ -1188,6 +1211,7 @@ object AppSettings {
             prefs.getInt(KEY_PERFORMANCE_REFRESH_RATE, DEFAULT_PERFORMANCE_REFRESH_RATE),
         )
         stopOnTaskRemoved.value = prefs.getBoolean(KEY_STOP_ON_TASK_REMOVED, true)
+        betaUpdates.value = prefs.getBoolean(KEY_BETA_UPDATES, false)
         hideVolumeBar.value = prefs.getBoolean(KEY_HIDE_VOLUME_BAR, true)
         hideStatusBarInPlayer.value = prefs.getBoolean(KEY_HIDE_STATUS_BAR_IN_PLAYER, false)
         hideSongStatus.value = prefs.getBoolean(KEY_HIDE_SONG_STATUS, false)
@@ -1205,6 +1229,8 @@ object AppSettings {
         VideoThumbnails.square = squareVideoThumbnails.value
         smartVersionAlignment.value = prefs.getBoolean(KEY_SMART_VERSION_ALIGNMENT, true)
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
+        tabLabels.value = prefs.getBoolean(KEY_TAB_LABELS, false)
+        wideTabBar.value = prefs.getBoolean(KEY_WIDE_TAB_BAR, false)
         accentMode.value = prefs.getString(KEY_ACCENT_MODE, null)
             ?.let { saved -> AccentMode.entries.firstOrNull { it.name == saved } }
             ?: AccentMode.ICON
@@ -1647,6 +1673,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, true).apply()
     }
 
+    fun setBetaUpdates(value: Boolean) {
+        betaUpdates.value = value
+        prefs.edit().putBoolean(KEY_BETA_UPDATES, value).apply()
+    }
+
     fun setStopOnTaskRemoved(value: Boolean) {
         stopOnTaskRemoved.value = value
         prefs.edit().putBoolean(KEY_STOP_ON_TASK_REMOVED, value).apply()
@@ -1734,6 +1765,12 @@ object AppSettings {
         prefs.edit().putString(KEY_ACCENT_MODE, AccentMode.ICON.name).apply()
     }
 
+    /** No accent: plain light and dark. */
+    fun setAccentNone() {
+        accentMode.value = AccentMode.NONE
+        prefs.edit().putString(KEY_ACCENT_MODE, AccentMode.NONE.name).apply()
+    }
+
     fun setAccentStyle(style: AccentStyle) {
         accentStyle.value = style
         prefs.edit().putString(KEY_ACCENT_STYLE, style.name).apply()
@@ -1762,6 +1799,16 @@ object AppSettings {
     fun setDisableBlendEffects(value: Boolean) {
         disableBlendEffects.value = value
         prefs.edit().putBoolean(KEY_DISABLE_BLEND_EFFECTS, value).apply()
+    }
+
+    fun setWideTabBar(value: Boolean) {
+        wideTabBar.value = value
+        prefs.edit().putBoolean(KEY_WIDE_TAB_BAR, value).apply()
+    }
+
+    fun setTabLabels(value: Boolean) {
+        tabLabels.value = value
+        prefs.edit().putBoolean(KEY_TAB_LABELS, value).apply()
     }
 
     fun setHighPerformanceMode(value: Boolean) {
@@ -2577,6 +2624,7 @@ object AppSettings {
     private const val KEY_HIGH_PERFORMANCE_MODE = "high_performance_mode"
     private const val KEY_PERFORMANCE_REFRESH_RATE = "performance_refresh_rate"
     private const val KEY_STOP_ON_TASK_REMOVED = "stop_on_task_removed"
+    private const val KEY_BETA_UPDATES = "beta_updates"
     private const val KEY_HIDE_VOLUME_BAR = "hide_volume_bar"
     private const val KEY_HIDE_STATUS_BAR_IN_PLAYER = "hide_status_bar_in_player"
     private const val KEY_HIDE_SONG_STATUS = "hide_song_status"
@@ -2598,6 +2646,8 @@ object AppSettings {
     private const val KEY_ACCENT_STYLE = "accent_style"
     private const val DEFAULT_ACCENT_COLOR = 0xFFFF7A59.toInt()
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
+    private const val KEY_TAB_LABELS = "tab_labels"
+    private const val KEY_WIDE_TAB_BAR = "wide_tab_bar"
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
     private const val KEY_TRANSLATION_LANGUAGE = "translation_language"

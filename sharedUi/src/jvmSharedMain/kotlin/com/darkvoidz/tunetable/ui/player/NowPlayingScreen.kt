@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.player
 
+import com.darkvoidz.tunetable.ui.theme.Accent
 import androidx.compose.animation.core.FastOutLinearInEasing
 import com.darkvoidz.tunetable.ui.theme.PlayerAccent
 import com.darkvoidz.tunetable.ui.theme.withLightness
@@ -1968,7 +1969,15 @@ fun NowPlayingScreen(
     // layouts end on, and the only thing in the landscape player's left column
     // besides the sleeve.
     val playerActions: @Composable () -> Unit = {
+        // The output's name is written beside its glyph (issue #7),
+        // except in Turntable mode, whose ☕ takes the row's spare width, so
+        // the name keeps its own line under the row there. A phone on its
+        // side shows it in neither place, as before: see below.
+        val turntableRow by PlayerSettings.turntableMode.collectAsStateWithLifecycle()
+        val captionRoom = !(sideways && !fullscreenInPlace)
+        val nameInRow = captionRoom && !turntableRow
         PlayerActionRow(
+            outputName = if (nameInRow) rememberAudioOutputName(accountName) else null,
             lyricsOpen = lyricsOpen,
             queueOpen = queueOpen,
             shuffleEnabled = shuffleEnabled,
@@ -1983,11 +1992,11 @@ fun NowPlayingScreen(
             onListenTogether = onListenTogether,
             onOpenListenTogetherMembers = openListenTogetherMembers,
         )
-        // Keep the current output caption visible in every state, except on
+        // The caption under the row, where the name isn't in the capsule; not on
         // a phone on its side: its left column is only a phone's width tall,
         // and the sleeve needs that room more than the caption does. A
         // tablet's landscape has room for both.
-        if (!(sideways && !fullscreenInPlace)) {
+        if (captionRoom && !nameInRow) {
             Spacer(Modifier.height(18.dp))
             Box(
                 modifier = Modifier.fillMaxWidth().height(20.dp),
@@ -3864,8 +3873,17 @@ fun NowPlayingScreen(
                                     // collapse, once the dissolve has all but gone. Let
                                     // go of on the way to the mini player, whose cover
                                     // sits flat in its bar.
+                                    // In full-bleed the sleeve at rest is the banner,
+                                    // or about to be, and casts nothing. Elevation also
+                                    // lifts the sleeve over the header strip, which
+                                    // only has a z-index: just after an open, before
+                                    // the banner had blown out, it covered the close
+                                    // chevron and the ⋯ menu for half a second. So the
+                                    // shadow there is only in flight: on the way in
+                                    // from the mini player, and in a collapse.
+                                    val inFlight = if (heroMode) maxOf(p(), 1f - dockT()) else 1f
                                     shadowElevation = if (coverLoaded()) {
-                                        10.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT()
+                                        10.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT() * inFlight
                                     } else {
                                         0f
                                     }
@@ -4822,7 +4840,7 @@ private fun PlayerHeartGlyph(
 ) {
     val haptics = rememberHaptics()
     val tint by animateColorAsState(
-        targetValue = if (liked) PlayerActiveGreen else PlayerIdleInk,
+        targetValue = if (liked) Accent.likedRed ?: PlayerActiveGreen else PlayerIdleInk,
         label = "heartTint",
     )
     val pop = remember { Animatable(1f) }

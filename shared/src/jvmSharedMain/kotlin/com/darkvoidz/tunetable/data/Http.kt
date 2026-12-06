@@ -121,7 +121,7 @@ object Http {
     private val webDavInterceptor = okhttp3.Interceptor { chain ->
         val request = chain.request()
         if (request.header("Authorization") == null &&
-            com.darkvoidz.tunetable.data.webdav.WebDavAuth.shouldAuthorize(request.url.host)
+            com.darkvoidz.tunetable.data.webdav.WebDavAuth.shouldAuthorize(request.url.scheme, request.url.host, request.url.port)
         ) {
             val header = com.darkvoidz.tunetable.data.webdav.WebDavAuth.authHeader
             if (!header.isNullOrBlank()) {

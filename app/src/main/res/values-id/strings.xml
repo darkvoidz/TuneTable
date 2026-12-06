@@ -211,6 +211,10 @@
     <string name="reduce_dynamic_blur_subtitle">Mengganti kaca buram dengan warna solid di seluruh aplikasi</string>
     <string name="disable_blend_effects">Nonaktifkan efek campuran</string>
     <string name="disable_blend_effects_subtitle">Menampilkan ikon, teks, dan menu gelap pemutar dalam warna putih polos, tanpa diwarnai sampul</string>
+    <string name="wide_tab_bar">Bilah tab lebar</string>
+    <string name="wide_tab_bar_subtitle">Selebar pemutar mini, dengan tab tersebar merata</string>
+    <string name="tab_labels">Nama tab</string>
+    <string name="tab_labels_subtitle">Menampilkan nama setiap tab di bawah ikonnya</string>
     <string name="full_screen_cover_art">Sampul layar penuh</string>
     <string name="animated_cover_art">Sampul animasi</string>
     <string name="synced_lyrics">Lirik tersinkron</string>
@@ -1502,6 +1506,7 @@
     <string name="replay_year_summary_title">%1$s kamu</string>
     <string name="replay_year_summary_artists">Artis teratas</string>
     <string name="replay_year_summary_songs">Lagu teratas</string>
+    <string name="replay_year_save_note">Lagu teratasmu di %1$s</string>
     <string name="replay_year_summary_minutes">Menit didengarkan</string>
     <string name="replay_year_mute">Bisukan cerita</string>
     <string name="replay_year_unmute">Bunyikan cerita</string>
@@ -1583,6 +1588,8 @@
     <string name="app_icon_grooves">Grooves</string>
     <string name="app_icon_solid">Solid</string>
     <string name="app_icon_label">Label</string>
+    <string name="app_icon_cutout">Cutout</string>
+    <string name="app_icon_ink">Ink</string>
     <string name="player_style_follow">Follow theme</string>
     <string name="player_style_follow_subtitle">Follows your app style — %1$s</string>
     <string name="player_style_own_subtitle">A style for the player alone, whatever the app uses</string>
@@ -1595,6 +1602,7 @@
     <string name="accent_style_glow">Glow</string>
     <string name="accent_style_duotone">Duotone</string>
     <string name="accent_style_neon">Neon</string>
+    <string name="accent_none">Tidak ada</string>
     <string name="accent_app_icon">App icon</string>
     <string name="accent_system_colours">System colours</string>
     <string name="accent_presets">Presets</string>
@@ -1630,4 +1638,8 @@
     <string name="turntable_share_card_subtitle">Bagikan dari pemutar sebagai gambar untuk story kamu</string>
     <string name="link_import_looking">Mencari tautan…</string>
     <string name="link_import_added">\'%1$s\' ditambahkan ke koleksimu</string>
+    <string name="receive_beta_updates">Terima pembaruan beta</string>
+    <string name="receive_beta_updates_subtitle">Dapatkan versi uji lebih dulu. Mungkin ada bug. Jika dimatikan, beta tetap terpasang sampai pembaruan stabil berikutnya.</string>
+    <string name="save_replay_as_playlist">Simpan sebagai playlist</string>
+    <string name="replay_playlist_saved">“%1$s” disimpan ke playlist kamu</string>
 </resources>

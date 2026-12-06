@@ -77,7 +77,7 @@ All the credit for the app itself goes to BitChord's author and contributors. [S
   - **Neon** — near-black pages, frosted charcoal menus and bars, thin accent outlines on the bars, menus, buttons and the song that's playing, and line-drawn player controls.
 - **Previews in Settings** — Style, Player style and App icon each show a small preview of every option, in your own accent.
 - **Progressive blur** — what scrolls under the status bar and behind the mini player and tab bar is softly blurred.
-- **A new icon** — TuneTable's two Ts on a dark vinyl record, with four more versions to pick from, and a themed version that takes your wallpaper's colours on Android 13 and later.
+- **A new icon** — TuneTable's two Ts on a dark vinyl record, with six more versions to pick from, and a themed version that takes your wallpaper's colours on Android 13 and later.
 
 #### Now playing
 - **Spotify-style now playing screen** — big cover art, bold title with a heart to like, shuffle and repeat beside a round play button.
@@ -112,10 +112,12 @@ All the credit for the app itself goes to BitChord's author and contributors. [S
     <td align="center"><img src="docs/readme/appicon-grooves.png" alt="Grooves app icon" width="72" /><br/><sub>Grooves</sub></td>
     <td align="center"><img src="docs/readme/appicon-solid.png" alt="Solid app icon" width="72" /><br/><sub>Solid</sub></td>
     <td align="center"><img src="docs/readme/appicon-label.png" alt="Label app icon" width="72" /><br/><sub>Label</sub></td>
+    <td align="center"><img src="docs/readme/appicon-cutout.png" alt="Cutout app icon" width="72" /><br/><sub>Cutout</sub></td>
+    <td align="center"><img src="docs/readme/appicon-ink.png" alt="Ink app icon" width="72" /><br/><sub>Ink</sub></td>
   </tr>
 </table>
 
-<sub>The Appearance settings and the five app icons. Preview renders.</sub>
+<sub>The Appearance settings and the seven app icons. Preview renders.</sub>
 
 </div>
 

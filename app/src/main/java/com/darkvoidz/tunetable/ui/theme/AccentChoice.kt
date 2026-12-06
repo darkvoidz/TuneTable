@@ -3,10 +3,12 @@ package com.darkvoidz.tunetable.ui.theme
 import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darkvoidz.tunetable.data.settings.AccentMode
@@ -58,7 +60,10 @@ object SystemAccents {
  * a restore onto an older phone — falls back to the icon's gradient.
  */
 @Composable
-fun rememberAccentColors(): AccentColors {
+fun rememberAccentColors(
+    /** Which theme a [AccentMode.NONE] accent is for: white in the dark one, black in the light. */
+    dark: Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f,
+): AccentColors {
     val context = LocalContext.current
     val mode by AppSettings.accentMode.collectAsStateWithLifecycle()
     val color by AppSettings.accentColor.collectAsStateWithLifecycle()
@@ -66,9 +71,10 @@ fun rememberAccentColors(): AccentColors {
     // The configuration is read so a wallpaper change, which recreates the
     // activity's resources, brings the new system colours with it.
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    return remember(mode, color, systemIndex, configuration) {
+    return remember(mode, color, systemIndex, configuration, dark) {
         when (mode) {
             AccentMode.ICON -> AccentColors.Icon
+            AccentMode.NONE -> AccentColors.mono(dark)
             AccentMode.COLOR -> AccentColors.single(Color(color))
             AccentMode.SYSTEM -> SystemAccents.colors(context).getOrNull(systemIndex)
                 ?.let(AccentColors::single)

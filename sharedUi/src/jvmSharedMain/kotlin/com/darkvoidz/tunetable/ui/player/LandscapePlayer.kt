@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.player
 
+import com.darkvoidz.tunetable.ui.theme.Accent
 import dev.chrisbanes.haze.HazeState
 import com.darkvoidz.tunetable.sharedui.resources.*
 
@@ -523,6 +524,7 @@ internal fun LandscapeCredits(
                     ),
                     onClick = onToggleLike,
                     active = liked,
+                    activeTint = Accent.likedRed,
                     haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
                 )
                 Spacer(Modifier.width(8.dp))

@@ -73,6 +73,8 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LocalOffer
@@ -305,6 +307,7 @@ fun SettingsScreen(
     val syncDownloadedPlaylists by AppSettings.syncDownloadedPlaylists.collectAsStateWithLifecycle()
     val downloadLikedSongs by AppSettings.downloadLikedSongs.collectAsStateWithLifecycle()
     val stopOnTaskRemoved by AppSettings.stopOnTaskRemoved.collectAsStateWithLifecycle()
+    val betaUpdates by AppSettings.betaUpdates.collectAsStateWithLifecycle()
     val hideVolumeBar by AppSettings.hideVolumeBar.collectAsStateWithLifecycle()
     val hideStatusBarInPlayer by AppSettings.hideStatusBarInPlayer.collectAsStateWithLifecycle()
     val hideSongStatus by AppSettings.hideSongStatus.collectAsStateWithLifecycle()
@@ -1139,6 +1142,9 @@ fun SettingsScreen(
             val styleTitle = stringResource(R.string.accent_style)
             row(styleTitle, "style", "glow", "duotone", "neon", "deep", "subtle", "tint") {
                 val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
+                val accentMode by AppSettings.accentMode.collectAsStateWithLifecycle()
+                // With no accent there is nothing for a Style to colour.
+                if (accentMode != com.darkvoidz.tunetable.data.settings.AccentMode.NONE) {
                 SettingsRow(
                     icon = Icons.Rounded.AutoAwesome,
                     title = styleTitle,
@@ -1151,6 +1157,7 @@ fun SettingsScreen(
                     label = { it.localizedLabel() },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 ) { AppStylePreview(it) }
+                }
             }
             val fontTitle = stringResource(R.string.font)
             row(fontTitle, "typeface", "sf pro", "legacy") {
@@ -1160,6 +1167,38 @@ fun SettingsScreen(
                     subtitle = appFont.description(),
                     value = appFont.localizedLabel(),
                     onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
+                )
+            }
+            val tabLabelsTitle = stringResource(R.string.tab_labels)
+            row(tabLabelsTitle, "tab", "tabs", "labels", "names", "tab bar", "navigation") {
+                val tabLabels by AppSettings.tabLabels.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.TextFields,
+                    title = tabLabelsTitle,
+                    subtitle = stringResource(R.string.tab_labels_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = tabLabels,
+                            onCheckedChange = AppSettings::setTabLabels,
+                        )
+                    },
+                    onClick = { AppSettings.setTabLabels(!tabLabels) },
+                )
+            }
+            val wideTabBarTitle = stringResource(R.string.wide_tab_bar)
+            row(wideTabBarTitle, "tab", "tabs", "tab bar", "wide", "width", "mini player", "navigation") {
+                val wideTabBar by AppSettings.wideTabBar.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.SwapHoriz,
+                    title = wideTabBarTitle,
+                    subtitle = stringResource(R.string.wide_tab_bar_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = wideTabBar,
+                            onCheckedChange = AppSettings::setWideTabBar,
+                        )
+                    },
+                    onClick = { AppSettings.setWideTabBar(!wideTabBar) },
                 )
             }
             val reduceAnimationTitle = stringResource(R.string.reduce_animation)
@@ -1768,6 +1807,20 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setHideVolumeBar(!hideVolumeBar) },
+                )
+            }
+            val betaUpdatesTitle = stringResource(R.string.receive_beta_updates)
+            row(betaUpdatesTitle, "beta", "update", "version", "test") {
+                val setBeta: (Boolean) -> Unit = { on ->
+                    AppSettings.setBetaUpdates(on)
+                    scrobbleScope.launch { com.darkvoidz.tunetable.data.AppUpdateChecker.check() }
+                }
+                SettingsRow(
+                    icon = SfIcons.Download,
+                    title = betaUpdatesTitle,
+                    subtitle = stringResource(R.string.receive_beta_updates_subtitle),
+                    trailing = { IosSwitch(checked = betaUpdates, onCheckedChange = setBeta) },
+                    onClick = { setBeta(!betaUpdates) },
                 )
             }
             val listenTogetherButtonTitle = stringResource(R.string.show_listen_together_button)

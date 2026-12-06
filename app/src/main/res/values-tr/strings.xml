@@ -238,6 +238,10 @@
     <string name="reduce_dynamic_blur_subtitle">Uygulama genelinde buzlu camı düz dolgularla değiştirir</string>
     <string name="disable_blend_effects">Karışım efektlerini kapat</string>
     <string name="disable_blend_effects_subtitle">Oynatıcı simgelerini, metni ve koyu menüleri kapak rengiyle boyamak yerine düz beyaz gösterir</string>
+    <string name="wide_tab_bar">Geniş sekme çubuğu</string>
+    <string name="wide_tab_bar_subtitle">Mini oynatıcı kadar geniş, sekmeler eşit dağılmış</string>
+    <string name="tab_labels">Sekme adları</string>
+    <string name="tab_labels_subtitle">Her sekmenin adını simgesinin altında gösterir</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">Yüzen gezinme çubuğunda gerçek kırılan cam. Yalnızca Android 12+; daha fazla GPU kullanır.</string>
     <string name="liquid_glass_unavailable">Android 12 veya daha yenisini gerektirir</string>
@@ -1488,6 +1492,7 @@
     <string name="replay_year_summary_title">%1$s yılın</string>
     <string name="replay_year_summary_artists">En iyi sanatçılar</string>
     <string name="replay_year_summary_songs">En iyi şarkılar</string>
+    <string name="replay_year_save_note">%1$s yılında en çok dinlediğin şarkılar</string>
     <string name="replay_year_summary_minutes">Dinlenen dakika</string>
     <string name="replay_year_mute">Hikâyenin sesini kapat</string>
     <string name="replay_year_unmute">Hikâyenin sesini aç</string>
@@ -1569,6 +1574,8 @@
     <string name="app_icon_grooves">Grooves</string>
     <string name="app_icon_solid">Solid</string>
     <string name="app_icon_label">Label</string>
+    <string name="app_icon_cutout">Cutout</string>
+    <string name="app_icon_ink">Ink</string>
     <string name="player_style_follow">Follow theme</string>
     <string name="player_style_follow_subtitle">Follows your app style — %1$s</string>
     <string name="player_style_own_subtitle">A style for the player alone, whatever the app uses</string>
@@ -1581,6 +1588,7 @@
     <string name="accent_style_glow">Glow</string>
     <string name="accent_style_duotone">Duotone</string>
     <string name="accent_style_neon">Neon</string>
+    <string name="accent_none">Yok</string>
     <string name="accent_app_icon">App icon</string>
     <string name="accent_system_colours">System colours</string>
     <string name="accent_presets">Presets</string>
@@ -1616,4 +1624,8 @@
     <string name="turntable_share_card_subtitle">Oynatıcıdan hikâyen için görsel olarak paylaş</string>
     <string name="link_import_looking">Bağlantı kontrol ediliyor…</string>
     <string name="link_import_added">\'%1$s\' kitaplığına eklendi</string>
+    <string name="receive_beta_updates">Beta güncellemelerini al</string>
+    <string name="receive_beta_updates_subtitle">Test sürümlerini herkesten önce al. Hata içerebilirler. Kapatınca beta, bir sonraki kararlı güncellemeye kadar kalır.</string>
+    <string name="save_replay_as_playlist">Çalma listesi olarak kaydet</string>
+    <string name="replay_playlist_saved">“%1$s” çalma listelerine kaydedildi</string>
 </resources>

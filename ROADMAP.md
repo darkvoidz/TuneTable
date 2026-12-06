@@ -2,9 +2,28 @@
 
 ## Next up
 
+- **Tab bar labels, as an option (next phone beta, the user's request)** — the tab bar shows
+  icons only. Add a setting to show the names (Home, Explore, Radio, Library, Search) under
+  the icons; icons only stays the default. Mockup first.
 - **Tidy up Home** — the page has grown busy. Review its layout (greeting,
   filters, Your playlists, Recently played, Top picks, the Crate and Shelf
   cards, the feed's shelves) and mock up a cleaner version first.
+
+- **Desktop Panorama style** (Zune-inspired, mockup approved, in progress on
+  `desktop-panorama`) — finish the Library as side-by-side sections and the page tabs as
+  pivot words, then test and release. Later: a font choice.
+
+## Before 2.0 stable
+
+- **Connect on public Wi-Fi** — encrypt Connect's traffic and make pairing safe against
+  someone recording it on the same network (today the 4-digit code can be worked out
+  afterwards from a recorded pairing). Fine at home; needed before 2.0 stable.
+- **Rename the last BitChord names** on desktop (keyring id, lyrics tag), with a "back up
+  first" line in the notes.
+- **Rethink the Record shelf** — today it shows your most played albums, which Replay's Top
+  albums already does. One idea: make it your collection (saved/liked albums) instead.
+  Mockups first.
+- **Code-sign the Windows app** (SignPath Foundation), so Smart App Control stops blocking it.
 
 Ideas for after the current 2.0 features are finished. Each gets a detailed
 mockup before it is built.
@@ -31,6 +50,16 @@ mockup before it is built.
    Music's own history can be the meeting point (each client reporting its
    plays there), or a sync between TuneTable's apps first; how other
    clients could join in. To be worked out together; nothing built yet.
+7. **Podcast mode** — a player made for talk instead of music when a podcast
+   episode plays (the app already finds and plays YouTube Music podcasts).
+   Ideas to choose from: remembers where you stopped in every episode;
+   playback speed (0.8×–2×); skip back 15 s / forward 30 s instead of
+   previous/next; skip silences; a sleep timer at the end of the episode;
+   chapters from the description; "Continue listening" on Home; no Vinyl
+   Sound, crossfade or Automix on speech. YouTube Music itself has resume,
+   speed, ~10 s skips, Continue listening and Episodes for later (which can
+   sync from the account); the extras would be skip silences, chapters and the
+   end-of-episode timer. To shape together, mockup first.
 
 ## Done (on `spin-down-and-share-card`, waiting to be merged into 2.0)
 

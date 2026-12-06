@@ -216,6 +216,10 @@
     <string name="reduce_dynamic_blur_subtitle">Ersetzt Milchglas-Effekte durch einfarbige Flächen in der ganzen App</string>
     <string name="disable_blend_effects">Mischeffekte deaktivieren</string>
     <string name="disable_blend_effects_subtitle">Zeigt Player-Symbole, Text und dunkle Menüs in reinem Weiß, statt sie mit dem Cover einzufärben</string>
+    <string name="wide_tab_bar">Breite Tab-Leiste</string>
+    <string name="wide_tab_bar_subtitle">So breit wie der Mini-Player, Tabs gleichmäßig verteilt</string>
+    <string name="tab_labels">Tab-Namen</string>
+    <string name="tab_labels_subtitle">Zeigt den Namen jedes Tabs unter seinem Symbol</string>
     <string name="full_screen_cover_art">Vollbild-Cover</string>
     <string name="animated_cover_art">Animiertes Cover</string>
     <string name="synced_lyrics">Synchronisierte Songtexte</string>
@@ -1531,6 +1535,7 @@
     <string name="replay_year_summary_title">Dein %1$s</string>
     <string name="replay_year_summary_artists">Top-Künstler</string>
     <string name="replay_year_summary_songs">Top-Songs</string>
+    <string name="replay_year_save_note">Deine Top-Songs aus %1$s</string>
     <string name="replay_year_summary_minutes">Gehörte Minuten</string>
     <string name="replay_year_mute">Story stummschalten</string>
     <string name="replay_year_unmute">Story-Ton einschalten</string>
@@ -1612,6 +1617,8 @@
     <string name="app_icon_grooves">Grooves</string>
     <string name="app_icon_solid">Solid</string>
     <string name="app_icon_label">Label</string>
+    <string name="app_icon_cutout">Cutout</string>
+    <string name="app_icon_ink">Ink</string>
     <string name="player_style_follow">Follow theme</string>
     <string name="player_style_follow_subtitle">Follows your app style — %1$s</string>
     <string name="player_style_own_subtitle">A style for the player alone, whatever the app uses</string>
@@ -1624,6 +1631,7 @@
     <string name="accent_style_glow">Glow</string>
     <string name="accent_style_duotone">Duotone</string>
     <string name="accent_style_neon">Neon</string>
+    <string name="accent_none">Keine</string>
     <string name="accent_app_icon">App icon</string>
     <string name="accent_system_colours">System colours</string>
     <string name="accent_presets">Presets</string>
@@ -1659,4 +1667,8 @@
     <string name="turntable_share_card_subtitle">Aus dem Player als Bild für deine Story teilen</string>
     <string name="link_import_looking">Link wird geprüft…</string>
     <string name="link_import_added">\'%1$s\' zur Mediathek hinzugefügt</string>
+    <string name="receive_beta_updates">Beta-Updates erhalten</string>
+    <string name="receive_beta_updates_subtitle">Testversionen vor allen anderen bekommen. Sie können Fehler haben. Beim Ausschalten bleibt die Beta bis zum nächsten stabilen Update.</string>
+    <string name="save_replay_as_playlist">Als Playlist speichern</string>
+    <string name="replay_playlist_saved">„%1$s“ in deinen Playlists gespeichert</string>
 </resources>

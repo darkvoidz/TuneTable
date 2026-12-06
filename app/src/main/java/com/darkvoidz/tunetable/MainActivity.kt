@@ -73,6 +73,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -192,6 +194,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import com.darkvoidz.tunetable.data.model.durationMillis
 import com.darkvoidz.tunetable.data.scrobbling.LastFM
+import com.darkvoidz.tunetable.data.settings.AccentMode
 import com.darkvoidz.tunetable.data.settings.AppSettings
 import com.darkvoidz.tunetable.data.settings.BitPerfectMode
 import com.darkvoidz.tunetable.ui.AddonBlockedAlert
@@ -485,8 +488,13 @@ class MainActivity : AppCompatActivity() {
                 ThemeMode.DARK -> true
             }
             // The accent chosen in Settings, handed to everything drawn in it.
-            val accent = rememberAccentColors()
-            val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
+            val accentMode by AppSettings.accentMode.collectAsStateWithLifecycle()
+            // None (issue #9): BitChord's plain black and white, so the theme
+            // gets no accent to tint itself with, and there is no Style to apply.
+            val noAccent = accentMode == AccentMode.NONE
+            val accent = rememberAccentColors(dark = darkTheme)
+            val chosenStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
+            val accentStyle = if (noAccent) AccentStyle.SUBTLE else chosenStyle
             // The home-screen widgets are drawn in the same Style and colour.
             LaunchedEffect(accent, accentStyle) { MediaWidget.refresh(applicationContext) }
             val playerStyle by AppSettings.playerTheme.collectAsStateWithLifecycle()
@@ -508,10 +516,18 @@ class MainActivity : AppCompatActivity() {
             SideEffect {
                 Accent.colors = accent
                 Accent.style = accentStyle
+                Accent.none = noAccent
                 PlayerAccent.override = playerOverride
                 PlayerAccent.plain = playerPlain
             }
-            TuneTableTheme(darkTheme = darkTheme, font = appFont, accent = accent.start, accentEnd = accent.end, style = accentStyle) {
+            TuneTableTheme(
+                darkTheme = darkTheme,
+                font = appFont,
+                accent = accent.start.takeUnless { noAccent },
+                charcoal = noAccent,
+                accentEnd = accent.end,
+                style = accentStyle,
+            ) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for TuneTable, is a page that
                 // paints no background of its own. Everywhere a page is not
@@ -3284,6 +3300,7 @@ private fun TuneTableApp(
                                 contentPadding = listPadding,
                                 listState = replayListState,
                                 landingPage = replayLandingPage,
+                                onSaveAsPlaylist = { saveReplayAsPlaylist(viewModel, replay, replayLabel, context, showQueueNotice) },
                             )
                         } else if (pageRoute == AppRoute.Spotify) {
                             SpotifyLibraryScreen(
@@ -4696,6 +4713,7 @@ private fun TuneTableApp(
                         )
                         Spacer(Modifier.height(8.dp))
                     }
+                    val wideTabBar by AppSettings.wideTabBar.collectAsStateWithLifecycle()
                     FloatingBottomBar(
                         tabs = tabs,
                         selectedIndex = selectedTab,
@@ -4705,6 +4723,9 @@ private fun TuneTableApp(
                         collapsed = navBarScroll.isInline,
                         fold = barFold,
                         onExpand = navBarScroll::expand,
+                        // As wide as the mini player, if asked for; never in
+                        // landscape, where the bar sits beside the mini player.
+                        wide = wideTabBar && !sideBars,
                         // Centred while open, gliding to the bottom-left corner
                         // as it folds.
                         modifier = Modifier
@@ -5382,6 +5403,8 @@ private fun TuneTableApp(
             year = replayYear,
             open = yearStoryOpen,
             onClose = { yearStoryOpen = false },
+            onSave = { year, done -> saveYearAsPlaylist(viewModel, year, replayLabel, done) },
+            onOpenPlaylist = { id, title -> viewModel.openDetail(id, title, "", null) },
         )
 
         // ---- Track menu ----
@@ -6989,6 +7012,10 @@ private fun SideBySideBarsInLandscape(
     }
 }
 
+/** How much the bars along the bottom take above the navigation bar, on Crate digging. */
+private val CRATE_BARS_WITH_PLAYER = 88.dp
+private val CRATE_BARS = 76.dp
+
 /**
  * Crate digging's and Your shelf's pages, set up out here rather than inline in
  * [TuneTableApp], whose body is already at the JVM's limit for one method.
@@ -7022,7 +7049,13 @@ private fun RecordRoomRoute(
                     onPlay(BrowseTarget(id, item.title, item.subtitle, item.thumbnailUrl, MainViewModel.browseTypeOf(id)))
                 }
             },
-            contentPadding = contentPadding,
+            // Not the lists' padding, which leaves extra room to scroll past
+            // the bars: the crate is one screen, so it only keeps clear of them.
+            contentPadding = PaddingValues(
+                top = contentPadding.calculateTopPadding(),
+                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                    if (nowPlaying != null) CRATE_BARS_WITH_PLAYER else CRATE_BARS,
+            ),
             isPlaying = isPlaying,
             onTogglePause = onTogglePause,
         )
@@ -7100,6 +7133,64 @@ private fun crateItemsOf(homeState: UiState<List<HomeShelf>>): List<ShelfItem> =
  * Out here rather than a val in [TuneTableApp], whose body is at the JVM's
  * limit for one method.
  */
+/**
+ * The Replay's top songs for the period on show, as a new private playlist named after it
+ * ("Replay · December 2026"). On YouTube Music when signed in, otherwise on this device.
+ */
+private fun saveReplayAsPlaylist(
+    viewModel: MainViewModel,
+    replay: com.darkvoidz.tunetable.ui.replay.ReplayState,
+    replayLabel: String,
+    context: android.content.Context,
+    showNotice: (String) -> Unit,
+) {
+    val summary = replay.summary ?: return
+    val songs = summary.songs.map { it.song }.distinctBy { it.videoId }.take(REPLAY_PLAYLIST_SIZE)
+    if (songs.isEmpty()) return
+    val today = java.time.LocalDate.now()
+    val locale = java.util.Locale.getDefault()
+    val when_ = when (replay.period) {
+        com.darkvoidz.tunetable.data.stats.ReplayPeriod.THIS_WEEK -> context.getString(R.string.replay_this_week)
+        com.darkvoidz.tunetable.data.stats.ReplayPeriod.THIS_MONTH ->
+            today.format(java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+        com.darkvoidz.tunetable.data.stats.ReplayPeriod.THIS_YEAR -> today.year.toString()
+        com.darkvoidz.tunetable.data.stats.ReplayPeriod.ALL_TIME -> context.getString(R.string.all_time)
+    }
+    val title = "$replayLabel · $when_"
+    viewModel.createPlaylistWithVideoIds(
+        title = title,
+        privacy = com.darkvoidz.tunetable.data.model.PlaylistPrivacy.PRIVATE,
+        videoIds = songs.map { it.videoId },
+        songs = songs,
+    ) { browseId, savedTitle, _ ->
+        showNotice(context.getString(if (browseId != null) R.string.replay_playlist_saved else R.string.failed, savedTitle))
+        browseId?.let { viewModel.openDetail(it, savedTitle, "${songs.size} songs", songs.first().thumbnailUrl) }
+    }
+}
+
+private const val REPLAY_PLAYLIST_SIZE = 100
+
+/** The year story's top songs as a new private playlist, "Replay · 2026"; see [saveReplayAsPlaylist]. */
+private fun saveYearAsPlaylist(
+    viewModel: MainViewModel,
+    year: com.darkvoidz.tunetable.ui.replay.year.ReplayYear,
+    replayLabel: String,
+    done: (String?, String) -> Unit,
+) {
+    val songs = year.data.summary.songs.map { it.song }.distinctBy { it.videoId }.take(REPLAY_PLAYLIST_SIZE)
+    val title = "$replayLabel · ${year.year}"
+    if (songs.isEmpty()) {
+        done(null, title)
+        return
+    }
+    viewModel.createPlaylistWithVideoIds(
+        title = title,
+        privacy = com.darkvoidz.tunetable.data.model.PlaylistPrivacy.PRIVATE,
+        videoIds = songs.map { it.videoId },
+        songs = songs,
+    ) { browseId, savedTitle, _ -> done(browseId, savedTitle) }
+}
+
 private fun playRadioAs(playRadio: (Song, QueueSource) -> Unit, song: Song, source: QueueSource, asVideo: Boolean) {
     if (song.isVideo) {
         if (asVideo) MusicOnlyPlayback.keep(song.videoId) else MusicOnlyPlayback.letGo(song.videoId)

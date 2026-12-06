@@ -216,6 +216,10 @@
     <string name="reduce_dynamic_blur_subtitle">पूरे ऐप में फ्रॉस्टेड ग्लास की जगह ठोस रंग लगाता है</string>
     <string name="disable_blend_effects">ब्लेंड इफ़ेक्ट बंद करें</string>
     <string name="disable_blend_effects_subtitle">प्लेयर आइकन, टेक्स्ट और डार्क मेनू को आर्टवर्क के रंग में रंगने के बजाय सादे सफ़ेद में दिखाता है</string>
+    <string name="wide_tab_bar">चौड़ा टैब बार</string>
+    <string name="wide_tab_bar_subtitle">मिनी प्लेयर जितना चौड़ा, टैब बराबर फैले हुए</string>
+    <string name="tab_labels">टैब के नाम</string>
+    <string name="tab_labels_subtitle">हर टैब का नाम उसके आइकन के नीचे दिखाता है</string>
     <string name="full_screen_cover_art">फ़ुल-स्क्रीन कवर आर्ट</string>
     <string name="animated_cover_art">एनिमेटेड कवर आर्ट</string>
     <string name="synced_lyrics">सिंक किए गए लिरिक्स</string>
@@ -1531,6 +1535,7 @@
     <string name="replay_year_summary_title">आपका %1$s</string>
     <string name="replay_year_summary_artists">टॉप कलाकार</string>
     <string name="replay_year_summary_songs">टॉप गाने</string>
+    <string name="replay_year_save_note">%1$s के आपके टॉप गाने</string>
     <string name="replay_year_summary_minutes">सुने गए मिनट</string>
     <string name="replay_year_mute">स्टोरी म्यूट करें</string>
     <string name="replay_year_unmute">स्टोरी अनम्यूट करें</string>
@@ -1612,6 +1617,8 @@
     <string name="app_icon_grooves">Grooves</string>
     <string name="app_icon_solid">Solid</string>
     <string name="app_icon_label">Label</string>
+    <string name="app_icon_cutout">Cutout</string>
+    <string name="app_icon_ink">Ink</string>
     <string name="player_style_follow">Follow theme</string>
     <string name="player_style_follow_subtitle">Follows your app style — %1$s</string>
     <string name="player_style_own_subtitle">A style for the player alone, whatever the app uses</string>
@@ -1624,6 +1631,7 @@
     <string name="accent_style_glow">Glow</string>
     <string name="accent_style_duotone">Duotone</string>
     <string name="accent_style_neon">Neon</string>
+    <string name="accent_none">कोई नहीं</string>
     <string name="accent_app_icon">App icon</string>
     <string name="accent_system_colours">System colours</string>
     <string name="accent_presets">Presets</string>
@@ -1659,4 +1667,8 @@
     <string name="turntable_share_card_subtitle">प्लेयर से अपनी स्टोरी के लिए तस्वीर के रूप में शेयर करें</string>
     <string name="link_import_looking">लिंक देखा जा रहा है…</string>
     <string name="link_import_added">\'%1$s\' आपकी लाइब्रेरी में जोड़ा गया</string>
+    <string name="receive_beta_updates">बीटा अपडेट पाएँ</string>
+    <string name="receive_beta_updates_subtitle">टेस्ट वर्ज़न सबसे पहले पाएँ। इनमें बग हो सकते हैं। बंद करने पर बीटा अगले स्टेबल अपडेट तक रहेगा।</string>
+    <string name="save_replay_as_playlist">प्लेलिस्ट के रूप में सेव करें</string>
+    <string name="replay_playlist_saved">“%1$s” आपकी प्लेलिस्ट में सेव हो गई</string>
 </resources>

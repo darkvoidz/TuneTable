@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No background: the launcher's wallpaper shows around the icon, where the launcher allows it. -->
+    <background android:drawable="@android:color/transparent" />
+    <foreground android:drawable="@drawable/ic_icon_cutout_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>
