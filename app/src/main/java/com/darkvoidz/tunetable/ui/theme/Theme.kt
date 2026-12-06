@@ -37,6 +37,15 @@ private val DarkColors = darkColorScheme(
     outline = Color(0xFF2C2C2E),
 )
 
+/** [DarkColors] in charcoal greys: the page, cards a step lighter, and their edges. */
+private val CharcoalColors = DarkColors.copy(
+    background = Color(0xFF1E1E1E),
+    surface = Color(0xFF242424),
+    surfaceVariant = Color(0xFF2C2C2E),
+    onSurfaceVariant = Color(0xFF98989D),
+    outline = Color(0xFF3A3A3C),
+)
+
 private val LightColors = lightColorScheme(
     primary = Color.Black,
     onPrimary = Color.White,
@@ -173,9 +182,18 @@ fun TuneTableTheme(
     accentEnd: Color? = null,
     /** How [accent] colours the page and its surfaces. */
     style: AccentStyle = AccentStyle.SUBTLE,
+    /**
+     * A dark charcoal page rather than pure black, for the dark theme with no
+     * accent (Accent colour → None), where nothing else lifts it off black.
+     */
+    charcoal: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val base = if (darkTheme) DarkColors else LightColors
+    val base = when {
+        darkTheme && charcoal -> CharcoalColors
+        darkTheme -> DarkColors
+        else -> LightColors
+    }
     MaterialTheme(
         colorScheme = if (accent == null) base else accentScheme(base, accent, accentEnd ?: accent, style, darkTheme),
         typography = when (font) {

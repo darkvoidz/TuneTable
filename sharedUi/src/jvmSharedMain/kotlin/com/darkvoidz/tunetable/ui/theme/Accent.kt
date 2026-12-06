@@ -124,7 +124,7 @@ object Accent {
     val headlineBrush: Brush get() = if (style == AccentStyle.NEON) brush else SolidColor(Icon)
 
     /** The round tile behind a Settings icon. */
-    val tileBrush: Brush get() = when (style) {
+    val tileBrush: Brush get() = if (none) SolidColor(Start.copy(alpha = NONE_TILE_ALPHA)) else when (style) {
         AccentStyle.DEEP -> SolidColor(Start.withLightness(0.30f))
         AccentStyle.DUOTONE -> SolidColor(Start)
         AccentStyle.NEON -> SolidColor(Color.Transparent)
@@ -132,12 +132,18 @@ object Accent {
     }
 
     /** The glyph on [tileBrush]. */
-    val TileGlyph: Color get() = when (style) {
+    val TileGlyph: Color get() = if (none) Start else when (style) {
         AccentStyle.DEEP -> Start.withLightness(0.82f)
         AccentStyle.DUOTONE -> OnSolid
         AccentStyle.NEON -> Icon
         else -> Color.White
     }
+
+    /**
+     * A glyph drawn on [brush], as the selected tab's is: white, but black on
+     * None's white in the dark theme, where white would vanish.
+     */
+    val OnBrush: Color get() = if (none && Start.luminance() > 0.5f) Color.Black else Color.White
 
     /** How thick Neon's outlines are drawn. */
     val OutlineWidth: Dp = 0.75.dp
@@ -280,3 +286,6 @@ fun accentGlowBrush(pageWidth: Float, pageHeight: Float, centreY: Float): Brush 
 /** Whether [accentGlow] draws anything on a page of [pageColor]. */
 fun accentGlowOn(pageColor: Color): Boolean =
     Accent.style == AccentStyle.GLOW && pageColor.luminance() < 0.5f
+
+/** None's icon tiles: a grey of the page's own ink rather than a solid disc of it. */
+private const val NONE_TILE_ALPHA = 0.16f

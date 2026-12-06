@@ -377,6 +377,8 @@
     <string name="reduce_dynamic_blur_subtitle">Swaps frosted glass for solid fills across the app</string>
     <string name="disable_blend_effects">Disable blend effects</string>
     <string name="disable_blend_effects_subtitle">Shows player icons, text and dark menus in plain white instead of tinting them with the artwork</string>
+    <string name="wide_tab_bar">Wide tab bar</string>
+    <string name="wide_tab_bar_subtitle">As wide as the mini player, with the tabs spread out</string>
     <string name="tab_labels">Tab names</string>
     <string name="tab_labels_subtitle">Shows each tab\'s name under its icon</string>
     <string name="liquid_glass">Liquid Glass</string>

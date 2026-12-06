@@ -524,6 +524,7 @@ class MainActivity : AppCompatActivity() {
                 darkTheme = darkTheme,
                 font = appFont,
                 accent = accent.start.takeUnless { noAccent },
+                charcoal = noAccent,
                 accentEnd = accent.end,
                 style = accentStyle,
             ) {
@@ -4712,6 +4713,7 @@ private fun TuneTableApp(
                         )
                         Spacer(Modifier.height(8.dp))
                     }
+                    val wideTabBar by AppSettings.wideTabBar.collectAsStateWithLifecycle()
                     FloatingBottomBar(
                         tabs = tabs,
                         selectedIndex = selectedTab,
@@ -4721,6 +4723,9 @@ private fun TuneTableApp(
                         collapsed = navBarScroll.isInline,
                         fold = barFold,
                         onExpand = navBarScroll::expand,
+                        // As wide as the mini player, if asked for; never in
+                        // landscape, where the bar sits beside the mini player.
+                        wide = wideTabBar && !sideBars,
                         // Centred while open, gliding to the bottom-left corner
                         // as it folds.
                         modifier = Modifier

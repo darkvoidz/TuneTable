@@ -73,6 +73,7 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -1182,6 +1183,22 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setTabLabels(!tabLabels) },
+                )
+            }
+            val wideTabBarTitle = stringResource(R.string.wide_tab_bar)
+            row(wideTabBarTitle, "tab", "tabs", "tab bar", "wide", "width", "mini player", "navigation") {
+                val wideTabBar by AppSettings.wideTabBar.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.SwapHoriz,
+                    title = wideTabBarTitle,
+                    subtitle = stringResource(R.string.wide_tab_bar_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = wideTabBar,
+                            onCheckedChange = AppSettings::setWideTabBar,
+                        )
+                    },
+                    onClick = { AppSettings.setWideTabBar(!wideTabBar) },
                 )
             }
             val reduceAnimationTitle = stringResource(R.string.reduce_animation)

@@ -588,6 +588,13 @@ object AppSettings {
      */
     val tabLabels = MutableStateFlow(false)
 
+    /**
+     * Stretches the floating tab bar to the mini player's width, its tabs
+     * spread evenly across it: Settings → Appearance → Wide tab bar. Off by
+     * default (the bar only as wide as its icons).
+     */
+    val wideTabBar = MutableStateFlow(false)
+
     /** Real backdrop-sampled glass (blur, lens refraction) on the floating nav bar, Android 12+ only. */
     val liquidGlass: StateFlow<Boolean> = MutableStateFlow(false)
 
@@ -1223,6 +1230,7 @@ object AppSettings {
         smartVersionAlignment.value = prefs.getBoolean(KEY_SMART_VERSION_ALIGNMENT, true)
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
         tabLabels.value = prefs.getBoolean(KEY_TAB_LABELS, false)
+        wideTabBar.value = prefs.getBoolean(KEY_WIDE_TAB_BAR, false)
         accentMode.value = prefs.getString(KEY_ACCENT_MODE, null)
             ?.let { saved -> AccentMode.entries.firstOrNull { it.name == saved } }
             ?: AccentMode.ICON
@@ -1791,6 +1799,11 @@ object AppSettings {
     fun setDisableBlendEffects(value: Boolean) {
         disableBlendEffects.value = value
         prefs.edit().putBoolean(KEY_DISABLE_BLEND_EFFECTS, value).apply()
+    }
+
+    fun setWideTabBar(value: Boolean) {
+        wideTabBar.value = value
+        prefs.edit().putBoolean(KEY_WIDE_TAB_BAR, value).apply()
     }
 
     fun setTabLabels(value: Boolean) {
@@ -2634,6 +2647,7 @@ object AppSettings {
     private const val DEFAULT_ACCENT_COLOR = 0xFFFF7A59.toInt()
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
     private const val KEY_TAB_LABELS = "tab_labels"
+    private const val KEY_WIDE_TAB_BAR = "wide_tab_bar"
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
     private const val KEY_TRANSLATION_LANGUAGE = "translation_language"

@@ -201,6 +201,12 @@ fun FloatingBottomBar(
     fold: () -> Float = { if (collapsed) 1f else 0f },
     /** Asked for by a tap on the folded bar: bring the other tabs back. */
     onExpand: () -> Unit = {},
+    /**
+     * Stretched to the width it is given, the mini player's, with the tabs
+     * spread evenly across it (Settings → Appearance → Wide tab bar), rather
+     * than only as wide as its icons.
+     */
+    wide: Boolean = false,
 ) {
     val pillShape = RoundedCornerShape(percent = 50)
     val container = MaterialTheme.colorScheme.surfaceVariant
@@ -219,8 +225,19 @@ fun FloatingBottomBar(
     val currentSelectedIndex by rememberUpdatedState(selectedIndex)
 
     var rowSize by remember { mutableStateOf(IntSize.Zero) }
-    val gapPx = with(density) { TAB_GAP.toPx() }
     val n = tabs.size
+    // The width the bar may take, as its parent offers it: read in layout, so
+    // a wide bar can work out the gap that spreads its tabs across it.
+    var room by remember { mutableIntStateOf(0) }
+    val tabGap = if (wide && room > 0 && n > 1) {
+        with(density) {
+            val spare = room - PILL_INSET.toPx() * 2 - TAB_SLOT.toPx() * n
+            (spare / (n - 1)).toDp().coerceAtLeast(TAB_GAP)
+        }
+    } else {
+        TAB_GAP
+    }
+    val gapPx = with(density) { tabGap.toPx() }
 
     // Every tab is the same fixed circle, [TAB_SLOT] across, [TAB_GAP] apart,
     // so the bar is only as wide as its icons and tab i starts at i steps.
@@ -264,6 +281,11 @@ fun FloatingBottomBar(
 
     Box(
         modifier = modifier
+            .layout { measurable, constraints ->
+                if (constraints.hasBoundedWidth && room != constraints.maxWidth) room = constraints.maxWidth
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+            }
             .windowInsetsPadding(floatingBarInsets)
             .padding(bottom = NAV_BAR_LIFT)
             // Sized to its icons and centred by the column it sits in, rather
@@ -297,7 +319,7 @@ fun FloatingBottomBar(
             val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
             val f = fold().coerceIn(0f, 1f)
             val slot = TAB_SLOT.roundToPx()
-            val step = slot + TAB_GAP.roundToPx()
+            val step = slot + tabGap.roundToPx()
             val shown = (placeable.width + (slot - placeable.width) * f).roundToInt()
             layout(shown, placeable.height) {
                 placeable.place((-selectedIndex * step * f).roundToInt(), 0)
@@ -371,7 +393,7 @@ fun FloatingBottomBar(
                         },
                     )
                 },
-            horizontalArrangement = Arrangement.spacedBy(TAB_GAP),
+            horizontalArrangement = Arrangement.spacedBy(tabGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // A real glass pill samples whatever artwork is behind it, not the
@@ -387,8 +409,8 @@ fun FloatingBottomBar(
                         tab = tab,
                         selected = selected,
                         glassSpec = glassSpec,
-                        // White on the accent circle.
-                        selectedTint = Color.White,
+                        // White on the accent circle; black on None's white one.
+                        selectedTint = Accent.OnBrush,
                         // Bright enough to read as tappable: near-white, or the
                         // style's own icon colour where it has one.
                         unselectedTint = adaptiveTint?.copy(alpha = 0.65f) ?: tabIdleTint(),

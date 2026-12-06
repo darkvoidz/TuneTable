@@ -238,6 +238,8 @@
     <string name="reduce_dynamic_blur_subtitle">Uygulama genelinde buzlu camı düz dolgularla değiştirir</string>
     <string name="disable_blend_effects">Karışım efektlerini kapat</string>
     <string name="disable_blend_effects_subtitle">Oynatıcı simgelerini, metni ve koyu menüleri kapak rengiyle boyamak yerine düz beyaz gösterir</string>
+    <string name="wide_tab_bar">Geniş sekme çubuğu</string>
+    <string name="wide_tab_bar_subtitle">Mini oynatıcı kadar geniş, sekmeler eşit dağılmış</string>
     <string name="tab_labels">Sekme adları</string>
     <string name="tab_labels_subtitle">Her sekmenin adını simgesinin altında gösterir</string>
     <string name="liquid_glass">Liquid Glass</string>

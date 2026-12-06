@@ -226,6 +226,8 @@
     <string name="reduce_dynamic_blur_subtitle">Cambia el cristal esmerilado por fondos sólidos</string>
     <string name="disable_blend_effects">Desactivar efectos de fusión</string>
     <string name="disable_blend_effects_subtitle">Muestra los iconos, el texto y los menús oscuros del reproductor en blanco, sin teñirlos con la portada</string>
+    <string name="wide_tab_bar">Barra de pestañas ancha</string>
+    <string name="wide_tab_bar_subtitle">Tan ancha como el minirreproductor, con las pestañas repartidas</string>
     <string name="tab_labels">Nombres de pestañas</string>
     <string name="tab_labels_subtitle">Muestra el nombre de cada pestaña bajo su icono</string>
     <string name="liquid_glass">Liquid Glass</string>
