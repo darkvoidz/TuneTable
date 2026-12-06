@@ -1968,7 +1968,15 @@ fun NowPlayingScreen(
     // layouts end on, and the only thing in the landscape player's left column
     // besides the sleeve.
     val playerActions: @Composable () -> Unit = {
+        // The output's name sits in the capsule beside its glyph (issue #7),
+        // except in Turntable mode, whose ☕ takes the row's spare width, so
+        // the name keeps its own line under the row there. A phone on its
+        // side shows it in neither place, as before: see below.
+        val turntableRow by PlayerSettings.turntableMode.collectAsStateWithLifecycle()
+        val captionRoom = !(sideways && !fullscreenInPlace)
+        val nameInRow = captionRoom && !turntableRow
         PlayerActionRow(
+            outputName = if (nameInRow) rememberAudioOutputName(accountName) else null,
             lyricsOpen = lyricsOpen,
             queueOpen = queueOpen,
             shuffleEnabled = shuffleEnabled,
@@ -1983,11 +1991,11 @@ fun NowPlayingScreen(
             onListenTogether = onListenTogether,
             onOpenListenTogetherMembers = openListenTogetherMembers,
         )
-        // Keep the current output caption visible in every state, except on
+        // The caption under the row, where the name isn't in the capsule; not on
         // a phone on its side: its left column is only a phone's width tall,
         // and the sleeve needs that room more than the caption does. A
         // tablet's landscape has room for both.
-        if (!(sideways && !fullscreenInPlace)) {
+        if (captionRoom && !nameInRow) {
             Spacer(Modifier.height(18.dp))
             Box(
                 modifier = Modifier.fillMaxWidth().height(20.dp),
