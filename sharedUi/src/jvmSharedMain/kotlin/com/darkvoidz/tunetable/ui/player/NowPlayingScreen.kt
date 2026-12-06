@@ -1968,7 +1968,7 @@ fun NowPlayingScreen(
     // layouts end on, and the only thing in the landscape player's left column
     // besides the sleeve.
     val playerActions: @Composable () -> Unit = {
-        // The output's name sits in the capsule beside its glyph (issue #7),
+        // The output's name is written beside its glyph (issue #7),
         // except in Turntable mode, whose ☕ takes the row's spare width, so
         // the name keeps its own line under the row there. A phone on its
         // side shows it in neither place, as before: see below.
