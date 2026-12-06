@@ -1141,6 +1141,9 @@ fun SettingsScreen(
             val styleTitle = stringResource(R.string.accent_style)
             row(styleTitle, "style", "glow", "duotone", "neon", "deep", "subtle", "tint") {
                 val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
+                val accentMode by AppSettings.accentMode.collectAsStateWithLifecycle()
+                // With no accent there is nothing for a Style to colour.
+                if (accentMode != com.darkvoidz.tunetable.data.settings.AccentMode.NONE) {
                 SettingsRow(
                     icon = Icons.Rounded.AutoAwesome,
                     title = styleTitle,
@@ -1153,6 +1156,7 @@ fun SettingsScreen(
                     label = { it.localizedLabel() },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 ) { AppStylePreview(it) }
+                }
             }
             val fontTitle = stringResource(R.string.font)
             row(fontTitle, "typeface", "sf pro", "legacy") {

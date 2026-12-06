@@ -99,6 +99,21 @@ fun AccentColourDialog(onDismiss: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
+            // No accent at all: half white, half black, as it follows the theme.
+            Section(stringResource(R.string.accent_none))
+            Swatch(
+                fill = Brush.linearGradient(
+                    0.5f to Color.White,
+                    0.5f to Color.Black,
+                ),
+                selected = mode == AccentMode.NONE,
+                onClick = {
+                    picking = false
+                    AppSettings.setAccentNone()
+                },
+                outlined = true,
+            )
+
             Section(stringResource(R.string.accent_app_icon))
             Swatch(
                 fill = Brush.linearGradient(listOf(AccentColors.Icon.start, AccentColors.Icon.end)),
@@ -180,6 +195,8 @@ private fun Swatch(
     selected: Boolean,
     onClick: () -> Unit,
     glyph: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    /** A hairline round the fill, for one whose half matches the dialog's own colour. */
+    outlined: Boolean = false,
 ) {
     Box(
         modifier = Modifier
@@ -194,11 +211,29 @@ private fun Swatch(
                 },
             )
             .clip(CircleShape)
-            .background(fill),
+            .background(fill)
+            .then(
+                if (outlined) {
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f), CircleShape)
+                } else {
+                    Modifier
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         val icon = if (selected) Icons.Rounded.Check else glyph
-        if (icon != null) Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        if (icon != null) {
+            Box(
+                Modifier
+                    .size(28.dp)
+                    // The check sits on a dark disc where the fill alone can't
+                    // promise white will show: None's half is white.
+                    .then(if (outlined) Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            }
+        }
     }
 }
 

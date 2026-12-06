@@ -30,6 +30,10 @@ data class AccentColors(val start: Color, val end: Color) {
          * One chosen colour, run into a deeper, slightly turned version of
          * itself so a gradient still has somewhere to go.
          */
+        /** No accent: plain white for a dark theme, black for a light one. */
+        fun mono(dark: Boolean): AccentColors =
+            if (dark) AccentColors(Color.White, Color.White) else AccentColors(Color.Black, Color.Black)
+
         fun single(color: Color): AccentColors {
             val (h, s, v) = color.toHsv()
             return AccentColors(color, Color.hsv((h + 28f) % 360f, s, (v * 0.78f).coerceIn(0f, 1f)))
@@ -71,8 +75,14 @@ object Accent {
     /** The style in force — see [AccentStyle]. */
     var style: AccentStyle by mutableStateOf(AccentStyle.SUBTLE)
 
+    /**
+     * No accent chosen (Settings → Accent colour → None): [colors] are plain
+     * white or black, and nothing is washed with them.
+     */
+    var none: Boolean by mutableStateOf(false)
+
     /** How much of the usual accent wash goes over cards, menus and drawers. */
-    val washScale: Float get() = when (style) {
+    val washScale: Float get() = if (none) 0f else when (style) {
         AccentStyle.GLOW -> 1.4f
         AccentStyle.DUOTONE -> 1.8f
         AccentStyle.NEON -> 0f

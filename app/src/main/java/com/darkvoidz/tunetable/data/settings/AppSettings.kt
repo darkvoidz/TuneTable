@@ -135,6 +135,12 @@ enum class AccentMode {
     /** The app icon's coral-to-purple gradient. */
     ICON,
 
+    /**
+     * No accent at all, as BitChord looked (issue #9): white highlights on a
+     * plain black page in the dark theme, black on white in the light one.
+     */
+    NONE,
+
     /** One of the phone's own system colours (Android 12 and later). */
     SYSTEM,
 
@@ -1749,6 +1755,12 @@ object AppSettings {
     fun setAccentIcon() {
         accentMode.value = AccentMode.ICON
         prefs.edit().putString(KEY_ACCENT_MODE, AccentMode.ICON.name).apply()
+    }
+
+    /** No accent: plain light and dark. */
+    fun setAccentNone() {
+        accentMode.value = AccentMode.NONE
+        prefs.edit().putString(KEY_ACCENT_MODE, AccentMode.NONE.name).apply()
     }
 
     fun setAccentStyle(style: AccentStyle) {

@@ -56,6 +56,8 @@ internal object MediaWidgetStyle {
     fun current(context: Context): Palette {
         val accent = when (AppSettings.accentMode.value) {
             AccentMode.ICON -> AccentColors.Icon
+            // The widget's card is always dark, so None is white on it.
+            AccentMode.NONE -> AccentColors.mono(dark = true)
             AccentMode.COLOR -> AccentColors.single(ComposeColor(AppSettings.accentColor.value))
             AccentMode.SYSTEM -> SystemAccents.colors(context).getOrNull(AppSettings.accentSystemIndex.value)
                 ?.let(AccentColors::single)

@@ -194,6 +194,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import com.darkvoidz.tunetable.data.model.durationMillis
 import com.darkvoidz.tunetable.data.scrobbling.LastFM
+import com.darkvoidz.tunetable.data.settings.AccentMode
 import com.darkvoidz.tunetable.data.settings.AppSettings
 import com.darkvoidz.tunetable.data.settings.BitPerfectMode
 import com.darkvoidz.tunetable.ui.AddonBlockedAlert
@@ -487,8 +488,13 @@ class MainActivity : AppCompatActivity() {
                 ThemeMode.DARK -> true
             }
             // The accent chosen in Settings, handed to everything drawn in it.
-            val accent = rememberAccentColors()
-            val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
+            val accentMode by AppSettings.accentMode.collectAsStateWithLifecycle()
+            // None (issue #9): BitChord's plain black and white, so the theme
+            // gets no accent to tint itself with, and there is no Style to apply.
+            val noAccent = accentMode == AccentMode.NONE
+            val accent = rememberAccentColors(dark = darkTheme)
+            val chosenStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
+            val accentStyle = if (noAccent) AccentStyle.SUBTLE else chosenStyle
             // The home-screen widgets are drawn in the same Style and colour.
             LaunchedEffect(accent, accentStyle) { MediaWidget.refresh(applicationContext) }
             val playerStyle by AppSettings.playerTheme.collectAsStateWithLifecycle()
@@ -510,10 +516,17 @@ class MainActivity : AppCompatActivity() {
             SideEffect {
                 Accent.colors = accent
                 Accent.style = accentStyle
+                Accent.none = noAccent
                 PlayerAccent.override = playerOverride
                 PlayerAccent.plain = playerPlain
             }
-            TuneTableTheme(darkTheme = darkTheme, font = appFont, accent = accent.start, accentEnd = accent.end, style = accentStyle) {
+            TuneTableTheme(
+                darkTheme = darkTheme,
+                font = appFont,
+                accent = accent.start.takeUnless { noAccent },
+                accentEnd = accent.end,
+                style = accentStyle,
+            ) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for TuneTable, is a page that
                 // paints no background of its own. Everywhere a page is not
