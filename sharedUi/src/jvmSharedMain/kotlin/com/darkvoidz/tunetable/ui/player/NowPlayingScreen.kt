@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.player
 
+import com.darkvoidz.tunetable.ui.theme.Accent
 import androidx.compose.animation.core.FastOutLinearInEasing
 import com.darkvoidz.tunetable.ui.theme.PlayerAccent
 import com.darkvoidz.tunetable.ui.theme.withLightness
@@ -3872,8 +3873,17 @@ fun NowPlayingScreen(
                                     // collapse, once the dissolve has all but gone. Let
                                     // go of on the way to the mini player, whose cover
                                     // sits flat in its bar.
+                                    // In full-bleed the sleeve at rest is the banner,
+                                    // or about to be, and casts nothing. Elevation also
+                                    // lifts the sleeve over the header strip, which
+                                    // only has a z-index: just after an open, before
+                                    // the banner had blown out, it covered the close
+                                    // chevron and the ⋯ menu for half a second. So the
+                                    // shadow there is only in flight: on the way in
+                                    // from the mini player, and in a collapse.
+                                    val inFlight = if (heroMode) maxOf(p(), 1f - dockT()) else 1f
                                     shadowElevation = if (coverLoaded()) {
-                                        10.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT()
+                                        10.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT() * inFlight
                                     } else {
                                         0f
                                     }
@@ -4830,7 +4840,7 @@ private fun PlayerHeartGlyph(
 ) {
     val haptics = rememberHaptics()
     val tint by animateColorAsState(
-        targetValue = if (liked) PlayerActiveGreen else PlayerIdleInk,
+        targetValue = if (liked) Accent.likedRed ?: PlayerActiveGreen else PlayerIdleInk,
         label = "heartTint",
     )
     val pop = remember { Animatable(1f) }

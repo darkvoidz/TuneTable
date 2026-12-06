@@ -1187,6 +1187,8 @@ internal fun CircleGlyph(
     contentDescription: String,
     onClick: () -> Unit,
     active: Boolean = false,
+    /** The glyph's colour while [active], in place of white: the liked heart's red under None. */
+    activeTint: Color? = null,
     haptic: Haptic = Haptic.Tap,
     modifier: Modifier = Modifier,
 ) {
@@ -1228,7 +1230,7 @@ internal fun CircleGlyph(
             Icon(
                 imageVector = glyph,
                 contentDescription = contentDescription,
-                tint = Color.White,
+                tint = if (active) activeTint ?: Color.White else Color.White,
                 modifier = Modifier.size(19.dp),
             )
         }

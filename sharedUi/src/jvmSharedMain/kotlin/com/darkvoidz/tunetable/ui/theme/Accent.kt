@@ -81,6 +81,12 @@ object Accent {
      */
     var none: Boolean by mutableStateOf(false)
 
+    /**
+     * The liked heart under None: red, as BitChord's was, since white or black
+     * would say nothing about it being liked. Null to draw it in the accent.
+     */
+    val likedRed: Color? get() = if (none) LIKED_RED else null
+
     /** How much of the usual accent wash goes over cards, menus and drawers. */
     val washScale: Float get() = if (none) 0f else when (style) {
         AccentStyle.GLOW -> 1.4f
@@ -199,11 +205,13 @@ object PlayerAccent {
 
     val style: AccentStyle get() = override ?: Accent.style
     val outlined: Boolean get() = style == AccentStyle.NEON
-    val Icon: Color get() = if (plain) Color.White else Accent.iconFor(style)
-    val Start: Color get() = Accent.Start
-    val End: Color get() = Accent.End
-    val Solid: Color get() = Accent.Solid
-    val OnSolid: Color get() = Accent.OnSolid
+    // Under None the player keeps to white whatever the app's theme: it is
+    // drawn over the cover, where None's black for the light theme would vanish.
+    val Icon: Color get() = if (plain || Accent.none) Color.White else Accent.iconFor(style)
+    val Start: Color get() = if (Accent.none) Color.White else Accent.Start
+    val End: Color get() = if (Accent.none) Color.White else Accent.End
+    val Solid: Color get() = if (Accent.none) Color.White else Accent.Solid
+    val OnSolid: Color get() = if (Accent.none) Color.Black else Accent.OnSolid
     val OutlineWidth: Dp get() = Accent.OutlineWidth
     val brush: Brush get() = Accent.brush
 }
@@ -286,6 +294,9 @@ fun accentGlowBrush(pageWidth: Float, pageHeight: Float, centreY: Float): Brush 
 /** Whether [accentGlow] draws anything on a page of [pageColor]. */
 fun accentGlowOn(pageColor: Color): Boolean =
     Accent.style == AccentStyle.GLOW && pageColor.luminance() < 0.5f
+
+/** The liked heart under None — see [Accent.likedRed]. */
+private val LIKED_RED = Color(0xFFFA2D48)
 
 /** None's icon tiles: a grey of the page's own ink rather than a solid disc of it. */
 private const val NONE_TILE_ALPHA = 0.16f

@@ -109,8 +109,12 @@ val neonFrost: Boolean get() = Accent.style == AccentStyle.NEON
 /** How much of Neon's charcoal covers the frost. */
 const val NEON_FROST_ALPHA = 0.88f
 
-/** Whether menus, drawers and popups are drawn as a solid slab rather than frost. */
-fun menusSolid(reduceDynamicBlur: Boolean): Boolean = reduceDynamicBlur && !neonFrost
+/**
+ * Whether menus, drawers and popups are drawn as a solid slab rather than
+ * frost. Neon and None keep their frost even with the app's blur turned
+ * down: with no colour of their own, the frost is what gives them depth.
+ */
+fun menusSolid(reduceDynamicBlur: Boolean): Boolean = reduceDynamicBlur && !neonFrost && !Accent.none
 
 /** The slab's alpha over the frost: [default], or Neon's own. */
 fun menuSlabAlpha(default: Float): Float = if (neonFrost) NEON_FROST_ALPHA else default

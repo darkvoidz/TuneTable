@@ -231,7 +231,9 @@ fun FloatingBottomBar(
     var room by remember { mutableIntStateOf(0) }
     val tabGap = if (wide && room > 0 && n > 1) {
         with(density) {
-            val spare = room - PILL_INSET.toPx() * 2 - TAB_SLOT.toPx() * n
+            // The mini player keeps [BAR_GUTTER] clear at either side inside
+            // the same width, so the bar does too, to end where it ends.
+            val spare = room - BAR_GUTTER.toPx() * 2 - PILL_INSET.toPx() * 2 - TAB_SLOT.toPx() * n
             (spare / (n - 1)).toDp().coerceAtLeast(TAB_GAP)
         }
     } else {
@@ -295,7 +297,8 @@ fun FloatingBottomBar(
                 if (neonFrost) {
                     // Neon's frosted charcoal, as its menus have.
                     Modifier.optimizedHazeEffect(state = hazeState, style = menuFrost(NEON_CHARCOAL, NEON_FROST_ALPHA))
-                } else if (reduceDynamicBlur) {
+                } else if (reduceDynamicBlur && !Accent.none) {
+                    // None keeps its frost even so, as Neon does: see [menusSolid].
                     Modifier.background(container)
                 } else if (useGlass) {
                     Modifier.liquidGlass(shape = pillShape)
