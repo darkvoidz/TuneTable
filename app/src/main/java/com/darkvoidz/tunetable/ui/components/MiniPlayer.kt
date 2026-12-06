@@ -438,9 +438,9 @@ fun MiniPlayer(
                 if (neonFrost) {
                     // Neon's frosted charcoal, as its menus and the tab pill have.
                     Modifier.optimizedHazeEffect(state = hazeState, style = menuFrost(NEON_CHARCOAL, NEON_FROST_ALPHA))
-                } else if (reduceDynamicBlur && !Accent.none) {
-                    // The same shade as the tab pill under it. None keeps its
-                    // frost even so, as Neon does: see [menusSolid].
+                } else if (reduceDynamicBlur && !glassChrome) {
+                    // Deep: the same solid shade as the tab pill under it.
+                    // Every other style is frost: see [glassChrome].
                     Modifier.background(Accent.barBrush(MaterialTheme.colorScheme.surfaceVariant))
                 } else {
                     Modifier.optimizedHazeEffect(

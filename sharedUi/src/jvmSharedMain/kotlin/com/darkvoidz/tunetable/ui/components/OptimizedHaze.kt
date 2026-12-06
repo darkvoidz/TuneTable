@@ -110,11 +110,18 @@ val neonFrost: Boolean get() = Accent.style == AccentStyle.NEON
 const val NEON_FROST_ALPHA = 0.88f
 
 /**
- * Whether menus, drawers and popups are drawn as a solid slab rather than
- * frost. Neon and None keep their frost even with the app's blur turned
- * down: with no colour of their own, the frost is what gives them depth.
+ * Whether the tab bar, the mini player and the menus are see-through frost in
+ * this style: every style but Deep, whose surfaces are built from the
+ * accent's darkest shades and stay solid. None counts as see-through whatever
+ * the stored style.
  */
-fun menusSolid(reduceDynamicBlur: Boolean): Boolean = reduceDynamicBlur && !neonFrost && !Accent.none
+val glassChrome: Boolean get() = Accent.none || Accent.style != AccentStyle.DEEP
+
+/**
+ * Whether menus, drawers and popups are drawn as a solid slab rather than
+ * frost: only in Deep, with the app's blur turned down. See [glassChrome].
+ */
+fun menusSolid(reduceDynamicBlur: Boolean): Boolean = reduceDynamicBlur && !neonFrost && !glassChrome
 
 /** The slab's alpha over the frost: [default], or Neon's own. */
 fun menuSlabAlpha(default: Float): Float = if (neonFrost) NEON_FROST_ALPHA else default

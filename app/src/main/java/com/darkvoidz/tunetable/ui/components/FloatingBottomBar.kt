@@ -297,15 +297,16 @@ fun FloatingBottomBar(
                 if (neonFrost) {
                     // Neon's frosted charcoal, as its menus have.
                     Modifier.optimizedHazeEffect(state = hazeState, style = menuFrost(NEON_CHARCOAL, NEON_FROST_ALPHA))
-                } else if (reduceDynamicBlur && !Accent.none) {
-                    // None keeps its frost even so, as Neon does: see [menusSolid].
+                } else if (reduceDynamicBlur && !glassChrome) {
+                    // Deep stays solid; every other style is frost: see [glassChrome].
                     Modifier.background(container)
                 } else if (useGlass) {
                     Modifier.liquidGlass(shape = pillShape)
                 } else {
+                    // The mini player's frost, so the two read as one stack.
                     Modifier.optimizedHazeEffect(
                         state = hazeState,
-                        style = HazeMaterials.regular(container),
+                        style = HazeMaterials.thin(MaterialTheme.colorScheme.surface),
                     )
                 },
             )
