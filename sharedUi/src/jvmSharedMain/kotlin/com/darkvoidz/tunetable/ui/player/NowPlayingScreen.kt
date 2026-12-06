@@ -149,6 +149,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -2291,6 +2292,14 @@ fun NowPlayingScreen(
     val onClipResumed: () -> Unit = { CanvasStills.fresh = false }
     // The sleeve, drawn over the faded player while it docks — see the sleeve.
     val sleeveLayer = rememberGraphicsLayer()
+    // The header strip (close, what is playing from, ⋯), drawn over that
+    // sleeve while it docks in full-bleed. The banner runs up behind the
+    // header, so drawn over everything it covered the buttons for the whole
+    // of the sheet's settle, half a second after the player looked open.
+    // Where the two are, kept out of state: read at draw only.
+    val headerLayer = rememberGraphicsLayer()
+    val dockCoords = remember { arrayOfNulls<LayoutCoordinates>(2) }
+    val headerOverSleeve: () -> Boolean = { heroMode && docking() }
 
     // The player's own end of the docking, for whichever shape it takes: where
     // it sits on screen, the fade, and the artwork drawn over that fade.
@@ -2325,12 +2334,23 @@ fun NowPlayingScreen(
         // Outside the fade below, so the artwork is the one thing on the
         // player that doesn't fade on its way to the bar. Drawn on top of
         // everything while it travels, as the one thing still moving.
+        .onPlaced { dockCoords[0] = it }
         .drawWithContent {
             drawContent()
             if (docking()) {
                 translate(dockFrame.portalLeft, dockFrame.portalTop) {
                     val portalScale = dockFrame.portalScale
                     scale(portalScale, portalScale, pivot = Offset.Zero) { drawLayer(sleeveLayer) }
+                }
+            }
+            if (headerOverSleeve()) {
+                val player = dockCoords[0]
+                val header = dockCoords[1]
+                if (player != null && header != null && player.isAttached && header.isAttached) {
+                    val at = player.localPositionOf(header, Offset.Zero)
+                    // Outside the fade below, so it takes the same fade itself.
+                    headerLayer.alpha = dockFade().coerceAtLeast(DOCK_FADE_FLOOR)
+                    translate(at.x, at.y) { drawLayer(headerLayer) }
                 }
             }
         }
@@ -3268,6 +3288,16 @@ fun NowPlayingScreen(
                             .zIndex(1f)
                             .fillMaxWidth()
                             .height(topStrip)
+                            // Drawn over the docking sleeve by the player itself in
+                            // full-bleed: see [headerLayer].
+                            .onPlaced { dockCoords[1] = it }
+                            .drawWithContent {
+                                if (headerOverSleeve()) {
+                                    headerLayer.record { this@drawWithContent.drawContent() }
+                                } else {
+                                    drawContent()
+                                }
+                            }
                             .drawBehind {
                                 // Translated rather than offset: the gradient is laid
                                 // out from the canvas origin, not from the rect's.
