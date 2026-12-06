@@ -191,7 +191,7 @@ fun IosSwitch(
                         // The lit dot: plain accent, no glow around it.
                         drawCircle(lerp(ink.copy(alpha = 0.45f), start, on), radius = radius)
                     } else {
-                        drawCircle(lerp(offThumb, if (deep) deepThumb else Color.White, on), radius = radius)
+                        drawCircle(lerp(offThumb, if (deep) deepThumb else Accent.OnBrush, on), radius = radius)
                     }
                 },
         )
