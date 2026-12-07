@@ -2881,7 +2881,7 @@ private fun TuneTableApp(
                 songMenuOrigin = LongPressOrigin.consume()
                 songMenuAnchor = MenuAnchor.consume()
                 songActions = queueSong
-                if (!AppSettings.reduceDynamicBlur.value && !playerLiveCanvas) playerBackdrop.capture()
+                if (!menusSolid(AppSettings.reduceDynamicBlur.value) && !playerLiveCanvas) playerBackdrop.capture()
             },
             // The enriched copy, not player.song — otherwise the menu
             // hides the album and artist rows even once their browse
@@ -2894,7 +2894,7 @@ private fun TuneTableApp(
                 songActions = song
                 // Taken on the frame the menu opens on, which is long anyway,
                 // rather than on one of its spring's.
-                if (!AppSettings.reduceDynamicBlur.value && !playerLiveCanvas) playerBackdrop.capture()
+                if (!menusSolid(AppSettings.reduceDynamicBlur.value) && !playerLiveCanvas) playerBackdrop.capture()
             },
             // Pushed over whatever page is under the player, so back from it
             // returns there.
@@ -4758,7 +4758,7 @@ private fun TuneTableApp(
                 (songActions != null && songMenuOrigin == null && !(menuFromPlayer && playerRaised)) ||
                     (browseActions != null && browseMenuOrigin == null && !browseRenameInSheet)
             LaunchedEffect(pageMenuUp, reduceDynamicBlur) {
-                if (pageMenuUp && !reduceDynamicBlur && isGlassSupported()) {
+                if (pageMenuUp && !menusSolid(reduceDynamicBlur) && isGlassSupported()) {
                     pageBackdrop.capture()
                 } else {
                     delay(SNAPSHOT_RELEASE_DELAY_MS)
@@ -5302,7 +5302,7 @@ private fun TuneTableApp(
                     // is opaque then.
                     val playerMenuUp = songActions != null && songMenuOrigin == null && menuFromPlayer
                     LaunchedEffect(playerMenuUp, reduceDynamicBlur) {
-                        if (!playerMenuUp || reduceDynamicBlur) {
+                        if (!playerMenuUp || menusSolid(reduceDynamicBlur)) {
                             delay(SNAPSHOT_RELEASE_DELAY_MS)
                             playerBackdrop.release()
                         }
@@ -6741,7 +6741,7 @@ private fun FrostedMenuPanel(
                 .width(IntrinsicSize.Max)
                 .clip(shape)
                 .then(
-                    if (reduceDynamicBlur) {
+                    if (menusSolid(reduceDynamicBlur)) {
                         Modifier.background(MaterialTheme.colorScheme.surface)
                     } else {
                         Modifier.optimizedHazeEffect(

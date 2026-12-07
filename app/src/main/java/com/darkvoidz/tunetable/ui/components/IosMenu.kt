@@ -485,7 +485,7 @@ fun <T : Any> IosMenuPopover(
                 withFrameNanos { }
                 withFrameNanos { }
                 (backdrop as? SnapshotBackdrop)?.takeIf {
-                    isGlassSupported() && !AppSettings.reduceDynamicBlur.value
+                    isGlassSupported() && !menusSolid(AppSettings.reduceDynamicBlur.value)
                 }?.let { still ->
                     withTimeoutOrNull(STILL_WAIT_MS) { snapshotFlow { still.hasStill }.first { it } }
                 }
