@@ -210,6 +210,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import com.darkvoidz.tunetable.ui.theme.accentFill
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -2522,8 +2523,46 @@ fun TuneTableDesktopApp() {
         )
     }
 
+    /** A recent search, opened again — as on the phone, going back to one does not record it again. */
+    fun openSearchHistory(entity: SearchHistoryEntity) {
+        when (entity.entityType) {
+            EntityType.TRACK -> playSong(
+                Song(
+                    videoId = entity.id,
+                    title = entity.title,
+                    artist = entity.subtitle,
+                    thumbnailUrl = entity.artworkUrl,
+                ),
+                source = DesktopQueueSource(entity.title, PlaybackSourceType.SEARCH),
+            )
+            EntityType.ARTIST -> openArtist(entity.id, entity.title)
+            EntityType.ALBUM, EntityType.PLAYLIST, EntityType.OTHER -> openBrowseItem(
+                BrowseItem(
+                    browseId = entity.id,
+                    title = entity.title,
+                    subtitle = entity.subtitle,
+                    thumbnailUrl = entity.artworkUrl,
+                    type = if (entity.entityType == EntityType.ALBUM) BrowseType.ALBUM else BrowseType.PLAYLIST,
+                ),
+            )
+        }
+    }
+
+    // Ctrl K, caught by the window wherever the focus is: straight to the search field.
+    LaunchedEffect(Unit) {
+        DesktopSearchShortcut.requests.collect { times ->
+            if (times == 0) return@collect
+            overlays.nowPlaying = false
+            if (destination != DesktopDestination.SEARCH || overlays.settingsPage != null) {
+                selectDestination(DesktopDestination.SEARCH)
+            }
+            searchFocusRequested = true
+        }
+    }
+
     LaunchedEffect(destination, exploreReloads) {
-        if (destination == DesktopDestination.EXPLORE &&
+        if ((destination == DesktopDestination.EXPLORE ||
+                (destination == DesktopDestination.SEARCH && DesktopLook.tunetable)) &&
             (exploreState is UiState.Loading || exploreReloads > 0)
         ) {
             loadExplore()
@@ -3173,7 +3212,7 @@ fun TuneTableDesktopApp() {
                             onSearch = ::search,
                             onDestinationSelected = ::selectDestination,
                             onOpenSettings = ::openSettings,
-                            focusSearch = searchFocusRequested,
+                            focusSearch = searchFocusRequested && !(DesktopLook.tunetable && destination == DesktopDestination.SEARCH),
                             onSearchFocused = { searchFocusRequested = false },
                         )
                     }
@@ -3199,7 +3238,7 @@ fun TuneTableDesktopApp() {
                         onOpenAccountPlaylist = { openShelfItem(it, PLAYLISTS_SHELF) },
                         onOpenLocalPlaylist = ::openPlaylist,
                         onOpenSettings = ::openSettings,
-                        focusSearch = searchFocusRequested,
+                        focusSearch = searchFocusRequested && !(DesktopLook.tunetable && destination == DesktopDestination.SEARCH),
                         onSearchFocused = { searchFocusRequested = false },
                         onOpenNowPlaying = { overlays.nowPlaying = true },
                     )
@@ -4100,7 +4139,29 @@ fun TuneTableDesktopApp() {
                             contentPadding = sharedPagePadding,
                             showTitle = false,
                         )
-                        destination == DesktopDestination.SEARCH -> SearchScreen(
+                        destination == DesktopDestination.SEARCH -> TuneTableSearchFrame(
+                            on = DesktopLook.tunetable,
+                            query = query,
+                            onQueryChange = ::editQuery,
+                            onSearch = ::search,
+                            focusRequested = searchFocusRequested,
+                            onFocusHandled = { searchFocusRequested = false },
+                            landing = if (query.isBlank()) {
+                                {
+                                    TuneTableSearchLanding(
+                                        history = searchHistory,
+                                        sections = (exploreState as? UiState.Success)?.data.orEmpty(),
+                                        contentPadding = sharedPagePadding,
+                                        onHistoryClick = ::openSearchHistory,
+                                        onHistoryRemove = DesktopSearchHistory::remove,
+                                        onHistoryClear = DesktopSearchHistory::clear,
+                                        onCategoryClick = ::openMoodGenre,
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                        ) { SearchScreen(
                             query = query,
                             onQueryChange = ::editQuery,
                             filter = searchFilter,
@@ -4122,7 +4183,7 @@ fun TuneTableDesktopApp() {
                             onLoadMore = {},
                             listState = searchListState,
                             scrollResetTrigger = searchScrollReset,
-                            focusRequested = searchFocusRequested,
+                            focusRequested = searchFocusRequested && !DesktopLook.tunetable,
                             onFocusHandled = { searchFocusRequested = false },
                             onSongClick = { songs, index ->
                                 songs.getOrNull(index)?.let { song ->
@@ -4158,37 +4219,14 @@ fun TuneTableDesktopApp() {
                             typeaheadResults = if (searchTyping && query.isNotBlank()) searchTypeahead else emptyList(),
                             onSubmit = ::search,
                             onSuggestionClick = ::runSearch,
-                            onHistoryClick = { entity ->
-                                // Going back to a recent does not record it again, as on the phone.
-                                when (entity.entityType) {
-                                    EntityType.TRACK -> playSong(
-                                        Song(
-                                            videoId = entity.id,
-                                            title = entity.title,
-                                            artist = entity.subtitle,
-                                            thumbnailUrl = entity.artworkUrl,
-                                        ),
-                                        source = DesktopQueueSource(entity.title, PlaybackSourceType.SEARCH),
-                                    )
-                                    EntityType.ARTIST -> openArtist(entity.id, entity.title)
-                                    EntityType.ALBUM, EntityType.PLAYLIST, EntityType.OTHER -> openBrowseItem(
-                                        BrowseItem(
-                                            browseId = entity.id,
-                                            title = entity.title,
-                                            subtitle = entity.subtitle,
-                                            thumbnailUrl = entity.artworkUrl,
-                                            type = if (entity.entityType == EntityType.ALBUM) BrowseType.ALBUM else BrowseType.PLAYLIST,
-                                        ),
-                                    )
-                                }
-                            },
+                            onHistoryClick = ::openSearchHistory,
                             onHistoryRemove = DesktopSearchHistory::remove,
                             onHistoryClear = DesktopSearchHistory::clear,
                             onTypeaheadLongPress = ::openMenu,
                             contentPadding = sharedPagePadding,
                             topPadding = 0.dp,
                             showField = false,
-                        )
+                        ) }
                         destination == DesktopDestination.LIBRARY && libraryShowAll != null -> Column(Modifier.fillMaxSize()) {
                             // The phone keeps the grid's sort beside it, in the bar above; here it sits
                             // at the end of the row the way back is on.
@@ -5557,7 +5595,9 @@ private fun DesktopArtistPage(
                 // Android caps the top-songs block and pages it sideways so the release shelves are
                 // not buried under a hundred rows.
                 val top = artist.songs.take(MAX_ARTIST_SONGS)
-                Box(Modifier.fillMaxSize()) {
+                if (DesktopLook.tunetable) {
+                    TuneTableArtist(artist, name, palette, top, onPlaySongs, onShuffle, onOpenMenu, onShelfItemClick, onToggleSubscription)
+                } else Box(Modifier.fillMaxSize()) {
                     LazyColumn(
                         contentPadding = pagePadding(bottom = 32.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -5673,6 +5713,152 @@ private fun DesktopArtistPage(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * An artist in the TuneTable layout: the photograph on the right melting into the page, the name
+ * huge over it with the listener count, Play in the artist's own colour with Follow and Shuffle,
+ * the popular songs two columns across, then the release shelves.
+ */
+@Composable
+private fun TuneTableArtist(
+    artist: ArtistPage,
+    name: String,
+    palette: DesktopArtworkPalette,
+    top: List<Song>,
+    onPlaySongs: (List<Song>, Int) -> Unit,
+    onShuffle: (List<Song>) -> Unit,
+    onOpenMenu: (Song) -> Unit,
+    onShelfItemClick: (ShelfItem, String?) -> Unit,
+    onToggleSubscription: ((SubscriptionState) -> Unit)?,
+) {
+    LazyColumn(contentPadding = pagePadding(bottom = 32.dp), modifier = Modifier.fillMaxSize()) {
+        item(key = "tt-artist-hero") {
+            BoxWithConstraints(Modifier.fillMaxWidth().height(400.dp)) {
+                // The photo fades out rather than into a colour, so it melts into whatever the
+                // page's backdrop is behind it — the style's glow, the window material — with no seam.
+                Box(
+                    Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(0.58f)
+                        .align(Alignment.TopEnd)
+                        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.45f to Color.Black), blendMode = BlendMode.DstIn)
+                            drawRect(Brush.verticalGradient(0.55f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                        },
+                ) {
+                    DesktopArtwork(artist.thumbnailUrl, Modifier.matchParentSize(), px = HEADER_ART_PX)
+                }
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(Brush.verticalGradient(0.5f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                        }
+                        .background(
+                            Brush.radialGradient(listOf(palette.primary.copy(alpha = 0.35f), Color.Transparent), center = Offset(200f, 260f), radius = 620f),
+                        ),
+                )
+                Column(Modifier.align(Alignment.BottomStart).padding(start = DesktopPageGutter, bottom = 20.dp).fillMaxWidth(0.62f)) {
+                    val listeners = artist.monthlyListenerCount?.substringBefore(' ')?.let { "$it MONTHLY LISTENERS" }
+                        ?: artist.subscriberCountText?.substringBefore(' ')?.let { "$it SUBSCRIBERS" }
+                    Text(
+                        listOfNotNull("ARTIST", listeners).joinToString(" · "),
+                        color = androidx.compose.ui.graphics.lerp(palette.primary, Color.White, 0.45f),
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 12.sp,
+                        letterSpacing = 1.4.sp,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(name, fontWeight = FontWeight.Black, fontSize = 68.sp, lineHeight = 68.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    artist.description?.takeIf(String::isNotBlank)?.let { blurb ->
+                        Spacer(Modifier.height(10.dp))
+                        Text(blurb, color = Color.White.copy(alpha = 0.75f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val play = palette.primary
+                        Box(
+                            Modifier.size(56.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(play)
+                                .clickable { if (top.isNotEmpty()) onPlaySongs(top, 0) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Rounded.PlayArrow,
+                                DesktopStrings["play", "Play"],
+                                tint = if (play.luminance() > 0.55f) Color(0xFF111111) else Color.White,
+                                modifier = Modifier.size(30.dp),
+                            )
+                        }
+                        val subscription = artist.subscription
+                        if (subscription != null && onToggleSubscription != null) {
+                            TuneTableHeaderPill(
+                                if (subscription.subscribed) TuneTableIcons.Check else TuneTableIcons.Plus,
+                                if (subscription.subscribed) "Following" else "Follow",
+                            ) { onToggleSubscription(subscription) }
+                        }
+                        TuneTableHeaderPill(TuneTableIcons.Shuffle, DesktopStrings["shuffle", "Shuffle"]) { onShuffle(top) }
+                    }
+                }
+            }
+        }
+        if (top.isNotEmpty()) item(key = "tt-artist-popular") {
+            Column(Modifier.padding(horizontal = DesktopPageGutter).padding(top = 14.dp, bottom = 10.dp)) {
+                Text("Popular", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, modifier = Modifier.padding(bottom = 12.dp))
+                val shown = top.take(10).withIndex().toList()
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    shown.chunked(5).forEach { column ->
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            column.forEach { (index, song) ->
+                                TuneTableNumberedRow(index + 1, song, onClick = { onPlaySongs(top, index) }, onMenu = { onOpenMenu(song) })
+                            }
+                        }
+                    }
+                    if (shown.size <= 5) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        artist.sections.forEach { shelf ->
+            item(key = "tt-artist-shelf-${shelf.title}") {
+                Box(Modifier.padding(top = 18.dp)) { DesktopShelf(shelf, onItemClick = onShelfItemClick) }
+            }
+        }
+    }
+}
+
+/** A numbered song row, lit in the accent while it plays. */
+@Composable
+private fun TuneTableNumberedRow(number: Int, song: Song, onClick: () -> Unit, onMenu: () -> Unit) {
+    val lit = song.isNowPlaying()
+    val shape = RoundedCornerShape(12.dp)
+    val ink = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else Color.White
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .then(if (lit) Modifier.accentFill(shape) else Modifier.background(Color.White.copy(alpha = 0.04f)))
+            .desktopHoverWash()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(number.toString(), color = ink.copy(alpha = if (lit) 1f else 0.55f), fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.width(12.dp))
+        DesktopArtwork(song.thumbnailUrl, Modifier.size(42.dp).clip(RoundedCornerShape(8.dp)), px = ROW_ART_PX)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(song.title, color = ink, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+            Text(song.artist, color = ink.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+        }
+        song.durationText?.let { Text(it, color = ink.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall) }
+        IconButton(onClick = onMenu, modifier = Modifier.size(30.dp)) {
+            Icon(Icons.Rounded.MoreHoriz, DesktopStrings["more", "More"], tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -7195,7 +7381,82 @@ private fun DesktopCollectionPage(
         val seconds = songs.sumOf { it.durationText.durationMillis() / 1_000L }
         if (seconds > 0) add(formatCollectionDuration(seconds))
     }.joinToString(" • ").uppercase()
+    val moreButton: @Composable () -> Unit = {
+                            Box {
+                                DesktopCircleButton(Icons.Rounded.MoreHoriz, DesktopStrings["more", "More"], onClick = { moreOpen = true })
+                                DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(DesktopStrings["download_all", "Download all"]) },
+                                        leadingIcon = { Icon(TuneTableIcons.Download, null) },
+                                        onClick = {
+                                            moreOpen = false
+                                            onDownloadAll(songs)
+                                        },
+                                    )
+                                    onShare?.let { share ->
+                                        DropdownMenuItem(
+                                            text = { Text(DesktopStrings["share", "Share"]) },
+                                            leadingIcon = { Icon(Icons.Rounded.Share, null) },
+                                            onClick = {
+                                                moreOpen = false
+                                                share()
+                                            },
+                                        )
+                                    }
+                                    onRename?.let { rename ->
+                                        DropdownMenuItem(
+                                            text = { Text(DesktopStrings["rename", "Rename"]) },
+                                            leadingIcon = { Icon(Icons.Rounded.Edit, null) },
+                                            onClick = {
+                                                moreOpen = false
+                                                rename()
+                                            },
+                                        )
+                                    }
+                                    onDelete?.let { delete ->
+                                        DropdownMenuItem(
+                                            text = { Text(DesktopStrings["delete", "Delete"]) },
+                                            leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                                            onClick = {
+                                                moreOpen = false
+                                                delete()
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+    }
+    val tunetable = DesktopLook.tunetable
+    val cover = collection.thumbnailUrl ?: songs.firstOrNull()?.thumbnailUrl
+    val palette = if (tunetable) rememberDesktopArtworkPalette(cover) else DesktopArtworkPalette.Default
     DesktopPageScaffold(contentPadding) {
+        // The TuneTable layout: the cover's colours glow across the top of the page.
+        if (tunetable) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(440.dp)
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(Brush.verticalGradient(0.45f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                    }
+                    .background(
+                        Brush.radialGradient(
+                            listOf(palette.primary.copy(alpha = 0.45f), Color.Transparent),
+                            center = Offset(260f, 140f),
+                            radius = 720f,
+                        ),
+                    )
+                    .background(
+                        Brush.radialGradient(
+                            listOf(palette.secondary.copy(alpha = 0.38f), Color.Transparent),
+                            center = Offset(900f, 60f),
+                            radius = 680f,
+                        ),
+                    ),
+            )
+        }
         LazyColumn(
             contentPadding = pagePadding(
                 start = DesktopPageGutter,
@@ -7205,7 +7466,24 @@ private fun DesktopCollectionPage(
             ),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
-            item {
+            if (tunetable) item {
+                TuneTableCollectionHeader(
+                    cover = cover,
+                    typeLabel = typeLabel,
+                    title = collection.title,
+                    credit = credit,
+                    metadata = metadata,
+                    searching = searching,
+                    onPlay = { if (songs.isNotEmpty()) onPlaySongs(songs, 0) },
+                    onShuffle = { onShuffle(songs) },
+                    onDownloadAll = { onDownloadAll(songs) },
+                    onToggleSearch = {
+                        searching = !searching
+                        if (!searching) listQuery = ""
+                    },
+                    moreButton = moreButton,
+                )
+            } else item {
                 Row(
                     Modifier.fillMaxWidth().padding(bottom = 36.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -7297,49 +7575,7 @@ private fun DesktopCollectionPage(
                                     if (!searching) listQuery = ""
                                 },
                             )
-                            Box {
-                                DesktopCircleButton(Icons.Rounded.MoreHoriz, DesktopStrings["more", "More"], onClick = { moreOpen = true })
-                                DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
-                                    DropdownMenuItem(
-                                        text = { Text(DesktopStrings["download_all", "Download all"]) },
-                                        leadingIcon = { Icon(TuneTableIcons.Download, null) },
-                                        onClick = {
-                                            moreOpen = false
-                                            onDownloadAll(songs)
-                                        },
-                                    )
-                                    onShare?.let { share ->
-                                        DropdownMenuItem(
-                                            text = { Text(DesktopStrings["share", "Share"]) },
-                                            leadingIcon = { Icon(Icons.Rounded.Share, null) },
-                                            onClick = {
-                                                moreOpen = false
-                                                share()
-                                            },
-                                        )
-                                    }
-                                    onRename?.let { rename ->
-                                        DropdownMenuItem(
-                                            text = { Text(DesktopStrings["rename", "Rename"]) },
-                                            leadingIcon = { Icon(Icons.Rounded.Edit, null) },
-                                            onClick = {
-                                                moreOpen = false
-                                                rename()
-                                            },
-                                        )
-                                    }
-                                    onDelete?.let { delete ->
-                                        DropdownMenuItem(
-                                            text = { Text(DesktopStrings["delete", "Delete"]) },
-                                            leadingIcon = { Icon(Icons.Rounded.Delete, null) },
-                                            onClick = {
-                                                moreOpen = false
-                                                delete()
-                                            },
-                                        )
-                                    }
-                                }
-                            }
+                            moreButton()
                         }
                     }
                 }
@@ -7419,20 +7655,27 @@ private fun DesktopCollectionSongRow(
     /** Takes this row out of the playlist being read. */
     onRemove: ((Song) -> Unit)? = null,
 ) {
+    val nowPlaying = song.isNowPlaying()
+    // The TuneTable layout lights the playing row in the accent, as the rail does.
+    val lit = nowPlaying && DesktopLook.tunetable
+    val rowShape = RoundedCornerShape(if (DesktopLook.tunetable) 12.dp else 6.dp)
+    CompositionLocalProvider(LocalContentColor provides if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else LocalContentColor.current) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (striped) Color.White.copy(alpha = 0.04f) else Color.Transparent)
+            .clip(rowShape)
+            .then(
+                if (lit) Modifier.accentFill(rowShape)
+                else Modifier.background(if (striped) Color.White.copy(alpha = 0.04f) else Color.Transparent),
+            )
             .clickable { onClick(song) }
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val nowPlaying = song.isNowPlaying()
         Text(
             number.toString(),
             Modifier.width(28.dp),
-            color = DesktopSecondary,
+            color = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill.copy(alpha = 0.8f) else DesktopSecondary,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.labelSmall,
         )
@@ -7445,15 +7688,15 @@ private fun DesktopCollectionSongRow(
         Text(
             song.title,
             Modifier.weight(0.42f),
-            color = if (nowPlaying) Color.White else Color.White.copy(alpha = 0.75f),
+            color = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else if (nowPlaying) Color.White else Color.White.copy(alpha = 0.75f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (lit) FontWeight.Bold else FontWeight.Medium,
         )
         Text(
             song.artist,
             Modifier.weight(0.20f).padding(horizontal = 8.dp),
-            color = DesktopSecondary,
+            color = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill.copy(alpha = 0.8f) else DesktopSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -7462,7 +7705,7 @@ private fun DesktopCollectionSongRow(
             Text(
                 song.albumName ?: "—",
                 Modifier.weight(0.25f).padding(horizontal = 8.dp),
-                color = DesktopSecondary,
+                color = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill.copy(alpha = 0.8f) else DesktopSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -7470,7 +7713,7 @@ private fun DesktopCollectionSongRow(
         Text(
             song.durationText ?: "—",
             Modifier.width(58.dp),
-            color = DesktopSecondary,
+            color = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill.copy(alpha = 0.8f) else DesktopSecondary,
             textAlign = TextAlign.End,
             style = MaterialTheme.typography.bodySmall,
         )
@@ -7517,6 +7760,98 @@ private fun DesktopCollectionSongRow(
                     Icon(TuneTableIcons.Plus, DesktopStrings["add_to_playlist", "Add to playlist"], tint = DesktopSecondary, modifier = Modifier.size(18.dp))
                 }
             }
+        }
+    }
+    }
+}
+
+/**
+ * A playlist's or album's head in the TuneTable layout: the cover large, the title huge beside
+ * it, and Play in the accent with Shuffle, Download, search and More after it.
+ */
+@Composable
+private fun TuneTableCollectionHeader(
+    cover: String?,
+    typeLabel: String,
+    title: String,
+    credit: String,
+    metadata: String,
+    searching: Boolean,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    onDownloadAll: () -> Unit,
+    onToggleSearch: () -> Unit,
+    moreButton: @Composable () -> Unit,
+) {
+    // A narrow page keeps every button on the one row: a smaller cover and title, and the pills
+    // down to their icons.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val narrow = maxWidth < 760.dp
+    Row(Modifier.fillMaxWidth().padding(bottom = 30.dp), verticalAlignment = Alignment.Bottom) {
+        DesktopArtwork(
+            cover,
+            Modifier.size(if (narrow) 184.dp else 232.dp).shadow(28.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)),
+            px = 512,
+        )
+        Spacer(Modifier.width(30.dp))
+        Column(Modifier.weight(1f)) {
+            Text(typeLabel.uppercase(), color = Color.White.copy(alpha = 0.8f), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, letterSpacing = 1.4.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                title,
+                fontWeight = FontWeight.Black,
+                fontSize = if (narrow) 42.sp else 54.sp,
+                lineHeight = if (narrow) 44.sp else 56.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val line = listOf(credit, metadata.lowercase().replaceFirstChar { it.uppercase() }).filter(String::isNotBlank).joinToString(" · ")
+            if (line.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(line, color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.height(18.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(56.dp).shadow(12.dp, CircleShape).clip(CircleShape).accentFill(CircleShape).clickable(onClick = onPlay),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.PlayArrow, DesktopStrings["play", "Play"], tint = com.darkvoidz.tunetable.ui.theme.Accent.OnFill, modifier = Modifier.size(30.dp))
+                }
+                TuneTableHeaderPill(TuneTableIcons.Shuffle, DesktopStrings["shuffle", "Shuffle"], iconOnly = narrow, onClick = onShuffle)
+                TuneTableHeaderPill(TuneTableIcons.Download, DesktopStrings["download", "Download"], iconOnly = narrow, onClick = onDownloadAll)
+                DesktopCircleButton(
+                    if (searching) Icons.Rounded.Close else TuneTableIcons.Search,
+                    if (searching) DesktopStrings["close_search", "Close search"] else DesktopStrings["search_this_list", "Search this list"],
+                    onClick = onToggleSearch,
+                )
+                moreButton()
+            }
+        }
+    }
+    }
+}
+
+@Composable
+private fun TuneTableHeaderPill(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    iconOnly: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color.White.copy(alpha = 0.10f))
+            .desktopHoverWash()
+            .clickable(onClick = onClick)
+            .padding(horizontal = if (iconOnly) 12.dp else 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, if (iconOnly) label else null, tint = Color.White, modifier = Modifier.size(17.dp))
+        if (!iconOnly) {
+            Spacer(Modifier.width(8.dp))
+            Text(label, fontWeight = FontWeight.Bold)
         }
     }
 }

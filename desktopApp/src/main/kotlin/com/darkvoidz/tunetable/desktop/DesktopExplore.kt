@@ -131,7 +131,7 @@ private fun ExploreTab(label: String, on: Boolean, onClick: () -> Unit) {
 
 /** One category as a poster: its colour, its title large, its cover tilted into the corner. */
 @Composable
-private fun ExplorePoster(mood: MoodGenre, index: Int, height: Dp, big: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun ExplorePoster(mood: MoodGenre, index: Int, height: Dp, big: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(if (big) 20.dp else 14.dp)
     val base = mood.stripeColor?.let { Color(it.toInt()) } ?: POSTER_COLOURS[index % POSTER_COLOURS.size]
     Box(

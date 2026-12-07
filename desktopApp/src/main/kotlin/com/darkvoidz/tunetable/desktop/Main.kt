@@ -89,6 +89,7 @@ private fun desktopMain() = application {
         // material is possible and the chosen one can be switched live — see [DesktopWindowBackdrop].
         transparent = DesktopWindowBackdrop.windowTransparent,
         resizable = true,
+        onPreviewKeyEvent = DesktopSearchShortcut::onWindowKey,
     ) {
         val composeWindow = window
         val openingSize = remember { state.size }
