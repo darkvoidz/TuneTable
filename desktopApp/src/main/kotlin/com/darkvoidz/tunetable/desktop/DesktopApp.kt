@@ -364,6 +364,9 @@ private val DesktopBarEdge = Color(0x1AFFFFFF)
 /** The accent as the style draws a lit glyph — Settings → Appearance → Style. */
 internal val DesktopAccent: Color get() = com.darkvoidz.tunetable.ui.theme.Accent.Icon
 
+/** A liked heart: red under None, where the accent is plain white; the accent otherwise. */
+internal val DesktopLiked: Color get() = com.darkvoidz.tunetable.ui.theme.Accent.likedRed ?: DesktopAccent
+
 /** The sidebar's and top bar's glyphs: the accent, or white in Ambient, where the cover's glow can swallow the accent. */
 internal val DesktopChromeIcon: Color get() = if (DesktopLook.coverLit) Color.White else DesktopAccent
 
@@ -4822,9 +4825,11 @@ private fun DesktopPlayerBar(
             }
             DesktopToolbarButton(onClick = onPlayPause, size = 44.dp) {
                 // Windows 11: Play in a filled accent circle, as Media Player draws it.
-                val playInk = if (win11) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else ink
+                // None: a white circle with a black glyph, as the phone's mini player has.
+                val filledPlay = win11 || DesktopLook.none
+                val playInk = if (filledPlay) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else ink
                 Box(
-                    if (win11) {
+                    if (filledPlay) {
                         Modifier.size(38.dp).clip(CircleShape).background(com.darkvoidz.tunetable.ui.theme.Accent.Fill)
                     } else {
                         Modifier.size(44.dp)
@@ -4838,7 +4843,7 @@ private fun DesktopPlayerBar(
                             if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             if (isPlaying) "Pause" else "Play",
                             tint = playInk,
-                            modifier = Modifier.size(if (win11) 24.dp else 30.dp),
+                            modifier = Modifier.size(if (filledPlay) 24.dp else 30.dp),
                         )
                     }
                 }
@@ -7158,7 +7163,7 @@ private fun DesktopCollectionSongRow(
                     Icon(
                         if (liked) TuneTableIcons.HeartFilled else TuneTableIcons.Heart,
                         "Favorite",
-                        tint = if (liked) DesktopAccent else DesktopSecondary,
+                        tint = if (liked) DesktopLiked else DesktopSecondary,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -7545,7 +7550,7 @@ private fun DesktopSongRow(
             }
         }
         if (onToggleLike != null) {
-            IconButton(onClick = { onToggleLike(song) }) { Icon(if (liked) TuneTableIcons.HeartFilled else TuneTableIcons.Heart, "Favorite", tint = if (liked) DesktopAccent else DesktopSecondary) }
+            IconButton(onClick = { onToggleLike(song) }) { Icon(if (liked) TuneTableIcons.HeartFilled else TuneTableIcons.Heart, "Favorite", tint = if (liked) DesktopLiked else DesktopSecondary) }
         }
         if (onDownload != null) {
             if (downloadInProgress) {

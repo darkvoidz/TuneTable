@@ -234,7 +234,7 @@ internal fun DesktopSongMenu(
             DesktopMenuRow(
                 icon = if (liked) TuneTableIcons.HeartFilled else TuneTableIcons.Heart,
                 label = if (liked) "Remove from liked" else "Like",
-                tint = if (liked) DesktopAccent else null,
+                tint = if (liked) DesktopLiked else null,
                 onClick = onToggleLike,
             )
             DesktopMenuRow(

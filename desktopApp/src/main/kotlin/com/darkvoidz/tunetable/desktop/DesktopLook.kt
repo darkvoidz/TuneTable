@@ -163,6 +163,7 @@ internal object DesktopLook {
         val storedName = DesktopPersistence().string(KEY_STYLE, AccentStyle.SUBTLE.name)
         extra = Extra.entries.firstOrNull { it.name == storedName }
         if (windows11) {
+            Accent.none = false
             Accent.style = AccentStyle.SUBTLE
             Accent.colors = AccentColors(windowsAccent, windowsAccent)
         } else {
@@ -172,8 +173,10 @@ internal object DesktopLook {
             // Neon isn't offered on the desktop; anyone who had it moves to Subtle.
             Accent.style = if (stored == AccentStyle.NEON) AccentStyle.SUBTLE else stored
             if (stored == AccentStyle.NEON) persistence.saveString(KEY_STYLE, AccentStyle.SUBTLE.name)
-            val saved = persistence.string(KEY_ACCENT, accentChoices.first().first)
+            val saved = persistence.string(KEY_ACCENT, DEFAULT_ACCENT)
+            Accent.none = saved == NONE
             Accent.colors = accentChoices.firstOrNull { it.first == saved }?.second ?: AccentColors.Icon
+            if (Accent.none) Accent.style = AccentStyle.SUBTLE
         }
     }
 
@@ -194,6 +197,7 @@ internal object DesktopLook {
 
     /** The accents offered in Settings: the app icon's run first, then single colours. */
     val accentChoices: List<Pair<String, AccentColors>> = listOf(
+        NONE to AccentColors.mono(dark = true),
         "TuneTable" to AccentColors.Icon,
         "Pink" to AccentColors.single(Color(0xFFF0517A)),
         "Coral" to AccentColors.single(Color(0xFFFF7A59)),
@@ -217,17 +221,36 @@ internal object DesktopLook {
 
     fun setAccent(name: String) {
         val colors = accentChoices.firstOrNull { it.first == name }?.second ?: return
+        Accent.none = name == NONE
         Accent.colors = colors
+        // None draws in Subtle, as on the phone: the other styles would put white on white.
+        // The chosen style is kept, and comes back with any other accent.
+        val stored = runCatching { AccentStyle.valueOf(DesktopPersistence().string(KEY_STYLE, AccentStyle.SUBTLE.name)) }
+            .getOrDefault(AccentStyle.SUBTLE)
+        Accent.style = if (Accent.none) AccentStyle.SUBTLE else stored
         DesktopPersistence().saveString(KEY_ACCENT, name)
     }
 
     /** The name of the accent in force, for Settings to mark. */
-    val accentName: String get() = accentChoices.firstOrNull { it.second == Accent.colors }?.first ?: accentChoices.first().first
+    val accentName: String get() = accentChoices.firstOrNull { it.second == Accent.colors }?.first ?: DEFAULT_ACCENT
+
+    /** The accent called None: BitChord's plain look, white on dark charcoal. */
+    const val NONE = "None"
+
+    /** The accent a first run starts on: the app icon's. */
+    private const val DEFAULT_ACCENT = "TuneTable"
+
+    /**
+     * None in force, in TuneTable's own look and none of the desktop's own styles, which keep
+     * their colours: a charcoal page and grey surfaces, as the phone's None in Dark.
+     */
+    val none: Boolean get() = Accent.none && !windows11 && !graphite && !coverLit
 
     /** The page behind everything. */
     val page: Color get() = if (windows11) Color(0xFF202020) else if (graphite) Color(0xFF1B1B1D)
     else if (ambient) lerp(Color(0xFF0B0B0D), ambientPrimary, 0.16f)
-    else if (panorama) lerp(Color(0xFF080708), ambientPrimary, 0.06f) else when (Accent.style) {
+    else if (panorama) lerp(Color(0xFF080708), ambientPrimary, 0.06f)
+    else if (none) NONE_PAGE else when (Accent.style) {
         AccentStyle.NEON -> Color(0xFF000000)
         AccentStyle.DEEP -> Accent.Start.withLightness(0.055f)
         AccentStyle.DUOTONE -> lerp(Color(0xFF0E0E10), Accent.End, 0.07f)
@@ -239,6 +262,7 @@ internal object DesktopLook {
     val pageGlow: Brush? get() = if (windows11 || graphite) null
     else if (ambient) Brush.verticalGradient(listOf(ambientPrimary.copy(alpha = 0.38f), ambientSecondary.copy(alpha = 0.14f), Color.Transparent))
     else if (panorama) Brush.verticalGradient(listOf(ambientPrimary.copy(alpha = 0.30f), ambientSecondary.copy(alpha = 0.08f), Color.Transparent))
+    else if (none) null
     else when (Accent.style) {
         AccentStyle.GLOW -> Brush.verticalGradient(listOf(Accent.Start.copy(alpha = 0.30f), Accent.End.copy(alpha = 0.10f), Color.Transparent))
         AccentStyle.DUOTONE -> Brush.verticalGradient(listOf(Accent.Start.copy(alpha = 0.22f), Accent.End.copy(alpha = 0.10f), Color.Transparent))
@@ -247,7 +271,7 @@ internal object DesktopLook {
     }
 
     /** A menu's or dialog's fill: a step up from the page, in the style. */
-    val menu: Color get() = if (graphite) Color(0xFF242427) else if (coverLit) lerp(page, Color.White, 0.09f) else when (Accent.style) {
+    val menu: Color get() = if (graphite) Color(0xFF242427) else if (coverLit) lerp(page, Color.White, 0.09f) else if (none) NONE_SURFACE else when (Accent.style) {
         AccentStyle.NEON -> Color(0xFF0D0D0D)
         AccentStyle.DEEP -> Accent.Start.withLightness(0.13f)
         AccentStyle.DUOTONE -> lerp(Color(0xFF1E1E21), Accent.End, 0.16f)
@@ -256,7 +280,8 @@ internal object DesktopLook {
     }
 
     /** The sidebar panel's fill. */
-    val panel: Color get() = if (graphite) Color(0xFF151517) else if (panorama) Color.Transparent else if (ambient) Color.White.copy(alpha = 0.06f) else when (Accent.style) {
+    val panel: Color get() = if (graphite) Color(0xFF151517) else if (panorama) Color.Transparent else if (ambient) Color.White.copy(alpha = 0.06f)
+    else if (none) NONE_SURFACE.copy(alpha = 0.72f) else when (Accent.style) {
         AccentStyle.NEON -> Color(0xFF0D0D0D)
         AccentStyle.DEEP -> Accent.Start.withLightness(0.10f).copy(alpha = 0.85f)
         AccentStyle.DUOTONE -> lerp(Color(0xFF1A1A1D), Accent.End, 0.14f).copy(alpha = 0.85f)
@@ -269,6 +294,7 @@ internal object DesktopLook {
     else if (graphite) SolidColor(Color(0xFF151517))
     else if (ambient) SolidColor(lerp(page, Color.White, 0.10f))
     else if (panorama) SolidColor(Color(0xF0080708))
+    else if (none) SolidColor(NONE_SURFACE.copy(alpha = 0.82f))
     else when (Accent.style) {
         AccentStyle.NEON -> SolidColor(Color(0xFF0D0D0D))
         AccentStyle.DEEP -> SolidColor(Accent.Start.withLightness(0.30f))
@@ -277,7 +303,7 @@ internal object DesktopLook {
     }
 
     /** Glyphs and text on [barBrush]. */
-    val onBar: Color get() = if (windows11 || graphite || coverLit) Color.White else when (Accent.style) {
+    val onBar: Color get() = if (windows11 || graphite || coverLit || none) Color.White else when (Accent.style) {
         AccentStyle.NEON -> Accent.Icon
         AccentStyle.SUBTLE -> if (Accent.Start.luminance() > 0.6f) Color.Black else Color.White
         else -> Color.White
@@ -336,7 +362,9 @@ internal fun DesktopStyleSettings() {
             val desktopStyles = DesktopLook.Extra.entries.map { e ->
                 Triple(e.label, { DesktopLook.isExtra(e) }, { DesktopLook.pickExtra(e) })
             }
-            (phoneStyles.take(1) + desktopStyles + phoneStyles.drop(1)).forEach { (label, isOn, pick) ->
+            // Under None the phone's styles have no colour to spend but Subtle's plain one.
+            val offered = if (Accent.none) phoneStyles.take(1) + desktopStyles else phoneStyles.take(1) + desktopStyles + phoneStyles.drop(1)
+            offered.forEach { (label, isOn, pick) ->
                 val on = isOn()
                 Box(
                     Modifier
@@ -361,7 +389,13 @@ internal fun DesktopStyleSettings() {
                         .then(if (on) Modifier.border(2.dp, Color.White, CircleShape) else Modifier)
                         .padding(if (on) 4.dp else 0.dp)
                         .clip(CircleShape)
-                        .background(Brush.linearGradient(listOf(colors.start, colors.end)))
+                        .background(
+                            if (name == DesktopLook.NONE) {
+                                Brush.linearGradient(0.5f to Color.White, 0.5f to Color(0xFF111111))
+                            } else {
+                                Brush.linearGradient(listOf(colors.start, colors.end))
+                            },
+                        )
                         .clickable { DesktopLook.setAccent(name) },
                 )
             }
@@ -396,3 +430,9 @@ internal fun Modifier.desktopMenuSurface(shape: androidx.compose.ui.graphics.Sha
             .background(Brush.linearGradient(listOf(Accent.Start.copy(alpha = wash), Accent.End.copy(alpha = wash * 0.85f))))
             .then(DesktopLook.outline?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
     }
+
+/** None's page: the phone's dark charcoal. */
+private val NONE_PAGE = Color(0xFF1E1E1E)
+
+/** None's cards, menus, sidebar and player bar: a step up from [NONE_PAGE]. */
+private val NONE_SURFACE = Color(0xFF2C2C2E)

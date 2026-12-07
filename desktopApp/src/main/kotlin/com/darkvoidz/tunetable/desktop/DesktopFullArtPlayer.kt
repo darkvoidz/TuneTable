@@ -240,7 +240,7 @@ internal fun BoxScope.DesktopFullArtPlayer(
                 Spacer(Modifier.width(16.dp))
                 RoundButton(
                     icon = if (liked) TuneTableIcons.HeartFilled else TuneTableIcons.Heart,
-                    tint = if (liked) accent else Color.White,
+                    tint = if (liked) com.darkvoidz.tunetable.ui.theme.Accent.likedRed ?: accent else Color.White,
                     description = "Like",
                     onClick = onToggleLike,
                 )
