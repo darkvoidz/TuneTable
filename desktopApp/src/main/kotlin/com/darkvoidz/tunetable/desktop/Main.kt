@@ -57,6 +57,7 @@ fun main() {
     )
     // The public "apps open right now" count; see Presence.
     DesktopPresence.install()
+    DesktopSpotifyLibrary.install()
     desktopMain()
 }
 

@@ -80,8 +80,19 @@ internal fun DesktopPanoramaLibrary(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val sections = remember(shelves) { shelves.filter { it.items.isNotEmpty() } }
-    val playlists = sections.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }
+    val loaded = remember(shelves) { shelves.filter { it.items.isNotEmpty() } }
+    val playlists = loaded.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }
+    // Liked music has its own start tile, so the playlists don't show it a
+    // second time, here or behind the section's word.
+    val sections = remember(loaded) {
+        loaded.map { shelf ->
+            if (shelf.title == YtMusicRepository.PLAYLISTS_SHELF) {
+                shelf.copy(items = shelf.items.filterNot { it.browseId == YtMusicRepository.LIKED_MUSIC })
+            } else {
+                shelf
+            }
+        }.filter { it.items.isNotEmpty() }
+    }
     // Liked music is a playlist like any other in the account's list; the
     // start tile opens that one, or the same page by its id when the list
     // doesn't carry it.

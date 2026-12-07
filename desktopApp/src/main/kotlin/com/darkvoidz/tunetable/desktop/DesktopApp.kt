@@ -1117,6 +1117,15 @@ fun TuneTableDesktopApp() {
     LaunchedEffect(openedCollection?.browseId, openedCollection?.loading, collectionReloads) {
         val pending = openedCollection?.takeIf { it.loading } ?: return@LaunchedEffect
         collectionError = null
+        if (DesktopSpotifyLibrary.isSpotifyPage(pending.browseId)) {
+            DesktopSpotifyLibrary.load(
+                pending = pending,
+                isOpen = { openedCollection?.browseId == pending.browseId },
+                publish = { page -> openedCollection = page },
+                fail = { collectionError = it },
+            )
+            return@LaunchedEffect
+        }
         DesktopSearchClient.browse(
             browseId = pending.browseId,
             fallback = BrowseItem(
@@ -2656,6 +2665,7 @@ fun TuneTableDesktopApp() {
         youtubeSignedIn = DesktopYouTubeAuth.isSignedIn
         if (!DesktopYouTubeAuth.isSignedIn) {
             libraryState = UiState.Success(LibraryPage(emptyList(), emptyList(), emptyList()))
+            addSpotifyPlaylists(libraryState) { libraryState = it }
             return@LaunchedEffect
         }
         libraryState = UiState.Loading
@@ -2698,6 +2708,7 @@ fun TuneTableDesktopApp() {
         // A session refused mid-flight is dropped by the request itself, so the answer to "are we
         // signed in" is only settled once the call is over.
         youtubeSignedIn = DesktopYouTubeAuth.isSignedIn
+        addSpotifyPlaylists(libraryState) { libraryState = it }
     }
 
     fun here() = DesktopNavEntry(
@@ -8020,3 +8031,14 @@ private const val REMOTE_PLAYHEAD_TICK_MS = 250L
 
 /** How often the PC re-reports what it plays to a phone watching it, while playing. */
 private const val CONNECT_REPORT_EVERY_MS = 3_000L
+
+/**
+ * Adds the Spotify account's playlists to a loaded library's Playlists shelf, as the phone does.
+ * Fetched after the YouTube library is up, so a slow Spotify never holds the Library back.
+ */
+private suspend fun addSpotifyPlaylists(state: UiState<LibraryPage>, set: (UiState<LibraryPage>) -> Unit) {
+    if (state !is UiState.Success) return
+    val spotify = DesktopSpotifyLibrary.playlistItems()
+    if (spotify.isEmpty()) return
+    with(DesktopSpotifyLibrary) { set(UiState.Success(state.data.withSpotify(spotify))) }
+}
