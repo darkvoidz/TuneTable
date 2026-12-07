@@ -493,7 +493,9 @@ class MainActivity : AppCompatActivity() {
             // None (issue #9): BitChord's plain black and white, so the theme
             // gets no accent to tint itself with, and there is no Style to apply.
             val noAccent = accentMode == AccentMode.NONE
-            val reduceBlur by AppSettings.reduceBlur.collectAsStateWithLifecycle()
+            // Read here, in composition, not only inside the SideEffect below:
+            // read there alone, a change never re-ran this scope to hand it on.
+            val reduceBlur = AppSettings.reduceBlur.collectAsStateWithLifecycle().value
             val accent = rememberAccentColors(dark = darkTheme)
             val chosenStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
             val accentStyle = if (noAccent) AccentStyle.SUBTLE else chosenStyle

@@ -5,6 +5,12 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clipToBounds
 import com.darkvoidz.tunetable.ui.theme.Accent
+import com.darkvoidz.tunetable.ui.theme.AccentStyle
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -443,9 +449,39 @@ fun MiniPlayer(
                     // Every other style is frost: see [glassChrome].
                     Modifier.background(Accent.barBrush(MaterialTheme.colorScheme.surfaceVariant))
                 } else {
+                    // Frosted in the bar's own colour: Glow's gradient and
+                    // Duotone's tint as glass, plain frost in the others.
+                    val container = MaterialTheme.colorScheme.surfaceVariant
+                    val surface = MaterialTheme.colorScheme.surface
                     Modifier.optimizedHazeEffect(
                         state = hazeState,
-                        style = HazeMaterials.thin(MaterialTheme.colorScheme.surface),
+                        style = when {
+                            container.luminance() > 0.5f || Accent.none -> HazeMaterials.thin(surface)
+                            Accent.style == AccentStyle.GLOW -> HazeStyle(
+                                backgroundColor = surface,
+                                tints = listOf(
+                                    HazeTint(
+                                        Brush.linearGradient(
+                                            listOf(Accent.Start.copy(alpha = BAR_FROST_ALPHA), Accent.End.copy(alpha = BAR_FROST_ALPHA)),
+                                        ),
+                                    ),
+                                ),
+                                blurRadius = 24.dp,
+                                noiseFactor = 0f,
+                                fallbackTint = HazeTint(Accent.brush),
+                            )
+                            Accent.style == AccentStyle.DUOTONE -> {
+                                val tint = lerp(container, Accent.Start, 0.28f)
+                                HazeStyle(
+                                    backgroundColor = surface,
+                                    tints = listOf(HazeTint(tint.copy(alpha = BAR_FROST_ALPHA))),
+                                    blurRadius = 24.dp,
+                                    noiseFactor = 0f,
+                                    fallbackTint = HazeTint(tint),
+                                )
+                            }
+                            else -> HazeMaterials.thin(surface)
+                        },
                     )
                 },
             )
@@ -677,3 +713,6 @@ internal fun MiniPlayerNextGlyph(tint: Color, motion: PlayerSkipMotion) {
 }
 
 private val NEXT_GLYPH_SIZE = 24.dp
+
+/** How much of Glow's gradient or Duotone's tint covers the mini player's frost. */
+private const val BAR_FROST_ALPHA = 0.72f
