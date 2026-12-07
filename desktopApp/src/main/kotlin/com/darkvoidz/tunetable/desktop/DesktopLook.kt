@@ -52,16 +52,19 @@ internal object DesktopLook {
     private const val KEY_STYLE = "tunetable_style"
     private const val KEY_ACCENT = "tunetable_accent"
     private const val KEY_LOOK = "desktop_look"
+    private const val KEY_WINDOWS_ACCENT = "windows11_accent"
 
-    /** The two looks the desktop app has — Settings → Appearance → Look. */
-    enum class Look { TUNETABLE, WINDOWS11 }
+    /** What Panorama was saved as when it was one of the styles. */
+    private const val PANORAMA_STYLE = "PANORAMA"
 
-    private val _look = MutableStateFlow(
-        runCatching { Look.valueOf(DesktopPersistence().string(KEY_LOOK, Look.TUNETABLE.name)) }
-            .getOrDefault(Look.TUNETABLE)
-            // Windows 11's look needs the Windows 11 window to draw it in.
-            .let { if (it == Look.WINDOWS11 && !DesktopWindowBackdrop.available) Look.TUNETABLE else it },
-    )
+    /**
+     * The desktop app's layouts — Settings → Appearance → Layout. TuneTable is the sidebar, page
+     * and right rail, in any theme; Panorama has no sidebar and takes its colours from the playing
+     * cover; Windows 11 is drawn the way Windows' own apps are, over Mica or Acrylic.
+     */
+    enum class Look(val label: String) { TUNETABLE("TuneTable"), PANORAMA("Panorama"), WINDOWS11("Windows 11") }
+
+    private val _look = MutableStateFlow(storedLook())
 
     /** Which look is in force. */
     val look: StateFlow<Look> = _look
@@ -71,6 +74,31 @@ internal object DesktopLook {
 
     /** Whether the Windows 11 look is in force, for code that only needs to ask that. */
     val windows11: Boolean get() = lookState == Look.WINDOWS11
+
+    /** Whether the TuneTable layout is in force: full sidebar, page and right rail. */
+    val tunetable: Boolean get() = lookState == Look.TUNETABLE
+
+    /** The layout in force, read as Compose state. */
+    val current: Look get() = lookState
+
+    /**
+     * The saved layout. Panorama was once one of the styles rather than a layout, so a saved style
+     * of Panorama, or nothing saved at all, opens in Panorama: the default until the new designs
+     * are approved.
+     */
+    private fun storedLook(): Look {
+        val persistence = DesktopPersistence()
+        val saved = runCatching { Look.valueOf(persistence.string(KEY_LOOK, "")) }.getOrNull()
+        val style = persistence.string(KEY_STYLE, "")
+        val look = when {
+            saved == Look.WINDOWS11 -> Look.WINDOWS11
+            saved == Look.PANORAMA -> Look.PANORAMA
+            style == PANORAMA_STYLE || style.isEmpty() -> Look.PANORAMA
+            else -> saved ?: Look.TUNETABLE
+        }
+        // Windows 11's look needs the Windows 11 window to draw it in.
+        return if (look == Look.WINDOWS11 && !DesktopWindowBackdrop.available) Look.PANORAMA else look
+    }
 
     /**
      * Switches look. The TuneTable look paints its own ground in the chosen style and accent; the
@@ -85,29 +113,29 @@ internal object DesktopLook {
     }
 
     /**
-     * The desktop's own styles, beyond the phone's: Graphite (neutral greys, the sidebar and player
-     * bar flush against the window's edges) and Ambient (the page lit by the playing song's cover).
-     * While one is picked the shared pages draw in Subtle, and [Accent.style] stays SUBTLE.
+     * The desktop's own themes, beyond the phone's: Graphite (neutral greys) and Ambient (the page
+     * lit by the playing song's cover). TuneTable layout only. While one is picked the shared
+     * pages draw in Subtle, and [Accent.style] stays SUBTLE.
      */
-    enum class Extra(val label: String) { GRAPHITE("Graphite"), AMBIENT("Ambient"), PANORAMA("Panorama") }
+    enum class Extra(val label: String) { GRAPHITE("Graphite"), AMBIENT("Ambient") }
 
     private var extra: Extra? by mutableStateOf(null)
 
-    val graphite: Boolean get() = !windows11 && extra == Extra.GRAPHITE
-    val ambient: Boolean get() = !windows11 && extra == Extra.AMBIENT
+    val graphite: Boolean get() = tunetable && extra == Extra.GRAPHITE
+    val ambient: Boolean get() = tunetable && extra == Extra.AMBIENT
 
     /**
      * Panorama, after the Zune desktop software: no sidebar, the sections as big lowercase words
      * across the top, huge page titles, the page near-black and lit by the playing cover, and the
      * full-art player.
      */
-    val panorama: Boolean get() = !windows11 && extra == Extra.PANORAMA
+    val panorama: Boolean get() = lookState == Look.PANORAMA
 
     /** The page takes its colours from the playing song's cover: Ambient and Panorama. */
     val coverLit: Boolean get() = ambient || panorama
 
-    /** The sidebar and player bar run edge to edge, not floating: Windows 11 and Graphite. */
-    val flush: Boolean get() = windows11 || graphite || panorama
+    /** The sidebar and player bar run edge to edge, not floating: every layout now. */
+    val flush: Boolean get() = true
 
     /** Ambient's two colours, from the playing song's cover; set by [DesktopAmbientTracker]. */
     var ambientPrimary: Color by mutableStateOf(Color(0xFF3A2D5C))
@@ -123,6 +151,9 @@ internal object DesktopLook {
         Accent.style = AccentStyle.SUBTLE
         DesktopPersistence().saveString(KEY_STYLE, e.name)
     }
+
+    /** Whether the TuneTable layout's theme is [style] (and not Graphite or Ambient). */
+    fun isStyle(style: AccentStyle): Boolean = extra == null && Accent.style == style
 
     /**
      * Windows' accent, lightened as Windows itself shows it on a dark surface. Read on first use,
@@ -156,28 +187,36 @@ internal object DesktopLook {
         val fresh = withContext(Dispatchers.IO) { readWindowsAccent() }
         if (fresh == cachedWindowsAccent) return
         cachedWindowsAccent = fresh
-        if (windows11) Accent.colors = AccentColors(fresh, fresh)
+        if (windows11 && windowsAccentPicked) Accent.colors = AccentColors(fresh, fresh)
     }
 
+    /** Windows 11's accent choice: Windows' own colour, unless another is picked. */
+    private val windowsAccentPicked: Boolean
+        get() = DesktopPersistence().string(KEY_WINDOWS_ACCENT, WINDOWS_ACCENT) == WINDOWS_ACCENT
+
     private fun applyAccent() {
-        // Panorama until another style is picked: the desktop's own, and the only one finished.
-        val storedName = DesktopPersistence().string(KEY_STYLE, Extra.PANORAMA.name)
-        extra = Extra.entries.firstOrNull { it.name == storedName }
+        val persistence = DesktopPersistence()
+        val storedName = persistence.string(KEY_STYLE, AccentStyle.SUBTLE.name)
+        // The theme is the TuneTable layout's alone; the other two draw the shared pages in Subtle.
+        extra = Extra.entries.firstOrNull { it.name == storedName }.takeIf { tunetable }
+        val stored = runCatching { AccentStyle.valueOf(storedName) }.getOrDefault(AccentStyle.SUBTLE)
         if (windows11) {
             Accent.none = false
             Accent.style = AccentStyle.SUBTLE
-            Accent.colors = AccentColors(windowsAccent, windowsAccent)
-        } else {
-            val persistence = DesktopPersistence()
-            val stored = runCatching { AccentStyle.valueOf(storedName) }
-                .getOrDefault(AccentStyle.SUBTLE)
-            // Neon isn't offered on the desktop; anyone who had it moves to Subtle.
-            Accent.style = if (stored == AccentStyle.NEON) AccentStyle.SUBTLE else stored
-            if (stored == AccentStyle.NEON) persistence.saveString(KEY_STYLE, AccentStyle.SUBTLE.name)
-            val saved = persistence.string(KEY_ACCENT, DEFAULT_ACCENT)
-            Accent.none = saved == NONE
-            Accent.colors = accentChoices.firstOrNull { it.first == saved }?.second ?: AccentColors.Icon
-            if (Accent.none) Accent.style = AccentStyle.SUBTLE
+            val picked = persistence.string(KEY_WINDOWS_ACCENT, WINDOWS_ACCENT)
+            Accent.colors = if (picked == WINDOWS_ACCENT) {
+                AccentColors(windowsAccent, windowsAccent)
+            } else {
+                accentChoices.firstOrNull { it.first == picked && it.first != NONE }?.second ?: AccentColors(windowsAccent, windowsAccent)
+            }
+            return
+        }
+        val saved = persistence.string(KEY_ACCENT, DEFAULT_ACCENT)
+        Accent.none = saved == NONE
+        Accent.colors = accentChoices.firstOrNull { it.first == saved }?.second ?: AccentColors.Icon
+        Accent.style = when {
+            !tunetable || Accent.none || extra != null -> AccentStyle.SUBTLE
+            else -> stored
         }
     }
 
@@ -221,19 +260,30 @@ internal object DesktopLook {
     }
 
     fun setAccent(name: String) {
-        val colors = accentChoices.firstOrNull { it.first == name }?.second ?: return
-        Accent.none = name == NONE
-        Accent.colors = colors
+        if (windows11) {
+            DesktopPersistence().saveString(KEY_WINDOWS_ACCENT, name)
+            applyAccent()
+            return
+        }
+        if (accentChoices.none { it.first == name }) return
+        DesktopPersistence().saveString(KEY_ACCENT, name)
         // None draws in Subtle, as on the phone: the other styles would put white on white.
         // The chosen style is kept, and comes back with any other accent.
-        val stored = runCatching { AccentStyle.valueOf(DesktopPersistence().string(KEY_STYLE, AccentStyle.SUBTLE.name)) }
-            .getOrDefault(AccentStyle.SUBTLE)
-        Accent.style = if (Accent.none) AccentStyle.SUBTLE else stored
-        DesktopPersistence().saveString(KEY_ACCENT, name)
+        applyAccent()
     }
 
     /** The name of the accent in force, for Settings to mark. */
-    val accentName: String get() = accentChoices.firstOrNull { it.second == Accent.colors }?.first ?: DEFAULT_ACCENT
+    val accentName: String get() = if (windows11) {
+        DesktopPersistence().string(KEY_WINDOWS_ACCENT, WINDOWS_ACCENT)
+    } else {
+        accentChoices.firstOrNull { it.second == Accent.colors }?.first ?: DEFAULT_ACCENT
+    }
+
+    /** Windows 11's first accent choice: Windows' own colour, read from its settings. */
+    const val WINDOWS_ACCENT = "Windows"
+
+    /** The colour Windows' own accent swatch shows. */
+    val windowsAccentSwatch: Color get() = windowsAccent
 
     /** The accent called None: BitChord's plain look, white on dark charcoal. */
     const val NONE = "None"
@@ -245,7 +295,7 @@ internal object DesktopLook {
      * None in force, in TuneTable's own look and none of the desktop's own styles, which keep
      * their colours: a charcoal page and grey surfaces, as the phone's None in Dark.
      */
-    val none: Boolean get() = Accent.none && !windows11 && !graphite && !coverLit
+    val none: Boolean get() = Accent.none && tunetable && !graphite && !coverLit
 
     /** The page behind everything. */
     val page: Color get() = if (windows11) Color(0xFF202020) else if (graphite) Color(0xFF1B1B1D)
@@ -324,64 +374,78 @@ internal fun Modifier.desktopSelected(selected: Boolean, shape: androidx.compose
 /** The text or glyph on a selected item. */
 internal fun desktopOnSelected(selected: Boolean): Color = if (selected) Accent.OnFill else DesktopSecondary
 
-/** Settings → Appearance: the styles (the phone's, less Neon) and the accent colour. */
+/** Settings → Appearance: the layout, the TuneTable layout's theme, and the accent colour. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DesktopStyleSettings() {
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-        if (DesktopWindowBackdrop.available) {
-            Text("Look", fontWeight = FontWeight.Medium)
-            Text("TuneTable's own style, or Windows 11's", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
-            FlowRow(Modifier.padding(top = 10.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(DesktopLook.Look.TUNETABLE to "TuneTable", DesktopLook.Look.WINDOWS11 to "Windows 11").forEach { (look, label) ->
-                    val on = (look == DesktopLook.Look.WINDOWS11) == DesktopLook.windows11
-                    Box(
-                        Modifier
-                            .desktopSelected(on)
-                            .background(if (on) Color.Transparent else Color.White.copy(alpha = 0.07f))
-                            .clickable { DesktopLook.setLook(look) }
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                    ) {
-                        Text(label, color = if (on) Accent.OnFill else Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                    }
+        Text("Layout", fontWeight = FontWeight.Medium)
+        Text("How the window is laid out", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
+        FlowRow(Modifier.padding(top = 10.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            DesktopLook.Look.entries
+                .filter { it != DesktopLook.Look.WINDOWS11 || DesktopWindowBackdrop.available }
+                .forEach { look ->
+                    DesktopStyleChip(look.label, DesktopLook.current == look) { DesktopLook.setLook(look) }
                 }
-            }
         }
-        // Windows decides the colours in its own look.
-        if (DesktopLook.windows11) return@Column
-        Text("Style", fontWeight = FontWeight.Medium)
-        Text("How the accent colours the app — Graphite, Ambient and Panorama are made for the desktop", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
-        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val phoneStyles = listOf(
-                AccentStyle.SUBTLE to "Subtle",
-                AccentStyle.DUOTONE to "Duotone",
-                AccentStyle.DEEP to "Deep",
-                AccentStyle.GLOW to "Glow",
-            ).map { (style, label) ->
-                Triple(label, { !DesktopLook.graphite && !DesktopLook.coverLit && Accent.style == style }, { DesktopLook.setStyle(style) })
-            }
-            val desktopStyles = DesktopLook.Extra.entries.map { e ->
-                Triple(e.label, { DesktopLook.isExtra(e) }, { DesktopLook.pickExtra(e) })
-            }
-            // Under None the phone's styles have no colour to spend but Subtle's plain one.
-            val offered = if (Accent.none) phoneStyles.take(1) + desktopStyles else phoneStyles.take(1) + desktopStyles + phoneStyles.drop(1)
-            offered.forEach { (label, isOn, pick) ->
-                val on = isOn()
-                Box(
-                    Modifier
-                        .desktopSelected(on)
-                        .background(if (on) Color.Transparent else Color.White.copy(alpha = 0.07f))
-                        .clickable { pick() }
-                        .padding(horizontal = 14.dp, vertical = 9.dp),
-                ) {
-                    Text(label, color = if (on) Accent.OnFill else Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+        if (DesktopLook.tunetable) {
+            Text("Theme", fontWeight = FontWeight.Medium)
+            Text("How the accent colours the app", color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
+            FlowRow(Modifier.padding(top = 10.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val phoneThemes = listOf(
+                    AccentStyle.SUBTLE to "Subtle",
+                    AccentStyle.DUOTONE to "Duotone",
+                    AccentStyle.DEEP to "Deep",
+                    AccentStyle.GLOW to "Glow",
+                    AccentStyle.NEON to "Neon",
+                ).map { (style, label) -> Triple(label, { DesktopLook.isStyle(style) }, { DesktopLook.setStyle(style) }) }
+                val desktopThemes = DesktopLook.Extra.entries.map { e ->
+                    Triple(e.label, { DesktopLook.isExtra(e) }, { DesktopLook.pickExtra(e) })
                 }
+                // Under None the phone's themes have no colour to spend but Subtle's plain one.
+                val offered = if (Accent.none) phoneThemes.take(1) + desktopThemes else phoneThemes + desktopThemes
+                offered.forEach { (label, isOn, pick) -> DesktopStyleChip(label, isOn(), pick) }
             }
+        } else {
+            Text(
+                if (DesktopLook.windows11) "Windows 11 draws over Mica or Acrylic, so it has no theme to choose."
+                else "Panorama takes its colours from the playing cover, so it has no theme to choose.",
+                color = DesktopSecondary,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .padding(bottom = 18.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color.White.copy(alpha = 0.05f))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            )
         }
-        Text("Accent colour", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 18.dp))
+        Text("Accent colour", fontWeight = FontWeight.Medium)
+        Text(
+            when {
+                DesktopLook.windows11 -> "Windows' own accent, or pick one"
+                DesktopLook.panorama -> "Highlights, the progress bar and buttons"
+                else -> "Every layout"
+            },
+            color = DesktopSecondary,
+            style = MaterialTheme.typography.bodySmall,
+        )
         FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val current = DesktopLook.accentName
-            DesktopLook.accentChoices.forEach { (name, colors) ->
+            val swatches: List<Pair<String, Brush>> = buildList {
+                if (DesktopLook.windows11) add(DesktopLook.WINDOWS_ACCENT to SolidColor(DesktopLook.windowsAccentSwatch))
+                DesktopLook.accentChoices.forEach { (name, colors) ->
+                    // None is the TuneTable layout's plain look: Windows 11 has its own grey.
+                    if (name == DesktopLook.NONE && DesktopLook.windows11) return@forEach
+                    add(
+                        name to if (name == DesktopLook.NONE) {
+                            Brush.linearGradient(0.5f to Color.White, 0.5f to Color(0xFF111111))
+                        } else {
+                            Brush.linearGradient(listOf(colors.start, colors.end))
+                        },
+                    )
+                }
+            }
+            swatches.forEach { (name, brush) ->
                 val on = name == current
                 Box(
                     Modifier
@@ -390,18 +454,25 @@ internal fun DesktopStyleSettings() {
                         .then(if (on) Modifier.border(2.dp, Color.White, CircleShape) else Modifier)
                         .padding(if (on) 4.dp else 0.dp)
                         .clip(CircleShape)
-                        .background(
-                            if (name == DesktopLook.NONE) {
-                                Brush.linearGradient(0.5f to Color.White, 0.5f to Color(0xFF111111))
-                            } else {
-                                Brush.linearGradient(listOf(colors.start, colors.end))
-                            },
-                        )
+                        .background(brush)
                         .clickable { DesktopLook.setAccent(name) },
                 )
             }
         }
         Box(Modifier.height(4.dp))
+    }
+}
+
+@Composable
+private fun DesktopStyleChip(label: String, on: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .desktopSelected(on)
+            .background(if (on) Color.Transparent else Color.White.copy(alpha = 0.07f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+    ) {
+        Text(label, color = if (on) Accent.OnFill else Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

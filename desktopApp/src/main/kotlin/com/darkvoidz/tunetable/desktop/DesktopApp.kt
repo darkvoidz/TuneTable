@@ -231,6 +231,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -3199,6 +3201,7 @@ fun TuneTableDesktopApp() {
                         onOpenSettings = ::openSettings,
                         focusSearch = searchFocusRequested,
                         onSearchFocused = { searchFocusRequested = false },
+                        onOpenNowPlaying = { overlays.nowPlaying = true },
                     )
                 },
                 bottomBar = { compact ->
@@ -3225,6 +3228,15 @@ fun TuneTableDesktopApp() {
                             onRepeatModeChange = {
                                 repeatMode = it
                                 persistence.saveString("repeat_mode", it.name)
+                            },
+                            positionMs = {
+                                if (remote) (remotePlayhead.fraction() * (connectState?.song?.durationMs ?: 0L)).toLong()
+                                else playback.positionMs
+                            },
+                            durationMs = { if (remote) connectState?.song?.durationMs ?: 0L else playback.durationMs },
+                            onSeekFraction = { fraction ->
+                                val duration = playbackEngine.state.value.durationMs
+                                if (!remote && duration > 0) seekPlayer((fraction * duration).toLong())
                             },
                         ),
                         onDestinationSelected = ::selectDestination,
@@ -3264,6 +3276,21 @@ fun TuneTableDesktopApp() {
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
+                    }
+                },
+                rail = {
+                    // The lyrics or the queue column takes the rail's place while one is open.
+                    if (overlays.sidePanel == null) {
+                        val remote = connectRemote != null
+                        DesktopRail(
+                            song = if (remote) connectState?.song?.toSong() else selectedSong,
+                            isPlaying = if (remote) connectState?.isPlaying == true else playback.isPlaying,
+                            queue = liveQueue.songs,
+                            queueIndex = liveQueue.index,
+                            onOpenNowPlaying = { if (selectedSong != null) overlays.nowPlaying = true },
+                            onOpenQueue = { overlays.toggleSidePanel(DesktopSidePanel.QUEUE) },
+                            onJumpTo = ::playQueueIndex,
+                        )
                     }
                 },
                 overlay = {
@@ -4329,12 +4356,14 @@ private fun DesktopTopBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // The mark leads the player's own controls, now that the sidebar runs to the top.
-                Image(
-                    painter = painterResource(Res.drawable.logo_mark),
-                    contentDescription = "TuneTable",
-                    modifier = Modifier.size(width = 28.dp, height = 18.dp),
-                )
-                Spacer(Modifier.width(14.dp))
+                if (!DesktopLook.tunetable || compact) {
+                    Image(
+                        painter = painterResource(Res.drawable.logo_mark),
+                        contentDescription = "TuneTable",
+                        modifier = Modifier.size(width = 28.dp, height = 18.dp),
+                    )
+                    Spacer(Modifier.width(14.dp))
+                }
                 DesktopToolbarButton(onClick = onBack, enabled = canGoBack, size = 32.dp) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowBack,
@@ -4447,6 +4476,8 @@ private fun DesktopSidebar(
     /** Search was picked: the sidebar's box is the page's field, so it takes the focus. */
     focusSearch: Boolean,
     onSearchFocused: () -> Unit,
+    /** The TuneTable layout's cover card at the foot of the sidebar opens the player. */
+    onOpenNowPlaying: () -> Unit = {},
 ) {
     val searchFocusRequester = remember { FocusRequester() }
     LaunchedEffect(focusSearch) {
@@ -4473,8 +4504,18 @@ private fun DesktopSidebar(
 
     val titleBarEnabled by DesktopTitleBarSetting.enabled.collectAsState()
     val inlineCaption = DesktopPlatform.drawsOwnWindowFrame && !titleBarEnabled
+    val tunetable = DesktopLook.tunetable
     Box(
-        if (DesktopLook.windows11) {
+        if (tunetable) {
+            // The TuneTable layout: a flush panel the full height of the window, a hairline (or
+            // Neon's outline) down its right edge.
+            val edge = DesktopLook.outline ?: Color.White.copy(alpha = 0.07f)
+            Modifier
+                .width(232.dp)
+                .fillMaxHeight()
+                .background(DesktopLook.panel)
+                .drawBehind { drawRect(edge, topLeft = Offset(size.width - 1.dp.toPx(), 0f), size = Size(1.dp.toPx(), size.height)) }
+        } else if (DesktopLook.windows11) {
             // Windows 11: the sidebar is the window's material itself, as in Windows' own apps.
             Modifier.width(220.dp).fillMaxHeight()
         } else if (DesktopLook.graphite) {
@@ -4500,6 +4541,17 @@ private fun DesktopSidebar(
         Column(
             Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 16.dp),
         ) {
+            if (tunetable) {
+                Row(Modifier.padding(start = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(Res.drawable.logo_mark),
+                        contentDescription = null,
+                        modifier = Modifier.size(width = 28.dp, height = 18.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text("TuneTable", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                }
+            }
             DesktopSearchField(
                 query = query,
                 onQueryChange = onQueryChange,
@@ -4507,7 +4559,8 @@ private fun DesktopSidebar(
                 focusRequester = searchFocusRequester,
                 onFocusChanged = { searchFocused = it },
             )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(if (tunetable) 8.dp else 20.dp))
+            if (tunetable) DesktopSidebarHeading("MENU")
             DesktopSidebarItem(TuneTableIcons.Home, DesktopStrings["home", "Home"], !settingsOpen && destination == DesktopDestination.LISTEN_NOW) {
                 onDestinationSelected(DesktopDestination.LISTEN_NOW)
             }
@@ -4517,9 +4570,13 @@ private fun DesktopSidebar(
             DesktopSidebarItem(TuneTableIcons.Library, "Library", !settingsOpen && destination == DesktopDestination.LIBRARY) {
                 onDestinationSelected(DesktopDestination.LIBRARY)
             }
-            Spacer(Modifier.height(6.dp))
-            HorizontalDivider(color = desktopChromeDivider())
-            Spacer(Modifier.height(12.dp))
+            if (tunetable) {
+                DesktopSidebarHeading("YOUR MUSIC")
+            } else {
+                Spacer(Modifier.height(6.dp))
+                HorizontalDivider(color = desktopChromeDivider())
+                Spacer(Modifier.height(12.dp))
+            }
             DesktopSidebarItem(TuneTableIcons.Clock, "History", !settingsOpen && destination == DesktopDestination.HISTORY) {
                 onDestinationSelected(DesktopDestination.HISTORY)
             }
@@ -4534,9 +4591,13 @@ private fun DesktopSidebar(
             DesktopSidebarItem(TuneTableIcons.MusicNote, "Local Music", !settingsOpen && destination == DesktopDestination.LOCAL_MUSIC) {
                 onDestinationSelected(DesktopDestination.LOCAL_MUSIC)
             }
-            Spacer(Modifier.height(6.dp))
-            HorizontalDivider(color = desktopChromeDivider())
-            Spacer(Modifier.height(12.dp))
+            if (tunetable) {
+                DesktopSidebarHeading("PLAYLISTS")
+            } else {
+                Spacer(Modifier.height(6.dp))
+                HorizontalDivider(color = desktopChromeDivider())
+                Spacer(Modifier.height(12.dp))
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 contentPadding = PaddingValues(bottom = 8.dp),
@@ -4566,13 +4627,61 @@ private fun DesktopSidebar(
                     }
                 }
             }
-            HorizontalDivider(color = desktopChromeDivider())
-            Spacer(Modifier.height(8.dp))
+            if (tunetable) {
+                LocalNowPlaying.current?.let { playing ->
+                    DesktopSidebarCover(playing, onOpenNowPlaying)
+                    Spacer(Modifier.height(10.dp))
+                }
+            } else {
+                HorizontalDivider(color = desktopChromeDivider())
+                Spacer(Modifier.height(8.dp))
+            }
             DesktopSidebarItem(Icons.Rounded.Settings, "Settings", settingsOpen) {
                 onOpenSettings()
             }
         }
         }
+    }
+}
+
+/** A section's name in the TuneTable layout's sidebar. */
+@Composable
+private fun DesktopSidebarHeading(text: String) {
+    Text(
+        text,
+        color = Color.White.copy(alpha = 0.40f),
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = 1.2.sp,
+        style = MaterialTheme.typography.labelSmall,
+        modifier = Modifier.padding(start = 10.dp, top = 14.dp, bottom = 6.dp),
+    )
+}
+
+/** The playing song's cover at the foot of the TuneTable layout's sidebar; opens the player. */
+@Composable
+private fun DesktopSidebarCover(song: Song, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .aspectRatio(1.35f)
+            .shadow(14.dp, shape)
+            .clip(shape)
+            .clickable(onClick = onClick),
+    ) {
+        DesktopArtwork(song.thumbnailUrl, Modifier.fillMaxSize(), px = ROW_ART_PX * 3)
+        Text(
+            "Now playing",
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(10.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color.Black.copy(alpha = 0.40f))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+        )
     }
 }
 
@@ -4668,12 +4777,22 @@ private fun DesktopSidebarItem(
     onClick: () -> Unit,
 ) {
     val win11 = DesktopLook.windows11
+    val tunetable = DesktopLook.tunetable
     Row(
         Modifier
             .padding(vertical = 1.5.dp)
             .fillMaxWidth()
             .then(
-                if (win11) {
+                if (tunetable) {
+                    // A soft tint of the accent and a mark down the left edge.
+                    val mark = desktopSidebarInk()
+                    Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (selected) mark.copy(alpha = 0.14f) else Color.Transparent)
+                        .drawBehind {
+                            if (selected) drawRect(mark, size = Size(3.dp.toPx(), size.height))
+                        }
+                } else if (win11) {
                     // Windows 11's navigation: a faint fill and a short accent mark at the left edge.
                     Modifier
                         .clip(RoundedCornerShape(5.dp))
@@ -4698,20 +4817,40 @@ private fun DesktopSidebarItem(
             .padding(horizontal = 10.dp, vertical = if (win11) 8.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val lit = selected && !win11
+        val lit = selected && !win11 && !tunetable
+        val tinted = selected && tunetable
         // The icons wear the accent, like the top bar's; on the selected pill they take the
         // pill's own text colour so they stay readable on it.
-        Icon(icon, label, tint = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else DesktopChromeIcon, modifier = Modifier.size(18.dp))
+        Icon(
+            icon,
+            label,
+            tint = when {
+                lit -> com.darkvoidz.tunetable.ui.theme.Accent.OnFill
+                tinted -> desktopSidebarInk()
+                else -> DesktopChromeIcon
+            },
+            modifier = Modifier.size(18.dp),
+        )
         Spacer(Modifier.width(10.dp))
         Text(
             label,
-            color = if (lit) com.darkvoidz.tunetable.ui.theme.Accent.OnFill else Color.White.copy(alpha = if (selected) 1f else 0.86f),
+            fontWeight = if (tinted) FontWeight.Bold else null,
+            color = when {
+                lit -> com.darkvoidz.tunetable.ui.theme.Accent.OnFill
+                tinted -> desktopSidebarInk()
+                else -> Color.White.copy(alpha = if (selected) 1f else 0.86f)
+            },
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
 }
+
+/** The TuneTable layout's selected sidebar item: the accent, lifted toward white to read on dark. */
+private fun desktopSidebarInk(): Color =
+    if (DesktopLook.coverLit || DesktopLook.graphite) Color.White
+    else androidx.compose.ui.graphics.lerp(com.darkvoidz.tunetable.ui.theme.Accent.Start, Color.White, 0.25f)
 
 @Composable
 private fun DesktopBottomChrome(
@@ -4759,6 +4898,10 @@ private class DesktopPlayerBarState(
     val onPrevious: () -> Unit,
     val onShuffleChange: (Boolean) -> Unit,
     val onRepeatModeChange: (DesktopRepeatMode) -> Unit,
+    /** Where the song is and how long it is, read where they are drawn. */
+    val positionMs: () -> Long = { 0L },
+    val durationMs: () -> Long = { 0L },
+    val onSeekFraction: (Float) -> Unit = {},
 )
 
 /**
@@ -4775,6 +4918,10 @@ private fun DesktopPlayerBar(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
 ) {
+    if (DesktopLook.tunetable) {
+        DesktopWidePlayerBar(song, isPlaying, state, onExpand, onPlayPause, onNext)
+        return
+    }
     val win11 = DesktopLook.windows11
     // Windows 11: flush along the foot of the window, Media Player's way; otherwise a floating bar.
     val flush = DesktopLook.flush
@@ -4888,6 +5035,110 @@ private fun DesktopPlayerBar(
                     )
                 },
         )
+    }
+}
+
+/**
+ * The TuneTable layout's player bar, right across the foot of the window in the style's fill:
+ * the song on the left, the controls and the way through it in the middle.
+ */
+@Composable
+private fun DesktopWidePlayerBar(
+    song: Song,
+    isPlaying: Boolean,
+    state: DesktopPlayerBarState,
+    onExpand: () -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+) {
+    val ink = DesktopLook.onBar
+    val faint = ink.copy(alpha = 0.55f)
+    val edge = DesktopLook.outline ?: Color.White.copy(alpha = 0.10f)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(80.dp)
+            .background(DesktopLook.barBrush)
+            .drawBehind { drawRect(edge, size = Size(size.width, 1.dp.toPx())) }
+            .clickable(onClick = onExpand),
+    ) {
+        Row(
+            Modifier.fillMaxSize().padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                DesktopArtwork(song.thumbnailUrl, Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)), px = ROW_ART_PX)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f, fill = false).widthIn(max = 260.dp)) {
+                    Text(song.title, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+                    Text(song.artist, color = ink.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Column(Modifier.widthIn(min = 420.dp, max = 620.dp).weight(1.4f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    DesktopToolbarButton(onClick = { state.onShuffleChange(!state.shuffle) }, size = 34.dp) {
+                        Icon(TuneTableIcons.Shuffle, DesktopStrings["shuffle", "Shuffle"], tint = if (state.shuffle) ink else faint, modifier = Modifier.size(18.dp))
+                    }
+                    DesktopToolbarButton(onClick = state.onPrevious, enabled = state.previousEnabled, size = 34.dp) {
+                        Icon(Icons.Rounded.FastRewind, DesktopStrings["widget_previous", "Previous"], tint = if (state.previousEnabled) ink else faint, modifier = Modifier.size(22.dp))
+                    }
+                    // Play in a filled circle: white, with the bar's own colour as the glyph's.
+                    Box(
+                        Modifier.size(40.dp).clip(CircleShape).background(ink).clickable(onClick = onPlayPause),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val glyph = if (ink.luminance() > 0.5f) Color(0xFF111111) else Color.White
+                        if (state.isLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = glyph, strokeWidth = 2.dp)
+                        } else {
+                            Icon(
+                                if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                if (isPlaying) "Pause" else "Play",
+                                tint = glyph,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    }
+                    DesktopToolbarButton(onClick = onNext, size = 34.dp) {
+                        Icon(Icons.Rounded.FastForward, DesktopStrings["widget_next", "Next"], tint = ink, modifier = Modifier.size(22.dp))
+                    }
+                    DesktopToolbarButton(onClick = { state.onRepeatModeChange(state.repeatMode.next()) }, size = 34.dp) {
+                        val tint = if (state.repeatMode != DesktopRepeatMode.OFF) ink else faint
+                        if (state.repeatMode == DesktopRepeatMode.ONE) {
+                            Text("1", color = tint, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                        } else {
+                            Icon(TuneTableIcons.Repeat, "Repeat ${state.repeatMode.label()}", tint = tint, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+                DesktopWideBarProgress(state, ink)
+            }
+            Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+/** The bar's way through the song, with the times either side; a click seeks. */
+@Composable
+private fun DesktopWideBarProgress(state: DesktopPlayerBarState, ink: Color) {
+    Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(formatTime(state.positionMs()), color = ink.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(40.dp))
+        Box(
+            Modifier
+                .weight(1f)
+                .height(14.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures { offset -> state.onSeekFraction((offset.x / size.width).coerceIn(0f, 1f)) }
+                }
+                .drawBehind {
+                    val h = 4.dp.toPx()
+                    val y = (size.height - h) / 2f
+                    val r = androidx.compose.ui.geometry.CornerRadius(h / 2f)
+                    drawRoundRect(ink.copy(alpha = 0.2f), topLeft = Offset(0f, y), size = Size(size.width, h), cornerRadius = r)
+                    drawRoundRect(ink, topLeft = Offset(0f, y), size = Size(size.width * state.progress().coerceIn(0f, 1f), h), cornerRadius = r)
+                },
+        )
+        Text(formatTime(state.durationMs()), color = ink.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(40.dp).padding(start = 8.dp))
     }
 }
 
@@ -5051,6 +5302,8 @@ private fun DesktopFrame(
     bottomBar: @Composable (Boolean) -> Unit,
     /** The column on the far side of the page — the lyrics or the queue, when one is open. */
     trailing: @Composable () -> Unit = {},
+    /** The TuneTable layout's right rail: what is playing and what is next, on every page. */
+    rail: @Composable () -> Unit = {},
     overlay: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -5064,6 +5317,36 @@ private fun DesktopFrame(
     val glass = material != DesktopBackdrop.OFF
     val materialBehindApp = glass && appBackground
     CompositionLocalProvider(LocalDesktopHaze provides haze) {
+        if (DesktopLook.tunetable) {
+            // The TuneTable layout: a flush sidebar the full height of the window, the page, the
+            // rail on the right, and the player bar right across the foot.
+            Box(modifier.fillMaxSize().background(containerColor)) {
+                Box(Modifier.fillMaxSize().hazeSource(haze)) { backdrop(false) }
+                Column(Modifier.fillMaxSize()) {
+                    DesktopTitleBar()
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                        val compact = maxWidth < 980.dp
+                        val showRail = maxWidth >= DESKTOP_RAIL_MIN_WINDOW
+                        Column(Modifier.fillMaxSize()) {
+                            Row(Modifier.fillMaxWidth().weight(1f)) {
+                                if (!compact) sidebar()
+                                Column(Modifier.weight(1f).fillMaxHeight()) {
+                                    topBar(compact)
+                                    Box(Modifier.fillMaxWidth().weight(1f).hazeSource(haze)) {
+                                        content(PaddingValues(bottom = if (compact) 128.dp else 24.dp))
+                                        if (compact) Box(Modifier.align(Alignment.BottomCenter)) { bottomBar(true) }
+                                    }
+                                }
+                                trailing()
+                                if (showRail) rail()
+                            }
+                            if (!compact) bottomBar(false)
+                        }
+                        overlay()
+                    }
+                }
+            }
+        } else
         Box(modifier.fillMaxSize().then(if (glass) Modifier else Modifier.background(containerColor))) {
             // Both sources of the same state: the chrome blurs the backdrop behind it, and the
             // floating bottom bar blurs the page scrolling under it.
