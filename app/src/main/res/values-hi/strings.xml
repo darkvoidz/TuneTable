@@ -218,6 +218,8 @@
     <string name="disable_blend_effects_subtitle">प्लेयर आइकन, टेक्स्ट और डार्क मेनू को आर्टवर्क के रंग में रंगने के बजाय सादे सफ़ेद में दिखाता है</string>
     <string name="wide_tab_bar">चौड़ा टैब बार</string>
     <string name="wide_tab_bar_subtitle">मिनी प्लेयर जितना चौड़ा, टैब बराबर फैले हुए</string>
+    <string name="reduce_blur">धुंधलापन कम करें</string>
+    <string name="reduce_blur_subtitle">फ्रॉस्टेड ग्लास की जगह ठोस बार और मेनू। धीमे फ़ोन पर मदद कर सकता है</string>
     <string name="tab_labels">टैब के नाम</string>
     <string name="tab_labels_subtitle">हर टैब का नाम उसके आइकन के नीचे दिखाता है</string>
     <string name="full_screen_cover_art">फ़ुल-स्क्रीन कवर आर्ट</string>

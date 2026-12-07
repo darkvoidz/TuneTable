@@ -219,6 +219,8 @@
     <string name="disable_blend_effects_subtitle">מציג את סמלי הנגן, הטקסט והתפריטים הכהים בלבן רגיל במקום לצבוע אותם בצבעי העטיפה</string>
     <string name="wide_tab_bar">סרגל לשוניות רחב</string>
     <string name="wide_tab_bar_subtitle">ברוחב הנגן המוקטן, עם הלשוניות פרוסות לאורכו</string>
+    <string name="reduce_blur">הפחתת טשטוש</string>
+    <string name="reduce_blur_subtitle">סרגלים ותפריטים אטומים במקום זכוכית חלבית. יכול לעזור בטלפונים איטיים</string>
     <string name="tab_labels">שמות הלשוניות</string>
     <string name="tab_labels_subtitle">מציג את שם כל לשונית מתחת לסמל שלה</string>
     <string name="full_screen_cover_art">עטיפת אלבום במסך מלא</string>

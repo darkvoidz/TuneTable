@@ -213,6 +213,8 @@
     <string name="disable_blend_effects_subtitle">播放器图标、文字和深色菜单以纯白显示，不再混入封面颜色</string>
     <string name="wide_tab_bar">宽标签栏</string>
     <string name="wide_tab_bar_subtitle">与迷你播放器同宽，标签均匀分布</string>
+    <string name="reduce_blur">减少模糊</string>
+    <string name="reduce_blur_subtitle">以纯色栏和菜单代替毛玻璃，较慢的手机可能更流畅</string>
     <string name="tab_labels">标签名称</string>
     <string name="tab_labels_subtitle">在每个标签的图标下方显示名称</string>
     <string name="full_screen_cover_art">全屏封面</string>

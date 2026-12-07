@@ -595,6 +595,12 @@ object AppSettings {
      */
     val wideTabBar = MutableStateFlow(false)
 
+    /**
+     * Settings → Appearance → Reduce blur: the tab bar, mini player and menus solid in every
+     * style, as Deep draws them, for phones the frost slows down.
+     */
+    val reduceBlur = MutableStateFlow(false)
+
     /** Real backdrop-sampled glass (blur, lens refraction) on the floating nav bar, Android 12+ only. */
     val liquidGlass: StateFlow<Boolean> = MutableStateFlow(false)
 
@@ -1231,6 +1237,7 @@ object AppSettings {
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
         tabLabels.value = prefs.getBoolean(KEY_TAB_LABELS, false)
         wideTabBar.value = prefs.getBoolean(KEY_WIDE_TAB_BAR, false)
+        reduceBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, false)
         accentMode.value = prefs.getString(KEY_ACCENT_MODE, null)
             ?.let { saved -> AccentMode.entries.firstOrNull { it.name == saved } }
             ?: AccentMode.ICON
@@ -1799,6 +1806,11 @@ object AppSettings {
     fun setDisableBlendEffects(value: Boolean) {
         disableBlendEffects.value = value
         prefs.edit().putBoolean(KEY_DISABLE_BLEND_EFFECTS, value).apply()
+    }
+
+    fun setReduceBlur(value: Boolean) {
+        reduceBlur.value = value
+        prefs.edit().putBoolean(KEY_REDUCE_BLUR, value).apply()
     }
 
     fun setWideTabBar(value: Boolean) {
@@ -2648,6 +2660,7 @@ object AppSettings {
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
     private const val KEY_TAB_LABELS = "tab_labels"
     private const val KEY_WIDE_TAB_BAR = "wide_tab_bar"
+    private const val KEY_REDUCE_BLUR = "reduce_blur"
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
     private const val KEY_TRANSLATION_LANGUAGE = "translation_language"

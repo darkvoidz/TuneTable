@@ -379,6 +379,8 @@
     <string name="disable_blend_effects_subtitle">Shows player icons, text and dark menus in plain white instead of tinting them with the artwork</string>
     <string name="wide_tab_bar">Wide tab bar</string>
     <string name="wide_tab_bar_subtitle">As wide as the mini player, with the tabs spread out</string>
+    <string name="reduce_blur">Reduce blur</string>
+    <string name="reduce_blur_subtitle">Solid bars and menus instead of frosted glass. Can help on slower phones</string>
     <string name="tab_labels">Tab names</string>
     <string name="tab_labels_subtitle">Shows each tab\'s name under its icon</string>
     <string name="liquid_glass">Liquid Glass</string>

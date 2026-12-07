@@ -220,6 +220,8 @@
     <string name="disable_blend_effects_subtitle">Mostra ícones, texto e menus escuros do player em branco, sem tingi-los com a capa</string>
     <string name="wide_tab_bar">Barra de abas larga</string>
     <string name="wide_tab_bar_subtitle">Tão larga quanto o miniplayer, com as abas espalhadas</string>
+    <string name="reduce_blur">Reduzir desfoque</string>
+    <string name="reduce_blur_subtitle">Barras e menus sólidos em vez de vidro fosco. Pode ajudar em celulares mais lentos</string>
     <string name="tab_labels">Nomes das abas</string>
     <string name="tab_labels_subtitle">Mostra o nome de cada aba abaixo do ícone</string>
     <string name="full_screen_cover_art">Capa em tela cheia</string>

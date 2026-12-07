@@ -244,6 +244,8 @@
     <string name="disable_blend_effects_subtitle">Hiển thị biểu tượng, chữ và menu tối của trình phát bằng màu trắng thay vì nhuộm theo ảnh bìa</string>
     <string name="wide_tab_bar">Thanh thẻ rộng</string>
     <string name="wide_tab_bar_subtitle">Rộng bằng trình phát mini, các thẻ dàn đều</string>
+    <string name="reduce_blur">Giảm làm mờ</string>
+    <string name="reduce_blur_subtitle">Thanh và menu đặc thay cho kính mờ. Có thể giúp máy chậm chạy mượt hơn</string>
     <string name="tab_labels">Tên thẻ</string>
     <string name="tab_labels_subtitle">Hiển thị tên của mỗi thẻ bên dưới biểu tượng</string>
     <string name="liquid_glass">Kính lỏng (Liquid Glass)</string>

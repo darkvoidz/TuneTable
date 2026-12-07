@@ -240,6 +240,8 @@
     <string name="disable_blend_effects_subtitle">Oynatıcı simgelerini, metni ve koyu menüleri kapak rengiyle boyamak yerine düz beyaz gösterir</string>
     <string name="wide_tab_bar">Geniş sekme çubuğu</string>
     <string name="wide_tab_bar_subtitle">Mini oynatıcı kadar geniş, sekmeler eşit dağılmış</string>
+    <string name="reduce_blur">Bulanıklığı azalt</string>
+    <string name="reduce_blur_subtitle">Buzlu cam yerine düz çubuklar ve menüler. Yavaş telefonlarda işe yarayabilir</string>
     <string name="tab_labels">Sekme adları</string>
     <string name="tab_labels_subtitle">Her sekmenin adını simgesinin altında gösterir</string>
     <string name="liquid_glass">Liquid Glass</string>

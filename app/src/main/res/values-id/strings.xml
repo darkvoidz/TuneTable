@@ -213,6 +213,8 @@
     <string name="disable_blend_effects_subtitle">Menampilkan ikon, teks, dan menu gelap pemutar dalam warna putih polos, tanpa diwarnai sampul</string>
     <string name="wide_tab_bar">Bilah tab lebar</string>
     <string name="wide_tab_bar_subtitle">Selebar pemutar mini, dengan tab tersebar merata</string>
+    <string name="reduce_blur">Kurangi buram</string>
+    <string name="reduce_blur_subtitle">Bilah dan menu solid, bukan kaca buram. Bisa membantu di ponsel yang lebih lambat</string>
     <string name="tab_labels">Nama tab</string>
     <string name="tab_labels_subtitle">Menampilkan nama setiap tab di bawah ikonnya</string>
     <string name="full_screen_cover_art">Sampul layar penuh</string>

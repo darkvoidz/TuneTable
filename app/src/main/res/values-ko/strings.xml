@@ -333,6 +333,8 @@
     <string name="disable_blend_effects_subtitle">플레이어 아이콘, 텍스트, 어두운 메뉴를 앨범 아트 색으로 물들이지 않고 흰색으로 표시합니다</string>
     <string name="wide_tab_bar">넓은 탭 바</string>
     <string name="wide_tab_bar_subtitle">미니 플레이어만큼 넓게, 탭을 고르게 배치</string>
+    <string name="reduce_blur">흐림 줄이기</string>
+    <string name="reduce_blur_subtitle">반투명 유리 대신 불투명한 바와 메뉴. 느린 휴대전화에서 도움이 될 수 있습니다</string>
     <string name="tab_labels">탭 이름</string>
     <string name="tab_labels_subtitle">각 탭의 아이콘 아래에 이름을 표시합니다</string>
     <string name="liquid_glass">Liquid Glass</string>
