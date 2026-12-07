@@ -74,6 +74,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.BlurOff
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -1199,6 +1200,22 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setWideTabBar(!wideTabBar) },
+                )
+            }
+            val reduceBlurTitle = stringResource(R.string.reduce_blur)
+            row(reduceBlurTitle, "blur", "frost", "glass", "transparency", "performance", "battery", "slow") {
+                val reduceBlur by AppSettings.reduceBlur.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.BlurOff,
+                    title = reduceBlurTitle,
+                    subtitle = stringResource(R.string.reduce_blur_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = reduceBlur,
+                            onCheckedChange = AppSettings::setReduceBlur,
+                        )
+                    },
+                    onClick = { AppSettings.setReduceBlur(!reduceBlur) },
                 )
             }
             val reduceAnimationTitle = stringResource(R.string.reduce_animation)

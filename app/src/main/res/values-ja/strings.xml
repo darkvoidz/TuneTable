@@ -213,6 +213,8 @@
     <string name="disable_blend_effects_subtitle">プレーヤーのアイコン、テキスト、ダークメニューをアートワークの色に染めず、白で表示します</string>
     <string name="wide_tab_bar">ワイドなタブバー</string>
     <string name="wide_tab_bar_subtitle">ミニプレーヤーと同じ幅で、タブを均等に配置</string>
+    <string name="reduce_blur">ぼかしを減らす</string>
+    <string name="reduce_blur_subtitle">すりガラスの代わりに不透明なバーとメニュー。動作の遅いスマホで効果があります</string>
     <string name="tab_labels">タブ名</string>
     <string name="tab_labels_subtitle">各タブのアイコンの下に名前を表示</string>
     <string name="full_screen_cover_art">全画面カバーアート</string>

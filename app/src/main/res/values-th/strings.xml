@@ -234,6 +234,8 @@
     <string name="disable_blend_effects_subtitle">แสดงไอคอน ข้อความ และเมนูสีเข้มของเครื่องเล่นเป็นสีขาวล้วน แทนการย้อมด้วยสีจากปกอัลบั้ม</string>
     <string name="wide_tab_bar">แถบแท็บแบบกว้าง</string>
     <string name="wide_tab_bar_subtitle">กว้างเท่ามินิเพลเยอร์ และกระจายแท็บเท่า ๆ กัน</string>
+    <string name="reduce_blur">ลดความเบลอ</string>
+    <string name="reduce_blur_subtitle">แถบและเมนูทึบแทนกระจกฝ้า อาจช่วยในโทรศัพท์ที่ช้ากว่า</string>
     <string name="tab_labels">ชื่อแท็บ</string>
     <string name="tab_labels_subtitle">แสดงชื่อของแต่ละแท็บใต้ไอคอน</string>
     <string name="liquid_glass">Liquid Glass</string>

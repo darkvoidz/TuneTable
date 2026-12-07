@@ -258,6 +258,8 @@
     <string name="disable_blend_effects_subtitle">Mostra icone, testo e menu scuri del player in bianco pieno invece di colorarli con la copertina</string>
     <string name="wide_tab_bar">Barra delle schede larga</string>
     <string name="wide_tab_bar_subtitle">Larga quanto il mini player, con le schede distribuite</string>
+    <string name="reduce_blur">Riduci sfocatura</string>
+    <string name="reduce_blur_subtitle">Barre e menu pieni invece del vetro smerigliato. Può aiutare sui telefoni più lenti</string>
     <string name="tab_labels">Nomi delle schede</string>
     <string name="tab_labels_subtitle">Mostra il nome di ogni scheda sotto la sua icona</string>
     <string name="liquid_glass">Liquid Glass</string>

@@ -13,6 +13,7 @@ import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import com.darkvoidz.tunetable.ui.theme.PlayerAccent
 import com.darkvoidz.tunetable.ui.theme.styledPagePalette
 import com.darkvoidz.tunetable.ui.components.menusSolid
+import com.darkvoidz.tunetable.ui.components.chromeBlurReduced
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.luminance
 import com.darkvoidz.tunetable.ui.theme.accentGlow
@@ -492,6 +493,7 @@ class MainActivity : AppCompatActivity() {
             // None (issue #9): BitChord's plain black and white, so the theme
             // gets no accent to tint itself with, and there is no Style to apply.
             val noAccent = accentMode == AccentMode.NONE
+            val reduceBlur by AppSettings.reduceBlur.collectAsStateWithLifecycle()
             val accent = rememberAccentColors(dark = darkTheme)
             val chosenStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
             val accentStyle = if (noAccent) AccentStyle.SUBTLE else chosenStyle
@@ -517,6 +519,7 @@ class MainActivity : AppCompatActivity() {
                 Accent.colors = accent
                 Accent.style = accentStyle
                 Accent.none = noAccent
+                chromeBlurReduced = reduceBlur
                 PlayerAccent.override = playerOverride
                 PlayerAccent.plain = playerPlain
             }

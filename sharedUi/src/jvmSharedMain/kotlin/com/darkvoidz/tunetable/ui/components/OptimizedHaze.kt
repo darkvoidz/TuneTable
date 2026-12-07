@@ -3,6 +3,9 @@ package com.darkvoidz.tunetable.ui.components
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import com.darkvoidz.tunetable.ui.theme.Accent
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.ExperimentalHazeApi
@@ -104,7 +107,13 @@ val NEON_CHARCOAL = Color(0xFF111113)
  * [NEON_FROST_ALPHA] over a blur of what is behind — even with the app's own
  * blur turned off everywhere else.
  */
-val neonFrost: Boolean get() = Accent.style == AccentStyle.NEON
+val neonFrost: Boolean get() = Accent.style == AccentStyle.NEON && !chromeBlurReduced
+
+/**
+ * Settings → Appearance → Reduce blur: the tab bar, mini player and menus are solid in every
+ * style, Neon and None included, for phones the frost slows down. Set by the app.
+ */
+var chromeBlurReduced: Boolean by mutableStateOf(false)
 
 /** How much of Neon's charcoal covers the frost. */
 const val NEON_FROST_ALPHA = 0.88f
@@ -115,7 +124,7 @@ const val NEON_FROST_ALPHA = 0.88f
  * accent's darkest shades and stay solid. None counts as see-through whatever
  * the stored style.
  */
-val glassChrome: Boolean get() = Accent.none || Accent.style != AccentStyle.DEEP
+val glassChrome: Boolean get() = !chromeBlurReduced && (Accent.none || Accent.style != AccentStyle.DEEP)
 
 /**
  * Whether menus, drawers and popups are drawn as a solid slab rather than

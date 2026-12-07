@@ -212,6 +212,8 @@
     <string name="disable_blend_effects_subtitle">播放器圖示、文字和深色選單以純白顯示，不再混入封面顏色</string>
     <string name="wide_tab_bar">寬分頁列</string>
     <string name="wide_tab_bar_subtitle">與迷你播放器同寬，分頁平均分佈</string>
+    <string name="reduce_blur">減少模糊</string>
+    <string name="reduce_blur_subtitle">以實色列和選單取代毛玻璃，較慢的手機可能更流暢</string>
     <string name="tab_labels">分頁名稱</string>
     <string name="tab_labels_subtitle">在每個分頁的圖示下方顯示名稱</string>
     <string name="full_screen_cover_art">全屏封面</string>
