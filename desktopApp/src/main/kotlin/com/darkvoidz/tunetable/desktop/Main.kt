@@ -87,7 +87,7 @@ private fun desktopMain() = application {
         // For Mica and Acrylic behind the sidebar and top bar: only a transparent window lets
         // DWM's material show through the chrome. Fixed at creation, so it is on wherever the
         // material is possible and the chosen one can be switched live — see [DesktopWindowBackdrop].
-        transparent = DesktopWindowBackdrop.available,
+        transparent = DesktopWindowBackdrop.windowTransparent,
         resizable = true,
     ) {
         val composeWindow = window
@@ -106,7 +106,7 @@ private fun desktopMain() = application {
             // window takes to repaint: a white band along its edges.
             // Not over a transparent window, whose clear background is what the material shows
             // through; DWM moves that window, so there is no band to hide.
-            if (!DesktopWindowBackdrop.available) {
+            if (!DesktopWindowBackdrop.windowTransparent) {
                 composeWindow.background = java.awt.Color.BLACK
                 composeWindow.contentPane.background = java.awt.Color.BLACK
             }

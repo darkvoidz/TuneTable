@@ -33,6 +33,16 @@ internal object DesktopWindowBackdrop {
         DesktopPlatform.isWindows && DesktopPlatform.drawsOwnWindowFrame &&
             System.getProperty("os.name").orEmpty().contains("11")
 
+    /**
+     * Whether the window is created transparent, which only Mica and Acrylic need. A transparent
+     * window costs every frame on Windows (each one is blended with the desktop behind it), and
+     * the TuneTable look paints its own ground and never uses a material, so only a window opened
+     * in the Windows 11 look is made transparent. Decided at start: switching to the Windows 11
+     * look later brings its material in at the next start.
+     */
+    val windowTransparent: Boolean =
+        available && DesktopPersistence().string("desktop_look", "TUNETABLE") == "WINDOWS11"
+
     private val _selected = MutableStateFlow(
         runCatching { DesktopBackdrop.valueOf(DesktopPersistence().string(KEY, DesktopBackdrop.MICA.name)) }
             .getOrDefault(DesktopBackdrop.MICA),
@@ -66,6 +76,11 @@ internal object DesktopWindowBackdrop {
     /** Asks DWM for the selected material; called once the native frame is in place, and on every change. */
     fun apply() {
         if (!available) return
+        // An opaque window can't show a material: the chrome stays solid until the next start.
+        if (!windowTransparent) {
+            _active.value = DesktopBackdrop.OFF
+            return
+        }
         // Only the Windows 11 look has a material; the TuneTable look paints its own ground.
         val wanted = when {
             !DesktopLook.windows11 -> DesktopBackdrop.OFF

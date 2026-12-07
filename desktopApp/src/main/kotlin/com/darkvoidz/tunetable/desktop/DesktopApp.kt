@@ -6232,6 +6232,14 @@ private fun DesktopSettingsScreen(
                             Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                                 Text(materialTitle, fontWeight = FontWeight.Medium)
                                 Text(materialSubtitle, color = DesktopSecondary, style = MaterialTheme.typography.bodySmall)
+                                // The window was opened in the TuneTable look, solid for speed.
+                                if (!DesktopWindowBackdrop.windowTransparent) {
+                                    Text(
+                                        DesktopStrings["d_material_after_restart", "Shows after TuneTable is restarted"],
+                                        color = DesktopSecondary,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
                                 Spacer(Modifier.height(10.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     DesktopBackdrop.entries.filter { it != DesktopBackdrop.OFF }.forEach { option ->
