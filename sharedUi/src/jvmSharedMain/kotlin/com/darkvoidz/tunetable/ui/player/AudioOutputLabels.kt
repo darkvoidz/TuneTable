@@ -1,6 +1,8 @@
 package com.darkvoidz.tunetable.ui.player
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darkvoidz.tunetable.sharedui.resources.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -34,6 +36,15 @@ internal fun outputLabel(device: AudioOutputDevice, accountName: String?): Strin
  */
 @Composable
 internal fun rememberAudioOutputName(accountName: String?): String {
+    // Off-device first, as the output glyph is: while a Cast receiver, the
+    // watch or a PC is the speaker, none of this phone's outputs is lit, and
+    // the name has to be the one actually playing rather than the phone's.
+    val cast by PlayerPlatform.host.castState.collectAsStateWithLifecycle()
+    val watch by PlayerPlatform.host.watchOutput.collectAsStateWithLifecycle()
+    val connect by PlayerPlatform.host.connectDevices.collectAsStateWithLifecycle()
+    cast.connectedName?.takeIf { it.isNotBlank() }?.let { return it }
+    if (watch.active) return watch.name?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.watch_output)
+    connect.firstOrNull { it.active }?.let { return it.name }
     val outputs = rememberAudioOutputs()
     val active = outputs.firstOrNull { it.isActive }
         ?: return if (accountName.isNullOrBlank()) {
