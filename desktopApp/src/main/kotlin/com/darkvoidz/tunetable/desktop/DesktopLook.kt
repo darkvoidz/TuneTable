@@ -160,7 +160,8 @@ internal object DesktopLook {
     }
 
     private fun applyAccent() {
-        val storedName = DesktopPersistence().string(KEY_STYLE, AccentStyle.SUBTLE.name)
+        // Panorama until another style is picked: the desktop's own, and the only one finished.
+        val storedName = DesktopPersistence().string(KEY_STYLE, Extra.PANORAMA.name)
         extra = Extra.entries.firstOrNull { it.name == storedName }
         if (windows11) {
             Accent.none = false
