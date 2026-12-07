@@ -3358,7 +3358,79 @@ fun TuneTableDesktopApp() {
                         // Panorama has the full-art player; every other style the classic one,
                         // with or without the turntable.
                         val fullArt = DesktopLook.panorama
-                        if (fullArt) DesktopFullArtPlayer(
+                        // TuneTable and Windows 11 have players of their own.
+                        val ownPlayer = DesktopLook.tunetable || DesktopLook.windows11
+                        if (ownPlayer) {
+                            val turntableOn by DesktopPlayerSettings.turntableMode.collectAsState()
+                            val model = DesktopPlayerModel(
+                                song = playerSong,
+                                isPlaying = playback.isPlaying,
+                                isLoading = playback.isLoading,
+                                position = playerPosition,
+                                durationMs = playback.durationMs,
+                                queue = liveQueue.songs,
+                                queueIndex = liveQueue.index,
+                                hasPrevious = liveQueue.hasPrevious,
+                                hasNext = liveQueue.hasNext,
+                                liked = current.videoId in likedIds,
+                                shuffle = shuffle,
+                                repeat = when (repeatMode) {
+                                    DesktopRepeatMode.OFF -> 0
+                                    DesktopRepeatMode.ALL -> 1
+                                    DesktopRepeatMode.ONE -> 2
+                                },
+                                autoplay = DesktopAutoplay.enabled(partyState, autoplay),
+                                lyrics = sharedLyrics,
+                                lyricsLoading = lyricsLoading,
+                                volume = volume,
+                                accountName = activeAccount?.name?.takeIf(String::isNotBlank),
+                                onPlayPause = ::togglePlayPauseFromUser,
+                                onNext = ::playNext,
+                                onPrevious = ::playPrevious,
+                                onSeekFraction = { fraction ->
+                                    val duration = playbackEngine.state.value.durationMs
+                                    if (duration > 0) seekPlayer((fraction * duration).toLong())
+                                },
+                                onToggleLike = { toggleLike(current) },
+                                onToggleShuffle = { setShuffle(!shuffle) },
+                                onCycleRepeat = {
+                                    repeatMode = when (repeatMode) {
+                                        DesktopRepeatMode.OFF -> DesktopRepeatMode.ALL
+                                        DesktopRepeatMode.ALL -> DesktopRepeatMode.ONE
+                                        DesktopRepeatMode.ONE -> DesktopRepeatMode.OFF
+                                    }
+                                    persistence.saveString("repeat_mode", repeatMode.name)
+                                },
+                                onJumpTo = ::playQueueIndex,
+                                onOpenMenu = { playerMenuOpen = true },
+                                onOpenArtist = {
+                                    overlays.nowPlaying = false
+                                    val id = playerSong.artistId
+                                    if (id != null) {
+                                        openArtist(id, playerSong.artist)
+                                    } else {
+                                        scope.launch {
+                                            YtMusicRepository.findArtistPageId(playerSong.artist).getOrNull()
+                                                ?.let { found -> openArtist(found, playerSong.artist) }
+                                        }
+                                    }
+                                },
+                                onVolumeChange = {
+                                    volume = it
+                                    persistence.saveString("volume", it.toString())
+                                },
+                                onDismiss = {
+                                    DesktopWindowMode.exit()
+                                    overlays.nowPlaying = false
+                                },
+                                onNavigate = { id ->
+                                    overlays.nowPlaying = false
+                                    DesktopDestination.entries.firstOrNull { it.id == id }?.let(::selectDestination)
+                                },
+                            )
+                            if (DesktopLook.windows11) Windows11Player(model)
+                            else TuneTablePlayer(model, turntableOn, windowWidth, windowHeight)
+                        } else if (fullArt) DesktopFullArtPlayer(
                             song = playerSong,
                             isPlaying = playback.isPlaying,
                             isLoading = playback.isLoading,
@@ -3487,7 +3559,13 @@ fun TuneTableDesktopApp() {
                             val columnEdge = minOf(windowWidth, 1100.dp) / 2 - 47.dp
                             val fullArtSide = (windowWidth * 0.06f).coerceIn(28.dp, 72.dp)
                             Box(
-                                if (fullArt) {
+                                if (ownPlayer) {
+                                    // Beside the dock's like and add buttons, at its left end.
+                                    Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(start = 150.dp, bottom = 64.dp)
+                                        .size(34.dp)
+                                } else if (fullArt) {
                                     Modifier
                                         .align(Alignment.BottomEnd)
                                         .padding(end = fullArtSide, bottom = 45.dp)
