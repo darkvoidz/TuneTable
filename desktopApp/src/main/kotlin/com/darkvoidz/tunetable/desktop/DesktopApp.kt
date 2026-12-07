@@ -4045,6 +4045,10 @@ fun TuneTableDesktopApp() {
                                 },
                                 onPlayRecent = { playSong(it) },
                                 onItemClick = { item, shelfTitle -> openShelfItem(item, shelfTitle) },
+                                onOpenArtist = { song ->
+                                    val id = song.artistId
+                                    if (id != null) openArtist(id, song.artist) else openArtistByName(song.artist)
+                                },
                             )
                         }
                         destination == DesktopDestination.LISTEN_NOW -> HomeScreen(
@@ -4078,6 +4082,13 @@ fun TuneTableDesktopApp() {
                                 modifier = Modifier.weight(1f),
                             )
                         }
+                        destination == DesktopDestination.EXPLORE && DesktopLook.tunetable &&
+                            exploreState is UiState.Success -> TuneTableExplore(
+                            sections = (exploreState as UiState.Success<List<MoodGenreSection>>).data,
+                            listState = exploreListState,
+                            contentPadding = sharedPagePadding,
+                            onCategoryClick = ::openMoodGenre,
+                        )
                         destination == DesktopDestination.EXPLORE -> ExploreScreen(
                             state = exploreState,
                             listState = exploreListState,
@@ -4194,6 +4205,21 @@ fun TuneTableDesktopApp() {
                                 modifier = Modifier.weight(1f),
                                 onNewPlaylist = { overlays.playlistDialog = true }
                                     .takeIf { libraryShowAll?.title == PLAYLISTS_SHELF },
+                            )
+                        }
+                        destination == DesktopDestination.LIBRARY && DesktopLook.tunetable &&
+                            libraryState is UiState.Success -> {
+                            val page = (libraryState as UiState.Success<LibraryPage>).data
+                            TuneTableLibrary(
+                                shelves = page.shelves,
+                                likedSongs = page.likedSongs,
+                                links = libraryLinks.map { it.item },
+                                deviceItems = libraryDeviceItems,
+                                listState = libraryListState,
+                                contentPadding = sharedPagePadding,
+                                onItemClick = ::openLibraryItem,
+                                onItemSecondary = { item -> if (item.videoId != null) openMenu(item.toSong()) },
+                                onNewPlaylist = { overlays.playlistDialog = true },
                             )
                         }
                         // Panorama lays a loaded library out as sections side by side; signed

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -84,9 +86,15 @@ internal fun DesktopHome(
     onResume: () -> Unit,
     onPlayRecent: (Song) -> Unit,
     onItemClick: (ShelfItem, String?) -> Unit,
+    /** Opens the artist of one of the songs played: Home's top artists. */
+    onOpenArtist: (Song) -> Unit = {},
 ) {
     if (DesktopLook.panorama) {
         PanoramaHome(shelves, recent, resume, isPlaying && playingNow, playingNow, listState, contentPadding, onResume, onPlayRecent, onItemClick)
+        return
+    }
+    if (DesktopLook.tunetable) {
+        TuneTableHome(shelves, recent, resume, isPlaying, playingNow, turntable, listState, contentPadding, onResume, onPlayRecent, onItemClick, onOpenArtist)
         return
     }
     var filter by remember { mutableStateOf(HomeFilter.ALL) }
@@ -513,3 +521,271 @@ private fun PanoramaSongRow(title: String, subtitle: String, thumbnailUrl: Strin
 
 private const val PANORAMA_ROWS = 3
 private const val PANORAMA_SONGS = 8
+
+
+/**
+ * Home in the TuneTable layout: a big greeting, a Jump back in card across the page with the
+ * cover (or the record, in Turntable mode) standing in it, your top artists as colour cards,
+ * Recently played as a row of covers, the quick picks, then the feed's shelves.
+ */
+@Composable
+private fun TuneTableHome(
+    shelves: List<HomeShelf>,
+    recent: List<Song>,
+    resume: Song?,
+    isPlaying: Boolean,
+    playingNow: Boolean,
+    turntable: Boolean,
+    listState: LazyListState,
+    contentPadding: PaddingValues,
+    onResume: () -> Unit,
+    onPlayRecent: (Song) -> Unit,
+    onItemClick: (ShelfItem, String?) -> Unit,
+    onOpenArtist: (Song) -> Unit,
+) {
+    var filter by remember { mutableStateOf(HomeFilter.ALL) }
+    val quickPicks = remember(shelves) { quickPicksOf(shelves) }
+    val rows = remember(shelves, filter, quickPicks) {
+        val picked = if (filter == HomeFilter.ALL) quickPicks.mapNotNull { it.first.browseId }.toSet() else emptySet()
+        shelves.mapNotNull { shelf ->
+            shelf.copy(items = shelf.items.filterNot { it.browseId != null && it.browseId in picked }).filteredBy(filter)
+        }
+    }
+    val artists = remember(recent, resume) { topArtistsOf(listOfNotNull(resume) + recent) }
+    val gutter = DesktopPageGutter
+    LazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
+        item(key = "header") {
+            Row(
+                Modifier.fillMaxWidth().padding(start = gutter, end = gutter, top = 4.dp, bottom = 18.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                    Text(greeting(), fontWeight = FontWeight.Black, fontSize = 38.sp, lineHeight = 40.sp)
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        "Pick up where you left off",
+                        color = DesktopSecondary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HomeFilter.entries.forEach { option ->
+                        val on = option == filter
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(20.dp))
+                                .then(if (on) Modifier.desktopSelected(true, RoundedCornerShape(20.dp)) else Modifier.background(Color.White.copy(alpha = 0.08f)))
+                                .clickable { filter = option }
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        ) {
+                            Text(option.label, color = if (on) desktopOnAccentFill() else Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
+        }
+        if (filter == HomeFilter.ALL && resume != null) item(key = "hero") {
+            JumpBackInCard(resume, isPlaying && playingNow, playingNow, turntable, onResume, Modifier.padding(horizontal = gutter))
+            Spacer(Modifier.height(28.dp))
+        }
+        if (filter == HomeFilter.ALL && artists.isNotEmpty()) item(key = "artists") {
+            HomeSectionTitle("Your top artists", Modifier.padding(horizontal = gutter))
+            Row(Modifier.fillMaxWidth().padding(horizontal = gutter), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                artists.forEachIndexed { index, (song, plays) ->
+                    TopArtistCard(song, plays, TOP_ARTIST_COLOURS[index % TOP_ARTIST_COLOURS.size], Modifier.weight(1f)) { onOpenArtist(song) }
+                }
+                repeat(TOP_ARTISTS - artists.size) { Spacer(Modifier.weight(1f)) }
+            }
+            Spacer(Modifier.height(28.dp))
+        }
+        if (filter == HomeFilter.ALL && recent.isNotEmpty()) item(key = "recent") {
+            HomeSectionTitle("Recently played", Modifier.padding(horizontal = gutter))
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = gutter),
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                items(recent.take(20), key = { it.videoId }) { song ->
+                    Column(
+                        Modifier
+                            .width(150.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .desktopHoverWash()
+                            .clickable { onPlayRecent(song) },
+                    ) {
+                        DesktopArtwork(song.thumbnailUrl, Modifier.size(150.dp).clip(RoundedCornerShape(12.dp)), px = 320)
+                        Spacer(Modifier.height(6.dp))
+                        Text(song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                        Text(song.artist, color = DesktopSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+        }
+        if (filter == HomeFilter.ALL && quickPicks.isNotEmpty()) item(key = "picks") {
+            HomeSectionTitle("Quick picks", Modifier.padding(horizontal = gutter))
+            QuickPicks(quickPicks, onItemClick, Modifier.padding(horizontal = gutter))
+            Spacer(Modifier.height(18.dp))
+        }
+        items(rows, key = { "shelf:" + it.title }) { shelf ->
+            DesktopShelf(shelf, onItemClick)
+            Spacer(Modifier.height(6.dp))
+        }
+    }
+}
+
+@Composable
+private fun HomeSectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, modifier = modifier.padding(bottom = 14.dp))
+}
+
+/** The Jump back in card: the accent's colours deepened, the cover tilted at its right. */
+@Composable
+private fun JumpBackInCard(
+    song: Song,
+    isPlaying: Boolean,
+    playingNow: Boolean,
+    turntable: Boolean,
+    onResume: () -> Unit,
+    modifier: Modifier,
+) {
+    val shape = RoundedCornerShape(24.dp)
+    val start = if (DesktopLook.none || DesktopLook.graphite) Color(0xFF3A3A3D) else Accent.Start
+    val end = if (DesktopLook.none || DesktopLook.graphite) Color(0xFF242427) else Accent.End
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .height(280.dp)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        androidx.compose.ui.graphics.lerp(end, Color.Black, 0.65f),
+                        androidx.compose.ui.graphics.lerp(end, Color.Black, 0.25f),
+                        start,
+                    ),
+                ),
+            )
+            .then(DesktopLook.outline?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
+            .clickable(onClick = onResume),
+    ) {
+        val art = 220.dp
+        if (turntable) {
+            val angle = if (isPlaying) {
+                rememberInfiniteTransition(label = "heroRecord").animateFloat(
+                    0f, 360f, infiniteRepeatable(tween(4_000, easing = LinearEasing), RepeatMode.Restart), label = "heroTurn",
+                ).value
+            } else {
+                0f
+            }
+            Box(
+                Modifier.align(Alignment.CenterEnd).padding(end = 48.dp).size(art + 20.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawCircle(Color(0xFF0E0E0E))
+                    for (i in 1..20) {
+                        drawCircle(Color.White.copy(alpha = 0.035f), radius = size.minDimension / 2f * (0.36f + 0.62f * i / 20), style = Stroke(1f))
+                    }
+                }
+                DesktopArtwork(song.thumbnailUrl, Modifier.size((art + 20.dp) * 0.36f).clip(CircleShape).rotate(angle), px = 256)
+            }
+        } else if (maxWidth > 640.dp) {
+            DesktopArtwork(
+                song.thumbnailUrl,
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 64.dp)
+                    .rotate(4f)
+                    .size(art)
+                    .shadow(24.dp, RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(18.dp)),
+                px = 480,
+            )
+        }
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(start = 32.dp, bottom = 28.dp, end = if (maxWidth > 640.dp) art + 120.dp else 32.dp),
+        ) {
+            Text(
+                if (turntable) "LAST ON THE TURNTABLE" else "JUMP BACK IN",
+                color = Color.White.copy(alpha = 0.85f),
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 12.sp,
+                letterSpacing = 1.4.sp,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(song.title, fontWeight = FontWeight.Black, fontSize = 40.sp, lineHeight = 42.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(song.artist, color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(52.dp).shadow(10.dp, CircleShape).clip(CircleShape).background(Color.White).clickable(onClick = onResume),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (isPlaying) "Pause" else "Play", tint = Color(0xFF111111), modifier = Modifier.size(28.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    when {
+                        isPlaying -> "Playing"
+                        playingNow -> "Paused"
+                        else -> "Resume"
+                    },
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color.White.copy(alpha = 0.18f))
+                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                )
+            }
+        }
+    }
+}
+
+/** One of your top artists: a card in a bright colour, their cover round in it. */
+@Composable
+private fun TopArtistCard(song: Song, plays: Int, colour: Color, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier
+            .shadow(12.dp, shape, ambientColor = colour, spotColor = colour)
+            .clip(shape)
+            .background(colour)
+            .clickable(onClick = onClick)
+            .padding(top = 18.dp, bottom = 16.dp, start = 10.dp, end = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        DesktopArtwork(
+            song.thumbnailUrl,
+            Modifier.size(92.dp).clip(CircleShape).border(3.dp, Color.White.copy(alpha = 0.35f), CircleShape),
+            px = 240,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(song.primaryArtist(), fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            if (plays == 1) "1 recent play" else "$plays recent plays",
+            color = Color.White.copy(alpha = 0.85f),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+/** The first credited artist of a song. */
+private fun Song.primaryArtist(): String =
+    artist.split(", ", " & ", " • ", " x ", " feat. ").firstOrNull()?.trim().orEmpty().ifEmpty { artist }
+
+/** The artists played most in [songs], with a song of theirs and how often they came up. */
+private fun topArtistsOf(songs: List<Song>): List<Pair<Song, Int>> =
+    songs.filter { it.artist.isNotBlank() }
+        .groupBy { it.primaryArtist().lowercase() }
+        .values
+        .sortedByDescending { it.size }
+        .take(TOP_ARTISTS)
+        .map { group -> group.first() to group.size }
+
+private const val TOP_ARTISTS = 5
+
+/** Home's top-artist cards, one bright colour each. */
+private val TOP_ARTIST_COLOURS = listOf(
+    Color(0xFFE8457C), Color(0xFF6D4AFF), Color(0xFF2FB863), Color(0xFF2F8CFF), Color(0xFFFF8A3D),
+)
