@@ -305,6 +305,8 @@ import com.darkvoidz.tunetable.data.settings.TransitionWindow
 import com.darkvoidz.tunetable.ui.icons.TuneTableIcons
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.materials.HazeMaterials
@@ -7268,6 +7270,9 @@ internal fun Modifier.desktopWindowGlass(
 /** Enough to keep white text readable over a bright wallpaper, little enough to let it through. */
 private const val WINDOW_GLASS_TINT = 0.28f
 
+/** The size the in-app frost samples the page at before blurring it. */
+private const val DESKTOP_FROST_INPUT_SCALE = 0.5f
+
 /**
  * The separators in the window's chrome. Acrylic lets the wallpaper through bright, and the solid
  * dark divider cut across it as a black line; a faint white one reads as an edge in the glass
@@ -7279,6 +7284,7 @@ internal fun desktopChromeDivider(): Color {
     return if (backdrop == DesktopBackdrop.ACRYLIC) Color.White.copy(alpha = 0.14f) else DesktopDivider
 }
 
+@OptIn(ExperimentalHazeApi::class)
 @Composable
 private fun Modifier.desktopFrosted(
     opaque: Color,
@@ -7297,6 +7303,9 @@ private fun Modifier.desktopFrosted(
         blurEnabled = true
         backgroundColor = DesktopSurface
         blurRadius = 30.dp
+        // Blurred from a half-size copy of what is behind: a quarter of the pixels to blur every
+        // frame, which a 30dp blur hides completely. Full size was most of the window's frame time.
+        inputScale = HazeInputScale.Fixed(DESKTOP_FROST_INPUT_SCALE)
         // Dark enough that white text on the pane always wins, translucent enough that the
         // colour of what is behind it still comes through.
         tints = listOf(HazeTint(DesktopSurface.copy(alpha = tintAlpha)))
