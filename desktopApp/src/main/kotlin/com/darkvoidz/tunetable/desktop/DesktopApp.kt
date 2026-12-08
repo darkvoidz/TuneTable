@@ -3240,7 +3240,6 @@ fun TuneTableDesktopApp() {
                         onOpenSettings = ::openSettings,
                         focusSearch = searchFocusRequested && !(DesktopLook.tunetable && destination == DesktopDestination.SEARCH),
                         onSearchFocused = { searchFocusRequested = false },
-                        onOpenNowPlaying = { overlays.nowPlaying = true },
                     )
                 },
                 bottomBar = { compact ->
@@ -4618,8 +4617,6 @@ private fun DesktopSidebar(
     /** Search was picked: the sidebar's box is the page's field, so it takes the focus. */
     focusSearch: Boolean,
     onSearchFocused: () -> Unit,
-    /** The TuneTable layout's cover card at the foot of the sidebar opens the player. */
-    onOpenNowPlaying: () -> Unit = {},
 ) {
     val searchFocusRequester = remember { FocusRequester() }
     LaunchedEffect(focusSearch) {
@@ -4769,15 +4766,11 @@ private fun DesktopSidebar(
                     }
                 }
             }
-            if (tunetable) {
-                LocalNowPlaying.current?.let { playing ->
-                    DesktopSidebarCover(playing, onOpenNowPlaying)
-                    Spacer(Modifier.height(10.dp))
-                }
-            } else {
+            // The player bar already shows what is playing, so the sidebar doesn't repeat it.
+            if (!tunetable) {
                 HorizontalDivider(color = desktopChromeDivider())
-                Spacer(Modifier.height(8.dp))
             }
+            Spacer(Modifier.height(8.dp))
             DesktopSidebarItem(Icons.Rounded.Settings, "Settings", settingsOpen) {
                 onOpenSettings()
             }
@@ -4797,34 +4790,6 @@ private fun DesktopSidebarHeading(text: String) {
         style = MaterialTheme.typography.labelSmall,
         modifier = Modifier.padding(start = 10.dp, top = 14.dp, bottom = 6.dp),
     )
-}
-
-/** The playing song's cover at the foot of the TuneTable layout's sidebar; opens the player. */
-@Composable
-private fun DesktopSidebarCover(song: Song, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .aspectRatio(1.35f)
-            .shadow(14.dp, shape)
-            .clip(shape)
-            .clickable(onClick = onClick),
-    ) {
-        DesktopArtwork(song.thumbnailUrl, Modifier.fillMaxSize(), px = ROW_ART_PX * 3)
-        Text(
-            "Now playing",
-            color = Color.White,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(10.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color.Black.copy(alpha = 0.40f))
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-        )
-    }
 }
 
 /**
