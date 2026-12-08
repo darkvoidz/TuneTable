@@ -32,23 +32,30 @@ internal fun Modifier.desktopHoverLift(
     shape: Shape,
     scale: Float = HOVER_SCALE,
     elevation: androidx.compose.ui.unit.Dp = HOVER_ELEVATION,
+    /** Pass one to know, outside, whether the card is hovered (for a play button that pops up). */
+    interaction: MutableInteractionSource? = null,
 ): Modifier = composed {
-    val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
+    val source = interaction ?: remember { MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    val motion = DesktopMotion.enabled
     val lift by animateFloatAsState(
         targetValue = if (hovered) 1f else 0f,
-        animationSpec = tween(HOVER_MS),
+        animationSpec = if (motion) tween(HOVER_MS, easing = DesktopMotion.Ease) else androidx.compose.animation.core.snap(),
         label = "hoverLift",
     )
     this
-        .hoverable(interaction)
+        .hoverable(source)
         .graphicsLayer {
             val grown = 1f + (scale - 1f) * lift
             scaleX = grown
             scaleY = grown
+            translationY = -HOVER_RISE.toPx() * lift
         }
         .shadow(elevation * lift, shape)
 }
+
+/** How far a hovered card rises. */
+private val HOVER_RISE = 4.dp
 
 /** Barely more than a nudge — enough to acknowledge the pointer, not enough to jostle the shelf. */
 private const val HOVER_SCALE = 1.035f
@@ -56,7 +63,7 @@ private const val HOVER_SCALE = 1.035f
 private val HOVER_ELEVATION = 18.dp
 
 /** Quick enough to feel like a response rather than an animation. */
-private const val HOVER_MS = 140
+private const val HOVER_MS = 200
 
 
 /**

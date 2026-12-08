@@ -84,7 +84,7 @@ internal fun TuneTableExplore(
                 if (lead.isNotEmpty()) item(key = "lead:${section.title}") {
                     Row(Modifier.fillMaxWidth().padding(horizontal = gutter), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         lead.forEachIndexed { i, mood ->
-                            ExplorePoster(mood, i, height = 210.dp, big = true, modifier = Modifier.weight(1f)) { onCategoryClick(mood) }
+                            ExplorePoster(mood, i, height = 210.dp, big = true, modifier = Modifier.weight(1f), enter = i) { onCategoryClick(mood) }
                         }
                         repeat(LEAD_POSTERS - lead.size) { Spacer(Modifier.weight(1f)) }
                     }
@@ -104,7 +104,7 @@ internal fun TuneTableExplore(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         row.forEachIndexed { i, mood ->
-                            ExplorePoster(mood, i + 1, height = 118.dp, big = false, modifier = Modifier.weight(1f)) { onCategoryClick(mood) }
+                            ExplorePoster(mood, i + 1, height = 118.dp, big = false, modifier = Modifier.weight(1f), enter = LEAD_POSTERS + section.items.indexOf(mood)) { onCategoryClick(mood) }
                         }
                         repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
@@ -131,11 +131,13 @@ private fun ExploreTab(label: String, on: Boolean, onClick: () -> Unit) {
 
 /** One category as a poster: its colour, its title large, its cover tilted into the corner. */
 @Composable
-internal fun ExplorePoster(mood: MoodGenre, index: Int, height: Dp, big: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun ExplorePoster(mood: MoodGenre, index: Int, height: Dp, big: Boolean, modifier: Modifier, enter: Int = 0, onClick: () -> Unit) {
     val shape = RoundedCornerShape(if (big) 20.dp else 14.dp)
     val base = mood.stripeColor?.let { Color(it.toInt()) } ?: POSTER_COLOURS[index % POSTER_COLOURS.size]
     Box(
         modifier
+            .desktopEnter(enter)
+            .desktopHoverLift(shape, scale = if (big) 1.02f else 1.035f)
             .height(height)
             .shadow(if (big) 16.dp else 6.dp, shape)
             .clip(shape)

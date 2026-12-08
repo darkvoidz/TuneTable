@@ -3334,6 +3334,7 @@ fun TuneTableDesktopApp() {
                 overlay = {
                     DesktopPlayerSheet(
                         visible = overlays.nowPlaying && selectedSong != null,
+                        grow = DesktopLook.tunetable || DesktopLook.windows11,
                         onDismiss = {
                             DesktopWindowMode.exit()
                             overlays.nowPlaying = false
@@ -3794,9 +3795,17 @@ fun TuneTableDesktopApp() {
                     overlays.settingsPage, overlays.replay, openedArtist?.browseId, openedCollection?.browseId,
                     destination, selectedMoodGenre?.title, libraryShowAll?.title,
                 )
+                // Every other layout slides between pages instead; both stand still with
+                // Animations off.
+                val motion = DesktopMotion.enabled
+                DesktopPageSlideHost(
+                    pageKey = pageKey,
+                    enabled = motion && !DesktopLook.panorama,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
                 PanoramaTurnstileHost(
                     pageKey = pageKey,
-                    enabled = DesktopLook.panorama,
+                    enabled = DesktopLook.panorama && motion,
                     modifier = Modifier
                         .fillMaxSize()
                         .pointerInput(Unit) {
@@ -4435,6 +4444,7 @@ fun TuneTableDesktopApp() {
                     }
                 }
                 }
+                }
 
             }
         }
@@ -4588,6 +4598,7 @@ internal fun DesktopToolbarButton(
     Box(
         Modifier
             .size(size)
+            .desktopPress()
             .clip(CircleShape)
             .desktopHoverWash()
             .clickable(
@@ -5176,9 +5187,11 @@ private fun DesktopWidePlayerBar(
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 DesktopArtwork(song.thumbnailUrl, Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)), px = ROW_ART_PX)
                 Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f, fill = false).widthIn(max = 260.dp)) {
-                    Text(song.title, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
-                    Text(song.artist, color = ink.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                DesktopSlideText(song, Modifier.weight(1f, fill = false).widthIn(max = 260.dp)) { s ->
+                    Column {
+                        Text(s.title, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+                        Text(s.artist, color = ink.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
             Column(Modifier.widthIn(min = 420.dp, max = 620.dp).weight(1.4f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -5191,19 +5204,14 @@ private fun DesktopWidePlayerBar(
                     }
                     // Play in a filled circle: white, with the bar's own colour as the glyph's.
                     Box(
-                        Modifier.size(40.dp).clip(CircleShape).background(ink).clickable(onClick = onPlayPause),
+                        Modifier.size(40.dp).desktopPress().clip(CircleShape).background(ink).clickable(onClick = onPlayPause),
                         contentAlignment = Alignment.Center,
                     ) {
                         val glyph = if (ink.luminance() > 0.5f) Color(0xFF111111) else Color.White
                         if (state.isLoading) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp), color = glyph, strokeWidth = 2.dp)
                         } else {
-                            Icon(
-                                if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                if (isPlaying) "Pause" else "Play",
-                                tint = glyph,
-                                modifier = Modifier.size(24.dp),
-                            )
+                            DesktopPlayPauseIcon(isPlaying, glyph, 24.dp)
                         }
                     }
                     DesktopToolbarButton(onClick = onNext, size = 34.dp) {
@@ -6737,6 +6745,12 @@ private fun DesktopSettingsScreen(
                             DesktopPlayerSettings::setTurntableMode,
                         )
                     }
+                    val reduceAnimation by DesktopAppearanceSettings.reduceAnimation.collectAsState()
+                    SettingsToggle(
+                        DesktopStrings["animations", "Animations"],
+                        DesktopStrings["animations_subtitle", "Smooth motion across the app. Turn off on slower PCs"],
+                        !reduceAnimation,
+                    ) { on -> DesktopAppearanceSettings.setReduceAnimation(!on) }
                     val reduceDynamicBlur by DesktopAppearanceSettings.reduceDynamicBlur.collectAsState()
                     SettingsToggle(
                         DesktopStrings["reduce_dynamic_blur", "Reduce dynamic blur"],
@@ -8053,8 +8067,8 @@ internal fun DesktopShelf(
     Column {
         SectionTitle(shelf.title, shelf.subtitle, gutter)
         DesktopScrollableRow(gutter = gutter) {
-            items(shelf.items, key = { it.videoId ?: it.browseId ?: it.title }) { item ->
-                DesktopShelfCard(item) { onItemClick(it, shelf.title) }
+            itemsIndexed(shelf.items, key = { _, it -> it.videoId ?: it.browseId ?: it.title }) { index, item ->
+                DesktopShelfCard(item, index) { onItemClick(it, shelf.title) }
             }
         }
     }
@@ -8175,15 +8189,17 @@ internal fun BoxScope.DesktopShelfArrow(
 }
 
 @Composable
-private fun DesktopShelfCard(item: ShelfItem, onClick: (ShelfItem) -> Unit) {
+private fun DesktopShelfCard(item: ShelfItem, index: Int = 0, onClick: (ShelfItem) -> Unit) {
     val width = 158.dp
     val shape = RoundedCornerShape(10.dp)
+    val hover = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
         Modifier
             .width(width)
+            .desktopEnter(index)
             // The whole card answers the pointer, artwork and captions together, so the two do not
             // move independently of each other.
-            .desktopHoverLift(shape)
+            .desktopHoverLift(shape, interaction = hover)
             .clickable { onClick(item) },
     ) {
         Box(
@@ -8194,6 +8210,7 @@ private fun DesktopShelfCard(item: ShelfItem, onClick: (ShelfItem) -> Unit) {
                 .border(1.dp, Color.White.copy(alpha = 0.12f), shape),
         ) {
             DesktopArtwork(item.thumbnailUrl, Modifier.fillMaxSize())
+            DesktopHoverPlayBadge(hover, Modifier.align(Alignment.BottomEnd).padding(8.dp)) { onClick(item) }
         }
         Spacer(Modifier.height(8.dp))
         Text(item.title, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)

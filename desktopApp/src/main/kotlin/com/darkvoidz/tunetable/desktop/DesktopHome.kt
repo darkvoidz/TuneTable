@@ -593,7 +593,12 @@ private fun TuneTableHome(
             HomeSectionTitle("Your top artists", Modifier.padding(horizontal = gutter))
             Row(Modifier.fillMaxWidth().padding(horizontal = gutter), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 artists.forEachIndexed { index, (song, plays) ->
-                    TopArtistCard(song, plays, TOP_ARTIST_COLOURS[index % TOP_ARTIST_COLOURS.size], Modifier.weight(1f)) { onOpenArtist(song) }
+                    TopArtistCard(
+                        song,
+                        plays,
+                        TOP_ARTIST_COLOURS[index % TOP_ARTIST_COLOURS.size],
+                        Modifier.weight(1f).desktopEnter(index + 1).desktopHoverLift(RoundedCornerShape(18.dp)),
+                    ) { onOpenArtist(song) }
                 }
                 repeat(TOP_ARTISTS - artists.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -605,12 +610,13 @@ private fun TuneTableHome(
                 contentPadding = PaddingValues(horizontal = gutter),
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                items(recent.take(20), key = { it.videoId }) { song ->
+                itemsIndexed(recent.take(20), key = { _, it -> it.videoId }) { index, song ->
                     Column(
                         Modifier
                             .width(150.dp)
+                            .desktopEnter(index + 2)
+                            .desktopHoverLift(RoundedCornerShape(12.dp), elevation = 0.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .desktopHoverWash()
                             .clickable { onPlayRecent(song) },
                     ) {
                         DesktopArtwork(song.thumbnailUrl, Modifier.size(150.dp).clip(RoundedCornerShape(12.dp)), px = 320)
@@ -654,6 +660,7 @@ private fun JumpBackInCard(
     val end = if (DesktopLook.none || DesktopLook.graphite) Color(0xFF242427) else Accent.End
     BoxWithConstraints(
         modifier
+            .desktopEnter(0)
             .fillMaxWidth()
             .height(280.dp)
             .clip(shape)

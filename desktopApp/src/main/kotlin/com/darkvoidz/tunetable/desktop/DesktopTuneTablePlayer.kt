@@ -3,6 +3,7 @@ package com.darkvoidz.tunetable.desktop
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -183,8 +184,8 @@ private val PLAYER_BASE = Color(0xFF0D0A10)
 /** The cover's colours over the whole window; for the turntable, darker at the right for the queue. */
 @Composable
 private fun CoverLight(palette: DesktopArtworkPalette, turntable: Boolean) {
-    val primary by androidx.compose.animation.animateColorAsState(palette.primary, tween(700), label = "lightA")
-    val secondary by androidx.compose.animation.animateColorAsState(palette.secondary, tween(700), label = "lightB")
+    val primary by androidx.compose.animation.animateColorAsState(palette.primary, DesktopMotion.spec(700), label = "lightA")
+    val secondary by androidx.compose.animation.animateColorAsState(palette.secondary, DesktopMotion.spec(700), label = "lightB")
     Box(
         Modifier.fillMaxSize().drawBehind {
             drawRect(
@@ -290,9 +291,11 @@ private fun StageScene(model: DesktopPlayerModel, positionMs: State<Long>, windo
         val cover = minOf(maxHeight - 110.dp, maxWidth * 0.38f).coerceAtLeast(160.dp)
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.width(cover)) {
-                PlayerCover(model.song, Modifier.size(cover))
+                PlayerCover(model.song, Modifier.size(cover).desktopGrowFromBar())
                 Spacer(Modifier.height(20.dp))
-                Text(model.song.title, fontWeight = FontWeight.Black, fontSize = 30.sp, lineHeight = 33.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                DesktopSlideText(model.song.title) { title ->
+                    Text(title, fontWeight = FontWeight.Black, fontSize = 30.sp, lineHeight = 33.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
                 Spacer(Modifier.height(6.dp))
                 ArtistChip(model, listOfNotNull(model.song.albumName))
             }
@@ -309,7 +312,7 @@ private fun StageScene(model: DesktopPlayerModel, positionMs: State<Long>, windo
 
 @Composable
 private fun PlayerCover(song: Song, modifier: Modifier) {
-    Crossfade(song.thumbnailUrl, animationSpec = tween(500), label = "playerCover") { url ->
+    Crossfade(song.thumbnailUrl, animationSpec = DesktopMotion.spec(450), label = "playerCover") { url ->
         DesktopArtwork(
             url,
             modifier.shadow(30.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(Color.White.copy(alpha = 0.06f)),
@@ -383,10 +386,11 @@ private fun KaraokeLyrics(model: DesktopPlayerModel, positionMs: State<Long>, mo
     val current by remember(lines) { derivedStateOf { currentLine(lines, positionMs.value) } }
     val synced = remember(lines) { lines.any { it.timeMs > 0 } }
     val listState = rememberLazyListState()
+    val motion = DesktopMotion.enabled
     BoxWithConstraints(modifier) {
         val lead = maxHeight * 0.36f
         LaunchedEffect(current, lines) {
-            if (current >= 0) listState.animateScrollToItem(current)
+            if (current >= 0) { if (motion) listState.animateScrollToItem(current) else listState.scrollToItem(current) }
         }
         LazyColumn(
             state = listState,
@@ -406,10 +410,10 @@ private fun KaraokeLyrics(model: DesktopPlayerModel, positionMs: State<Long>, mo
                         distance == 0 -> 1f
                         else -> (0.55f - distance * 0.08f).coerceAtLeast(0.18f)
                     },
-                    tween(300),
+                    DesktopMotion.spec(320),
                     label = "lyricAlpha",
                 )
-                val size by animateFloatAsState(if (distance == 0 && current >= 0) 30f else 24f, tween(300), label = "lyricSize")
+                val size by animateFloatAsState(if (distance == 0 && current >= 0) 30f else 24f, DesktopMotion.spec(320), label = "lyricSize")
                 Text(
                     text = if (i == current && line.isWordSynced) sungLine(line, positionMs.value) else buildAnnotatedString { append(line.text) },
                     color = Color.White,
@@ -466,13 +470,15 @@ private fun FocusScene(model: DesktopPlayerModel, positionMs: State<Long>, windo
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val cover = minOf(maxHeight, maxWidth * 0.32f).coerceAtLeast(140.dp)
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                PlayerCover(model.song, Modifier.size(cover))
+                PlayerCover(model.song, Modifier.size(cover).desktopGrowFromBar())
                 Spacer(Modifier.width(36.dp))
                 Column(Modifier.weight(1f)) {
                     Text("NOW PLAYING", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                     Spacer(Modifier.height(6.dp))
                     val titleSize = (windowWidth.value * 0.045f).coerceIn(36f, 72f)
-                    Text(model.song.title, fontWeight = FontWeight.Black, fontSize = titleSize.sp, lineHeight = (titleSize * 1.04f).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    DesktopSlideText(model.song.title) { title ->
+                        Text(title, fontWeight = FontWeight.Black, fontSize = titleSize.sp, lineHeight = (titleSize * 1.04f).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                     Spacer(Modifier.height(8.dp))
                     ArtistChip(model, listOfNotNull(model.song.albumName))
                     Spacer(Modifier.height(24.dp))
@@ -545,9 +551,11 @@ private fun TurntableScene(model: DesktopPlayerModel, palette: DesktopArtworkPal
     Row(Modifier.fillMaxSize().padding(start = 24.dp, bottom = 16.dp)) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
             val record = minOf(maxHeight - 90.dp, maxWidth * 0.86f).coerceAtLeast(180.dp)
-            SpinningRecord(model.song, model.isPlaying, palette, Modifier.align(Alignment.TopStart).size(record))
+            SpinningRecord(model.song, model.isPlaying, palette, Modifier.align(Alignment.TopStart).size(record).desktopGrowFromBar())
             Column(Modifier.align(Alignment.BottomStart)) {
-                Text(model.song.title, fontWeight = FontWeight.Black, fontSize = 32.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                DesktopSlideText(model.song.title) { title ->
+                    Text(title, fontWeight = FontWeight.Black, fontSize = 32.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 Text(
                     listOfNotNull(model.song.artist, model.song.albumName).joinToString(" · "),
                     color = Color.White.copy(alpha = 0.7f),
@@ -642,7 +650,7 @@ private fun SpinningRecord(song: Song, isPlaying: Boolean, palette: DesktopArtwo
             last = now
         }
     }
-    val arm by animateFloatAsState(if (isPlaying) 0f else -32f, tween(700, easing = LinearEasing), label = "tonearm")
+    val arm by animateFloatAsState(if (isPlaying) 0f else -32f, if (DesktopMotion.enabled) tween(700, easing = LinearEasing) else snap(), label = "tonearm")
     Box(modifier) {
         Box(Modifier.fillMaxSize(0.92f).align(Alignment.CenterStart).aspectRatio(1f).shadow(40.dp, CircleShape).clip(CircleShape)) {
             Canvas(Modifier.fillMaxSize().rotate(angle)) {
@@ -707,12 +715,19 @@ private fun GlassDock(model: DesktopPlayerModel, positionMs: State<Long>, onOpen
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth()) {
             Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                DockButton(
-                    if (model.liked) TuneTableIcons.HeartFilled else TuneTableIcons.Heart,
-                    "Like",
-                    tint = if (model.liked) Accent.likedRed ?: Accent.Start else Color.White.copy(alpha = 0.8f),
-                    onClick = model.onToggleLike,
-                )
+                Box(
+                    Modifier.size(34.dp).desktopPress().clip(CircleShape).clickable(onClick = model.onToggleLike),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    DesktopLikeHeart(
+                        model.liked,
+                        TuneTableIcons.HeartFilled,
+                        TuneTableIcons.Heart,
+                        likedTint = Accent.likedRed ?: Accent.Start,
+                        tint = Color.White.copy(alpha = 0.8f),
+                        size = 18.dp,
+                    )
+                }
                 DockButton(TuneTableIcons.Plus, "Add to playlist", onClick = model.onOpenMenu)
                 DockButton(Icons.Rounded.MoreHoriz, "More", onClick = model.onOpenMenu)
             }
@@ -720,18 +735,13 @@ private fun GlassDock(model: DesktopPlayerModel, positionMs: State<Long>, onOpen
                 DockButton(TuneTableIcons.Shuffle, "Shuffle", tint = if (model.shuffle) Accent.Icon else Color.White.copy(alpha = 0.8f), onClick = model.onToggleShuffle)
                 DockButton(Icons.Rounded.SkipPrevious, "Previous", size = 26.dp, enabled = model.hasPrevious, onClick = model.onPrevious)
                 Box(
-                    Modifier.size(52.dp).shadow(14.dp, CircleShape).clip(CircleShape).background(Color.White).clickable(onClick = model.onPlayPause),
+                    Modifier.size(52.dp).desktopPress().shadow(14.dp, CircleShape).clip(CircleShape).background(Color.White).clickable(onClick = model.onPlayPause),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (model.isLoading) {
                         CircularProgressIndicator(color = Accent.Start, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
                     } else {
-                        Icon(
-                            if (model.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            if (model.isPlaying) "Pause" else "Play",
-                            tint = playIconInk(),
-                            modifier = Modifier.size(28.dp),
-                        )
+                        DesktopPlayPauseIcon(model.isPlaying, playIconInk(), 28.dp)
                     }
                 }
                 DockButton(Icons.Rounded.SkipNext, "Next", size = 26.dp, enabled = model.hasNext, onClick = model.onNext)
@@ -777,7 +787,7 @@ private fun DockButton(
     onClick: () -> Unit,
 ) {
     Box(
-        Modifier.size(size + 16.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick),
+        Modifier.size(size + 16.dp).desktopPress().clip(CircleShape).clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, label, tint = if (enabled) tint else tint.copy(alpha = 0.3f), modifier = Modifier.size(size)) }
 }
@@ -884,9 +894,13 @@ internal fun BoxScope.Windows11Player(model: DesktopPlayerModel) {
                         FluentButton(Icons.Rounded.KeyboardArrowDown, "Close", onClick = model.onDismiss)
                     }
                     Spacer(Modifier.weight(1f))
-                    DesktopArtwork(model.song.thumbnailUrl, Modifier.size(cover).shadow(24.dp, RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp)), px = 720)
+                    Crossfade(model.song.thumbnailUrl, Modifier.desktopGrowFromBar(), animationSpec = DesktopMotion.spec(450), label = "fluentCover") { url ->
+                        DesktopArtwork(url, Modifier.size(cover).shadow(24.dp, RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp)), px = 720)
+                    }
                     Spacer(Modifier.height(20.dp))
-                    Text(model.song.title, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    DesktopSlideText(model.song.title) { title ->
+                        Text(title, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     Text(
                         listOfNotNull(model.song.artist, model.song.albumName).joinToString(" · "),
                         color = Color.White.copy(alpha = 0.65f),
@@ -906,15 +920,10 @@ internal fun BoxScope.Windows11Player(model: DesktopPlayerModel) {
                         FluentButton(TuneTableIcons.Shuffle, "Shuffle", tint = if (model.shuffle) accent else Color.White, onClick = model.onToggleShuffle)
                         FluentButton(Icons.Rounded.SkipPrevious, "Previous", enabled = model.hasPrevious, onClick = model.onPrevious)
                         Box(
-                            Modifier.size(50.dp).clip(CircleShape).background(accent).clickable(onClick = model.onPlayPause),
+                            Modifier.size(50.dp).desktopPress().clip(CircleShape).background(accent).clickable(onClick = model.onPlayPause),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(
-                                if (model.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                if (model.isPlaying) "Pause" else "Play",
-                                tint = if (accent.luminance() > 0.55f) Color.Black else Color.White,
-                                modifier = Modifier.size(26.dp),
-                            )
+                            DesktopPlayPauseIcon(model.isPlaying, if (accent.luminance() > 0.55f) Color.Black else Color.White, 26.dp)
                         }
                         FluentButton(Icons.Rounded.SkipNext, "Next", enabled = model.hasNext, onClick = model.onNext)
                         FluentButton(
@@ -993,7 +1002,10 @@ private fun FluentLyrics(model: DesktopPlayerModel, positionMs: State<Long>, acc
     }
     val current by remember(lines) { derivedStateOf { currentLine(lines, positionMs.value) } }
     val listState = rememberLazyListState()
-    LaunchedEffect(current) { if (current > 2) listState.animateScrollToItem(current - 2) }
+    val motion = DesktopMotion.enabled
+    LaunchedEffect(current) {
+        if (current > 2) { if (motion) listState.animateScrollToItem(current - 2) else listState.scrollToItem(current - 2) }
+    }
     LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
         itemsIndexed(lines, key = { i, l -> "$i:${l.timeMs}" }) { i, line ->
             Text(
@@ -1045,7 +1057,7 @@ private fun FluentQueue(model: DesktopPlayerModel, accent: Color, songs: List<So
 @Composable
 private fun FluentButton(icon: ImageVector, label: String, tint: Color = Color.White, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
-        Modifier.size(38.dp).clip(RoundedCornerShape(6.dp)).desktopHoverWash().clickable(enabled = enabled, onClick = onClick),
+        Modifier.size(38.dp).desktopPress().clip(RoundedCornerShape(6.dp)).desktopHoverWash().clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, label, tint = if (enabled) tint else tint.copy(alpha = 0.35f), modifier = Modifier.size(20.dp)) }
 }
@@ -1054,6 +1066,7 @@ private fun FluentButton(icon: ImageVector, label: String, tint: Color = Color.W
 private fun FluentPill(icon: ImageVector, label: String, onClick: () -> Unit) {
     Row(
         Modifier
+            .desktopPress()
             .clip(RoundedCornerShape(4.dp))
             .background(Color.White.copy(alpha = 0.06f))
             .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(4.dp))

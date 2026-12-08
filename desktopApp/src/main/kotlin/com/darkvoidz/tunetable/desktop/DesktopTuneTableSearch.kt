@@ -212,8 +212,8 @@ internal fun TuneTableSearchLanding(
                         }
                         Spacer(Modifier.height(12.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            history.take(RECENT_CHIPS).forEach { entity ->
-                                RecentChip(entity, onClick = { onHistoryClick(entity) }, onRemove = { onHistoryRemove(entity.id) })
+                            history.take(RECENT_CHIPS).forEachIndexed { index, entity ->
+                                RecentChip(entity, index, onClick = { onHistoryClick(entity) }, onRemove = { onHistoryRemove(entity.id) })
                             }
                         }
                     }
@@ -234,7 +234,7 @@ internal fun TuneTableSearchLanding(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         row.forEachIndexed { i, mood ->
-                            ExplorePoster(mood, i + moods.indexOf(row.first()), height = 118.dp, big = false, modifier = Modifier.weight(1f)) {
+                            ExplorePoster(mood, i + moods.indexOf(row.first()), height = 118.dp, big = false, modifier = Modifier.weight(1f), enter = 2 + i + moods.indexOf(row.first())) {
                                 onCategoryClick(mood)
                             }
                         }
@@ -247,11 +247,12 @@ internal fun TuneTableSearchLanding(
 }
 
 @Composable
-private fun RecentChip(entity: SearchHistoryEntity, onClick: () -> Unit, onRemove: () -> Unit) {
+private fun RecentChip(entity: SearchHistoryEntity, index: Int, onClick: () -> Unit, onRemove: () -> Unit) {
     val shape = RoundedCornerShape(26.dp)
     val artShape = if (entity.entityType == EntityType.ARTIST) CircleShape else RoundedCornerShape(8.dp)
     Row(
         Modifier
+            .desktopEnter(index)
             .clip(shape)
             .background(Color.White.copy(alpha = 0.07f))
             .desktopHoverWash()

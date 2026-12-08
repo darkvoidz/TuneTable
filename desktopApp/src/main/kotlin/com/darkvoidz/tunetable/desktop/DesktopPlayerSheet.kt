@@ -23,6 +23,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.core.snap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -45,6 +47,12 @@ import kotlinx.coroutines.launch
 internal fun DesktopPlayerSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
+    /**
+     * Opens by fading in while the player's cover grows out of the bar's (see
+     * [desktopGrowFromBar]), instead of sliding up from the bottom. The TuneTable and Windows 11
+     * players open this way; Panorama's slides.
+     */
+    grow: Boolean = false,
     content: @Composable BoxScope.(windowWidth: Dp, windowHeight: Dp) -> Unit,
 ) {
     // Mounted while it animates out, so the slide down is seen.
@@ -56,14 +64,26 @@ internal fun DesktopPlayerSheet(
         val windowWidth = maxWidth
         val windowHeight = maxHeight
         val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
-        val offset = remember { Animatable(heightPx) }
+        val offset = remember { Animatable(if (grow) 0f else heightPx) }
+        val opened = remember { Animatable(0f) }
         val scope = rememberCoroutineScope()
+        val motion = DesktopMotion.enabled
 
         LaunchedEffect(visible) {
-            if (visible) {
-                offset.animateTo(0f, tween(SHEET_OPEN_MS, easing = FastOutSlowInEasing))
+            if (grow) {
+                if (visible) {
+                    offset.snapTo(0f)
+                    opened.animateTo(1f, if (motion) tween(SHEET_GROW_MS, easing = DesktopMotion.Ease) else snap())
+                } else {
+                    // Dragged part of the way down, it fades out from where it was let go.
+                    opened.animateTo(0f, if (motion) tween(SHEET_CLOSE_MS, easing = DesktopMotion.Ease) else snap())
+                    mounted = false
+                }
+            } else if (visible) {
+                opened.snapTo(1f)
+                offset.animateTo(0f, if (motion) tween(SHEET_OPEN_MS, easing = FastOutSlowInEasing) else snap())
             } else {
-                offset.animateTo(heightPx, tween(SHEET_CLOSE_MS, easing = FastOutSlowInEasing))
+                offset.animateTo(heightPx, if (motion) tween(SHEET_CLOSE_MS, easing = FastOutSlowInEasing) else snap())
                 mounted = false
             }
         }
@@ -74,7 +94,11 @@ internal fun DesktopPlayerSheet(
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { translationY = offset.value }
+                .graphicsLayer {
+                    translationY = offset.value
+                    // Quick to show, so the growing cover is seen whole for most of its way.
+                    if (grow) alpha = (opened.value * 2.2f).coerceIn(0f, 1f)
+                }
                 .draggable(
                     state = dragState,
                     orientation = Orientation.Vertical,
@@ -82,12 +106,14 @@ internal fun DesktopPlayerSheet(
                         if (offset.value > heightPx * DISMISS_FRACTION || velocity > DISMISS_VELOCITY) {
                             onDismiss()
                         } else {
-                            offset.animateTo(0f, tween(SHEET_SETTLE_MS, easing = FastOutSlowInEasing))
+                            offset.animateTo(0f, if (motion) tween(SHEET_SETTLE_MS, easing = FastOutSlowInEasing) else snap())
                         }
                     },
                 ),
         ) {
-            content(windowWidth, windowHeight)
+            CompositionLocalProvider(LocalPlayerOpen provides { opened.value }) {
+                content(windowWidth, windowHeight)
+            }
             // The handle the landscape player draws at its top edge, made to do
             // on a click what it promises for a drag.
             Box(
@@ -106,6 +132,7 @@ internal fun DesktopPlayerSheet(
 }
 
 private const val SHEET_OPEN_MS = 360
+private const val SHEET_GROW_MS = 420
 private const val SHEET_CLOSE_MS = 280
 private const val SHEET_SETTLE_MS = 220
 private const val DISMISS_FRACTION = 0.25f

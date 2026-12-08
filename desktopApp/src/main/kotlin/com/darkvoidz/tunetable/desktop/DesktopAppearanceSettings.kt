@@ -35,7 +35,11 @@ internal object DesktopAppearanceSettings {
 
     /** Whether the lyrics pane carries its own log console. */
 
-    fun setReduceAnimation(value: Boolean) = write(KEY_REDUCE_ANIMATION, value, _reduceAnimation)
+    fun setReduceAnimation(value: Boolean) {
+        write(KEY_REDUCE_ANIMATION, value, _reduceAnimation)
+        // The shared player code reads its own copy; keep the two as one switch.
+        DesktopPlayerSettings.reduceAnimation.value = value
+    }
 
     fun setReduceDynamicBlur(value: Boolean) = write(KEY_REDUCE_DYNAMIC_BLUR, value, _reduceDynamicBlur)
 

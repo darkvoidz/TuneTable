@@ -140,7 +140,7 @@ internal fun TuneTableLibrary(
                     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                         lead.chunked(columns - 2).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                                row.forEach { LibraryTile(it, tile, round = false, onClick = { onItemClick(it) }, onSecondary = { onItemSecondary(it) }) }
+                                row.forEach { LibraryTile(it, tile, round = false, enter = 1 + lead.indexOf(it), onClick = { onItemClick(it) }, onSecondary = { onItemSecondary(it) }) }
                             }
                         }
                     }
@@ -149,7 +149,7 @@ internal fun TuneTableLibrary(
             }
             items(items.drop(leadCount).chunked(columns), key = { row -> "row:${shelf.title}:${row.first().browseId ?: row.first().videoId}" }) { row ->
                 Row(Modifier.fillMaxWidth().padding(start = gutter, end = gutter, bottom = gap), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    row.forEach { LibraryTile(it, tile, round = round, onClick = { onItemClick(it) }, onSecondary = { onItemSecondary(it) }) }
+                    row.forEachIndexed { i, it -> LibraryTile(it, tile, round = round, enter = leadCount + 1 + items.indexOf(row.first()) - leadCount + i, onClick = { onItemClick(it) }, onSecondary = { onItemSecondary(it) }) }
                 }
             }
         }
@@ -179,6 +179,8 @@ private fun LikedMusicCard(item: ShelfItem, likedSongs: List<Song>, modifier: Mo
     val end = if (plain) Color(0xFF26262A) else Accent.Start
     Column(
         modifier
+            .desktopEnter(0)
+            .desktopHoverLift(shape, scale = 1.015f)
             .shadow(16.dp, shape)
             .clip(shape)
             .background(Brush.linearGradient(listOf(start, lerp(start, end, 0.55f), end)))
@@ -215,13 +217,14 @@ private fun LikedMusicCard(item: ShelfItem, likedSongs: List<Song>, modifier: Mo
 
 /** A cover in the grid, its name and line under it; Spotify's carry a small green badge. */
 @Composable
-private fun LibraryTile(item: ShelfItem, size: Dp, round: Boolean, onClick: () -> Unit, onSecondary: () -> Unit) {
+private fun LibraryTile(item: ShelfItem, size: Dp, round: Boolean, enter: Int = 0, onClick: () -> Unit, onSecondary: () -> Unit) {
     val shape = if (round) CircleShape else RoundedCornerShape(14.dp)
     Column(
         Modifier
             .width(size)
+            .desktopEnter(enter)
+            .desktopHoverLift(RoundedCornerShape(14.dp), elevation = 0.dp)
             .clip(RoundedCornerShape(14.dp))
-            .desktopHoverWash()
             .clickable(onClick = onClick),
         horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
     ) {
