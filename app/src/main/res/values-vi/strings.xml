@@ -1601,4 +1601,7 @@
     <string name="panorama_drifting_title_subtitle">Tên bài đang phát, rất lớn và mờ, trôi chậm phía sau Trang chủ.</string>
     <string name="panorama_idle_screen">Màn hình chờ</string>
     <string name="panorama_idle_screen_subtitle">Sau một phút không chạm khi đang phát nhạc, ảnh bìa cùng giờ sẽ phủ kín màn hình. Chạm để quay lại.</string>
+    <string name="panorama_go_to">đi tới</string>
+    <string name="panorama_you">bạn</string>
+    <string name="panorama_account">tài khoản</string>
 </resources>

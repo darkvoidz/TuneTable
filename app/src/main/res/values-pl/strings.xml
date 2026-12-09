@@ -1742,4 +1742,7 @@
     <string name="panorama_drifting_title_subtitle">Nazwa odtwarzanego utworu, ogromna i blada, powoli przesuwa się za stroną Główną.</string>
     <string name="panorama_idle_screen">Ekran spoczynku</string>
     <string name="panorama_idle_screen_subtitle">Po minucie bez dotyku podczas odtwarzania okładka z godziną wypełnia ekran. Dotknij, aby wrócić.</string>
+    <string name="panorama_go_to">przejdź do</string>
+    <string name="panorama_you">ty</string>
+    <string name="panorama_account">konto</string>
 </resources>

@@ -1634,4 +1634,7 @@
     <string name="panorama_drifting_title_subtitle">Il nome del brano in riproduzione, enorme e tenue, scorre lentamente dietro la Home.</string>
     <string name="panorama_idle_screen">Schermata di riposo</string>
     <string name="panorama_idle_screen_subtitle">Dopo un minuto senza tocchi durante la riproduzione, la copertina riempie lo schermo con l\'ora. Tocca per tornare.</string>
+    <string name="panorama_go_to">vai a</string>
+    <string name="panorama_you">tu</string>
+    <string name="panorama_account">account</string>
 </resources>

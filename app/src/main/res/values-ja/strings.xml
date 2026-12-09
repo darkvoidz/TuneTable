@@ -1662,4 +1662,7 @@
     <string name="panorama_drifting_title_subtitle">再生中の曲名が、大きく薄く、ホームの背後をゆっくり流れます。</string>
     <string name="panorama_idle_screen">アイドル画面</string>
     <string name="panorama_idle_screen_subtitle">再生中に1分間操作しないと、ジャケットと時刻が画面いっぱいに表示されます。タップで戻ります。</string>
+    <string name="panorama_go_to">移動</string>
+    <string name="panorama_you">あなた</string>
+    <string name="panorama_account">アカウント</string>
 </resources>

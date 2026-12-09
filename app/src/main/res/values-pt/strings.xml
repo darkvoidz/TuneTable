@@ -1700,4 +1700,7 @@
     <string name="panorama_drifting_title_subtitle">O nome da música tocando, enorme e suave, desliza devagar atrás do Início.</string>
     <string name="panorama_idle_screen">Tela de repouso</string>
     <string name="panorama_idle_screen_subtitle">Após um minuto sem toque enquanto a música toca, a capa preenche a tela com a hora. Toque para voltar.</string>
+    <string name="panorama_go_to">ir para</string>
+    <string name="panorama_you">você</string>
+    <string name="panorama_account">conta</string>
 </resources>

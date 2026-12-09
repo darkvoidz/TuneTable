@@ -1667,4 +1667,7 @@
     <string name="panorama_drifting_title_subtitle">El nombre de la canción que suena, enorme y tenue, se desliza despacio detrás de Inicio.</string>
     <string name="panorama_idle_screen">Pantalla en reposo</string>
     <string name="panorama_idle_screen_subtitle">Tras un minuto sin tocar mientras suena música, la portada llena la pantalla con la hora. Toca para volver.</string>
+    <string name="panorama_go_to">ir a</string>
+    <string name="panorama_you">tú</string>
+    <string name="panorama_account">cuenta</string>
 </resources>

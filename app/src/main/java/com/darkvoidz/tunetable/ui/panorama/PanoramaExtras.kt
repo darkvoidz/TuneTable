@@ -1,6 +1,12 @@
 package com.darkvoidz.tunetable.ui.panorama
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.stringResource
+import com.darkvoidz.tunetable.R
+import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -171,28 +177,84 @@ fun PanoramaDriftingTitle(song: Song?, modifier: Modifier = Modifier) {
 }
 
 /**
- * Every page's name, huge, over a dark veil: tap one to go straight there
- * instead of swiping through the rest. Opened by tapping the big word at the top.
+ * Every page's name, huge, over a dark veil: tap one to go straight there instead of swiping
+ * through the rest. Opened by tapping the big word at the top. Under the pages: "you" (the
+ * account, with its picture as a small square), then History and Settings, which Panorama keeps
+ * off the top of its pages.
+ *
+ * Opening, the veil fades in and the words swing in one after another, hinged on their left edge
+ * like a page turning, the Windows Phone way; the one you're on arrives first. Closing runs it
+ * backwards before the list goes. [motion] off: it simply appears and goes.
  */
 @Composable
 fun PanoramaJumpList(
     words: List<String>,
     selected: Int,
+    motion: Boolean,
+    accountName: String?,
+    accountPhoto: String?,
     onPick: (Int) -> Unit,
+    onAccount: () -> Unit,
+    onHistory: () -> Unit,
+    onSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    BackHandler(onBack = onDismiss)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // Pages, then you, history, settings: one entrance each.
+    val count = words.size + 3
+    val veil = remember { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) }
+    val items = remember { List(count) { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) } }
+    // Who goes first: the page you're on, then the rest from the top.
+    val order = remember(selected, count) { listOf(selected) + (0 until count).filter { it != selected } }
+    var closing by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!motion) return@LaunchedEffect
+        launch { veil.animateTo(1f, tween(JUMP_VEIL_MS)) }
+        order.forEachIndexed { step, index ->
+            launch {
+                delay(step * JUMP_STAGGER_MS)
+                items[index].animateTo(1f, tween(JUMP_SWING_MS, easing = PanoramaEase))
+            }
+        }
+    }
+    // Every way out goes through here, so the list always leaves the way it came.
+    fun close(then: () -> Unit) {
+        if (closing) return
+        closing = true
+        if (!motion) { then(); return }
+        scope.launch {
+            val jobs = order.reversed().mapIndexed { step, index ->
+                launch {
+                    delay(step * JUMP_STAGGER_OUT_MS)
+                    items[index].animateTo(0f, tween(JUMP_SWING_OUT_MS, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+                }
+            }
+            launch { veil.animateTo(0f, tween(JUMP_SWING_OUT_MS + count * JUMP_STAGGER_OUT_MS.toInt())) }
+            jobs.forEach { it.join() }
+            then()
+        }
+    }
+    BackHandler { close(onDismiss) }
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0xE6080510))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
+            .graphicsLayer { alpha = veil.value }
+            .background(Color(0xF0080510))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { close(onDismiss) },
     ) {
         Column(
             Modifier
                 .statusBarsPadding()
-                .padding(start = 22.dp, top = 56.dp),
+                .padding(start = 22.dp, end = 22.dp, top = 40.dp),
         ) {
+            Text(
+                stringResource(R.string.panorama_go_to),
+                fontSize = 13.sp,
+                letterSpacing = 0.8.sp,
+                color = Color.White.copy(alpha = 0.5f),
+                modifier = Modifier.graphicsLayer { alpha = veil.value },
+            )
+            Spacer(Modifier.height(6.dp))
             words.forEachIndexed { index, word ->
                 Text(
                     word.lowercase(),
@@ -203,15 +265,104 @@ fun PanoramaJumpList(
                     color = Color.White.copy(alpha = if (index == selected) 1f else 0.6f),
                     maxLines = 1,
                     modifier = Modifier
+                        .jumpSwing { items[index].value }
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                            onPick(index)
+                            close { onPick(index) }
                         }
                         .padding(vertical = 2.dp),
                 )
             }
+            Box(
+                Modifier
+                    .padding(vertical = 18.dp)
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .graphicsLayer { alpha = veil.value }
+                    .background(Color.White.copy(alpha = 0.15f)),
+            )
+            // You: the account's picture as a small square, and its name.
+            androidx.compose.foundation.layout.Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .jumpSwing { items[words.size].value }
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                        close(onAccount)
+                    }
+                    .padding(vertical = 4.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .border(1.dp, Color.White.copy(alpha = 0.55f))
+                        .background(Color.White.copy(alpha = 0.08f)),
+                ) {
+                    if (accountPhoto != null) {
+                        AsyncImage(
+                            model = accountPhoto,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text(
+                        stringResource(R.string.panorama_you),
+                        fontSize = 30.sp,
+                        lineHeight = 34.sp,
+                        fontWeight = FontWeight.W200,
+                        color = Color.White,
+                    )
+                    Text(
+                        accountName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.panorama_account),
+                        fontSize = 13.sp,
+                        color = Color.White.copy(alpha = 0.6f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            JumpSmallWord(stringResource(R.string.history), { items[words.size + 1].value }) { close(onHistory) }
+            JumpSmallWord(stringResource(R.string.settings), { items[words.size + 2].value }) { close(onSettings) }
         }
     }
 }
+
+@Composable
+private fun JumpSmallWord(word: String, shown: () -> Float, onClick: () -> Unit) {
+    Text(
+        word.lowercase(),
+        fontSize = 30.sp,
+        lineHeight = 40.sp,
+        fontWeight = FontWeight.W200,
+        color = Color.White.copy(alpha = 0.75f),
+        modifier = Modifier
+            .jumpSwing(shown)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .padding(vertical = 2.dp),
+    )
+}
+
+/**
+ * One word of the jump list swinging in: hinged on its left edge, it turns from edge-on to flat
+ * while sliding a little from the right and fading up. [shown] runs 0 → 1.
+ */
+private fun Modifier.jumpSwing(shown: () -> Float): Modifier = graphicsLayer {
+    val p = shown()
+    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+    rotationY = (1f - p) * -80f
+    translationX = (1f - p) * 40.dp.toPx()
+    alpha = p
+    cameraDistance = 12f * density
+}
+
+private const val JUMP_VEIL_MS = 220
+private const val JUMP_SWING_MS = 380
+private const val JUMP_STAGGER_MS = 40L
+private const val JUMP_SWING_OUT_MS = 180
+private const val JUMP_STAGGER_OUT_MS = 18L
 
 /**
  * After a minute untouched while music plays: the cover fills the screen with

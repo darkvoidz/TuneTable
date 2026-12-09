@@ -1690,4 +1690,7 @@
     <string name="panorama_drifting_title_subtitle">Der Name des laufenden Titels gleitet riesig und blass langsam hinter der Startseite vorbei.</string>
     <string name="panorama_idle_screen">Ruhebildschirm</string>
     <string name="panorama_idle_screen_subtitle">Nach einer Minute ohne Berührung während der Wiedergabe füllt das Cover mit der Uhrzeit den Bildschirm. Tippen, um zurückzukehren.</string>
+    <string name="panorama_go_to">gehe zu</string>
+    <string name="panorama_you">du</string>
+    <string name="panorama_account">Konto</string>
 </resources>

@@ -1700,4 +1700,7 @@
     <string name="panorama_drifting_title_subtitle">שם השיר המתנגן, ענק וחיוור, גולש לאט מאחורי דף הבית.</string>
     <string name="panorama_idle_screen">מסך מנוחה</string>
     <string name="panorama_idle_screen_subtitle">אחרי דקה בלי מגע בזמן ניגון, העטיפה ממלאת את המסך עם השעה. הקישו כדי לחזור.</string>
+    <string name="panorama_go_to">מעבר אל</string>
+    <string name="panorama_you">אתה</string>
+    <string name="panorama_account">חשבון</string>
 </resources>

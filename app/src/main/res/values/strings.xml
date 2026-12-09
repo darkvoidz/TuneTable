@@ -1543,4 +1543,7 @@
     <string name="panorama_drifting_title_subtitle">The playing song\'s name, huge and faint, slides slowly behind Home.</string>
     <string name="panorama_idle_screen">Idle screen</string>
     <string name="panorama_idle_screen_subtitle">After a minute without a touch while music plays, the cover fills the screen with the time. Tap to come back.</string>
+    <string name="panorama_go_to">go to</string>
+    <string name="panorama_you">you</string>
+    <string name="panorama_account">account</string>
 </resources>

@@ -1661,4 +1661,7 @@
     <string name="panorama_drifting_title_subtitle">Nama lagu yang diputar, besar dan samar, bergeser pelan di belakang Beranda.</string>
     <string name="panorama_idle_screen">Layar diam</string>
     <string name="panorama_idle_screen_subtitle">Setelah satu menit tanpa sentuhan saat musik diputar, sampul memenuhi layar dengan jam. Ketuk untuk kembali.</string>
+    <string name="panorama_go_to">buka</string>
+    <string name="panorama_you">kamu</string>
+    <string name="panorama_account">akun</string>
 </resources>

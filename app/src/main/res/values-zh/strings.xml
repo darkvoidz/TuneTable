@@ -1661,4 +1661,7 @@
     <string name="panorama_drifting_title_subtitle">正在播放的歌名以巨大的淡色字体在主页背后缓缓滑过。</string>
     <string name="panorama_idle_screen">待机画面</string>
     <string name="panorama_idle_screen_subtitle">播放音乐时一分钟未触摸，封面和时间将铺满屏幕。轻触即可返回。</string>
+    <string name="panorama_go_to">前往</string>
+    <string name="panorama_you">你</string>
+    <string name="panorama_account">账号</string>
 </resources>

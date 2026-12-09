@@ -1734,4 +1734,7 @@
     <string name="panorama_drifting_title_subtitle">Название играющего трека, огромное и бледное, медленно плывёт за главной.</string>
     <string name="panorama_idle_screen">Экран ожидания</string>
     <string name="panorama_idle_screen_subtitle">Через минуту без касаний во время воспроизведения обложка со временем заполняет экран. Коснитесь, чтобы вернуться.</string>
+    <string name="panorama_go_to">перейти</string>
+    <string name="panorama_you">вы</string>
+    <string name="panorama_account">аккаунт</string>
 </resources>

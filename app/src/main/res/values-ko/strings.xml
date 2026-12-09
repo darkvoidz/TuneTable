@@ -1525,4 +1525,7 @@
     <string name="panorama_drifting_title_subtitle">재생 중인 곡 이름이 크고 흐릿하게 홈 뒤로 천천히 흐릅니다.</string>
     <string name="panorama_idle_screen">대기 화면</string>
     <string name="panorama_idle_screen_subtitle">재생 중 1분 동안 터치하지 않으면 커버와 시간이 화면을 채웁니다. 탭하면 돌아옵니다.</string>
+    <string name="panorama_go_to">이동</string>
+    <string name="panorama_you">나</string>
+    <string name="panorama_account">계정</string>
 </resources>

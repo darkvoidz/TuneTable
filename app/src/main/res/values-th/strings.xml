@@ -1667,4 +1667,7 @@
     <string name="panorama_drifting_title_subtitle">ชื่อเพลงที่กำลังเล่นตัวใหญ่และจาง เลื่อนช้าๆ อยู่หลังหน้าหลัก</string>
     <string name="panorama_idle_screen">หน้าจอพัก</string>
     <string name="panorama_idle_screen_subtitle">เมื่อไม่ได้แตะหนึ่งนาทีขณะเล่นเพลง ปกพร้อมเวลาจะเต็มหน้าจอ แตะเพื่อกลับ</string>
+    <string name="panorama_go_to">ไปที่</string>
+    <string name="panorama_you">คุณ</string>
+    <string name="panorama_account">บัญชี</string>
 </resources>

@@ -1647,4 +1647,7 @@
     <string name="panorama_drifting_title_subtitle">Çalan şarkının adı, kocaman ve soluk, ana sayfanın arkasında yavaşça kayar.</string>
     <string name="panorama_idle_screen">Bekleme ekranı</string>
     <string name="panorama_idle_screen_subtitle">Müzik çalarken bir dakika dokunulmazsa kapak saatle birlikte ekranı doldurur. Dönmek için dokunun.</string>
+    <string name="panorama_go_to">git</string>
+    <string name="panorama_you">sen</string>
+    <string name="panorama_account">hesap</string>
 </resources>

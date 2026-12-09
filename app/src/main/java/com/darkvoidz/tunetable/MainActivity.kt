@@ -2648,8 +2648,8 @@ private fun TuneTableApp(
     // Panorama's main pages have the big words up top: see [PanoramaHeader].
     val panoramaRoot = panoramaOn && route == null && detail == null && selectedMoodGenre == null
     // On Search the field keeps the bar's row, and the words go under it; elsewhere they
-    // take the bar's row themselves, beside History and the square picture, and fade out
-    // before reaching them (see [PanoramaHeader]'s fade).
+    // take the bar's row themselves. History and the picture are off the top in Panorama:
+    // they're in the jump list, under the big word.
     val statusTop = stableStatusBarInsets().asPaddingValues().calculateTopPadding()
     val panoramaHeaderTop = if (selectedTab == TAB_SEARCH) topBarContentPadding() - 8.dp else statusTop
     // Every other page gets its name the same way, one big word under the back arrow —
@@ -4579,7 +4579,6 @@ private fun TuneTableApp(
                         selected = selectedTab,
                         pivot = !panoramaTabBar,
                         motion = !reducePlayerMotion,
-                        fadeBeforeActions = selectedTab != TAB_SEARCH,
                         onSelect = { index ->
                             if (index != selectedTab) {
                                 selectedTab = index
@@ -4773,7 +4772,7 @@ private fun TuneTableApp(
                             // Left of the account photo, and only on Library itself:
                             // a history is a record of what was played, which reads
                             // as that tab's business rather than every tab's.
-                            if (route == null && detail == null && selectedTab == TAB_LIBRARY) {
+                            if (route == null && detail == null && selectedTab == TAB_LIBRARY && !panoramaRoot) {
                                 IconButton(
                                     onClick = {
                                         navigator.push(AppRoute.History)
@@ -4932,7 +4931,8 @@ private fun TuneTableApp(
                             // Not on a release page, whose pill already carries
                             // three of its own controls — Apple Music leaves the
                             // profile off its album pages too.
-                            if (!isReleaseDetail) TopBarAccountButton(
+                            // Panorama's main pages keep only their words up top: "you" is in the jump list.
+                            if (!isReleaseDetail && !panoramaRoot) TopBarAccountButton(
                                 account = account,
                                 onClick = {
                                     if (signedIn) {
@@ -7066,12 +7066,31 @@ private fun TuneTableApp(
             com.darkvoidz.tunetable.ui.panorama.PanoramaJumpList(
                 words = tabs.map { it.label },
                 selected = selectedTab,
+                motion = !reducePlayerMotion,
+                accountName = account?.name,
+                accountPhoto = account?.thumbnailUrl,
                 onPick = { index ->
                     panoramaJumpOpen = false
                     if (index != selectedTab) {
                         selectedTab = index
                         navBarScroll.expand()
                     }
+                },
+                onAccount = {
+                    panoramaJumpOpen = false
+                    if (signedIn) {
+                        viewModel.loadChannels()
+                        showAccountSelector = true
+                    } else navigator.push(AppRoute.Settings)
+                },
+                onHistory = {
+                    panoramaJumpOpen = false
+                    navigator.push(AppRoute.History)
+                    viewModel.loadHistory()
+                },
+                onSettings = {
+                    panoramaJumpOpen = false
+                    navigator.push(AppRoute.Settings)
                 },
                 onDismiss = { panoramaJumpOpen = false },
             )

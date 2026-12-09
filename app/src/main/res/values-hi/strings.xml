@@ -1690,4 +1690,7 @@
     <string name="panorama_drifting_title_subtitle">चल रहे गाने का नाम, बड़ा और हल्का, होम के पीछे धीरे-धीरे खिसकता है।</string>
     <string name="panorama_idle_screen">आइडल स्क्रीन</string>
     <string name="panorama_idle_screen_subtitle">संगीत चलते समय एक मिनट तक न छूने पर, कवर समय के साथ स्क्रीन भर देता है। वापस आने के लिए टैप करें।</string>
+    <string name="panorama_go_to">यहाँ जाएँ</string>
+    <string name="panorama_you">आप</string>
+    <string name="panorama_account">खाता</string>
 </resources>
