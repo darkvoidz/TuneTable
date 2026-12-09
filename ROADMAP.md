@@ -6,9 +6,6 @@
   phones. The shared queue is done (beta 6). Still to build: one "Pair a device" row,
   "Playing from…" with Send back, findable while open or playing, Audio pipeline moved to the
   player's ⋯ menu. Plan in HANDOFF.md.
-- **Tab bar labels, as an option (next phone beta, the user's request)** — the tab bar shows
-  icons only. Add a setting to show the names (Home, Explore, Radio, Library, Search) under
-  the icons; icons only stays the default. Mockup first.
 - **Tidy up Home** — the page has grown busy. Review its layout (greeting,
   filters, Your playlists, Recently played, Top picks, the Crate and Shelf
   cards, the feed's shelves) and mock up a cleaner version first. Include a Spotify-style row

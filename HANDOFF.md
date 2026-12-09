@@ -291,8 +291,7 @@ Decisions (the user's words in brackets):
 - **Where we stopped (9 Dec):** Connect phone to phone was mocked up and approved (see "Next
   build" above); the user builds it from their working branch. Earlier (3 Dec): the desktop
   Panorama test build 47157582672; their feedback on it, then the Library panorama.
-- **Next phone beta (the user's request):** a setting to show labels under the tab bar icons;
-  icons only stays the default. Mockup first. (Also in ROADMAP.md → Next up.)
+- **Tab bar labels:** done (Settings → Appearance, off by default).
 - **Before 2.0 stable — Connect on public Wi-Fi (the user's request):** Connect traffic is not
   encrypted, and the 4-digit pairing code can be brute-forced offline by anyone who recorded the
   pairing handshake on the same network (they then hold the pairing key and can steer playback).
