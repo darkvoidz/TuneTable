@@ -1518,4 +1518,5 @@
     <string name="panorama_colours_subtitle">재생 중인 곡 또는 강조 색상에서</string>
     <string name="panorama_colours_song">곡에서</string>
     <string name="panorama_colours_accent">강조 색상</string>
+    <string name="panorama_liked">좋아요 표시됨</string>
 </resources>

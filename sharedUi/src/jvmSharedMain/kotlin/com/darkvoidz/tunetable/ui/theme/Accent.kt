@@ -261,13 +261,21 @@ fun Modifier.accentFill(shape: Shape): Modifier =
  * the same tile Settings uses: [Accent.tileBrush], ringed under Neon.
  */
 fun Modifier.accentTile(): Modifier =
-    background(Accent.tileBrush).then(
+    // Panorama (see [SquareCorners]): the glyph alone, no badge behind it.
+    if (SquareCorners.on) this else background(Accent.tileBrush).then(
         Accent.Outline?.let { border(Accent.OutlineWidth, it, CircleShape) } ?: Modifier,
     )
 
 /** The outline round the selected card in a list: the gradient, or Neon's thin line. */
 fun Modifier.accentSelectedBorder(shape: Shape): Modifier =
-    Accent.Outline?.let { border(Accent.OutlineWidth, it, shape) } ?: border(1.dp, Accent.brush, shape)
+    // Panorama marks the chosen row with a thin bar of the accent down its leading edge.
+    if (SquareCorners.on) {
+        drawBehind {
+            val bar = 3.dp.toPx()
+            val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) 0f else size.width - bar
+            drawRect(Accent.Start, topLeft = androidx.compose.ui.geometry.Offset(x, 0f), size = androidx.compose.ui.geometry.Size(bar, size.height))
+        }
+    } else Accent.Outline?.let { border(Accent.OutlineWidth, it, shape) } ?: border(1.dp, Accent.brush, shape)
 
 /** Glow's soft light of the accent across the top of the page; nothing in any other style. */
 fun Modifier.accentGlow(dark: Boolean): Modifier =

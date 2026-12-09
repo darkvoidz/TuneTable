@@ -2,6 +2,7 @@ package com.darkvoidz.tunetable.ui.components
 
 import androidx.compose.ui.layout.ContentScale
 import com.darkvoidz.tunetable.ui.theme.panoramaFeather
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import com.darkvoidz.tunetable.ui.theme.panoramaCorners
 import com.darkvoidz.tunetable.ui.LocalPullToRefreshEnabled
 import com.darkvoidz.tunetable.ui.AppUiHost
@@ -290,7 +291,7 @@ fun SongRow(
      * background — an album page tinted from its sleeve would otherwise drag a
      * black band across itself on every swipe.
      */
-    rowBackground: Color = MaterialTheme.colorScheme.background,
+    rowBackground: Color = if (LocalPanorama.current.on) Color.Transparent else MaterialTheme.colorScheme.background,
     /**
      * Drawn in place of the artwork, for lists where every row would otherwise
      * repeat the same cover — an album's own track listing.

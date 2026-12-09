@@ -431,7 +431,7 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
                 .panoramaArrive(model.motion, 5),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            ActionWord(androidx.compose.ui.res.stringResource(R.string.like).lowercase(), on = model.liked, onClick = model.onToggleLike)
+            ActionWord(androidx.compose.ui.res.stringResource(if (model.liked) R.string.panorama_liked else R.string.like).lowercase(), on = model.liked, onClick = model.onToggleLike)
             ActionWord(androidx.compose.ui.res.stringResource(R.string.shuffle).lowercase(), on = model.shuffle, onClick = model.onToggleShuffle)
             ActionWord(
                 stringResource(if (model.repeat == 2) SharedRes.string.repeat_one else SharedRes.string.repeat_all).lowercase(),

@@ -1654,4 +1654,5 @@
     <string name="panorama_colours_subtitle">Dari lagu yang diputar, atau warna aksen Anda</string>
     <string name="panorama_colours_song">Dari lagu</string>
     <string name="panorama_colours_accent">Aksen</string>
+    <string name="panorama_liked">Disukai</string>
 </resources>

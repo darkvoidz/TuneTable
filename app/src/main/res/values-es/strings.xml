@@ -1660,4 +1660,5 @@
     <string name="panorama_colours_subtitle">De la canción que suena o de tu color de acento</string>
     <string name="panorama_colours_song">De la canción</string>
     <string name="panorama_colours_accent">Acento</string>
+    <string name="panorama_liked">Te gusta</string>
 </resources>

@@ -1683,4 +1683,5 @@
     <string name="panorama_colours_subtitle">चल रहे गाने से, या आपके एक्सेंट रंग से</string>
     <string name="panorama_colours_song">गाने से</string>
     <string name="panorama_colours_accent">एक्सेंट</string>
+    <string name="panorama_liked">पसंद किया</string>
 </resources>

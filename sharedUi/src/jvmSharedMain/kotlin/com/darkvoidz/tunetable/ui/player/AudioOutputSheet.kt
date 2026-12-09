@@ -496,10 +496,11 @@ private fun VolumeRow(routeKey: Any) {
                 system.set(it)
             },
             onValueChangeFinished = { dragging = false },
-            idleHeight = 6.dp,
-            activeHeight = 10.dp,
+            idleHeight = if (com.darkvoidz.tunetable.ui.theme.SquareCorners.on) 3.dp else 6.dp,
+            activeHeight = if (com.darkvoidz.tunetable.ui.theme.SquareCorners.on) 6.dp else 10.dp,
             modifier = Modifier.weight(1f),
-            activeColor = Accent.Fill,
+            // Panorama: a thin white line, as its scrubber is.
+            activeColor = if (com.darkvoidz.tunetable.ui.theme.SquareCorners.on) Color.White else Accent.Fill,
             inactiveColor = Color.White.copy(alpha = 0.18f),
         )
     }
@@ -530,6 +531,10 @@ private const val VOLUME_REREAD_GAP_MS = 250L
  * stronger with a thin accent outline for the output that is playing.
  */
 private fun Modifier.outputCard(active: Boolean): Modifier {
+    // Panorama: plain rows on the drawer, the playing one marked by the accent's bar.
+    if (com.darkvoidz.tunetable.ui.theme.SquareCorners.on) {
+        return if (active) accentSelectedBorder(ROW_SHAPE) else this
+    }
     val wash = (if (active) 0.24f else 0.12f) * minOf(Accent.washScale, 1.6f)
     return this
         .background(Color.White.copy(alpha = 0.04f))

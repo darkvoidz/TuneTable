@@ -154,9 +154,9 @@
     <string name="recent_searches">Son aramalar</string>
     <string name="replay_subtitle">En çok dinlediğin şarkılar, sanatçılar, albümler ve türler</string>
     <string name="retry">Yeniden dene</string>
-    <string name="saved_to_youtube_music">YouTube Music\'e kaydedildi</string>
+    <string name="saved_to_youtube_music">YouTube Music'e kaydedildi</string>
     <string name="search">Ara</string>
-    <string name="search_empty">YouTube Music\'te milyonlarca şarkı arayın.</string>
+    <string name="search_empty">YouTube Music'te milyonlarca şarkı arayın.</string>
     <string name="search_hint">Sanatçılar, Şarkılar, Sözler ve Daha Fazlası</string>
     <string name="selected">Seçildi</string>
     <string name="share">Paylaş</string>
@@ -187,9 +187,9 @@
     <string name="shelf_youtube_charts">YouTube Listeleri</string>
     <string name="show_all">Tümünü göster</string>
     <string name="sign_in">Giriş yap</string>
-    <string name="sign_in_youtube_music">YouTube Music\'e giriş yap</string>
+    <string name="sign_in_youtube_music">YouTube Music'e giriş yap</string>
     <string name="subscriptions">Abonelikler</string>
-    <string name="your_replay">Replay\'in</string>
+    <string name="your_replay">Replay'in</string>
     <string name="your_listening_experience">Dinleme deneyimin</string>
     <string name="default_replay_holder">TuneTable dinleyicisi</string>
     <string name="member_since">Üyelik başlangıcı</string>
@@ -210,17 +210,17 @@
     <string name="mixes_yours">Mikslerin</string>
     <string name="mixes_none">Henüz miks yok. Dinlemeye devam et, YouTube Music senin için miksler oluşturacak.</string>
     <string name="home_filter_playlists">Çalma listeleri</string>
-    <string name="connect_pc_ready">Bu Wi-Fi\'daki TuneTable</string>
+    <string name="connect_pc_ready">Bu Wi-Fi'daki TuneTable</string>
     <string name="connect_pc_pair">Eşlemek için dokun</string>
     <string name="connect_pc_playing">Çalıyor</string>
     <string name="connect_pair_prompt">%1$s üzerinde gösterilen kodu yaz. Orada göstermek için: Şurada çal → Telefon eşle…</string>
     <string name="connect_pair_wrong">Kod eşleşmedi. Tekrar dene.</string>
-    <string name="connect_pair_expired">Kodun süresi doldu. PC\'de yeni bir kod göster.</string>
+    <string name="connect_pair_expired">Kodun süresi doldu. PC'de yeni bir kod göster.</string>
     <string name="connect_unreachable">%1$s cihazına ulaşılamadı. TuneTable açık mı?</string>
     <string name="connect_add_pc">Bilgisayar bağla</string>
     <string name="connect_add_pc_subtitle">Bilgisayarın burada yoksa</string>
-    <string name="connect_address_prompt">Bilgisayarda: Şurada çal → Adresle telefon ekle\'yi aç ve bunları yaz. Kod iki dakika geçerlidir.</string>
+    <string name="connect_address_prompt">Bilgisayarda: Şurada çal → Adresle telefon ekle'yi aç ve bunları yaz. Kod iki dakika geçerlidir.</string>
     <string name="connect_address_label">Adres</string>
     <string name="connect_code_label">Kod</string>
-    <string name="connect_no_network">Önce bir Wi-Fi\'a bağlan.</string>
+    <string name="connect_no_network">Önce bir Wi-Fi'a bağlan.</string>
 </resources>

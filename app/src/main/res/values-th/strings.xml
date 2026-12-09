@@ -1660,4 +1660,5 @@
     <string name="panorama_colours_subtitle">จากเพลงที่กำลังเล่น หรือสีเน้นของคุณ</string>
     <string name="panorama_colours_song">จากเพลง</string>
     <string name="panorama_colours_accent">สีเน้น</string>
+    <string name="panorama_liked">ถูกใจแล้ว</string>
 </resources>

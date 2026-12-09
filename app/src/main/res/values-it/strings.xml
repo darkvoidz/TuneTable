@@ -1627,4 +1627,5 @@
     <string name="panorama_colours_subtitle">Dal brano in riproduzione o dal tuo colore d’accento</string>
     <string name="panorama_colours_song">Dal brano</string>
     <string name="panorama_colours_accent">Accento</string>
+    <string name="panorama_liked">Ti piace</string>
 </resources>

@@ -526,7 +526,8 @@ private fun TopResultCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            // Panorama: see-through, so the page's colour shows behind the results.
+            .background(if (LocalPanorama.current.on) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background)
             .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 18.dp, bottom = 8.dp)
             .longPressMenuClickable(onClick = onPlay, onLongClick = onLongPress)
             .contextClick(onLongPress),
@@ -762,7 +763,8 @@ private fun TypeaheadSongRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+                // Panorama: see-through, so the page's colour shows behind the results.
+                .background(if (LocalPanorama.current.on) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background)
                 .longPressMenuClickable(
                     onClick = onClick,
                     onLongClick = onLongPress,
@@ -917,7 +919,8 @@ private fun RecentSearchEntityRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+                // Panorama: see-through, so the page's colour shows behind the results.
+                .background(if (LocalPanorama.current.on) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background)
                 .longPressMenuClickable(
                     onClick = onClick,
                     onLongClick = onLongPress,

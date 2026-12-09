@@ -1640,4 +1640,5 @@
     <string name="panorama_colours_subtitle">Çalan şarkıdan veya vurgu renginizden</string>
     <string name="panorama_colours_song">Şarkıdan</string>
     <string name="panorama_colours_accent">Vurgu</string>
+    <string name="panorama_liked">Beğenildi</string>
 </resources>

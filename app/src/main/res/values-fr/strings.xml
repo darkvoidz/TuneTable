@@ -1689,4 +1689,5 @@
     <string name="panorama_colours_subtitle">Du titre en cours ou de votre couleur d’accent</string>
     <string name="panorama_colours_song">Du titre</string>
     <string name="panorama_colours_accent">Accent</string>
+    <string name="panorama_liked">Aimé</string>
 </resources>

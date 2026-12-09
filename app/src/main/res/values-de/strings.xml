@@ -1683,4 +1683,5 @@
     <string name="panorama_colours_subtitle">Vom laufenden Song oder deiner Akzentfarbe</string>
     <string name="panorama_colours_song">Vom Song</string>
     <string name="panorama_colours_accent">Akzent</string>
+    <string name="panorama_liked">Gelikt</string>
 </resources>

@@ -308,11 +308,11 @@
     <string name="connect_pc_pair">Tap to pair</string>
     <string name="connect_pc_playing">Playing</string>
     <string name="connect_pair_prompt">Type the code shown on %1$s. To show one there: Play on → Pair a phone…</string>
-    <string name="connect_pair_wrong">That code didn\'t match. Try again.</string>
+    <string name="connect_pair_wrong">That code didn't match. Try again.</string>
     <string name="connect_pair_expired">That code has run out. Show a new one on the PC.</string>
-    <string name="connect_unreachable">Couldn\'t reach %1$s. Is TuneTable open on it?</string>
+    <string name="connect_unreachable">Couldn't reach %1$s. Is TuneTable open on it?</string>
     <string name="connect_add_pc">Connect a PC</string>
-    <string name="connect_add_pc_subtitle">If your PC isn\'t listed here</string>
+    <string name="connect_add_pc_subtitle">If your PC isn't listed here</string>
     <string name="connect_address_prompt">On the PC: Play on → Add a phone by address, and type these. The code works for two minutes.</string>
     <string name="connect_address_label">Address</string>
     <string name="connect_code_label">Code</string>

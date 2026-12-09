@@ -1735,4 +1735,5 @@
     <string name="panorama_colours_subtitle">Z odtwarzanego utworu lub z koloru akcentu</string>
     <string name="panorama_colours_song">Z utworu</string>
     <string name="panorama_colours_accent">Akcent</string>
+    <string name="panorama_liked">Polubione</string>
 </resources>

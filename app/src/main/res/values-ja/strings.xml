@@ -1655,4 +1655,5 @@
     <string name="panorama_colours_subtitle">再生中の曲、またはアクセントカラーから</string>
     <string name="panorama_colours_song">曲から</string>
     <string name="panorama_colours_accent">アクセント</string>
+    <string name="panorama_liked">高評価済み</string>
 </resources>

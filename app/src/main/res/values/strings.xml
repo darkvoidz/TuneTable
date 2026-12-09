@@ -1536,4 +1536,5 @@
     <string name="panorama_colours_subtitle">From the song that is playing, or your accent colour</string>
     <string name="panorama_colours_song">From the song</string>
     <string name="panorama_colours_accent">Accent</string>
+    <string name="panorama_liked">Liked</string>
 </resources>

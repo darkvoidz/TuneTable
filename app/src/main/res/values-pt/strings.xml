@@ -1693,4 +1693,5 @@
     <string name="panorama_colours_subtitle">Da música tocando ou da sua cor de destaque</string>
     <string name="panorama_colours_song">Da música</string>
     <string name="panorama_colours_accent">Destaque</string>
+    <string name="panorama_liked">Curtido</string>
 </resources>

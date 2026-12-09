@@ -1693,4 +1693,5 @@
     <string name="panorama_colours_subtitle">מהשיר שמתנגן, או מצבע ההדגשה שלך</string>
     <string name="panorama_colours_song">מהשיר</string>
     <string name="panorama_colours_accent">הדגשה</string>
+    <string name="panorama_liked">אהבת</string>
 </resources>

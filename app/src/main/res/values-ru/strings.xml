@@ -1727,4 +1727,5 @@
     <string name="panorama_colours_subtitle">Из играющего трека или из вашего акцентного цвета</string>
     <string name="panorama_colours_song">Из трека</string>
     <string name="panorama_colours_accent">Акцент</string>
+    <string name="panorama_liked">Понравилось</string>
 </resources>
