@@ -2,6 +2,8 @@ package com.darkvoidz.tunetable.ui.panorama
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -255,6 +257,10 @@ fun PanoramaMiniPlayer(
     bottomInset: Boolean = false,
 ) {
     val ink = MaterialTheme.colorScheme.onBackground
+    val motion = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.motion
+    // Which way the last swipe went, so a song brought back with a right swipe
+    // comes in from the left. A song that simply ends moves on, from the right.
+    val lastDir = remember { mutableIntStateOf(1) }
     Column(
         modifier
             .fillMaxWidth()
@@ -274,11 +280,35 @@ fun PanoramaMiniPlayer(
             Modifier
                 .fillMaxWidth()
                 .height(62.dp)
-                .panoramaSwipe(true) { dir -> if (dir > 0) onNext() else onPrevious() }
+                .panoramaSwipe(true) { dir ->
+                    lastDir.intValue = dir
+                    if (dir > 0) onNext() else onPrevious()
+                }
                 .clickable(onClick = onExpand)
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // A new song: the old cover and name slide out to the left and the new ones
+            // come in from the right, as the big player's title does.
+            androidx.compose.animation.AnimatedContent(
+                targetState = song,
+                contentKey = { it.videoId },
+                transitionSpec = {
+                    if (!motion) {
+                        androidx.compose.animation.EnterTransition.None togetherWith
+                            androidx.compose.animation.ExitTransition.None
+                    } else {
+                        val dir = lastDir.intValue.also { lastDir.intValue = 1 }
+                        (androidx.compose.animation.slideInHorizontally(tween(PIVOT_MS, easing = PanoramaEase)) { dir * it / 2 } +
+                            androidx.compose.animation.fadeIn(tween(240, 60))) togetherWith
+                            (androidx.compose.animation.slideOutHorizontally(tween(PIVOT_MS, easing = PanoramaEase)) { -dir * it / 3 } +
+                                androidx.compose.animation.fadeOut(tween(160)))
+                    }
+                },
+                label = "panoramaMiniSong",
+                modifier = Modifier.weight(1f).clipToBounds(),
+            ) { song ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
                 model = song.thumbnailUrl.artworkAt(160),
                 contentDescription = null,
@@ -303,6 +333,8 @@ fun PanoramaMiniPlayer(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            }
             }
             Spacer(Modifier.width(10.dp))
             PanoramaRoundButton(size = 38.dp, onClick = onPlayPause) {
