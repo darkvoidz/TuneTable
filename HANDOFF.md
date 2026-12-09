@@ -292,8 +292,8 @@ Decisions (the user's words in brackets):
   device row and panel, Audio pipeline in the ⋯ menu, findable while playing + last address,
   Playing from bar with Send back, ConnectTest.twoPhonesPairAndSendTheMusicBack). Notes in
   docs/releases/v2.0-beta7.md; version not bumped yet. Desktop wording changed on `desktop`.
-  Next: the user tries the test APK on two phones; Panorama profile-picture mockup (board
-  "Phone · Panorama profile picture", options A/B/C) is waiting for their pick. Earlier (3 Dec): the desktop
+  Next: the user tries the test APK on two phones; Panorama profile picture: option A with a square picture is built
+  (words under the top bar row on every main page, 28dp square avatar with a thin outline). Earlier (3 Dec): the desktop
   Panorama test build 47157582672; their feedback on it, then the Library panorama.
 - **Tab bar labels:** done (Settings → Appearance, off by default).
 - **Before 2.0 stable — Connect on public Wi-Fi (the user's request):** Connect traffic is not

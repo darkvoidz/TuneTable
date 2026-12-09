@@ -2647,10 +2647,9 @@ private fun TuneTableApp(
     // See [topBarContentPadding].
     // Panorama's main pages have the big words up top: see [PanoramaHeader].
     val panoramaRoot = panoramaOn && route == null && detail == null && selectedMoodGenre == null
-    val statusTop = stableStatusBarInsets().asPaddingValues().calculateTopPadding()
-    // On Search the field keeps the bar's row, and the words go under it; elsewhere they
-    // take the bar's row themselves, beside its buttons.
-    val panoramaHeaderTop = if (selectedTab == TAB_SEARCH) topBarContentPadding() - 8.dp else statusTop
+    // The words go under the bar's row: History and the picture keep that row to themselves,
+    // so the faint page names never run under them.
+    val panoramaHeaderTop = topBarContentPadding() - 8.dp
     // Every other page gets its name the same way, one big word under the back arrow —
     // all but the ones drawn edge to edge, which lead with their own picture.
     val panoramaPage = panoramaOn && route != null && detail == null && selectedMoodGenre == null &&

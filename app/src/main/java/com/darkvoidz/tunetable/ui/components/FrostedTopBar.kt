@@ -590,23 +590,33 @@ fun TopBarAccountButton(
             },
     ) {
         val photo = account?.thumbnailUrl
+        // Panorama: a smaller square with a thin outline, on its own row above the big words.
+        val panorama = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on
+        val shape: androidx.compose.ui.graphics.Shape =
+            if (panorama) androidx.compose.ui.graphics.RectangleShape else CircleShape
+        val size = if (panorama) PANORAMA_AVATAR_SIZE else AVATAR_SIZE
+        val edge = if (panorama) {
+            Modifier.border(1.dp, Color.White.copy(alpha = 0.55f), shape)
+        } else {
+            Modifier.thumbnailBorder(shape)
+        }
         if (photo != null) {
             AsyncImage(
                 model = photo,
                 contentDescription = stringResource(R.string.switch_account),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(AVATAR_SIZE)
-                    .clip(CircleShape)
-                    .thumbnailBorder(CircleShape),
+                    .size(size)
+                    .clip(shape)
+                    .then(edge),
             )
         } else {
             Box(
                 modifier = Modifier
-                    .size(AVATAR_SIZE)
-                    .clip(CircleShape)
+                    .size(size)
+                    .clip(shape)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .thumbnailBorder(CircleShape),
+                    .then(edge),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -619,6 +629,8 @@ fun TopBarAccountButton(
         }
     }
 }
+
+private val PANORAMA_AVATAR_SIZE = 28.dp
 
 /**
  * The refresh indicator: a round puck that slides out from under the bar's
