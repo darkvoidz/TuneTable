@@ -146,6 +146,12 @@ fun iosMenuColors(): IosMenuColors {
 /** How much of the accent washes over a menu's slab. Also the account menu's. */
 internal val MENU_WASH: Float get() = 0.09f * Accent.washScale
 
+/** Panorama's panel: near black, see [iosMenuPanel]. */
+private val PANORAMA_MENU_FILL = Color(0xFF0D0B12)
+
+/** How far the accent's corner light reaches into Panorama's panel. */
+private const val PANORAMA_MENU_BLOOM_PX = 520f
+
 /** The panel's silhouette: a large, continuously curved corner. */
 val IosMenuShape: Shape = RoundedCornerShape(30.dp).continuous()
 
@@ -185,7 +191,11 @@ fun Modifier.iosMenuPanel(
     val blurs = translucent && !menusSolid(reduceDynamicBlur)
     val backdropFrost = blurs && backdrop != null && isGlassSupported()
     val hazeFrost = blurs && !backdropFrost && hazeState != null
-    val fill = fillOverride ?: if (backdropFrost || hazeFrost) {
+    // Panorama's panel: near black whatever the theme's slab, lit from one corner.
+    val panorama = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on && colors.dark
+    val fill = fillOverride ?: if (panorama) {
+        PANORAMA_MENU_FILL.copy(alpha = if (backdropFrost || hazeFrost) 0.9f else 0.97f)
+    } else if (backdropFrost || hazeFrost) {
         // Thinner on a dark panel while its rows are blended, which takes them
         // further into the colour behind; plain rows want the denser slab back.
         colors.fill.copy(alpha = if (!colors.dark) 0.72f else if (neonFrost) NEON_FROST_ALPHA else 0.80f)
@@ -206,11 +216,23 @@ fun Modifier.iosMenuPanel(
         // A faint wash of the accent over the slab, as the settings cards and
         // the player's drawers have.
         .background(
-            Brush.linearGradient(
-                listOf(Accent.Start.copy(alpha = MENU_WASH), Accent.End.copy(alpha = MENU_WASH * 0.8f)),
-            ),
+            if (panorama) {
+                Brush.radialGradient(
+                    listOf(Accent.Start.copy(alpha = 0.20f), Color.Transparent),
+                    center = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, 0f),
+                    radius = PANORAMA_MENU_BLOOM_PX,
+                )
+            } else {
+                Brush.linearGradient(
+                    listOf(Accent.Start.copy(alpha = MENU_WASH), Accent.End.copy(alpha = MENU_WASH * 0.8f)),
+                )
+            },
         )
-        .border(if (Accent.Outline != null) Accent.OutlineWidth else 0.5.dp, Accent.Outline ?: rimOverride ?: colors.rim, IosMenuShape)
+        .border(
+            if (panorama) 1.dp else if (Accent.Outline != null) Accent.OutlineWidth else 0.5.dp,
+            if (panorama) colors.rim else Accent.Outline ?: rimOverride ?: colors.rim,
+            IosMenuShape,
+        )
 }
 
 /** The shadow the menu panel casts. */
@@ -271,6 +293,19 @@ fun IosMenuSeparator(colors: IosMenuColors = iosMenuColors()) {
 /** The tiles across the top of a menu: the actions reached for most, side by side. */
 @Composable
 fun IosMenuQuickActions(content: @Composable RowScope.() -> Unit) {
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on) {
+        // Panorama: three small words in a row, a hairline under them.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp)
+                .height(42.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -294,6 +329,21 @@ fun RowScope.IosMenuQuickAction(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val color = if (enabled) colors.label else colors.secondaryLabel
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on) {
+        // A word, lit in the accent (or the caller's colour) while it is on.
+        Text(
+            text = label.lowercase(),
+            color = if (tint != null && enabled) tint else color.copy(alpha = color.alpha * 0.85f),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Light,
+            maxLines = 1,
+            modifier = Modifier
+                .background(if (pressed) colors.pressed else Color.Transparent)
+                .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+        )
+        return
+    }
     Column(
         modifier = Modifier
             .weight(1f)
@@ -352,6 +402,10 @@ fun IosMenuRow(
     val pressed by interaction.collectIsPressedAsState()
     val alpha = if (enabled) 1f else 0.4f
     val foreground = labelColor ?: colors.label
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on) {
+        PanoramaMenuRow(label, onClick, modifier, description, value, labelColor, valueColor, enabled, trailing, interaction, pressed)
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -416,6 +470,78 @@ fun IosMenuRow(
                 text = value,
                 color = (valueColor ?: colors.secondaryLabel).let { it.copy(alpha = it.alpha * alpha) },
                 fontSize = 15.sp,
+                maxLines = 1,
+            )
+        }
+        trailing?.invoke()
+    }
+}
+
+/**
+ * [IosMenuRow] in Panorama: no glyph, just the action as a thin lowercase
+ * word, a dimmer line under it where there is one, and a value at the end.
+ */
+@Composable
+private fun PanoramaMenuRow(
+    label: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier,
+    description: String?,
+    value: String?,
+    labelColor: Color?,
+    valueColor: Color?,
+    enabled: Boolean,
+    trailing: (@Composable () -> Unit)?,
+    interaction: MutableInteractionSource,
+    pressed: Boolean,
+) {
+    val colors = iosMenuColors()
+    val alpha = if (enabled) 1f else 0.4f
+    val foreground = labelColor ?: colors.label
+    val locale = java.util.Locale.getDefault()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(if (pressed) colors.pressed else Color.Transparent)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
+                } else {
+                    Modifier
+                },
+            )
+            .heightIn(min = 38.dp)
+            .padding(horizontal = 18.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = label.lowercase(locale),
+                color = foreground.copy(alpha = foreground.alpha * alpha),
+                fontSize = 16.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.Light,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (description != null) {
+                Text(
+                    text = description,
+                    color = colors.secondaryLabel.copy(alpha = colors.secondaryLabel.alpha * alpha * 0.85f),
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (value != null) {
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = value.lowercase(locale),
+                color = (valueColor ?: colors.secondaryLabel).let { it.copy(alpha = it.alpha * alpha) },
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Light,
                 maxLines = 1,
             )
         }

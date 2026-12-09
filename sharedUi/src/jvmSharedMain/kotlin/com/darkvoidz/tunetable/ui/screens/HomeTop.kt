@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.graphicsLayer
@@ -260,6 +261,10 @@ data class JumpBackIn(val title: String, val thumbnailUrl: String?)
  */
 @Composable
 internal fun JumpBackInCard(target: JumpBackIn, onOpen: () -> Unit) {
+    if (LocalPanorama.current.on) {
+        PanoramaJumpBackIn(target, onOpen)
+        return
+    }
     val shape = panoramaCorners(18.dp)
     Row(
         modifier = Modifier
@@ -318,6 +323,80 @@ internal fun JumpBackInCard(target: JumpBackIn, onOpen: () -> Unit) {
         }
     }
 }
+
+/**
+ * Panorama's Jump back in: the cover fills a square banner, fading into the
+ * page on the left, with the name huge and thin over it and a round outlined
+ * arrow. The whole banner opens the page again.
+ */
+@Composable
+private fun PanoramaJumpBackIn(target: JumpBackIn, onOpen: () -> Unit) {
+    val page = MaterialTheme.colorScheme.background
+    val ink = MaterialTheme.colorScheme.onBackground
+    Box(
+        modifier = Modifier
+            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
+            .fillMaxWidth()
+            .height(JUMP_BANNER_HEIGHT)
+            .clipToBounds()
+            .clickable(onClick = onOpen),
+    ) {
+        AsyncImage(
+            model = target.thumbnailUrl.artworkAt(JUMP_BANNER_ART_PX),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+        )
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.horizontalGradient(
+                        0f to page.copy(alpha = 0.94f),
+                        0.35f to page.copy(alpha = 0.88f),
+                        1f to page.copy(alpha = 0.15f),
+                    ),
+                ),
+        )
+        Text(
+            stringResource(Res.string.jump_back_in).lowercase(),
+            fontSize = 12.sp,
+            letterSpacing = 0.6.sp,
+            color = ink.copy(alpha = 0.65f),
+            modifier = Modifier.align(Alignment.TopStart).padding(14.dp),
+        )
+        Row(
+            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Text(
+                target.title,
+                fontSize = 36.sp,
+                lineHeight = 38.sp,
+                fontWeight = FontWeight.ExtraLight,
+                color = ink,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(12.dp))
+            Box(
+                modifier = Modifier.size(42.dp).border(1.5.dp, ink, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    tint = ink,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+private val JUMP_BANNER_HEIGHT = 150.dp
+private const val JUMP_BANNER_ART_PX = 720
 
 /** Recently played as a two-column grid of tiles: the cover, then the title. */
 @Composable
