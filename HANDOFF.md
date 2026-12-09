@@ -205,7 +205,7 @@ Gotchas:
   phone, not the other way). Songs picked on either side play where the music is; the phone
   takes the PC's running order (NowPlaying.upNext); the phone's slider is the PC's volume.
 
-## Next build: Connect phone to phone (approved 9 Dec, NOT built yet)
+## Connect phone to phone (approved 9 Dec, BUILT 9 Dec for beta 7; not yet tried on two phones)
 The user wants TuneTable Connect between two Android phones, not only phone ↔ PC. Mockup
 approved: artifact DQ3nA6Ktt7EjoD5AFM9rtN ("TuneTable Connect: phone to phone", 6 screens; the
 decisions are on its sticky notes). The user will build it from their own working branch, from
@@ -288,8 +288,12 @@ Decisions (the user's words in brackets):
   by address); Wi-Fi Direct / Nearby for phones with no shared network.
 
 ## Open items
-- **Where we stopped (9 Dec):** Connect phone to phone was mocked up and approved (see "Next
-  build" above); the user builds it from their working branch. Earlier (3 Dec): the desktop
+- **Where we stopped (9 Dec):** Connect phone to phone is built (all of the plan above: Pair a
+  device row and panel, Audio pipeline in the ⋯ menu, findable while playing + last address,
+  Playing from bar with Send back, ConnectTest.twoPhonesPairAndSendTheMusicBack). Notes in
+  docs/releases/v2.0-beta7.md; version not bumped yet. Desktop wording changed on `desktop`.
+  Next: the user tries the test APK on two phones; Panorama profile-picture mockup (board
+  "Phone · Panorama profile picture", options A/B/C) is waiting for their pick. Earlier (3 Dec): the desktop
   Panorama test build 47157582672; their feedback on it, then the Library panorama.
 - **Tab bar labels:** done (Settings → Appearance, off by default).
 - **Before 2.0 stable — Connect on public Wi-Fi (the user's request):** Connect traffic is not

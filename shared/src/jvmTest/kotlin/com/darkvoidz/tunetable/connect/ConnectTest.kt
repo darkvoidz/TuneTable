@@ -209,6 +209,37 @@ class ConnectTest {
     }
 
     @Test
+    fun twoPhonesPairAndSendTheMusicBack() = runBlocking {
+        // Phone B shows a code (Pair a device); phone A types it.
+        val phoneB = ConnectIdentity("phone-b", "Phone B", ConnectDeviceKind.PHONE)
+        val bKeys = InMemoryConnectKeys()
+        val bSessions = Channel<ConnectSession>(Channel.UNLIMITED)
+        val bServer = ConnectServer(phoneB, bKeys, port = 0) { bSessions.trySend(it) }.also { it.start(scope) }
+        try {
+            val code = bServer.showCode()
+            val a = withTimeout(5_000) { ConnectLink.dial("127.0.0.1", bServer.localPort, phone, phoneKeys, code) }
+            val b = withTimeout(5_000) { bSessions.receive() }
+            assertEquals(ConnectDeviceKind.PHONE, a.peer.kind)
+            assertEquals(ConnectDeviceKind.PHONE, b.peer.kind)
+            assertContentEquals(assertNotNull(bKeys.keyFor(phone.deviceId)), assertNotNull(phoneKeys.keyFor(phoneB.deviceId)))
+            assertEquals("127.0.0.1", a.remoteHost)
+
+            // A sends its music to B, edits the queue, and B sends it back.
+            val queue = listOf(ConnectSong("aaaaaaaaaaa", "A", "x"), ConnectSong("bbbbbbbbbbb", "B", "y"))
+            a.send(TakeOver(queue, index = 0, positionMs = 1_000))
+            assertEquals(TakeOver(queue, index = 0, positionMs = 1_000), withTimeout(5_000) { b.receive() })
+            a.send(QueueUpdate(queue.reversed(), index = 1))
+            assertEquals(QueueUpdate(queue.reversed(), index = 1), withTimeout(5_000) { b.receive() })
+            b.send(TakeOver(queue.drop(1), index = 0, positionMs = 9_000, play = true))
+            assertEquals(TakeOver(queue.drop(1), index = 0, positionMs = 9_000), withTimeout(5_000) { a.receive() })
+            a.close()
+            b.close()
+        } finally {
+            bServer.stop()
+        }
+    }
+
+    @Test
     fun anEndlessLineBeforePairingIsCutOff() = runBlocking {
         java.net.Socket("127.0.0.1", server.localPort).use { socket ->
             val out = socket.getOutputStream()

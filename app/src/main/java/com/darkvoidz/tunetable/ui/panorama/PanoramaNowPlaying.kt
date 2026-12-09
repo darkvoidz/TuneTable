@@ -223,6 +223,11 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
                 },
         ) {
             PlayerTop(model)
+            com.darkvoidz.tunetable.ui.player.ConnectPlayingFromBar(
+                modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 6.dp),
+                shape = androidx.compose.ui.graphics.RectangleShape,
+                square = true,
+            )
             PaneWords(pane, model.motion) { lastPane = pane.ordinal; pane = it }
             AnimatedContent(
                 targetState = pane,

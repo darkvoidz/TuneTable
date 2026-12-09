@@ -1,6 +1,14 @@
 package com.darkvoidz.tunetable.ui.player
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.rememberCoroutineScope
@@ -102,7 +110,6 @@ internal fun AudioOutputSheet(
     hazeState: HazeState,
     accountName: String?,
     onDismiss: () -> Unit,
-    onOpenPipeline: () -> Unit,
     onOpenCast: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -148,77 +155,6 @@ internal fun AudioOutputSheet(
 
         Spacer(Modifier.height(10.dp))
         VolumeRow(routeKey = outputs)
-
-        Spacer(Modifier.height(6.dp))
-        AudioPipelineRow(onClick = onOpenPipeline)
-    }
-}
-
-/**
- * Drills into [com.darkvoidz.tunetable.ui.components.AudioPipelineDialog] — the
- * subtitle is the negotiated output itself, read live off
- * [AudioOutputStatus], so the row states what's actually leaving the phone
- * before anyone taps in for the rest of the chain.
- */
-@Composable
-private fun AudioPipelineRow(onClick: () -> Unit) {
-    val haptics = rememberHaptics()
-    val outputFormat by PlayerPlatform.host.outputFormat.collectAsStateWithLifecycle()
-    val subtitle = outputFormat.summary
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(ROW_SHAPE)
-            .outputCard(false)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) {
-                haptics.play(Haptic.Select)
-                onClick()
-            }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .accentTile(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.GraphicEq,
-                contentDescription = null,
-                tint = Accent.TileGlyph,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Spacer(Modifier.width(13.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(Res.string.audio_pipeline),
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.85f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = 0.55f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Icon(
-            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.35f),
-            modifier = Modifier.size(20.dp),
-        )
     }
 }
 
@@ -595,23 +531,39 @@ private fun ConnectRows() {
             )
         }
     }
-    if (PlayerPlatform.host.connectSupported) ConnectByAddress()
+    if (PlayerPlatform.host.connectSupported) PairDevice(devices)
 }
 
 /**
- * "Connect a PC": for a PC that can't find this phone by itself — one behind
- * another router, as on an office network — but can reach it. Shows this
- * phone's address and a code to type on the PC; once the PC is in, it is
- * listed above like any other.
+ * "Pair a device": shows a code for another phone or PC to type, so it can pick
+ * this one under Play on. Under it, this device's address, for a PC that can't
+ * hear it on the network (one behind another router, say) but can reach it.
+ * Closes by itself once the other device has paired.
  */
 @Composable
-private fun ConnectByAddress() {
+private fun PairDevice(devices: List<ConnectDeviceUi>) {
     val haptics = rememberHaptics()
     var open by remember { mutableStateOf(false) }
+    var round by remember { mutableIntStateOf(0) }
     var shown by remember { mutableStateOf<Pair<String, String>?>(null) }
-    DisposableEffect(open) {
+    var remaining by remember { mutableIntStateOf(PAIR_CODE_SECONDS) }
+    var pairedBefore by remember { mutableStateOf(emptySet<String>()) }
+    DisposableEffect(open, round) {
         shown = if (open) PlayerPlatform.host.showConnectAddressCode() else null
         onDispose { if (open) PlayerPlatform.host.hideConnectAddressCode() }
+    }
+    LaunchedEffect(open, round) {
+        remaining = PAIR_CODE_SECONDS
+        if (!open) return@LaunchedEffect
+        pairedBefore = devices.filter { it.paired }.map { it.deviceId }.toSet()
+        while (remaining > 0) {
+            delay(1_000)
+            remaining--
+        }
+    }
+    // The other device typed the code: a new paired one is listed above.
+    LaunchedEffect(devices) {
+        if (open && devices.any { it.paired && it.deviceId !in pairedBefore }) open = false
     }
     Row(
         modifier = Modifier
@@ -629,7 +581,7 @@ private fun ConnectByAddress() {
             modifier = Modifier.size(40.dp).clip(CircleShape).accentTile(),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.Computer, contentDescription = null, tint = Accent.TileGlyph, modifier = Modifier.size(21.dp))
+            Icon(Icons.Rounded.Add, contentDescription = null, tint = Accent.TileGlyph, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
@@ -650,38 +602,113 @@ private fun ConnectByAddress() {
             )
         }
         Icon(
-            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            imageVector = if (open) Icons.Rounded.KeyboardArrowDown else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.55f),
             modifier = Modifier.size(20.dp),
         )
     }
-    if (open) {
+    if (!open) return
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ROW_SHAPE)
+            .background(Color.White.copy(alpha = 0.05f))
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val pair = shown
+        if (pair == null) {
+            Text(stringResource(Res.string.connect_no_network), style = MaterialTheme.typography.labelMedium, color = Accent.Icon)
+            return@Column
+        }
+        Text(
+            text = stringResource(Res.string.connect_pair_show, PlayerPlatform.host.connectDeviceName),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White.copy(alpha = 0.8f),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(14.dp))
+        val expired = remaining <= 0
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+        ) {
+            pair.second.forEach { digit ->
+                Box(
+                    modifier = Modifier
+                        .size(width = 56.dp, height = 70.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.Black.copy(alpha = 0.28f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = digit.toString(),
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White.copy(alpha = if (expired) 0.3f else 1f),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!expired) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(Accent.Icon))
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(
+                text = if (expired) {
+                    stringResource(Res.string.connect_pair_ran_out)
+                } else {
+                    stringResource(Res.string.connect_pair_waiting, "%d:%02d".format(remaining / 60, remaining % 60))
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.62f),
+            )
+        }
+        Spacer(Modifier.height(14.dp))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(ROW_SHAPE)
-                .background(Color.White.copy(alpha = 0.05f))
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .background(Color.Black.copy(alpha = 0.18f))
+                .padding(horizontal = 12.dp, vertical = 12.dp),
         ) {
-            val pair = shown
-            if (pair == null) {
-                Text(stringResource(Res.string.connect_no_network), style = MaterialTheme.typography.labelMedium, color = Accent.Icon)
-            } else {
-                Text(
-                    text = stringResource(Res.string.connect_address_prompt),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.8f),
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AddressCodeCell(stringResource(Res.string.connect_address_label), pair.first, Modifier.weight(1.6f))
-                    AddressCodeCell(stringResource(Res.string.connect_code_label), pair.second.chunked(1).joinToString(" "), Modifier.weight(1f))
-                }
-            }
+            Text(
+                text = stringResource(Res.string.connect_not_listed),
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = Color.White.copy(alpha = 0.9f),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(Res.string.connect_address_prompt),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.6f),
+            )
+            Spacer(Modifier.height(10.dp))
+            AddressCodeCell(stringResource(Res.string.connect_address_label), pair.first, Modifier.fillMaxWidth())
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(
+                onClick = { haptics.play(Haptic.Select); round++ },
+                modifier = Modifier.weight(1f).height(44.dp),
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+            ) { Text(stringResource(Res.string.connect_new_code)) }
+            Button(
+                onClick = { haptics.play(Haptic.Select); open = false },
+                modifier = Modifier.weight(1f).height(44.dp),
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent.Icon, contentColor = Color(0xFF121016)),
+            ) { Text(stringResource(Res.string.connect_done)) }
         }
     }
 }
+
+/** How long a pairing code works, as [com.darkvoidz.tunetable.connect] shows it. */
+private const val PAIR_CODE_SECONDS = 120
 
 @Composable
 private fun AddressCodeCell(label: String, value: String, modifier: Modifier) {
@@ -748,13 +775,14 @@ private fun ConnectRow(device: ConnectDeviceUi, busy: Boolean, onClick: () -> Un
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = stringResource(
-                    when {
-                        device.active -> Res.string.connect_pc_playing
-                        device.paired -> Res.string.connect_pc_ready
-                        else -> Res.string.connect_pc_pair
-                    },
-                ),
+                text = stringResource(if (device.isPhone) Res.string.connect_kind_phone else Res.string.connect_kind_pc) +
+                    " · " + stringResource(
+                        when {
+                            device.active -> Res.string.connect_pc_playing
+                            device.paired -> Res.string.connect_pc_ready
+                            else -> Res.string.connect_pc_pair
+                        },
+                    ),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.55f),
                 maxLines = 1,

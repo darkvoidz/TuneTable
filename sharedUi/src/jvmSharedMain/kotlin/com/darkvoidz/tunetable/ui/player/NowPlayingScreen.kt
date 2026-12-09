@@ -1050,6 +1050,8 @@ fun NowPlayingScreen(
     // Only sibling backdrop/list sources: queue actions never capture themselves.
     val queueHaze = remember { HazeState() }
     var showAudioPipeline by remember { mutableStateOf(false) }
+    // From the player's ⋯ menu, which the app builds.
+    LaunchedEffect(Unit) { PlayerRequests.audioPipeline.collect { showAudioPipeline = true } }
     var showCast by remember { mutableStateOf(false) }
     var showAudioOutput by remember { mutableStateOf(false) }
     var showVideoQuality by remember { mutableStateOf(false) }
@@ -2027,7 +2029,6 @@ fun NowPlayingScreen(
                 hazeState = playerHaze,
                 accountName = accountName,
                 onDismiss = { showAudioOutput = false },
-                onOpenPipeline = { showAudioPipeline = true },
                 onOpenCast = { showCast = true },
             )
         }
@@ -4855,6 +4856,15 @@ fun NowPlayingScreen(
                     }
                     }
                 }
+                // Another device's music playing here: "Playing from <name>", with Send back.
+                ConnectPlayingFromBar(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .zIndex(2f)
+                        .windowInsetsPadding(stableStatusBarInsets())
+                        .padding(top = topStrip)
+                        .padding(horizontal = PLAYER_GUTTER),
+                )
             }
         }
     }

@@ -1006,6 +1006,8 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            // Music playing here keeps this phone findable by other devices.
+            com.darkvoidz.tunetable.connect.PhoneConnect.setPlayingHere(isPlaying)
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
@@ -8763,6 +8765,7 @@ class PlaybackService : MediaLibraryService() {
         queueUndoMutationSettled = null
         WearBridge.attachStreams(null)
         WearBridge.releaseSpeaker()
+        com.darkvoidz.tunetable.connect.PhoneConnect.setPlayingHere(false)
         com.darkvoidz.tunetable.connect.PhoneConnect.releaseSpeaker()
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to

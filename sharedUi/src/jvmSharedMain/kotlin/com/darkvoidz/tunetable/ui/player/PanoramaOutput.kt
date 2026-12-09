@@ -39,12 +39,13 @@ class PanoramaOutputState internal constructor(
     /** The drawers the button opens, over the whole player. */
     @Composable
     fun Overlays(isPlaying: Boolean) {
+        // From the player's ⋯ menu.
+        androidx.compose.runtime.LaunchedEffect(Unit) { PlayerRequests.audioPipeline.collect { showPipeline = true } }
         if (showOutput) {
             AudioOutputSheet(
                 hazeState = hazeState,
                 accountName = accountName,
                 onDismiss = { showOutput = false },
-                onOpenPipeline = { showPipeline = true },
                 onOpenCast = { showCast = true },
             )
         }

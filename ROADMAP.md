@@ -2,10 +2,6 @@
 
 ## Next up
 
-- **Connect phone to phone (approved 9 Dec, next phone beta)** — Connect between two Android
-  phones. The shared queue is done (beta 6). Still to build: one "Pair a device" row,
-  "Playing from…" with Send back, findable while open or playing, Audio pipeline moved to the
-  player's ⋯ menu. Plan in HANDOFF.md.
 - **Tidy up Home** — the page has grown busy. Review its layout (greeting,
   filters, Your playlists, Recently played, Top picks, the Crate and Shelf
   cards, the feed's shelves) and mock up a cleaner version first. Include a Spotify-style row

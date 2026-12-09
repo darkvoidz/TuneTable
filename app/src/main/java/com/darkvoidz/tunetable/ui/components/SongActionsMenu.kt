@@ -136,6 +136,8 @@ fun SongActionsMenu(
      */
     onRemoveFromHistory: (() -> Unit)? = null,
     showSleepTimer: Boolean = false,
+    /** The player's menu only: opens the audio pipeline popup. Null hides the row. */
+    onOpenAudioPipeline: (() -> Unit)? = null,
     /**
      * Sends the playing track back to YouTube's own upload, and keeps it there.
      * Offered for any player item that has one behind it — a substituted copy
@@ -394,7 +396,7 @@ fun SongActionsMenu(
 
         // The player's own: about the track playing right now rather than
         // about the song as a thing in a library.
-        if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null) {
+        if (showSleepTimer || onOpenAudioPipeline != null || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null) {
             if (startsGroup()) IosMenuSeparator()
             if (showSleepTimer) {
                 ActionRow(
@@ -403,6 +405,16 @@ fun SongActionsMenu(
                     value = sleepTimerStatus(),
                     accent = palette.accent,
                 ) { pickingSleepTimer = true }
+            }
+            // Moved here from the output sheet, which now lists only where the music goes.
+            if (onOpenAudioPipeline != null) {
+                ActionRow(
+                    icon = SfIcons.GraphicEq,
+                    label = stringResource(R.string.audio_pipeline),
+                    description = stringResource(R.string.audio_pipeline_subtitle),
+                    accent = palette.accent,
+                    onClick = onOpenAudioPipeline ?: {},
+                )
             }
             // The same popup "Mixing" opens mid-blend, on the transition
             // still to come.

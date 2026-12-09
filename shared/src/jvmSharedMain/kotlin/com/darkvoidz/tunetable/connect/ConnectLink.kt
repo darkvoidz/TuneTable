@@ -33,6 +33,9 @@ class ConnectSession internal constructor(
 
     val isOpen: Boolean get() = !socket.isClosed
 
+    /** The other device's network address, to dial it again later. */
+    val remoteHost: String? get() = runCatching { socket.inetAddress?.hostAddress }.getOrNull()
+
     /** Sends [message]; false if the connection has gone. */
     fun send(message: ConnectMessage): Boolean = synchronized(writer) {
         runCatching {
