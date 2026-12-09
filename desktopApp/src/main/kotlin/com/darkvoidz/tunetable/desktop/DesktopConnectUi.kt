@@ -150,7 +150,7 @@ internal fun DesktopConnectDialog(onDismiss: () -> Unit) {
                         .desktopRowClickable { DesktopConnect.showCode() }
                         .padding(horizontal = panelInset(12.dp), vertical = 10.dp),
                 ) {
-                    Text(DesktopStrings["d_connect_pair", "Pair a phone…"], color = ConnectTint, fontWeight = FontWeight.SemiBold)
+                    Text(DesktopStrings["d_connect_pair", "Pair a device…"], color = ConnectTint, fontWeight = FontWeight.SemiBold)
                 }
             }
             AddByAddress()
@@ -251,14 +251,14 @@ private fun AddByAddress() {
             .desktopRowClickable { open = !open }
             .padding(horizontal = panelInset(12.dp), vertical = 10.dp),
     ) {
-        Text(DesktopStrings["d_connect_by_address", "Add a phone by address…"], color = ConnectTint, fontWeight = FontWeight.SemiBold)
+        Text(DesktopStrings["d_connect_by_address", "Connect by address…"], color = ConnectTint, fontWeight = FontWeight.SemiBold)
     }
     if (!open) return
     Column(Modifier.fillMaxWidth().padding(horizontal = panelInset(12.dp))) {
         Text(
             DesktopStrings[
                 "d_connect_by_address_hint",
-                "If your phone isn't listed: on the phone, open the player → audio output → Connect a PC, and type what it shows.",
+                "If your phone isn't listed: on the phone, open the player → audio output → Pair a device, and type what it shows under “Not listed on the other device?”.",
             ],
             color = DesktopSecondary,
             style = MaterialTheme.typography.bodySmall,
