@@ -3,18 +3,16 @@
 ## Next up
 
 - **Connect phone to phone (approved 9 Dec, next phone beta)** — Connect between two Android
-  phones: one "Pair a device" row, shared queue, "Playing from…" with Send back, findable while
-  open or playing, Audio pipeline moved to the player's ⋯ menu. Plan in HANDOFF.md.
+  phones. The shared queue is done (beta 6). Still to build: one "Pair a device" row,
+  "Playing from…" with Send back, findable while open or playing, Audio pipeline moved to the
+  player's ⋯ menu. Plan in HANDOFF.md.
 - **Tab bar labels, as an option (next phone beta, the user's request)** — the tab bar shows
   icons only. Add a setting to show the names (Home, Explore, Radio, Library, Search) under
   the icons; icons only stays the default. Mockup first.
 - **Tidy up Home** — the page has grown busy. Review its layout (greeting,
   filters, Your playlists, Recently played, Top picks, the Crate and Shelf
-  cards, the feed's shelves) and mock up a cleaner version first.
-
-- **Desktop Panorama style** (Zune-inspired, mockup approved, in progress on
-  `desktop-panorama`) — finish the Library as side-by-side sections and the page tabs as
-  pivot words, then test and release. Later: a font choice.
+  cards, the feed's shelves) and mock up a cleaner version first. Include a Spotify-style row
+  of your most-played artists (YouTube's feed sends none; Panorama already has one).
 
 ## Before 2.0 stable
 
@@ -30,6 +28,24 @@
 
 Ideas for after the current 2.0 features are finished. Each gets a detailed
 mockup before it is built.
+
+## Later
+
+- **Our own Listen Together server** — Listen Together is hidden in TuneTable today because
+  it ships with no party server. BitChord's server is open source (GPL-3, `backend/` in
+  BitChord: Go, no database, parties in memory) and is what the app's code was written for.
+  Plan: copy it into a `server/` folder renamed to TuneTable (keep the credit), run its tests,
+  host it free on Render (sleeps after ~15 idle minutes, so the first party can take a minute)
+  or always-on on an Oracle Cloud free VM (needs a card and a domain; BitChord's
+  `deploy/setup.sh` does the setup) or a ~€4/month VPS. Then put its address in the
+  `LISTEN_TOGETHER_SERVER` GitHub secret and Listen Together turns on in the next build. The
+  same server can take over the live listener count (Presence.kt still points at BitChord).
+  Invites on a custom server use `tunetable://party/CODE` links, which the app already opens.
+- **Our own addon sign-in server (only if needed)** — addons that require BitChord sign-in no
+  longer work (since beta 6 the app has no sign-in server by default). A TuneTable one (e.g. a
+  free Cloudflare Worker: `/v1/challenge`, `/v1/attest` checking the phone's key attestation)
+  would only help addons that choose to trust TuneTable's key, so only worth it for an addon
+  we make ourselves.
 
 ## Later in 2.0
 
