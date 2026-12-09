@@ -317,4 +317,9 @@
     <string name="connect_address_label">Address</string>
     <string name="connect_code_label">Code</string>
     <string name="connect_no_network">Connect to Wi-Fi first.</string>
+    <string name="library_sort_default">Default order</string>
+    <string name="library_sort_title_ascending">Alphabetical (A to Z)</string>
+    <string name="library_sort_title_descending">Alphabetical (Z to A)</string>
+    <string name="library_view_grid">Grid</string>
+    <string name="library_view_list">List</string>
 </resources>

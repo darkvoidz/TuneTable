@@ -223,4 +223,9 @@
     <string name="connect_address_label">Adres</string>
     <string name="connect_code_label">Kod</string>
     <string name="connect_no_network">Önce bir Wi-Fi'a bağlan.</string>
+    <string name="library_sort_default">Varsayılan sıra</string>
+    <string name="library_sort_title_ascending">Alfabetik (A'dan Z'ye)</string>
+    <string name="library_sort_title_descending">Alfabetik (Z'den A'ya)</string>
+    <string name="library_view_grid">Izgara</string>
+    <string name="library_view_list">Liste</string>
 </resources>

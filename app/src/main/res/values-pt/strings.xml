@@ -1694,4 +1694,10 @@
     <string name="panorama_colours_song">Da música</string>
     <string name="panorama_colours_accent">Destaque</string>
     <string name="panorama_liked">Curtido</string>
+    <string name="panorama_cover_behind">Capa atrás das páginas</string>
+    <string name="panorama_cover_behind_subtitle">A capa da música tocando, suave, atrás de cada página. Ela se move quando você desliza.</string>
+    <string name="panorama_drifting_title">Nome da música no Início</string>
+    <string name="panorama_drifting_title_subtitle">O nome da música tocando, enorme e suave, desliza devagar atrás do Início.</string>
+    <string name="panorama_idle_screen">Tela de repouso</string>
+    <string name="panorama_idle_screen_subtitle">Após um minuto sem toque enquanto a música toca, a capa preenche a tela com a hora. Toque para voltar.</string>
 </resources>

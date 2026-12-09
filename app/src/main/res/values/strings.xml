@@ -1537,4 +1537,10 @@
     <string name="panorama_colours_song">From the song</string>
     <string name="panorama_colours_accent">Accent</string>
     <string name="panorama_liked">Liked</string>
+    <string name="panorama_cover_behind">Cover behind pages</string>
+    <string name="panorama_cover_behind_subtitle">The playing song\'s cover, faint, behind every page. It drifts as you swipe.</string>
+    <string name="panorama_drifting_title">Song name on Home</string>
+    <string name="panorama_drifting_title_subtitle">The playing song\'s name, huge and faint, slides slowly behind Home.</string>
+    <string name="panorama_idle_screen">Idle screen</string>
+    <string name="panorama_idle_screen_subtitle">After a minute without a touch while music plays, the cover fills the screen with the time. Tap to come back.</string>
 </resources>

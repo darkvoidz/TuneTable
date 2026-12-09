@@ -223,4 +223,9 @@
     <string name="connect_address_label">アドレス</string>
     <string name="connect_code_label">コード</string>
     <string name="connect_no_network">まず Wi-Fi に接続してください。</string>
+    <string name="library_sort_default">デフォルトの順序</string>
+    <string name="library_sort_title_ascending">アルファベット順（A→Z）</string>
+    <string name="library_sort_title_descending">アルファベット順（Z→A）</string>
+    <string name="library_view_grid">グリッド</string>
+    <string name="library_view_list">リスト</string>
 </resources>

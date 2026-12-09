@@ -84,21 +84,23 @@ abstract class MediaWidget : AppWidgetProvider() {
     internal enum class Kind(
         val provider: Class<out MediaWidget>,
         val layout: Int,
+        /** The same widget in the Panorama layout's look: thin type, square cover. */
+        val panoramaLayout: Int,
         val fallbackWidthDp: Int,
         val fallbackHeightDp: Int,
         val playDp: Int,
         /** The card is a capsule rather than a rounded rectangle. */
         val capsule: Boolean,
     ) {
-        MINI(MediaWidgetMini::class.java, R.layout.widget_styled_mini, 110, 40, 34, capsule = true),
-        PILL(MediaWidgetPill::class.java, R.layout.widget_styled_pill, 250, 40, 38, capsule = true),
-        SQUARE(MediaWidgetSquare::class.java, R.layout.widget_styled_square, 110, 110, 46, capsule = false),
-        WIDE(MediaWidgetWide::class.java, R.layout.widget_styled_wide, 250, 110, 50, capsule = false),
-        LARGE(MediaWidgetLarge::class.java, R.layout.widget_styled_large, 250, 250, 72, capsule = false),
+        MINI(MediaWidgetMini::class.java, R.layout.widget_styled_mini, R.layout.widget_panorama_mini, 110, 40, 34, capsule = true),
+        PILL(MediaWidgetPill::class.java, R.layout.widget_styled_pill, R.layout.widget_panorama_pill, 250, 40, 38, capsule = true),
+        SQUARE(MediaWidgetSquare::class.java, R.layout.widget_styled_square, R.layout.widget_panorama_square, 110, 110, 46, capsule = false),
+        WIDE(MediaWidgetWide::class.java, R.layout.widget_styled_wide, R.layout.widget_panorama_wide, 250, 110, 50, capsule = false),
+        LARGE(MediaWidgetLarge::class.java, R.layout.widget_styled_large, R.layout.widget_panorama_large, 250, 250, 72, capsule = false),
         ;
 
         /** The cover's size in dp, from the widget's own measured size. */
-        fun coverDp(widthDp: Int, heightDp: Int, fontScale: Float = 1f): Pair<Int, Int> = when (this) {
+        fun coverDp(widthDp: Int, heightDp: Int, fontScale: Float = 1f, panorama: Boolean = false): Pair<Int, Int> = when (this) {
             MINI, PILL -> 40 to 40
             // The whole widget, whatever size it is dragged to.
             SQUARE -> widthDp to heightDp
@@ -106,7 +108,11 @@ abstract class MediaWidget : AppWidgetProvider() {
             // never so wide that the controls beside it (like, previous, play
             // and next: 174dp, plus the 14dp gap) lose room and get squeezed.
             // The layout sizes the cover from the bitmap.
-            WIDE -> minOf(heightDp - 24, widthDp - 24 - 14 - WIDE_CONTROLS_DP).coerceAtLeast(40).let { it to it }
+            // Without like (see [WIDE_LIKE_MIN_DP]) the row needs only previous, play and next.
+            WIDE -> minOf(
+                heightDp - 24,
+                widthDp - 24 - 14 - if (widthDp >= WIDE_LIKE_MIN_DP) WIDE_CONTROLS_DP else WIDE_CONTROLS_NO_LIKE_DP,
+            ).coerceAtLeast(40).let { it to it }
             // Whatever the 16dp padding, the track (about 40dp) and the
             // controls row (72dp), with their 12dp gaps, leave.
             // Whatever the 16dp padding, the track (one line each of title
@@ -115,7 +121,13 @@ abstract class MediaWidget : AppWidgetProvider() {
             // drawn the shape of its slot and sits centred in it.
             LARGE -> {
                 val track = ((titleSp + artistSp) * scale(widthDp, heightDp) * fontScale * TEXT_LINE_HEIGHT).roundToInt() + 3
-                (widthDp - 32).coerceAtLeast(40) to (heightDp - 32 - track - 12 - 72 - 12).coerceAtLeast(40)
+                // Panorama puts "now playing" above the cover: 28sp and a 10dp gap.
+                val kicker = if (panorama && heightDp >= PANORAMA_LARGE_KICKER_MIN_HEIGHT_DP) {
+                    (28 * fontScale * TEXT_LINE_HEIGHT).roundToInt() + 10
+                } else {
+                    0
+                }
+                (widthDp - 32).coerceAtLeast(40) to (heightDp - 32 - kicker - track - 12 - 72 - 12).coerceAtLeast(40)
             }
         }
 
@@ -147,6 +159,13 @@ abstract class MediaWidget : AppWidgetProvider() {
             WIDE -> 13f
             LARGE -> 14f
         }
+
+        /**
+         * The play glyph is drawn into the disc rather than laid over it: the
+         * button changes size with the widget (the 2×2), or its cell does (the
+         * 4×2 and 4×4, whose controls share the row's width).
+         */
+        val bakedGlyph: Boolean get() = this == SQUARE || this == WIDE || this == LARGE
 
         fun coverRadiusDp(coverW: Int, coverH: Int): Float = when (this) {
             // Round on both one-row capsules.
@@ -200,21 +219,28 @@ abstract class MediaWidget : AppWidgetProvider() {
         ) {
             val (widthDp, heightDp) = measure(context, manager, id, kind)
             val density = context.resources.displayMetrics.density
-            val (coverW, coverH) = kind.coverDp(widthDp, heightDp, context.resources.configuration.fontScale)
+            val (coverW, coverH) = kind.coverDp(
+                widthDp, heightDp, context.resources.configuration.fontScale, panorama = palette.panorama,
+            )
             val coverWpx = (coverW * density).roundToInt()
             val coverHpx = (coverH * density).roundToInt()
             // The card and the play disc are cheap; draw them now so the widget
             // answers a tap at once, then fill the cover in once it has loaded.
             val cornerDp = context.resources.getDimension(R.dimen.widget_corner_radius) / density
             // The 2×2's cover is the card itself, so it takes the card's corners.
-            val coverRadius = (if (kind == Kind.SQUARE) cornerDp else kind.coverRadiusDp(coverW, coverH)) * density
+            // Panorama's covers are square-cornered, whatever the size.
+            val coverRadius = when {
+                palette.panorama && kind != Kind.SQUARE -> 0f
+                kind == Kind.SQUARE -> cornerDp
+                else -> kind.coverRadiusDp(coverW, coverH)
+            } * density
             val card = MediaWidgetStyle.card(palette, widthDp, heightDp, density, cornerDp, kind.capsule)
             val scale = kind.scale(widthDp, heightDp)
             // Only the 2×2's play grows with it; the others' rows are fixed.
             val playDp = if (kind == Kind.SQUARE) (kind.playDp * scale).roundToInt() else kind.playDp
             val disc = MediaWidgetStyle.playDisc(
                 palette, playDp, density,
-                glyph = if (kind == Kind.SQUARE) {
+                glyph = if (kind.bakedGlyph) {
                     androidx.core.content.ContextCompat.getDrawable(context, toggleGlyph(snapshot, palette))
                 } else {
                     null
@@ -224,12 +250,12 @@ abstract class MediaWidget : AppWidgetProvider() {
             if (cached == null) {
                 // A RemoteViews replaces the whole tree, so a push without the
                 // cover would clear it; hold the last one until the new arrives.
-                manager.push(id, views(context, kind, snapshot, palette, card, disc, lastCover[id], scale))
+                manager.push(id, views(context, kind, snapshot, palette, card, disc, lastCover[id], scale, widthDp, heightDp))
             }
             val cover = (cached ?: MediaWidgetArt.cover(context, snapshot.artworkUrl, coverWpx, coverHpx, coverRadius))
                 ?.let { if (kind == Kind.SQUARE) MediaWidgetStyle.fadeFoot(palette, it, density, coverRadius) else it }
             if (cover != null) lastCover[id] = cover else lastCover.remove(id)
-            manager.push(id, views(context, kind, snapshot, palette, card, disc, cover, scale))
+            manager.push(id, views(context, kind, snapshot, palette, card, disc, cover, scale, widthDp, heightDp))
         }
 
         // ---- views ----
@@ -243,8 +269,26 @@ abstract class MediaWidget : AppWidgetProvider() {
             disc: Bitmap,
             cover: Bitmap?,
             scale: Float,
+            widthDp: Int,
+            heightDp: Int,
         ): RemoteViews {
-            val views = RemoteViews(context.packageName, kind.layout)
+            val views = RemoteViews(context.packageName, if (palette.panorama) kind.panoramaLayout else kind.layout)
+            if (palette.panorama && (kind == Kind.WIDE || kind == Kind.LARGE)) {
+                // A short 4×2 has no room for "now playing" over the track and controls.
+                views.setViewVisibility(
+                    R.id.widget_kicker,
+                    when {
+                        kind == Kind.WIDE && heightDp < PANORAMA_KICKER_MIN_HEIGHT_DP -> View.GONE
+                        // A short 4×4 would give it the cover's room.
+                        kind == Kind.LARGE && heightDp < PANORAMA_LARGE_KICKER_MIN_HEIGHT_DP -> View.GONE
+                        else -> View.VISIBLE
+                    },
+                )
+                views.setTextViewText(
+                    R.id.widget_kicker,
+                    context.getString(R.string.now_playing).lowercase(context.resources.configuration.locales[0]),
+                )
+            }
             views.setImageViewBitmap(R.id.widget_bg, card)
             // The layout's own background is only for the picker and the first
             // frame; the card bitmap carries the real one.
@@ -260,13 +304,23 @@ abstract class MediaWidget : AppWidgetProvider() {
                 if (snapshot.hasTrack) snapshot.title else context.getString(R.string.widget_nothing_played),
             )
             views.setTextColor(R.id.widget_title, palette.title)
-            views.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_SP, kind.titleSp * scale)
+            // Panorama's thin titles run bigger, where there is room for them.
+            val titleBoost = when {
+                !palette.panorama -> 1f
+                kind == Kind.WIDE && heightDp >= PANORAMA_WIDE_BOOST_MIN_HEIGHT_DP -> PANORAMA_TITLE_BOOST
+                // The smallest 2×2s have room for only a few letters as it is.
+                kind == Kind.SQUARE && minOf(widthDp, heightDp) >= PANORAMA_SQUARE_BOOST_MIN_DP -> PANORAMA_TITLE_BOOST
+                else -> 1f
+            }
+            views.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_SP, kind.titleSp * scale * titleBoost)
             if (kind != Kind.MINI) {
                 views.setTextViewTextSize(R.id.widget_artist, TypedValue.COMPLEX_UNIT_SP, kind.artistSp * scale)
             }
             // A long title gets a second line where the 4×2 is tall enough for it.
             if (kind == Kind.WIDE) {
-                views.setInt(R.id.widget_title, "setMaxLines", if (scale >= 1.25f) 2 else 1)
+                // Not in Panorama: its title is bigger and has "now playing" over it.
+                // Below that the second line pushes play off the card's foot.
+                views.setInt(R.id.widget_title, "setMaxLines", if (scale >= WIDE_TWO_LINE_SCALE && !palette.panorama) 2 else 1)
             }
             if (kind != Kind.MINI) {
                 views.setTextViewText(R.id.widget_artist, snapshot.artist)
@@ -277,7 +331,7 @@ abstract class MediaWidget : AppWidgetProvider() {
             val line = palette.lineGlyphs
             // The 2×2 draws its glyph into the disc (see [MediaWidgetStyle.playDisc]);
             // its toggle view is only the button's touch target there.
-            views.setImageViewResource(R.id.widget_toggle, if (kind == Kind.SQUARE) 0 else toggleGlyph(snapshot, palette))
+            views.setImageViewResource(R.id.widget_toggle, if (kind.bakedGlyph) 0 else toggleGlyph(snapshot, palette))
             views.setContentDescription(
                 R.id.widget_toggle,
                 context.getString(if (snapshot.isPlaying) R.string.widget_pause else R.string.widget_play),
@@ -297,7 +351,13 @@ abstract class MediaWidget : AppWidgetProvider() {
                 views.tint(R.id.widget_previous, palette.icon)
                 views.tint(R.id.widget_next, palette.icon)
             }
-            val hasLike = kind == Kind.WIDE || kind == Kind.LARGE
+            // The controls share the row's width, so on a narrow widget the
+            // outer two make way rather than squeeze previous, play and next.
+            val hasLike = (kind == Kind.WIDE && widthDp >= WIDE_LIKE_MIN_DP) ||
+                (kind == Kind.LARGE && widthDp >= LARGE_OUTER_MIN_DP)
+            if (kind == Kind.WIDE || kind == Kind.LARGE) {
+                views.setViewVisibility(R.id.widget_like, if (hasLike) View.VISIBLE else View.GONE)
+            }
             if (hasLike) {
                 views.setImageViewResource(
                     R.id.widget_like,
@@ -305,7 +365,10 @@ abstract class MediaWidget : AppWidgetProvider() {
                 )
                 views.tint(R.id.widget_like, if (snapshot.isLiked) palette.active else palette.icon)
             }
-            val hasShuffle = kind == Kind.LARGE
+            val hasShuffle = kind == Kind.LARGE && widthDp >= LARGE_OUTER_MIN_DP
+            if (kind == Kind.LARGE) {
+                views.setViewVisibility(R.id.widget_shuffle, if (hasShuffle) View.VISIBLE else View.GONE)
+            }
             if (hasShuffle) {
                 views.tint(R.id.widget_shuffle, if (snapshot.shuffleEnabled) palette.active else palette.icon)
             }
@@ -413,9 +476,22 @@ abstract class MediaWidget : AppWidgetProvider() {
 
         /** The 4×2's row of controls: like 40, previous 42, play 50, next 42. */
         private const val WIDE_CONTROLS_DP = 174
+        private const val WIDE_CONTROLS_NO_LIKE_DP = 134
 
         /** A line of text's height as a share of its size, for the fonts these layouts use. */
         private const val TEXT_LINE_HEIGHT = 1.2f
+
+        /** How much bigger Panorama draws the 2×2's and 4×2's thin titles. */
+        private const val PANORAMA_TITLE_BOOST = 1.25f
+        private const val PANORAMA_SQUARE_BOOST_MIN_DP = 140
+        private const val PANORAMA_KICKER_MIN_HEIGHT_DP = 150
+        private const val PANORAMA_LARGE_KICKER_MIN_HEIGHT_DP = 300
+        private const val PANORAMA_WIDE_BOOST_MIN_HEIGHT_DP = 130
+        private const val WIDE_TWO_LINE_SCALE = 1.4f
+
+        /** Narrower than these, the 4×2 drops like, and the 4×4 shuffle and like. */
+        private const val WIDE_LIKE_MIN_DP = 260
+        private const val LARGE_OUTER_MIN_DP = 250
 
         private const val ALPHA_ENABLED = 255
         private const val ALPHA_IDLE = 150

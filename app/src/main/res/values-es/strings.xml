@@ -1661,4 +1661,10 @@
     <string name="panorama_colours_song">De la canción</string>
     <string name="panorama_colours_accent">Acento</string>
     <string name="panorama_liked">Te gusta</string>
+    <string name="panorama_cover_behind">Portada detrás de las páginas</string>
+    <string name="panorama_cover_behind_subtitle">La portada de la canción que suena, tenue, detrás de cada página. Se desplaza al deslizar.</string>
+    <string name="panorama_drifting_title">Nombre de la canción en Inicio</string>
+    <string name="panorama_drifting_title_subtitle">El nombre de la canción que suena, enorme y tenue, se desliza despacio detrás de Inicio.</string>
+    <string name="panorama_idle_screen">Pantalla en reposo</string>
+    <string name="panorama_idle_screen_subtitle">Tras un minuto sin tocar mientras suena música, la portada llena la pantalla con la hora. Toca para volver.</string>
 </resources>

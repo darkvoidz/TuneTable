@@ -1690,4 +1690,10 @@
     <string name="panorama_colours_song">Du titre</string>
     <string name="panorama_colours_accent">Accent</string>
     <string name="panorama_liked">Aimé</string>
+    <string name="panorama_cover_behind">Pochette derrière les pages</string>
+    <string name="panorama_cover_behind_subtitle">La pochette du titre en cours, estompée, derrière chaque page. Elle glisse quand vous balayez.</string>
+    <string name="panorama_drifting_title">Nom du titre sur l\'accueil</string>
+    <string name="panorama_drifting_title_subtitle">Le nom du titre en cours, immense et estompé, défile lentement derrière l\'accueil.</string>
+    <string name="panorama_idle_screen">Écran de veille</string>
+    <string name="panorama_idle_screen_subtitle">Après une minute sans toucher pendant la lecture, la pochette remplit l\'écran avec l\'heure. Touchez pour revenir.</string>
 </resources>

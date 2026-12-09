@@ -14,6 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darkvoidz.tunetable.R
 import com.darkvoidz.tunetable.sharedui.resources.Res
@@ -151,16 +156,66 @@ fun LibraryReplayEntry(
     memberSince: String?,
     onOpenReplay: (ReplayStoryPage) -> Unit,
 ) {
-    if (loading) {
-        ReplayCardRowSkeleton()
-    } else if (cards.isNotEmpty()) {
-        ReplayCardRow(
-            cards = cards,
-            holder = holder,
-            memberSince = memberSince,
-            onCardClick = onOpenReplay,
-            modifier = Modifier.padding(vertical = 6.dp),
-            contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+    // One slim line now, the minutes and plays, rather than the row of big
+    // cards: the Library is about what's saved, and Replay is a tap away.
+    val headline = cards.firstOrNull()
+    if (loading || headline == null) return
+    val panorama = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on
+    val ink = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
+    if (panorama) {
+        androidx.compose.foundation.layout.Column(
+            Modifier
+                .padding(horizontal = PAGE_GUTTER, vertical = 6.dp)
+                .clickable { onOpenReplay(headline.page) },
+        ) {
+            androidx.compose.material3.Text(
+                headline.value,
+                fontSize = 60.sp,
+                lineHeight = 60.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.W200,
+                letterSpacing = (-1.6).sp,
+                color = ink,
+            )
+            androidx.compose.material3.Text(
+                (headline.label + (headline.detail?.let { " · $it" } ?: "")).lowercase(),
+                fontSize = 15.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.W300,
+                color = ink.copy(alpha = 0.7f),
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+        return
+    }
+    androidx.compose.foundation.layout.Row(
+        Modifier
+            .padding(horizontal = PAGE_GUTTER, vertical = 6.dp)
+            .fillMaxWidth()
+            .clip(com.darkvoidz.tunetable.ui.theme.RoundedCornerShape(14.dp))
+            .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant)
+            .clickable { onOpenReplay(headline.page) }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            androidx.compose.material3.Text(
+                headline.label.uppercase(),
+                style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                letterSpacing = 1.sp,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            androidx.compose.material3.Text(
+                headline.value + (headline.detail?.let { " · $it" } ?: ""),
+                style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
+                color = ink,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+        androidx.compose.material3.Text(
+            stringResource(R.string.replay) + " ›",
+            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
         )
     }
 }

@@ -50,6 +50,8 @@ internal object MediaWidgetStyle {
         val subtitle: Int,
         /** Neon's hollow transport glyphs rather than solid ones. */
         val lineGlyphs: Boolean,
+        /** The Panorama layout's look: near black, a corner of accent light, square edges. */
+        val panorama: Boolean = false,
     )
 
     /** The palette for the Style and accent in Settings right now. */
@@ -63,8 +65,25 @@ internal object MediaWidgetStyle {
                 ?.let(AccentColors::single)
                 ?: AccentColors.Icon
         }
+        if (AppSettings.appLayout.value == com.darkvoidz.tunetable.data.settings.AppLayout.PANORAMA) {
+            return panorama(accent.start.toArgb(), accent.end.toArgb())
+        }
         return palette(AppSettings.accentStyle.value, accent.start.toArgb(), accent.end.toArgb())
     }
+
+    /**
+     * The Panorama layout's widgets: the app's Styles do not apply there, so
+     * whatever the Style, a near-black card with the accent's light in one
+     * corner, white type and a round white outline for play.
+     */
+    fun panorama(start: Int, end: Int): Palette = Palette(
+        AccentStyle.SUBTLE, start, end,
+        cardTop = PANORAMA_BASE, cardBottom = PANORAMA_BASE, glow = true,
+        border = Color.TRANSPARENT, borderWidthDp = 0f,
+        playFrom = Color.WHITE, playTo = Color.WHITE, playRing = true, playGlyph = Color.WHITE,
+        icon = Color.WHITE, active = start, title = Color.WHITE, subtitle = 0xA6FFFFFF.toInt(),
+        lineGlyphs = false, panorama = true,
+    )
 
     fun palette(style: AccentStyle, start: Int, end: Int): Palette {
         val white = Color.WHITE
@@ -126,13 +145,28 @@ internal object MediaWidgetStyle {
         val canvas = Canvas(out)
         val inset = p.borderWidthDp * scale / 2f
         val rect = RectF(inset, inset, w - inset, h - inset)
-        val radius = if (capsule) rect.height() / 2f else minOf(cornerRadiusDp * scale, rect.height() / 2f)
+        val radius = when {
+            // Panorama keeps only a hint of the launcher's rounding.
+            p.panorama -> minOf(PANORAMA_CORNER_DP, cornerRadiusDp) * scale
+            capsule -> rect.height() / 2f
+            else -> minOf(cornerRadiusDp * scale, rect.height() / 2f)
+        }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         paint.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), p.cardTop, p.cardBottom, Shader.TileMode.CLAMP)
         canvas.drawRoundRect(rect, radius, radius, paint)
 
-        if (p.glow) {
+        if (p.panorama) {
+            // One bloom of the accent from the top right corner.
+            canvas.save()
+            canvas.clipPath(android.graphics.Path().apply { addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW) })
+            paint.shader = RadialGradient(
+                w.toFloat(), 0f, maxOf(w, h) * 0.9f,
+                ColorUtils.setAlphaComponent(p.start, 0x61), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+            )
+            canvas.drawRect(rect, paint)
+            canvas.restore()
+        } else if (p.glow) {
             // Two blooms, the accent's two ends, clipped to the card.
             canvas.save()
             canvas.clipPath(android.graphics.Path().apply { addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW) })
@@ -145,6 +179,7 @@ internal object MediaWidgetStyle {
         }
 
         paint.shader = null
+        if (p.borderWidthDp <= 0f) return out
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = p.borderWidthDp * scale
         paint.color = p.border
@@ -171,9 +206,11 @@ internal object MediaWidgetStyle {
         val c = px / 2f
         if (p.playRing) {
             val stroke = 1.5f * density
-            paint.style = Paint.Style.FILL
-            paint.color = ColorUtils.setAlphaComponent(p.playFrom, 0x1F)
-            canvas.drawCircle(c, c, c - stroke, paint)
+            if (!p.panorama) {
+                paint.style = Paint.Style.FILL
+                paint.color = ColorUtils.setAlphaComponent(p.playFrom, 0x1F)
+                canvas.drawCircle(c, c, c - stroke, paint)
+            }
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = stroke
             paint.color = p.playFrom
@@ -245,4 +282,6 @@ internal object MediaWidgetStyle {
     private const val GLOW_BASE = 0xFF0B0C10.toInt()
     private const val NEON_BASE = 0xEB0A0A0C.toInt()
     private const val MAX_CARD_PX = 1_200f
+    private const val PANORAMA_BASE = 0xF00D0B12.toInt()
+    private const val PANORAMA_CORNER_DP = 6f
 }

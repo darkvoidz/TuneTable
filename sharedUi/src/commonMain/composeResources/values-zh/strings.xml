@@ -223,4 +223,9 @@
     <string name="connect_address_label">地址</string>
     <string name="connect_code_label">代码</string>
     <string name="connect_no_network">请先连接 Wi-Fi。</string>
+    <string name="library_sort_default">默认排序</string>
+    <string name="library_sort_title_ascending">按字母顺序（A 到 Z）</string>
+    <string name="library_sort_title_descending">按字母顺序（Z 到 A）</string>
+    <string name="library_view_grid">网格</string>
+    <string name="library_view_list">列表</string>
 </resources>

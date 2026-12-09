@@ -223,4 +223,9 @@
     <string name="connect_address_label">כתובת</string>
     <string name="connect_code_label">קוד</string>
     <string name="connect_no_network">התחבר קודם ל-Wi-Fi.</string>
+    <string name="library_sort_default">סדר ברירת מחדל</string>
+    <string name="library_sort_title_ascending">אלפביתי (א עד ת)</string>
+    <string name="library_sort_title_descending">אלפביתי (ת עד א)</string>
+    <string name="library_view_grid">רשת</string>
+    <string name="library_view_list">רשימה</string>
 </resources>

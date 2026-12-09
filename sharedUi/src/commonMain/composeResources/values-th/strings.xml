@@ -223,4 +223,9 @@
     <string name="connect_address_label">ที่อยู่</string>
     <string name="connect_code_label">รหัส</string>
     <string name="connect_no_network">เชื่อมต่อ Wi-Fi ก่อน</string>
+    <string name="library_sort_default">Default order</string>
+    <string name="library_sort_title_ascending">ตามตัวอักษร (ก ถึง ฮ)</string>
+    <string name="library_sort_title_descending">ตามตัวอักษร (ฮ ถึง ก)</string>
+    <string name="library_view_grid">ตาราง</string>
+    <string name="library_view_list">รายการ</string>
 </resources>

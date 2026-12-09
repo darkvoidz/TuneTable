@@ -223,4 +223,9 @@
     <string name="connect_address_label">Adres</string>
     <string name="connect_code_label">Kod</string>
     <string name="connect_no_network">Najpierw połącz się z Wi-Fi.</string>
+    <string name="library_sort_default">Kolejność domyślna</string>
+    <string name="library_sort_title_ascending">Alfabetycznie (A-Z)</string>
+    <string name="library_sort_title_descending">Alfabetycznie (Z-A)</string>
+    <string name="library_view_grid">Siatka</string>
+    <string name="library_view_list">Lista</string>
 </resources>

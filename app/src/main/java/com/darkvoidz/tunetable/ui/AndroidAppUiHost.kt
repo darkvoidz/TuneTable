@@ -16,6 +16,11 @@ object AndroidAppUiHost : AppUiHost {
     override val swipeToPlayNext = AppSettings.swipeToPlayNext
     override val pinnedPlaylists = AppSettings.pinnedPlaylists
     override val librarySort = AppSettings.librarySort
+    override val libraryViewType = AppSettings.libraryViewType
+    override fun setLibraryViewType(value: com.darkvoidz.tunetable.data.settings.LibraryViewType) =
+        AppSettings.setLibraryViewType(value)
+    override fun setLibrarySort(value: com.darkvoidz.tunetable.data.settings.LibrarySort) =
+        AppSettings.setLibrarySort(value)
 
     @Composable
     override fun downloadedIds(): Set<String> {

@@ -1684,4 +1684,10 @@
     <string name="panorama_colours_song">गाने से</string>
     <string name="panorama_colours_accent">एक्सेंट</string>
     <string name="panorama_liked">पसंद किया</string>
+    <string name="panorama_cover_behind">पेजों के पीछे कवर</string>
+    <string name="panorama_cover_behind_subtitle">चल रहे गाने का कवर, हल्का, हर पेज के पीछे। स्वाइप करने पर यह खिसकता है।</string>
+    <string name="panorama_drifting_title">होम पर गाने का नाम</string>
+    <string name="panorama_drifting_title_subtitle">चल रहे गाने का नाम, बड़ा और हल्का, होम के पीछे धीरे-धीरे खिसकता है।</string>
+    <string name="panorama_idle_screen">आइडल स्क्रीन</string>
+    <string name="panorama_idle_screen_subtitle">संगीत चलते समय एक मिनट तक न छूने पर, कवर समय के साथ स्क्रीन भर देता है। वापस आने के लिए टैप करें।</string>
 </resources>

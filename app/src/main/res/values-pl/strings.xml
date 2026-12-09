@@ -1736,4 +1736,10 @@
     <string name="panorama_colours_song">Z utworu</string>
     <string name="panorama_colours_accent">Akcent</string>
     <string name="panorama_liked">Polubione</string>
+    <string name="panorama_cover_behind">Okładka za stronami</string>
+    <string name="panorama_cover_behind_subtitle">Okładka odtwarzanego utworu, blada, za każdą stroną. Przesuwa się przy przewijaniu.</string>
+    <string name="panorama_drifting_title">Nazwa utworu na Głównej</string>
+    <string name="panorama_drifting_title_subtitle">Nazwa odtwarzanego utworu, ogromna i blada, powoli przesuwa się za stroną Główną.</string>
+    <string name="panorama_idle_screen">Ekran spoczynku</string>
+    <string name="panorama_idle_screen_subtitle">Po minucie bez dotyku podczas odtwarzania okładka z godziną wypełnia ekran. Dotknij, aby wrócić.</string>
 </resources>

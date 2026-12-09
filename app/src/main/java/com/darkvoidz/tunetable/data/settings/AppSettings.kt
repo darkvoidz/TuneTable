@@ -485,6 +485,15 @@ object AppSettings {
     /** Panorama only: colour the pages from the song playing, or from the accent. */
     val panoramaSongColours = MutableStateFlow(true)
 
+    /** Panorama only: the playing song's cover, faint, behind the pages, drifting as they're swiped. */
+    val panoramaCoverBehind = MutableStateFlow(true)
+
+    /** Panorama only: the playing song's name, huge and faint, sliding slowly behind Home. */
+    val panoramaDriftingTitle = MutableStateFlow(true)
+
+    /** Panorama only: after a minute untouched while playing, the cover fills the screen. Off unless chosen. */
+    val panoramaIdleScreen = MutableStateFlow(false)
+
     /** Keep playing similar music once the queue runs out. */
     val autoplay = MutableStateFlow(true)
 
@@ -846,6 +855,8 @@ object AppSettings {
     val downloadedMusicViewType = MutableStateFlow(LibraryViewType.LIST)
     /** Layout used by the Recents shelf on Play; compact tracks are the default. */
     val librarySort = MutableStateFlow(LibrarySort.DEFAULT)
+    /** The Library page itself: rows (the default) or a grid of covers. */
+    val libraryViewType = MutableStateFlow(LibraryViewType.LIST)
 
     /**
      * Each album/playlist page's track-list order, keyed by browse id —
@@ -1225,6 +1236,9 @@ object AppSettings {
         }.getOrDefault(AppLayout.TUNETABLE)
         panoramaTabBar.value = prefs.getBoolean(KEY_PANORAMA_TAB_BAR, false)
         panoramaSongColours.value = prefs.getBoolean(KEY_PANORAMA_SONG_COLOURS, true)
+        panoramaCoverBehind.value = prefs.getBoolean(KEY_PANORAMA_COVER_BEHIND, true)
+        panoramaDriftingTitle.value = prefs.getBoolean(KEY_PANORAMA_DRIFTING_TITLE, true)
+        panoramaIdleScreen.value = prefs.getBoolean(KEY_PANORAMA_IDLE_SCREEN, false)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
@@ -1331,6 +1345,7 @@ object AppSettings {
         downloadedMusicSort.value = readLocalMusicSort(KEY_DOWNLOADED_MUSIC_SORT)
         localMusicViewType.value = readLibraryViewType(KEY_LOCAL_MUSIC_VIEW_TYPE)
         downloadedMusicViewType.value = readLibraryViewType(KEY_DOWNLOADED_MUSIC_VIEW_TYPE)
+        libraryViewType.value = readLibraryViewType(KEY_LIBRARY_VIEW_TYPE)
         librarySort.value = prefs.getString(KEY_LIBRARY_SORT, null)
             ?.let { saved -> LibrarySort.entries.firstOrNull { it.name == saved } }
             ?: LibrarySort.DEFAULT
@@ -1696,6 +1711,21 @@ object AppSettings {
     fun setPanoramaTabBar(value: Boolean) {
         panoramaTabBar.value = value
         prefs.edit().putBoolean(KEY_PANORAMA_TAB_BAR, value).apply()
+    }
+
+    fun setPanoramaCoverBehind(value: Boolean) {
+        panoramaCoverBehind.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_COVER_BEHIND, value).apply()
+    }
+
+    fun setPanoramaDriftingTitle(value: Boolean) {
+        panoramaDriftingTitle.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_DRIFTING_TITLE, value).apply()
+    }
+
+    fun setPanoramaIdleScreen(value: Boolean) {
+        panoramaIdleScreen.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_IDLE_SCREEN, value).apply()
     }
 
     fun setPanoramaSongColours(value: Boolean) {
@@ -2344,6 +2374,11 @@ object AppSettings {
         prefs.edit().putString(KEY_DOWNLOADED_MUSIC_SORT, value.name).apply()
     }
 
+    fun setLibraryViewType(value: LibraryViewType) {
+        libraryViewType.value = value
+        prefs.edit().putString(KEY_LIBRARY_VIEW_TYPE, value.name).apply()
+    }
+
     fun setLibrarySort(value: LibrarySort) {
         librarySort.value = value
         prefs.edit().putString(KEY_LIBRARY_SORT, value.name).apply()
@@ -2663,6 +2698,9 @@ object AppSettings {
     private const val KEY_APP_LAYOUT = "app_layout"
     private const val KEY_PANORAMA_TAB_BAR = "panorama_tab_bar"
     private const val KEY_PANORAMA_SONG_COLOURS = "panorama_song_colours"
+    private const val KEY_PANORAMA_COVER_BEHIND = "panorama_cover_behind"
+    private const val KEY_PANORAMA_DRIFTING_TITLE = "panorama_drifting_title"
+    private const val KEY_PANORAMA_IDLE_SCREEN = "panorama_idle_screen"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_REPEAT_MODE = "repeat_mode"
@@ -2733,6 +2771,7 @@ object AppSettings {
     private const val KEY_LOCAL_MUSIC_SORT = "local_music_sort"
     private const val KEY_DOWNLOADED_MUSIC_SORT = "downloaded_music_sort"
     private const val KEY_LIBRARY_SORT = "library_sort"
+    private const val KEY_LIBRARY_VIEW_TYPE = "library_view_type"
     private const val KEY_DETAIL_SONG_SORTS = "detail_song_sorts"
     private const val KEY_LOCAL_MUSIC_VIEW_TYPE = "local_music_view_type"
     private const val KEY_DOWNLOADED_MUSIC_VIEW_TYPE = "downloaded_music_view_type"

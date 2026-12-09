@@ -429,7 +429,6 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
                 .fillMaxWidth()
                 .padding(horizontal = 10.dp, vertical = 6.dp)
                 .panoramaArrive(model.motion, 5),
-            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             ActionWord(androidx.compose.ui.res.stringResource(if (model.liked) R.string.panorama_liked else R.string.like).lowercase(), on = model.liked, onClick = model.onToggleLike)
             ActionWord(androidx.compose.ui.res.stringResource(R.string.shuffle).lowercase(), on = model.shuffle, onClick = model.onToggleShuffle)
@@ -474,16 +473,34 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
 
 /** A control as a word, Zune's way: bright and a touch heavier while it is on. */
 @Composable
-private fun ActionWord(word: String, on: Boolean, onClick: () -> Unit) {
-    Text(
-        word,
-        fontSize = 16.sp,
-        fontWeight = if (on) FontWeight.W500 else FontWeight.W300,
-        color = Color.White.copy(alpha = if (on) 1f else 0.6f),
-        modifier = Modifier
+private fun androidx.compose.foundation.layout.RowScope.ActionWord(word: String, on: Boolean, onClick: () -> Unit) {
+    // Each word has a third of the row to itself, centred in it, so "like"
+    // becoming "liked" (or bolder) never pushes the others along; the new word
+    // fades in over the old one instead of jumping.
+    val alpha by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0.6f, tween(220), label = "actionWordAlpha")
+    Box(
+        Modifier
+            .weight(1f)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-    )
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(
+            targetState = word to on,
+            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+            contentAlignment = Alignment.Center,
+            label = "actionWord",
+        ) { (w, isOn) ->
+            Text(
+                w,
+                fontSize = 16.sp,
+                fontWeight = if (isOn) FontWeight.W500 else FontWeight.W300,
+                color = Color.White,
+                maxLines = 1,
+                modifier = Modifier.graphicsLayer { this.alpha = alpha },
+            )
+        }
+    }
 }
 
 /** The way through the song: a thin line you can tap or drag, the times under it. */

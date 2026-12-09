@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable
 
+import com.darkvoidz.tunetable.ui.panorama.rememberPanoramaHomeState
 import com.darkvoidz.tunetable.ui.panorama.PanoramaPlayerModel
 import com.darkvoidz.tunetable.ui.panorama.PanoramaNowPlaying
 import com.darkvoidz.tunetable.ui.theme.LocalPanorama
@@ -151,6 +152,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -162,6 +164,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -527,8 +530,9 @@ class MainActivity : AppCompatActivity() {
                 panorama -> AccentStyle.SUBTLE
                 else -> chosenStyle
             }
-            // The home-screen widgets are drawn in the same Style and colour.
-            LaunchedEffect(accent, accentStyle) { MediaWidget.refresh(applicationContext) }
+            // The home-screen widgets are drawn in the same Style and colour, and
+            // in Panorama's own look while that layout is on.
+            LaunchedEffect(accent, accentStyle, panorama) { MediaWidget.refresh(applicationContext) }
             val playerStyle by AppSettings.playerTheme.collectAsStateWithLifecycle()
             // Read here, in composition, so a new pick recomposes this and the
             // effect below hands it on. Read only inside the effect, a change
@@ -1386,6 +1390,7 @@ private fun TuneTableApp(
     val panoramaOn = LocalPanorama.current.on
     val panoramaTabBar by AppSettings.panoramaTabBar.collectAsStateWithLifecycle()
     val panoramaSongColours by AppSettings.panoramaSongColours.collectAsStateWithLifecycle()
+    val panoramaHomeState = rememberPanoramaHomeState(visibleHomeState, panoramaOn && selectedTab == TAB_HOME, panoramaOn)
     val currentListState = when (selectedTab) {
         TAB_HOME -> homeListState
         TAB_EXPLORE -> if (selectedMoodGenre == null) exploreListState else moodGenreListState
@@ -2652,6 +2657,20 @@ private fun TuneTableApp(
         route != AppRoute.Replay && route != AppRoute.Crate && route != AppRoute.Shelf && route != AppRoute.Spotify
     // A swipe between the main pages while the finger is still down; see [panoramaSwipe].
     val panoramaDrag = remember { PanoramaDragState() }
+    // Panorama: the page names to jump between, and the idle screen's clock.
+    var panoramaJumpOpen by remember { mutableStateOf(false) }
+    val panoramaIdleEnabled by AppSettings.panoramaIdleScreen.collectAsStateWithLifecycle()
+    var panoramaLastTouch by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var panoramaIdle by remember { mutableStateOf(false) }
+    LaunchedEffect(panoramaOn, panoramaIdleEnabled, player.isPlaying, panoramaLastTouch) {
+        if (!panoramaOn || !panoramaIdleEnabled || !player.isPlaying) {
+            panoramaIdle = false
+            return@LaunchedEffect
+        }
+        val waited = System.currentTimeMillis() - panoramaLastTouch
+        kotlinx.coroutines.delay((com.darkvoidz.tunetable.ui.panorama.PANORAMA_IDLE_MS - waited).coerceAtLeast(0L))
+        panoramaIdle = true
+    }
     val panoramaStep: (Int) -> Unit = { dir ->
         selectedTab = (selectedTab + dir + tabs.size) % tabs.size
         navBarScroll.expand()
@@ -3242,7 +3261,24 @@ private fun TuneTableApp(
             // player starts to come down and this draws again.
             .drawWithContent {
                 if (!coveredByPlayer) drawContent()
-            },
+            }
+            // Panorama's idle screen: every touch anywhere, seen before anything
+            // takes it and never consumed, resets the minute.
+            .then(
+                if (panoramaOn && panoramaIdleEnabled) {
+                    Modifier.pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                panoramaLastTouch = System.currentTimeMillis()
+                                panoramaIdle = false
+                            }
+                        }
+                    }
+                } else {
+                    Modifier
+                },
+            ),
     ) {
         // A pushed page replaces the tab content but leaves the tab bar and
         // mini player in place.
@@ -3284,6 +3320,26 @@ private fun TuneTableApp(
                 .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background),
         ) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
+                // Panorama: the cover behind the pages, and on Home the song's name
+                // drifting behind it, under everything the pages draw.
+                if (panoramaOn) {
+                    val coverBehind by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+                    val driftingTitle by AppSettings.panoramaDriftingTitle.collectAsStateWithLifecycle()
+                    if (coverBehind) {
+                        com.darkvoidz.tunetable.ui.panorama.PanoramaCoverBackdrop(
+                            song = player.song,
+                            page = selectedTab,
+                            pages = tabs.size,
+                            drag = panoramaDrag,
+                            motion = !reducePlayerMotion,
+                        )
+                    }
+                    if (driftingTitle && !reducePlayerMotion && player.isPlaying &&
+                        selectedTab == TAB_HOME && visibleEntry == null && detail == null
+                    ) {
+                        com.darkvoidz.tunetable.ui.panorama.PanoramaDriftingTitle(player.song)
+                    }
+                }
                 // How deep the stack is, against the last time it was looked at:
                 // shallower means back, which slides the other way.
                 val navDepth = navigator.entries.size + detailStack.size
@@ -3944,7 +4000,7 @@ private fun TuneTableApp(
                             )
                         } else when ((destination as? AppDestination.Tab)?.index ?: selectedTab) {
                             TAB_HOME -> HomeScreen(
-                                state = visibleHomeState,
+                                state = panoramaHomeState,
                                 listState = homeListState,
                                 currentSong = player.song,
                                 isPlaying = player.isPlaying,
@@ -4526,6 +4582,9 @@ private fun TuneTableApp(
                             if (index != selectedTab) {
                                 selectedTab = index
                                 navBarScroll.expand()
+                            } else {
+                                // The page's own word: every page's name, to jump straight to one.
+                                panoramaJumpOpen = true
                             }
                         },
                         modifier = Modifier
@@ -6999,6 +7058,35 @@ private fun TuneTableApp(
             )
         }
 
+        // Panorama's jump list (tap the page's own big word) and idle screen, over everything.
+        if (panoramaOn && panoramaJumpOpen) {
+            com.darkvoidz.tunetable.ui.panorama.PanoramaJumpList(
+                words = tabs.map { it.label },
+                selected = selectedTab,
+                onPick = { index ->
+                    panoramaJumpOpen = false
+                    if (index != selectedTab) {
+                        selectedTab = index
+                        navBarScroll.expand()
+                    }
+                },
+                onDismiss = { panoramaJumpOpen = false },
+            )
+        }
+        val idleSong = player.song
+        if (panoramaOn && panoramaIdle && idleSong != null) {
+            com.darkvoidz.tunetable.ui.panorama.PanoramaIdleScreen(
+                song = idleSong,
+                progress = {
+                    val duration = player.durationMs
+                    if (duration > 0L) player.position.positionMs.toFloat() / duration else 0f
+                },
+                onDismiss = {
+                    panoramaIdle = false
+                    panoramaLastTouch = System.currentTimeMillis()
+                },
+            )
+        }
     }
 }
 

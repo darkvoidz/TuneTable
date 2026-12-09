@@ -1694,4 +1694,10 @@
     <string name="panorama_colours_song">מהשיר</string>
     <string name="panorama_colours_accent">הדגשה</string>
     <string name="panorama_liked">אהבת</string>
+    <string name="panorama_cover_behind">עטיפה מאחורי הדפים</string>
+    <string name="panorama_cover_behind_subtitle">עטיפת השיר המתנגן, חיוורת, מאחורי כל דף. היא זזה כשמחליקים.</string>
+    <string name="panorama_drifting_title">שם השיר בבית</string>
+    <string name="panorama_drifting_title_subtitle">שם השיר המתנגן, ענק וחיוור, גולש לאט מאחורי דף הבית.</string>
+    <string name="panorama_idle_screen">מסך מנוחה</string>
+    <string name="panorama_idle_screen_subtitle">אחרי דקה בלי מגע בזמן ניגון, העטיפה ממלאת את המסך עם השעה. הקישו כדי לחזור.</string>
 </resources>

@@ -1,5 +1,9 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.ui.unit.sp
 import com.darkvoidz.tunetable.ui.theme.panoramaFeather
@@ -463,7 +467,17 @@ private fun PanoramaMosaic(
             }
             Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    Tile(0, big, named = true)
+                    // The big tile turns over now and then to another recent
+                    // cover, from past the six on show; the first is where it starts.
+                    val pool = remember(items) { (listOf(shown[0]) + items.drop(MOSAIC_TILES).take(3)) }
+                    FlippingMosaicTile(
+                        pool = pool,
+                        size = big,
+                        isCurrent = isCurrent,
+                        isPlaying = isPlaying,
+                        onItemClick = onItemClick,
+                        onItemLongPress = onItemLongPress,
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                         Tile(1, tile, named = false)
                         Tile(2, tile, named = false)
@@ -480,6 +494,58 @@ private fun PanoramaMosaic(
         }
     }
 }
+
+/**
+ * The mosaic's big tile: every few seconds it turns over on its upright edge
+ * to the next cover in [pool]. Only the turn itself animates, about half a
+ * second in every seven, and only while the app is on screen and motion is on.
+ */
+@Composable
+private fun FlippingMosaicTile(
+    pool: List<ShelfItem>,
+    size: androidx.compose.ui.unit.Dp,
+    isCurrent: (ShelfItem) -> Boolean,
+    isPlaying: Boolean,
+    onItemClick: (ShelfItem) -> Unit,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+) {
+    val motion = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.motion
+    var index by remember(pool) { androidx.compose.runtime.mutableIntStateOf(0) }
+    val turn = remember { androidx.compose.animation.core.Animatable(0f) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    if (motion && pool.size > 1) {
+        androidx.compose.runtime.LaunchedEffect(pool, lifecycle) {
+            lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                while (true) {
+                    kotlinx.coroutines.delay(FLIP_EVERY_MS)
+                    turn.animateTo(90f, androidx.compose.animation.core.tween(FLIP_HALF_MS))
+                    index = (index + 1) % pool.size
+                    turn.snapTo(-90f)
+                    turn.animateTo(0f, androidx.compose.animation.core.tween(FLIP_HALF_MS))
+                }
+            }
+        }
+    }
+    val item = pool[index.coerceIn(0, pool.lastIndex)]
+    Box(
+        Modifier.graphicsLayer {
+            rotationY = turn.value
+            cameraDistance = 12f * density
+        },
+    ) {
+        MosaicTile(
+            item = item,
+            size = size,
+            named = true,
+            playing = isCurrent(item) && isPlaying,
+            onClick = { onItemClick(item) },
+            onLongPress = onItemLongPress?.let { { it(item) } },
+        )
+    }
+}
+
+private const val FLIP_EVERY_MS = 7000L
+private const val FLIP_HALF_MS = 280
 
 /** One square cover of the mosaic; the big one carries its name over a soft shade. */
 @Composable

@@ -223,4 +223,9 @@
     <string name="connect_address_label">Адрес</string>
     <string name="connect_code_label">Код</string>
     <string name="connect_no_network">Сначала подключитесь к Wi-Fi.</string>
+    <string name="library_sort_default">По умолчанию</string>
+    <string name="library_sort_title_ascending">По алфавиту (А — Я)</string>
+    <string name="library_sort_title_descending">По алфавиту (Я — А)</string>
+    <string name="library_view_grid">Сетка</string>
+    <string name="library_view_list">Список</string>
 </resources>

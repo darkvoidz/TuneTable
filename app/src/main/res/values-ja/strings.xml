@@ -1656,4 +1656,10 @@
     <string name="panorama_colours_song">曲から</string>
     <string name="panorama_colours_accent">アクセント</string>
     <string name="panorama_liked">高評価済み</string>
+    <string name="panorama_cover_behind">ページの背後にジャケット</string>
+    <string name="panorama_cover_behind_subtitle">再生中の曲のジャケットを各ページの背後に薄く表示します。スワイプに合わせて動きます。</string>
+    <string name="panorama_drifting_title">ホームに曲名</string>
+    <string name="panorama_drifting_title_subtitle">再生中の曲名が、大きく薄く、ホームの背後をゆっくり流れます。</string>
+    <string name="panorama_idle_screen">アイドル画面</string>
+    <string name="panorama_idle_screen_subtitle">再生中に1分間操作しないと、ジャケットと時刻が画面いっぱいに表示されます。タップで戻ります。</string>
 </resources>

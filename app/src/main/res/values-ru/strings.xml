@@ -1728,4 +1728,10 @@
     <string name="panorama_colours_song">Из трека</string>
     <string name="panorama_colours_accent">Акцент</string>
     <string name="panorama_liked">Понравилось</string>
+    <string name="panorama_cover_behind">Обложка за страницами</string>
+    <string name="panorama_cover_behind_subtitle">Обложка играющего трека, бледная, за каждой страницей. Сдвигается при пролистывании.</string>
+    <string name="panorama_drifting_title">Название трека на главной</string>
+    <string name="panorama_drifting_title_subtitle">Название играющего трека, огромное и бледное, медленно плывёт за главной.</string>
+    <string name="panorama_idle_screen">Экран ожидания</string>
+    <string name="panorama_idle_screen_subtitle">Через минуту без касаний во время воспроизведения обложка со временем заполняет экран. Коснитесь, чтобы вернуться.</string>
 </resources>

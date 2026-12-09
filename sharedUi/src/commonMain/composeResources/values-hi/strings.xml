@@ -223,4 +223,9 @@
     <string name="connect_address_label">पता</string>
     <string name="connect_code_label">कोड</string>
     <string name="connect_no_network">पहले वाई-फ़ाई से जुड़ें।</string>
+    <string name="library_sort_default">डिफ़ॉल्ट क्रम</string>
+    <string name="library_sort_title_ascending">वर्णानुक्रम (A से Z)</string>
+    <string name="library_sort_title_descending">वर्णानुक्रम (Z से A)</string>
+    <string name="library_view_grid">ग्रिड</string>
+    <string name="library_view_list">सूची</string>
 </resources>

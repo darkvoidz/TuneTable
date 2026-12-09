@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.foundation.layout.Box
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.Link
 import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import com.darkvoidz.tunetable.sharedui.resources.*
@@ -54,6 +56,8 @@ import com.darkvoidz.tunetable.data.model.LibraryPage
 import com.darkvoidz.tunetable.data.model.ShelfItem
 import com.darkvoidz.tunetable.data.model.UiState
 import com.darkvoidz.tunetable.data.settings.LibrarySort
+import com.darkvoidz.tunetable.data.settings.LibraryViewType
+import androidx.compose.runtime.setValue
 import com.darkvoidz.tunetable.ui.AppUi
 import com.darkvoidz.tunetable.ui.icons.TuneTableIcons
 import com.darkvoidz.tunetable.ui.components.LIBRARY_GRID_SPACING
@@ -122,7 +126,21 @@ fun LibraryScreen(
     showTitle: Boolean = true,
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
-    val onDevice = stringResource(Res.string.on_device)
+    val librarySort by AppUi.host.librarySort.collectAsStateWithLifecycle()
+    val viewType by AppUi.host.libraryViewType.collectAsStateWithLifecycle()
+    var filter by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    val shelves = (state as? UiState.Success)?.data?.shelves.orEmpty()
+    // The chips: each kind of thing saved that there is any of, and what's
+    // kept on this device. Subscriptions are artists too, so they share a chip.
+    val filters = buildList {
+        add(LibraryFilter(PLAYLISTS, stringResource(Res.string.playlists)))
+        if (shelves.any { it.title == ALBUMS }) add(LibraryFilter(ALBUMS, stringResource(Res.string.albums)))
+        if (shelves.any { it.title == ARTISTS || it.title == SUBSCRIPTIONS }) {
+            add(LibraryFilter(ARTISTS, stringResource(Res.string.artists)))
+        }
+        shelves.filter { it.title !in KNOWN_SHELVES }.forEach { add(LibraryFilter(it.title, it.title)) }
+        if (deviceItems.isNotEmpty()) add(LibraryFilter(ON_DEVICE, stringResource(Res.string.downloaded)))
+    }
     PullToRefresh(
         refreshing = refreshing,
         onRefresh = onRefresh,
@@ -130,6 +148,15 @@ fun LibraryScreen(
         modifier = modifier,
     ) {
         val panoramaHeader = LocalPanorama.current.headerShown
+        val lettered = LocalPanorama.current.on && viewType == LibraryViewType.LIST &&
+            librarySort == LibrarySort.TITLE_ASC
+        var letterGrid by remember { androidx.compose.runtime.mutableStateOf(false) }
+        // Where each letter's square sits from the start of the A–Z stretch, and
+        // that stretch's length; filled in as the list is laid out.
+        // Plain fields, not state: the list builder writes them and only a tap reads them.
+        val letters = remember { LetterIndex() }
+        val letterScope = androidx.compose.runtime.rememberCoroutineScope()
+        Box(Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -148,31 +175,22 @@ fun LibraryScreen(
             }
             item(key = "replay") { replay() }
             if (links.isNotEmpty()) {
-                item(key = "links") { LibraryLinkList(links = links, onClick = onShelfItemClick) }
+                item(key = "links") { LibraryShortcutTiles(links = links, onClick = onShelfItemClick) }
             }
-            if (deviceItems.isNotEmpty()) {
-                item(key = "shelf:$onDevice") {
-                    val onDeviceShelf = HomeShelf(title = onDevice, items = deviceItems)
-                    LibraryGridShelf(
-                        shelf = onDeviceShelf,
-                        onItemClick = onShelfItemClick,
-                        onItemLongPress = onShelfItemLongPress,
-                        onShowAll = { onShowAll(onDeviceShelf) },
-                    )
-                }
+            item(key = "filters") {
+                LibraryFilterChips(filters = filters, selected = filter, onSelect = { filter = it })
             }
+            item(key = "sortbar") {
+                LibrarySortBar(
+                    sort = librarySort,
+                    onSort = AppUi.host::setLibrarySort,
+                    view = viewType,
+                    onView = AppUi.host::setLibraryViewType,
+                )
+            }
+            val showCreate = filter == null || filter == PLAYLISTS
             if (!signedIn) {
-                item(key = "shelf:$PLAYLISTS") {
-                    val emptyPlaylists = HomeShelf(PLAYLISTS, emptyList())
-                    PlaylistShelf(
-                        shelf = emptyPlaylists,
-                        onItemClick = onShelfItemClick,
-                        onItemLongPress = onShelfItemLongPress,
-                        onNewPlaylist = onNewPlaylist,
-                        onImportSpotifyPlaylist = onImportSpotifyPlaylist,
-                        onShowAll = { onShowAll(emptyPlaylists) },
-                    )
-                }
+                if (showCreate) libraryCreateEntries(viewType, onNewPlaylist, onImportSpotifyPlaylist)
                 item {
                     MessageState(
                         message = stringResource(Res.string.library_sign_in_description),
@@ -188,48 +206,154 @@ fun LibraryScreen(
                     MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
                 }
                 is UiState.Success -> {
-                    // A fresh account has no Playlists shelf at all, and that
-                    // is exactly the account most in need of the button that
-                    // makes one — so the row is drawn either way, empty but
-                    // for the tile that creates the first playlist.
-                    val shelves = state.data.shelves
-                    if (shelves.none { it.title == PLAYLISTS }) {
-                        item(key = "shelf:$PLAYLISTS") {
-                            val emptyPlaylists = HomeShelf(PLAYLISTS, emptyList())
-                            PlaylistShelf(
-                                shelf = emptyPlaylists,
-                                onItemClick = onShelfItemClick,
-                                onItemLongPress = onShelfItemLongPress,
-                                onNewPlaylist = onNewPlaylist,
-                                onImportSpotifyPlaylist = onImportSpotifyPlaylist,
-                                onShowAll = { onShowAll(emptyPlaylists) },
-                            )
-                        }
+                    fun shelf(title: String) = shelves.firstOrNull { it.title == title }?.items.orEmpty()
+                    val playlists = shelves.firstOrNull { it.title == PLAYLISTS }
+                        ?.pinnedFirst(pinnedPlaylists)?.items.orEmpty()
+                    val chosen: List<ShelfItem> = when (filter) {
+                        null -> playlists + shelf(ALBUMS) + shelf(ARTISTS) + shelf(SUBSCRIPTIONS) +
+                            shelves.filter { it.title !in KNOWN_SHELVES }.flatMap { it.items } + deviceItems
+                        PLAYLISTS -> playlists
+                        ALBUMS -> shelf(ALBUMS)
+                        ARTISTS -> shelf(ARTISTS) + shelf(SUBSCRIPTIONS)
+                        ON_DEVICE -> deviceItems
+                        else -> shelf(filter!!)
                     }
-                    shelves.forEach { shelf ->
-                        item(key = "shelf:${shelf.title}") {
-                            if (shelf.title == PLAYLISTS) {
-                                val pinnedFirst = shelf.pinnedFirst(pinnedPlaylists)
-                                PlaylistShelf(
-                                    shelf = pinnedFirst,
-                                    onItemClick = onShelfItemClick,
-                                    onItemLongPress = onShelfItemLongPress,
-                                    onNewPlaylist = onNewPlaylist,
-                                    onImportSpotifyPlaylist = onImportSpotifyPlaylist,
-                                    onShowAll = { onShowAll(pinnedFirst) },
-                                    pinnedPlaylists = pinnedPlaylists,
-                                )
-                            } else {
-                                LibraryGridShelf(
-                                    shelf = shelf,
-                                    onItemClick = onShelfItemClick,
-                                    onItemLongPress = onShelfItemLongPress,
-                                    onShowAll = { onShowAll(shelf) },
+                    // One entry per thing: an artist can be both followed and in the
+                    // songs' artists, and a release both saved and kept on the device.
+                    val items = HomeShelf("", chosen.distinctBy { it.browseId ?: it.videoId ?: it.title })
+                        .sortedForLibrary(librarySort).items
+                    if (showCreate) libraryCreateEntries(viewType, onNewPlaylist, onImportSpotifyPlaylist)
+                    if (viewType == LibraryViewType.GRID) {
+                        val rows = items.chunked(LIBRARY_COLLECTION_COLUMNS)
+                        items(rows.size, key = { "grid:" + (rows[it].first().browseId ?: rows[it].first().title) + it }) { r ->
+                            Row(
+                                modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 18.dp),
+                                horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
+                            ) {
+                                rows[r].forEach { item ->
+                                    ShelfCard(
+                                        item = item,
+                                        onClick = { onShelfItemClick(item) },
+                                        onLongPress = { onShelfItemLongPress(item) },
+                                        modifier = Modifier.weight(1f),
+                                        isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+                                    )
+                                }
+                                repeat(LIBRARY_COLLECTION_COLUMNS - rows[r].size) { Spacer(Modifier.weight(1f)) }
+                            }
+                        }
+                    } else if (lettered) {
+                        // Panorama's A–Z list files the rows under letter squares; it
+                        // is the last stretch of the list, so a letter's place is
+                        // counted back from the end. Each square opens the grid.
+                        val groups = items.groupBy { libraryLetter(it.title) }.toList()
+                        val sectionSize = items.size + groups.size
+                        var offset = 0
+                        val starts = HashMap<Char, Int>()
+                        groups.forEach { (letter, group) ->
+                            starts[letter] = offset
+                            offset += group.size + 1
+                            item(key = "letter:$letter") {
+                                LibraryLetterHeader(letter = letter, onClick = { letterGrid = true })
+                            }
+                            items(group.size, key = { "row:" + (group[it].browseId ?: group[it].title) + it }) { i ->
+                                val item = group[i]
+                                LibraryListRow(
+                                    item = item,
+                                    onClick = { onShelfItemClick(item) },
+                                    onLongPress = { onShelfItemLongPress(item) },
+                                    isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
                                 )
                             }
                         }
+                        letters.starts = starts
+                        letters.sectionSize = sectionSize
+                    } else {
+                        items(items.size, key = { "row:" + (items[it].browseId ?: items[it].title) + it }) { i ->
+                            val item = items[i]
+                            LibraryListRow(
+                                item = item,
+                                onClick = { onShelfItemClick(item) },
+                                onLongPress = { onShelfItemLongPress(item) },
+                                isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+                            )
+                        }
                     }
                 }
+            }
+        }
+        if (letterGrid && lettered) {
+            LibraryLetterGrid(
+                present = letters.starts.keys,
+                onPick = { letter ->
+                    letterGrid = false
+                    val start = letters.starts[letter] ?: return@LibraryLetterGrid
+                    val base = listState.layoutInfo.totalItemsCount - letters.sectionSize
+                    letterScope.launch { listState.scrollToItem((base + start).coerceAtLeast(0)) }
+                },
+                onDismiss = { letterGrid = false },
+            )
+        }
+        }
+    }
+}
+
+/** Where each letter's square sits in the A–Z stretch at the end of the list. */
+private class LetterIndex {
+    var starts: Map<Char, Int> = emptyMap()
+    var sectionSize: Int = 0
+}
+
+/** New playlist and Add from link, at the head of the collection, as rows or as cards. */
+private fun androidx.compose.foundation.lazy.LazyListScope.libraryCreateEntries(
+    viewType: LibraryViewType,
+    onNewPlaylist: () -> Unit,
+    onAddFromLink: (() -> Unit)?,
+) {
+    if (viewType == LibraryViewType.GRID) {
+        item(key = "create") {
+            Row(
+                modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
+            ) {
+                NewShelfCard(
+                    icon = NewPlaylistIcon,
+                    label = stringResource(Res.string.new_playlist),
+                    subtitle = stringResource(Res.string.saved_to_youtube_music),
+                    onClick = onNewPlaylist,
+                    modifier = Modifier.weight(1f),
+                )
+                if (onAddFromLink != null) {
+                    NewShelfCard(
+                        icon = AddFromLinkIcon,
+                        label = stringResource(Res.string.import_spotify),
+                        subtitle = stringResource(Res.string.import_spotify_subtitle),
+                        onClick = onAddFromLink,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                Spacer(Modifier.weight(1f))
+            }
+        }
+    } else {
+        item(key = "create:new") {
+            LibraryActionRow(
+                icon = NewPlaylistIcon,
+                label = stringResource(Res.string.new_playlist),
+                subtitle = stringResource(Res.string.saved_to_youtube_music),
+                onClick = onNewPlaylist,
+            )
+        }
+        if (onAddFromLink != null) {
+            item(key = "create:link") {
+                LibraryActionRow(
+                    icon = AddFromLinkIcon,
+                    label = stringResource(Res.string.import_spotify),
+                    subtitle = stringResource(Res.string.import_spotify_subtitle),
+                    onClick = onAddFromLink,
+                )
             }
         }
     }
@@ -522,3 +646,8 @@ private fun HomeShelf.sortedForLibrary(sort: LibrarySort): HomeShelf = when (sor
 
 /** The library feed whose cards are the account's own — see [PlaylistShelf]. */
 private const val PLAYLISTS = YtMusicRepository.PLAYLISTS_SHELF
+private const val ALBUMS = "Albums"
+private const val ARTISTS = "Artists"
+private const val SUBSCRIPTIONS = "Subscriptions"
+private const val ON_DEVICE = "local:on-device"
+private val KNOWN_SHELVES = setOf(PLAYLISTS, ALBUMS, ARTISTS, SUBSCRIPTIONS)

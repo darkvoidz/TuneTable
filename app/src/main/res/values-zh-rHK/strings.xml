@@ -1655,4 +1655,10 @@
     <string name="panorama_colours_song">取自歌曲</string>
     <string name="panorama_colours_accent">強調色</string>
     <string name="panorama_liked">已喜歡</string>
+    <string name="panorama_cover_behind">頁面背後的封面</string>
+    <string name="panorama_cover_behind_subtitle">正在播放歌曲的封面淡淡地顯示在每個頁面背後，滑動時隨之移動。</string>
+    <string name="panorama_drifting_title">主頁上的歌名</string>
+    <string name="panorama_drifting_title_subtitle">正在播放的歌名以巨大的淡色字體在主頁背後緩緩滑過。</string>
+    <string name="panorama_idle_screen">待機畫面</string>
+    <string name="panorama_idle_screen_subtitle">播放音樂時一分鐘未觸碰，封面和時間將鋪滿螢幕。輕觸即可返回。</string>
 </resources>

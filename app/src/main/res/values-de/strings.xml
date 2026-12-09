@@ -1684,4 +1684,10 @@
     <string name="panorama_colours_song">Vom Song</string>
     <string name="panorama_colours_accent">Akzent</string>
     <string name="panorama_liked">Gelikt</string>
+    <string name="panorama_cover_behind">Cover hinter den Seiten</string>
+    <string name="panorama_cover_behind_subtitle">Das Cover des laufenden Titels, blass, hinter jeder Seite. Es bewegt sich beim Wischen mit.</string>
+    <string name="panorama_drifting_title">Titelname auf der Startseite</string>
+    <string name="panorama_drifting_title_subtitle">Der Name des laufenden Titels gleitet riesig und blass langsam hinter der Startseite vorbei.</string>
+    <string name="panorama_idle_screen">Ruhebildschirm</string>
+    <string name="panorama_idle_screen_subtitle">Nach einer Minute ohne Berührung während der Wiedergabe füllt das Cover mit der Uhrzeit den Bildschirm. Tippen, um zurückzukehren.</string>
 </resources>

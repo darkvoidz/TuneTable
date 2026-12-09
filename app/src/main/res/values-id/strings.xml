@@ -1655,4 +1655,10 @@
     <string name="panorama_colours_song">Dari lagu</string>
     <string name="panorama_colours_accent">Aksen</string>
     <string name="panorama_liked">Disukai</string>
+    <string name="panorama_cover_behind">Sampul di belakang halaman</string>
+    <string name="panorama_cover_behind_subtitle">Sampul lagu yang diputar, samar, di belakang setiap halaman. Bergeser saat Anda menggeser.</string>
+    <string name="panorama_drifting_title">Nama lagu di Beranda</string>
+    <string name="panorama_drifting_title_subtitle">Nama lagu yang diputar, besar dan samar, bergeser pelan di belakang Beranda.</string>
+    <string name="panorama_idle_screen">Layar diam</string>
+    <string name="panorama_idle_screen_subtitle">Setelah satu menit tanpa sentuhan saat musik diputar, sampul memenuhi layar dengan jam. Ketuk untuk kembali.</string>
 </resources>

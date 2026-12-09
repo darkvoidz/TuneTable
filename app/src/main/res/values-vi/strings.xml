@@ -1595,4 +1595,10 @@
     <string name="panorama_colours_song">Từ bài hát</string>
     <string name="panorama_colours_accent">Màu nhấn</string>
     <string name="panorama_liked">Đã thích</string>
+    <string name="panorama_cover_behind">Ảnh bìa sau các trang</string>
+    <string name="panorama_cover_behind_subtitle">Ảnh bìa bài đang phát, mờ, phía sau mọi trang. Nó trôi theo khi bạn vuốt.</string>
+    <string name="panorama_drifting_title">Tên bài trên Trang chủ</string>
+    <string name="panorama_drifting_title_subtitle">Tên bài đang phát, rất lớn và mờ, trôi chậm phía sau Trang chủ.</string>
+    <string name="panorama_idle_screen">Màn hình chờ</string>
+    <string name="panorama_idle_screen_subtitle">Sau một phút không chạm khi đang phát nhạc, ảnh bìa cùng giờ sẽ phủ kín màn hình. Chạm để quay lại.</string>
 </resources>

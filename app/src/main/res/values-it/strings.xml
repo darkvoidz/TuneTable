@@ -1628,4 +1628,10 @@
     <string name="panorama_colours_song">Dal brano</string>
     <string name="panorama_colours_accent">Accento</string>
     <string name="panorama_liked">Ti piace</string>
+    <string name="panorama_cover_behind">Copertina dietro le pagine</string>
+    <string name="panorama_cover_behind_subtitle">La copertina del brano in riproduzione, tenue, dietro ogni pagina. Scorre quando scorri.</string>
+    <string name="panorama_drifting_title">Nome del brano nella Home</string>
+    <string name="panorama_drifting_title_subtitle">Il nome del brano in riproduzione, enorme e tenue, scorre lentamente dietro la Home.</string>
+    <string name="panorama_idle_screen">Schermata di riposo</string>
+    <string name="panorama_idle_screen_subtitle">Dopo un minuto senza tocchi durante la riproduzione, la copertina riempie lo schermo con l\'ora. Tocca per tornare.</string>
 </resources>

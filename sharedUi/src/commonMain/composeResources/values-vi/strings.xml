@@ -223,4 +223,9 @@
     <string name="connect_address_label">Địa chỉ</string>
     <string name="connect_code_label">Mã</string>
     <string name="connect_no_network">Hãy kết nối Wi-Fi trước.</string>
+    <string name="library_sort_default">Thứ tự mặc định</string>
+    <string name="library_sort_title_ascending">Theo thứ tự bảng chữ cái (A đến Z)</string>
+    <string name="library_sort_title_descending">Theo thứ tự bảng chữ cái (Z đến A)</string>
+    <string name="library_view_grid">Lưới</string>
+    <string name="library_view_list">Danh sách</string>
 </resources>

@@ -16,6 +16,8 @@ import com.darkvoidz.tunetable.ui.theme.panoramaFeather
 import com.darkvoidz.tunetable.ui.components.AccentColourDialog
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Dashboard
 import com.darkvoidz.tunetable.ui.icons.SfIcons
 import com.darkvoidz.tunetable.wear.WatchInstaller
@@ -1149,6 +1151,39 @@ fun SettingsScreen(
                         selectedIndex = if (songColours) 0 else 1,
                         onSelect = { AppSettings.setPanoramaSongColours(it == 0) },
                         modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                    )
+                }
+                val coverBehindTitle = stringResource(R.string.panorama_cover_behind)
+                row(coverBehindTitle, "cover", "photo", "background", "panorama") {
+                    val on by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+                    SettingsRow(
+                        icon = Icons.Rounded.Wallpaper,
+                        title = coverBehindTitle,
+                        subtitle = stringResource(R.string.panorama_cover_behind_subtitle),
+                        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setPanoramaCoverBehind) },
+                        onClick = { AppSettings.setPanoramaCoverBehind(!on) },
+                    )
+                }
+                val driftTitleTitle = stringResource(R.string.panorama_drifting_title)
+                row(driftTitleTitle, "drift", "title", "home", "panorama") {
+                    val on by AppSettings.panoramaDriftingTitle.collectAsStateWithLifecycle()
+                    SettingsRow(
+                        icon = Icons.Rounded.TextFields,
+                        title = driftTitleTitle,
+                        subtitle = stringResource(R.string.panorama_drifting_title_subtitle),
+                        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setPanoramaDriftingTitle) },
+                        onClick = { AppSettings.setPanoramaDriftingTitle(!on) },
+                    )
+                }
+                val idleScreenTitle = stringResource(R.string.panorama_idle_screen)
+                row(idleScreenTitle, "idle", "screen saver", "clock", "panorama") {
+                    val on by AppSettings.panoramaIdleScreen.collectAsStateWithLifecycle()
+                    SettingsRow(
+                        icon = Icons.Rounded.Bedtime,
+                        title = idleScreenTitle,
+                        subtitle = stringResource(R.string.panorama_idle_screen_subtitle),
+                        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setPanoramaIdleScreen) },
+                        onClick = { AppSettings.setPanoramaIdleScreen(!on) },
                     )
                 }
             }
