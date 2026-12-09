@@ -42,7 +42,7 @@ mockup before it is built.
   same server can take over the live listener count (Presence.kt still points at BitChord).
   Invites on a custom server use `tunetable://party/CODE` links, which the app already opens.
 - **Our own addon sign-in server (only if needed)** — addons that require BitChord sign-in no
-  longer work (since beta 6 the app has no sign-in server by default). A TuneTable one (e.g. a
+  longer work (from beta 7 the app has no sign-in server by default). A TuneTable one (e.g. a
   free Cloudflare Worker: `/v1/challenge`, `/v1/attest` checking the phone's key attestation)
   would only help addons that choose to trust TuneTable's key, so only worth it for an addon
   we make ourselves.
