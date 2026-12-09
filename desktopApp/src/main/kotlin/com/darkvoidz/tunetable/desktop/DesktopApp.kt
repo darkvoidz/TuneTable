@@ -4,6 +4,8 @@ import com.darkvoidz.tunetable.ui.theme.accentTile
 import com.darkvoidz.tunetable.connect.Command
 import com.darkvoidz.tunetable.connect.ConnectSong
 import com.darkvoidz.tunetable.connect.NowPlaying
+import com.darkvoidz.tunetable.connect.isYouTubeId
+import com.darkvoidz.tunetable.connect.CONNECT_QUEUE_WINDOW
 import com.darkvoidz.tunetable.connect.TakeOver
 import androidx.compose.foundation.lazy.LazyListState
 import com.darkvoidz.tunetable.ui.components.LocalShelfRowChrome
@@ -429,7 +431,12 @@ private const val STATS_MAX_DELTA_MS = 15_000L
 private const val SCROBBLE_THRESHOLD_MS = 180_000L
 
 /** How many songs from the picked one on are sent to a phone the music is on. */
-private const val CONNECT_QUEUE_AHEAD = 50
+
+/** Songs before the playing one handed over with the music, for Previous on the other device. */
+private const val CONNECT_HISTORY_SENT = 20
+
+/** How long a queue edit here waits for more before it goes to the phone the music is on. */
+private const val CONNECT_QUEUE_SEND_DELAY_MS = 300L
 
 /** Used for tracking restart of the current song when previous button is pressed. */
 private const val BACK_RESTARTS_AFTER_MS = 10_000L
@@ -632,6 +639,10 @@ fun TuneTableDesktopApp() {
             ),
         )
     }
+    // TuneTable Connect, while the music is on a phone: the running order (ids) this PC and the
+    // phone last agreed on, sent or heard. A queue change here that comes to the same is this PC
+    // following the phone, not news for it. Read and written on the UI thread only.
+    val connectAgreedOrder = remember { arrayOf<List<String>>(emptyList()) }
     // The order the queue was in before shuffle rearranged it, so the toggle can be undone.
     var preShuffleOrder by remember { mutableStateOf<List<String>>(emptyList()) }
     // One party AutoPlay top-up at a time; see topUpPartyAutoplay.
@@ -860,10 +871,9 @@ fun TuneTableDesktopApp() {
         if (DesktopConnect.remote.value != null) {
             selectedSong = song
             saveQueue()
-            DesktopConnect.sendQueue(
-                liveQueue.songs.drop(liveQueue.index).take(CONNECT_QUEUE_AHEAD).map { it.toConnectSong() },
-                play = startPlaying,
-            )
+            val order = liveQueue.runningOrder().map { it.toConnectSong() }
+            connectAgreedOrder[0] = order.filter { it.isYouTubeId }.map { it.videoId }
+            DesktopConnect.sendQueue(order, play = startPlaying)
             return
         }
         selectedSong = song
@@ -3017,11 +3027,16 @@ fun TuneTableDesktopApp() {
             }
 
             override fun snapshot(): TakeOver? {
-                val songs = liveQueue.songs
-                if (songs.isEmpty()) return null
+                // A few songs back, so Previous works there, then the playing song and the queue
+                // after it: capped, so the message stays within what a device accepts.
+                val all = liveQueue.songs
+                if (all.isEmpty()) return null
+                val at = liveQueue.index.coerceIn(all.indices)
+                val from = (at - CONNECT_HISTORY_SENT).coerceAtLeast(0)
+                val songs = all.subList(from, (at + CONNECT_QUEUE_WINDOW).coerceAtMost(all.size))
                 return TakeOver(
                     queue = songs.map { it.toConnectSong() },
-                    index = liveQueue.index.coerceIn(songs.indices),
+                    index = at - from,
                     positionMs = playbackEngine.state.value.positionMs,
                     play = playbackEngine.state.value.isPlaying,
                 )
@@ -3030,7 +3045,49 @@ fun TuneTableDesktopApp() {
             override fun stopHere() {
                 scope.launch { playbackEngine.pause() }
             }
+
+            override fun followOrder(order: List<ConnectSong>) {
+                scope.launch {
+                    val followed = liveQueue.followingOrder(order)
+                    if (followed != liveQueue) {
+                        liveQueue = followed
+                        saveQueue()
+                    }
+                }
+            }
+
+            override fun followRemote(state: NowPlaying) {
+                scope.launch {
+                    state.upNext?.let { order ->
+                        connectAgreedOrder[0] = order.filter { it.isYouTubeId }.map { it.videoId }
+                    }
+                    val followed = liveQueue.followingRemote(state)
+                    if (followed != liveQueue) {
+                        liveQueue = followed
+                        saveQueue()
+                    }
+                }
+            }
         })
+    }
+    // A queue edit here (Play next, Add to queue, a removal, a reorder) while the music is on a
+    // phone: the phone's queue takes it too. A moment's wait first, so a burst of edits goes as
+    // one message; only when this PC is on the same song as the phone, otherwise the song change
+    // under way carries the queue.
+    LaunchedEffect(Unit) {
+        combine(
+            DesktopConnect.remote,
+            snapshotFlow { liveQueue.runningOrder().map { it.videoId } }.distinctUntilChanged(),
+        ) { remote, ids -> remote to ids }.collectLatest { (remote, ids) ->
+            if (remote == null) return@collectLatest
+            kotlinx.coroutines.delay(CONNECT_QUEUE_SEND_DELAY_MS)
+            val playing = DesktopConnect.remoteState.value?.song?.videoId ?: return@collectLatest
+            val order = liveQueue.runningOrder().map { it.toConnectSong() }.filter { it.isYouTubeId }
+            val orderIds = order.map { it.videoId }
+            if (orderIds.firstOrNull() != playing || orderIds == connectAgreedOrder[0]) return@collectLatest
+            connectAgreedOrder[0] = orderIds
+            DesktopConnect.sendOrder(order)
+        }
     }
     // What plays here, for a phone watching this PC: on every change, and every few seconds while
     // it plays so its playhead stays in step.
@@ -3041,19 +3098,25 @@ fun TuneTableDesktopApp() {
     // still. Nothing runs while no phone is connected, and nothing wakes between reports.
     LaunchedEffect(playbackEngine) {
         var lastSongId: String? = null
+        var lastOrder: List<String>? = null
         DesktopConnect.hasSessions.collectLatest { connected ->
             if (!connected) return@collectLatest
             lastSongId = null
+            lastOrder = null
             combine(
                 playbackEngine.state.map { listOf(it.isPlaying, it.volume, it.durationMs > 0L) }.distinctUntilChanged(),
                 snapshotFlow { liveQueue.current?.videoId }.distinctUntilChanged(),
-            ) { playerKey, songId -> playerKey to songId }.collectLatest { (playerKey, _) ->
+                // A queue edit here is news for the phone too: its queue follows this one.
+                snapshotFlow { liveQueue.runningOrder().map { it.videoId } }.distinctUntilChanged(),
+            ) { playerKey, songId, _ -> playerKey to songId }.collectLatest { (playerKey, _) ->
                 val playing = playerKey[0] == true
                 while (true) {
                     val state = playbackEngine.state.value
                     val current = liveQueue.current
-                    val songChanged = current?.videoId != lastSongId
+                    val order = liveQueue.runningOrder().map { it.videoId }
+                    val songChanged = current?.videoId != lastSongId || order != lastOrder
                     lastSongId = current?.videoId
+                    lastOrder = order
                     DesktopConnect.publish(
                         NowPlaying(
                             // With its length, for the phone's scrubber while it is the remote.
@@ -3064,10 +3127,11 @@ fun TuneTableDesktopApp() {
                             volume = state.volume,
                             hasPrevious = liveQueue.hasPrevious,
                             hasNext = liveQueue.hasNext,
-                            // The running order from here, with the first report after a new song,
-                            // so a phone that is the remote shows what is coming here too.
+                            // The running order from here, with the first report after a new song or
+                            // a queue edit, so a phone that is the remote shows (and its queue
+                            // follows) what is coming here too.
                             upNext = if (songChanged) {
-                                liveQueue.songs.drop(liveQueue.index).take(CONNECT_QUEUE_AHEAD).map { it.toConnectSong() }
+                                liveQueue.runningOrder().map { it.toConnectSong() }
                             } else {
                                 null
                             },

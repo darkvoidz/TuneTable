@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.desktop
 
+import com.darkvoidz.tunetable.connect.ConnectSong
+import com.darkvoidz.tunetable.connect.NowPlaying
 import com.darkvoidz.tunetable.data.model.QueueTier
 import com.darkvoidz.tunetable.data.model.Song
 import kotlin.test.Test
@@ -308,5 +310,37 @@ class DesktopQueueTest {
         val following = queue.followingFor(queue.current!!.videoId, repeatAll = false)
 
         assertEquals(queue.next().current?.videoId, following?.videoId)
+    }
+
+    // TuneTable Connect: one queue shared with a phone. Ids are 11 characters, as YouTube's are.
+    private fun yt(name: String) = name.padEnd(11, '_')
+    private fun ytSongs(vararg names: String) = names.map { Song(yt(it), it, "Artist", null) }
+    private fun order(vararg names: String) = names.map { ConnectSong(yt(it), it, "Artist") }
+
+    @Test
+    fun aPhonesQueueEditIsTakenAfterThePlayingSong() {
+        val queue = DesktopQueue(ytSongs("old", "now", "b", "c"), index = 1)
+        val followed = queue.followingOrder(order("now", "new", "b", "c"))
+        assertEquals(listOf("old", "now", "new", "b", "c").map(::yt), followed.ids())
+        assertEquals(1, followed.index)
+        // Already the same: unchanged, so nothing echoes back.
+        assertEquals(followed, followed.followingOrder(order("now", "new", "b", "c")))
+        // Out of step (the playing song isn't in it): unchanged.
+        assertEquals(queue, queue.followingOrder(order("x", "y")))
+    }
+
+    @Test
+    fun whileTheMusicIsOnAPhoneTheQueueFollowsIt() {
+        val queue = DesktopQueue(ytSongs("a", "b", "c"), index = 0)
+        // The phone moved on to a song that is here: this queue moves to it.
+        val moved = queue.followingRemote(NowPlaying(song = order("b").first()))
+        assertEquals(1, moved.index)
+        // A song picked on the phone, with its running order: put in next, the order after it.
+        val picked = moved.followingRemote(NowPlaying(song = order("p").first(), upNext = order("p", "q")))
+        assertEquals(listOf("a", "b", "p", "q").map(::yt), picked.ids())
+        assertEquals(2, picked.index)
+        // Play next on the phone: same song, new order.
+        val added = picked.followingRemote(NowPlaying(song = order("p").first(), upNext = order("p", "n", "q")))
+        assertEquals(listOf("a", "b", "p", "n", "q").map(::yt), added.ids())
     }
 }

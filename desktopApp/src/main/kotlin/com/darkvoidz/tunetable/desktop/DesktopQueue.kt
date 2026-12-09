@@ -1,5 +1,9 @@
 package com.darkvoidz.tunetable.desktop
 
+import com.darkvoidz.tunetable.connect.ConnectSong
+import com.darkvoidz.tunetable.connect.NowPlaying
+import com.darkvoidz.tunetable.connect.isYouTubeId
+import com.darkvoidz.tunetable.connect.spliceAfterPlaying
 import com.darkvoidz.tunetable.data.model.QueueTier
 import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.playback.QueueTimeline
@@ -37,6 +41,45 @@ internal data class DesktopQueue(
             ?: return copy(index = target).afterTransition()
         return copy(songs = songs.take(index + 1) + rebuilt, index = index + 1).afterTransition()
     }
+
+    /**
+     * TuneTable Connect: what follows the playing song brought in line with another device's
+     * running [order] (the playing song in it, then what comes next). The playing song and
+     * everything before it stay. Unchanged if the playing song isn't in [order].
+     */
+    fun followingOrder(order: List<ConnectSong>): DesktopQueue {
+        val playing = current ?: return this
+        val after = songs.drop(index + 1)
+        val splice = spliceAfterPlaying(after.map { it.videoId }, order, playing.videoId) ?: return this
+        return copy(songs = songs.take(index + 1) + splice.insert.map { it.toSong() } + after.drop(splice.removeCount))
+    }
+
+    /**
+     * TuneTable Connect, while the music plays on a phone: this queue follows what the phone
+     * reports, so Up next here is the phone's. A new song moves this queue to it (or puts it in
+     * next, with the phone's running order after it); a new running order is taken after it.
+     */
+    fun followingRemote(state: NowPlaying): DesktopQueue {
+        val song = state.song?.takeIf { it.isYouTubeId } ?: return this
+        val order = state.upNext?.filter { it.isYouTubeId }?.takeIf { it.firstOrNull()?.videoId == song.videoId }
+        val moved = when {
+            current?.videoId == song.videoId -> this
+            else -> {
+                val at = songs.indices.firstOrNull { it > index && songs[it].videoId == song.videoId }
+                    ?: songs.indices.firstOrNull { songs[it].videoId == song.videoId }
+                when {
+                    at != null -> copy(index = at)
+                    order != null -> copy(songs = songs.take(index + 1) + order.map { it.toSong() }, index = index + 1)
+                    songs.isEmpty() -> copy(songs = listOf(song.toSong()), index = 0)
+                    else -> copy(songs = songs.take(index + 1) + song.toSong() + songs.drop(index + 1), index = index + 1)
+                }
+            }
+        }
+        return if (order != null) moved.followingOrder(order) else moved
+    }
+
+    /** The playing song and what follows it, as Connect carries a running order. */
+    fun runningOrder(): List<Song> = songs.drop(index).take(com.darkvoidz.tunetable.connect.CONNECT_QUEUE_WINDOW)
 
     fun next(): DesktopQueue = if (hasNext) copy(index = index + 1).afterTransition() else this
 

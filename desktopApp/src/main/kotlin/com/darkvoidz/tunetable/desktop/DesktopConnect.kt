@@ -13,6 +13,7 @@ import com.darkvoidz.tunetable.connect.ConnectPairing
 import com.darkvoidz.tunetable.connect.ConnectServer
 import com.darkvoidz.tunetable.connect.ConnectSession
 import com.darkvoidz.tunetable.connect.HandBack
+import com.darkvoidz.tunetable.connect.QueueUpdate
 import com.darkvoidz.tunetable.connect.NowPlaying
 import com.darkvoidz.tunetable.connect.TakeOver
 import com.darkvoidz.tunetable.connect.CONNECT_PORT
@@ -60,6 +61,10 @@ internal object DesktopConnect {
         fun snapshot(): TakeOver?
         /** The music has gone to another device: stop it here. */
         fun stopHere()
+        /** The phone steering this PC changed the queue: take [order] after the playing song. */
+        fun followOrder(order: List<ConnectSong>)
+        /** What the phone the music is on reports: this PC's queue follows it. */
+        fun followRemote(state: NowPlaying)
     }
 
     data class Peer(
@@ -212,6 +217,16 @@ internal object DesktopConnect {
         scope.launch { sessionFor(target)?.send(TakeOver(queue = queue, index = 0, positionMs = 0L, play = play)) }
     }
 
+    /**
+     * A queue edit here while the music is on a phone: the playing song and what follows it,
+     * for the phone to take after the song it plays (see [QueueUpdate]).
+     */
+    fun sendOrder(order: List<ConnectSong>) {
+        val target = _remote.value ?: return
+        if (order.isEmpty()) return
+        scope.launch { sessionFor(target)?.send(QueueUpdate(queue = order, index = 0)) }
+    }
+
     /** Steers the device the music is on. */
     fun command(command: Command) {
         val target = _remote.value ?: return
@@ -263,6 +278,8 @@ internal object DesktopConnect {
     private fun handle(from: String, message: ConnectMessage) {
         when (message) {
             is Command -> if (_remote.value == null) player?.command(message)
+            // A queue edit on the phone steering this PC, while the music is here.
+            is QueueUpdate -> if (_remote.value == null) player?.followOrder(message.queue)
             is TakeOver -> {
                 // The music comes here.
                 _remote.value = null
@@ -275,7 +292,10 @@ internal object DesktopConnect {
                 player?.stopHere()
                 _remote.value = from
             }
-            is NowPlaying -> if (_remote.value == from) _remoteState.value = message
+            is NowPlaying -> if (_remote.value == from) {
+                _remoteState.value = message
+                player?.followRemote(message)
+            }
             else -> Unit
         }
     }
