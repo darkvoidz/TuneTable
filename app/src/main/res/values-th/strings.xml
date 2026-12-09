@@ -1650,4 +1650,14 @@
     <string name="receive_beta_updates_subtitle">รับเวอร์ชันทดสอบก่อนใคร อาจมีข้อบกพร่อง เมื่อปิด เบต้าจะยังอยู่จนกว่าจะมีอัปเดตเวอร์ชันเสถียรถัดไป</string>
     <string name="save_replay_as_playlist">บันทึกเป็นเพลย์ลิสต์</string>
     <string name="replay_playlist_saved">บันทึก “%1$s” ในเพลย์ลิสต์ของคุณแล้ว</string>
+    <string name="app_layout">เลย์เอาต์</string>
+    <string name="app_layout_subtitle">การจัดวางของแอป</string>
+    <string name="panorama_getting_around">การนำทาง</string>
+    <string name="panorama_getting_around_subtitle">ปัดระหว่างคำขนาดใหญ่ด้านบน หรือแตะแถบแท็บ</string>
+    <string name="panorama_swipe_words">ปัดคำ</string>
+    <string name="panorama_tab_bar">แถบแท็บ</string>
+    <string name="panorama_colours">สี</string>
+    <string name="panorama_colours_subtitle">จากเพลงที่กำลังเล่น หรือสีเน้นของคุณ</string>
+    <string name="panorama_colours_song">จากเพลง</string>
+    <string name="panorama_colours_accent">สีเน้น</string>
 </resources>

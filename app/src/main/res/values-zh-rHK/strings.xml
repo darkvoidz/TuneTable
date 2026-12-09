@@ -1644,4 +1644,14 @@
     <string name="receive_beta_updates_subtitle">搶先取得測試版本，可能有問題。關閉後，測試版會保留到下一個正式更新。</string>
     <string name="save_replay_as_playlist">儲存為播放清單</string>
     <string name="replay_playlist_saved">已將「%1$s」儲存到你的播放清單</string>
+    <string name="app_layout">版面配置</string>
+    <string name="app_layout_subtitle">應用程式的排列方式</string>
+    <string name="panorama_getting_around">導覽方式</string>
+    <string name="panorama_getting_around_subtitle">在頂部的大字之間滑動，或點按標籤列</string>
+    <string name="panorama_swipe_words">滑動文字</string>
+    <string name="panorama_tab_bar">標籤列</string>
+    <string name="panorama_colours">顏色</string>
+    <string name="panorama_colours_subtitle">取自正在播放的歌曲或你的強調色</string>
+    <string name="panorama_colours_song">取自歌曲</string>
+    <string name="panorama_colours_accent">強調色</string>
 </resources>

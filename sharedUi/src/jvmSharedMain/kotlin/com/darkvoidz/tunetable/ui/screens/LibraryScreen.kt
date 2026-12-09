@@ -1,6 +1,7 @@
 package com.darkvoidz.tunetable.ui.screens
 
 import androidx.compose.material.icons.rounded.Link
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import com.darkvoidz.tunetable.sharedui.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -128,12 +129,14 @@ fun LibraryScreen(
         state = pullState,
         modifier = modifier,
     ) {
+        val panoramaHeader = LocalPanorama.current.headerShown
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = contentPadding,
         ) {
-            if (showTitle) {
+            // Panorama has the page's name up top already, huge.
+            if (showTitle && !panoramaHeader) {
                 item {
                     Text(
                         text = stringResource(Res.string.library),

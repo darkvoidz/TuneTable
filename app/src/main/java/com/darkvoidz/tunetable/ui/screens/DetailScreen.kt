@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import com.darkvoidz.tunetable.ui.theme.panoramaFeather
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import androidx.compose.material.icons.rounded.Pause
 import com.darkvoidz.tunetable.ui.components.TopBarExtras
 import com.darkvoidz.tunetable.ui.theme.accentFill
@@ -1232,9 +1234,12 @@ private fun ReleaseHeader(
         }
 
         Spacer(Modifier.height(20.dp))
+        val panoramaRelease = LocalPanorama.current.on
         Text(
-            text = page.title,
-            style = MaterialTheme.typography.headlineMedium.copy(brush = pageHeadlineBrush(palette)),
+            text = if (panoramaRelease) page.title.lowercase() else page.title,
+            style = MaterialTheme.typography.headlineMedium.copy(brush = pageHeadlineBrush(palette)).let {
+                if (panoramaRelease) it.copy(fontSize = 30.sp, fontWeight = FontWeight.W300, letterSpacing = (-0.6).sp) else it
+            },
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -1666,7 +1671,24 @@ private fun ArtistHeader(
             }
             }
         }
-        if (!logoShown) Text(
+        // Panorama: the artist's name huge, thin and lowercase across the photo, running
+        // off the right edge, the way Zune set an artist's name.
+        val panorama = LocalPanorama.current.on
+        if (!logoShown && panorama) Text(
+            text = page.title.lowercase(),
+            style = MaterialTheme.typography.displayLarge.copy(brush = pageHeadlineBrush(palette)),
+            fontSize = 76.sp,
+            lineHeight = 76.sp,
+            fontWeight = FontWeight.W200,
+            letterSpacing = (-3).sp,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .panoramaFeather()
+                .padding(start = 10.dp, top = 14.dp, bottom = 4.dp),
+        ) else if (!logoShown) Text(
             text = page.title,
             style = MaterialTheme.typography.displayLarge.copy(brush = pageHeadlineBrush(palette)),
             textAlign = TextAlign.Center,

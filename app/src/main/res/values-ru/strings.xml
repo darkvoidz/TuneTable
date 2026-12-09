@@ -1717,4 +1717,14 @@
     <string name="receive_beta_updates_subtitle">Получайте тестовые версии раньше всех. В них могут быть ошибки. После отключения бета останется до следующего стабильного обновления.</string>
     <string name="save_replay_as_playlist">Сохранить как плейлист</string>
     <string name="replay_playlist_saved">«%1$s» сохранён в ваших плейлистах</string>
+    <string name="app_layout">Макет</string>
+    <string name="app_layout_subtitle">Как устроено приложение</string>
+    <string name="panorama_getting_around">Навигация</string>
+    <string name="panorama_getting_around_subtitle">Листайте между крупными словами сверху или нажимайте на панель вкладок</string>
+    <string name="panorama_swipe_words">Листать слова</string>
+    <string name="panorama_tab_bar">Панель вкладок</string>
+    <string name="panorama_colours">Цвета</string>
+    <string name="panorama_colours_subtitle">Из играющего трека или из вашего акцентного цвета</string>
+    <string name="panorama_colours_song">Из трека</string>
+    <string name="panorama_colours_accent">Акцент</string>
 </resources>

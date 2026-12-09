@@ -1683,4 +1683,14 @@
     <string name="receive_beta_updates_subtitle">Receba versões de teste antes de todos. Podem ter erros. Ao desativar, a beta continua até a próxima atualização estável.</string>
     <string name="save_replay_as_playlist">Salvar como playlist</string>
     <string name="replay_playlist_saved">“%1$s” salva nas suas playlists</string>
+    <string name="app_layout">Layout</string>
+    <string name="app_layout_subtitle">Como o app é organizado</string>
+    <string name="panorama_getting_around">Navegação</string>
+    <string name="panorama_getting_around_subtitle">Deslize entre as palavras grandes no topo ou toque numa barra de abas</string>
+    <string name="panorama_swipe_words">Deslizar palavras</string>
+    <string name="panorama_tab_bar">Barra de abas</string>
+    <string name="panorama_colours">Cores</string>
+    <string name="panorama_colours_subtitle">Da música tocando ou da sua cor de destaque</string>
+    <string name="panorama_colours_song">Da música</string>
+    <string name="panorama_colours_accent">Destaque</string>
 </resources>

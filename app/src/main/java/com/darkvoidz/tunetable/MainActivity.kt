@@ -1,5 +1,20 @@
 package com.darkvoidz.tunetable
 
+import com.darkvoidz.tunetable.ui.panorama.PanoramaPlayerModel
+import com.darkvoidz.tunetable.ui.panorama.PanoramaNowPlaying
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
+import com.darkvoidz.tunetable.ui.theme.PanoramaLook
+import com.darkvoidz.tunetable.ui.theme.LocalPanoramaPageAt
+import com.darkvoidz.tunetable.ui.theme.PanoramaEase
+import com.darkvoidz.tunetable.data.settings.AppLayout
+import com.darkvoidz.tunetable.ui.theme.stableStatusBarInsets
+import com.darkvoidz.tunetable.ui.panorama.PanoramaHeader
+import com.darkvoidz.tunetable.ui.panorama.PANORAMA_HEADER_HEIGHT
+import com.darkvoidz.tunetable.ui.panorama.panoramaSwipe
+import com.darkvoidz.tunetable.ui.panorama.panoramaWash
+import com.darkvoidz.tunetable.ui.panorama.PanoramaMiniPlayer
+import com.darkvoidz.tunetable.ui.panorama.PanoramaTabBar
+import androidx.compose.animation.core.animateFloat
 import com.darkvoidz.tunetable.ui.player.NowSpinningShare
 import com.darkvoidz.tunetable.ui.player.NowSpinningShareHost
 import com.darkvoidz.tunetable.ui.screens.VinylSoundPage
@@ -498,7 +513,15 @@ class MainActivity : AppCompatActivity() {
             val reduceBlur = AppSettings.reduceBlur.collectAsStateWithLifecycle().value
             val accent = rememberAccentColors(dark = darkTheme)
             val chosenStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
-            val accentStyle = if (noAccent) AccentStyle.SUBTLE else chosenStyle
+            // Panorama colours itself: its pages near black, highlights as thin outlines.
+            val appLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
+            val panorama = appLayout == AppLayout.PANORAMA
+            val reduceAnimationApp by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+            val accentStyle = when {
+                noAccent -> AccentStyle.SUBTLE
+                panorama -> AccentStyle.NEON
+                else -> chosenStyle
+            }
             // The home-screen widgets are drawn in the same Style and colour.
             LaunchedEffect(accent, accentStyle) { MediaWidget.refresh(applicationContext) }
             val playerStyle by AppSettings.playerTheme.collectAsStateWithLifecycle()
@@ -532,6 +555,7 @@ class MainActivity : AppCompatActivity() {
                 charcoal = noAccent,
                 accentEnd = accent.end,
                 style = accentStyle,
+                panorama = panorama,
             ) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for TuneTable, is a page that
@@ -558,6 +582,7 @@ class MainActivity : AppCompatActivity() {
                     LocalOverscrollFactory provides iosOverscrollFactory,
                     LocalLiquidGlassEnabled provides liquidGlassEnabled,
                     LocalAppBackdrop provides appBackdrop,
+                    LocalPanorama provides PanoramaLook(on = panorama, headerShown = panorama, motion = !reduceAnimationApp),
                 ) {
                 // The window's width, measured rather than asked for.
                 //
@@ -1350,6 +1375,10 @@ private fun TuneTableApp(
     val moodsGridState = rememberLazyGridState()
     val searchListState = rememberLazyListState()
     val mixesListState = rememberLazyListState()
+    // ---- Panorama ----
+    val panoramaOn = LocalPanorama.current.on
+    val panoramaTabBar by AppSettings.panoramaTabBar.collectAsStateWithLifecycle()
+    val panoramaSongColours by AppSettings.panoramaSongColours.collectAsStateWithLifecycle()
     val currentListState = when (selectedTab) {
         TAB_HOME -> homeListState
         TAB_EXPLORE -> if (selectedMoodGenre == null) exploreListState else moodGenreListState
@@ -2604,9 +2633,27 @@ private fun TuneTableApp(
     // under the status bar inset, and that inset varies by device and by window,
     // so a fixed number only ever lines up on the one device it was picked on.
     // See [topBarContentPadding].
+    // Panorama's main pages have the big words up top: see [PanoramaHeader].
+    val panoramaRoot = panoramaOn && route == null && detail == null && selectedMoodGenre == null
+    val statusTop = stableStatusBarInsets().asPaddingValues().calculateTopPadding()
+    // On Search the field keeps the bar's row, and the words go under it; elsewhere they
+    // take the bar's row themselves, beside its buttons.
+    val panoramaHeaderTop = if (selectedTab == TAB_SEARCH) topBarContentPadding() - 8.dp else statusTop
     val listPadding = PaddingValues(
-        top = topBarContentPadding(),
+        top = if (panoramaRoot) panoramaHeaderTop + PANORAMA_HEADER_HEIGHT + 18.dp else topBarContentPadding(),
         bottom = if (player.song != null) 210.dp else 140.dp,
+    )
+    // The colour Panorama's pages take: from what is playing, or the accent.
+    val panoramaSongPalette = if (panoramaOn && panoramaSongColours) {
+        rememberArtworkPalette(player.song?.thumbnailUrl)
+    } else {
+        null
+    }
+    val panoramaColourTarget = panoramaSongPalette?.accent?.takeIf { player.song != null } ?: Accent.Start
+    val panoramaColour by androidx.compose.animation.animateColorAsState(
+        panoramaColourTarget,
+        if (reducePlayerMotion) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween<Color>(900),
+        label = "panoramaColour",
     )
 
     // What colour the page currently under the bars is. The fades either end
@@ -2723,7 +2770,116 @@ private fun TuneTableApp(
                         it.memberId == playback.startedBy
                     }?.displayName?.takeIf(String::isNotBlank)
             }
-        NowPlayingScreen(
+        if (panoramaOn) {
+            // Panorama's own player: the cover filling the screen, the name huge over it.
+            PanoramaNowPlaying(
+                PanoramaPlayerModel(
+                    song = displayedSong,
+                    isPlaying = player.isPlaying,
+                    isLoading = playPauseBusy,
+                    position = player.position,
+                    durationMs = player.durationMs,
+                    queue = player.queue,
+                    queueIndex = player.queueIndex,
+                    hasPrevious = player.hasPrevious,
+                    hasNext = player.hasNext,
+                    liked = likeStatusOf(song) == LikeStatus.LIKE,
+                    shuffle = shuffleEnabled,
+                    repeat = when (player.repeatMode) {
+                        Player.REPEAT_MODE_ALL -> 1
+                        Player.REPEAT_MODE_ONE -> 2
+                        else -> 0
+                    },
+                    lyrics = lyrics,
+                    lyricsUnavailable = lyricsChecked && lyrics.isNullOrEmpty(),
+                    source = displayedSong.playbackSource ?: displayedSong.albumName,
+                    motion = !reducePlayerMotion,
+                    onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },
+                    onNext = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToNextMediaItem() },
+                    onPrevious = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToPrevious() },
+                    onSeekFraction = { fraction ->
+                        if (controlsLocked) {
+                            showHostOnlyNotice()
+                        } else {
+                            controller?.let { c ->
+                                val duration = c.duration
+                                if (duration > 0) {
+                                    c.seekTo(
+                                        (fraction * duration).toLong()
+                                            .coerceIn(0L, (duration - SEEK_END_GUARD_MS).coerceAtLeast(0L)),
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    onSeek = { target ->
+                        if (controlsLocked) {
+                            showHostOnlyNotice()
+                        } else {
+                            controller?.let { c ->
+                                val duration = c.duration
+                                c.seekTo(
+                                    if (duration > 0) {
+                                        target.coerceIn(0L, (duration - SEEK_END_GUARD_MS).coerceAtLeast(0L))
+                                    } else {
+                                        target.coerceAtLeast(0L)
+                                    },
+                                )
+                            }
+                        }
+                    },
+                    onToggleLike = { toggleLikeOf(song) },
+                    onToggleShuffle = { controller?.toggleShuffle() },
+                    onCycleRepeat = {
+                        controller?.let {
+                            val next = when (it.repeatMode) {
+                                Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                                Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                                else -> Player.REPEAT_MODE_OFF
+                            }
+                            AppSettings.setRepeatMode(next)
+                            it.repeatMode = next
+                        }
+                    },
+                    onJumpTo = { index ->
+                        if (controlsLocked) {
+                            showHostOnlyNotice()
+                        } else {
+                            controller?.let { c ->
+                                c.seekTo(index, 0L)
+                                c.play()
+                            }
+                        }
+                    },
+                    onOpenMenu = {
+                        menuFromQueue = false
+                        menuFromPlayer = true
+                        songMenuOrigin = null
+                        songMenuAnchor = MenuAnchor.consume()
+                        songActions = song
+                        if (!menusSolid(AppSettings.reduceDynamicBlur.value) && !playerLiveCanvas) playerBackdrop.capture()
+                    },
+                    onOpenArtist = {
+                        val name = displayedSong.artist
+                        val id = displayedSong.artistId
+                        dismissPlayer()
+                        if (id != null) {
+                            viewModel.openDetail(id, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
+                        } else {
+                            scope.launch {
+                                val found = YtMusicRepository.findArtistPageId(name).getOrNull()
+                                if (found != null) {
+                                    viewModel.openDetail(found, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
+                                } else {
+                                    Toast.makeText(context, context.getString(R.string.couldnt_find, name), Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    },
+                    onDismiss = { dismissPlayer() },
+                ),
+            )
+        } else NowPlayingScreen(
             song = displayedSong,
             playedBy = playedBy,
             accountName = account?.name,
@@ -3097,6 +3253,22 @@ private fun TuneTableApp(
                 val goingBack = navDepth < lastNavDepth.intValue
                 SideEffect { lastNavDepth.intValue = navDepth }
                 val reduceMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+                // Panorama turns a page in on its left edge, the turnstile, for every
+                // change but a swap between main pages (and the Library's Show all, which
+                // is still the Library), which slide. Worked out here, against the page
+                // that was showing, since the page itself only knows it is coming or going.
+                val shownNow: AppDestination = when {
+                    visibleEntry != null -> AppDestination.Route(visibleEntry)
+                    detail != null -> AppDestination.Release(detail.browseId)
+                    else -> AppDestination.Tab(selectedTab)
+                }
+                val shownBefore = remember { mutableStateOf(shownNow) }
+                fun AppDestination.slidesAsTab() = this is AppDestination.Tab ||
+                    (this as? AppDestination.Route)?.entry?.route is AppRoute.LibraryShowAll
+                val panoramaTurn = remember(shownNow.key) {
+                    panoramaOn && !reduceMotion && !(shownBefore.value.slidesAsTab() && shownNow.slidesAsTab())
+                }
+                SideEffect { shownBefore.value = shownNow }
                 AnimatedContent(
                     // Whatever is on top of the back stack — see [AppNavigator].
                     targetState = when {
@@ -3135,8 +3307,28 @@ private fun TuneTableApp(
                             (this as? AppDestination.Route)?.entry?.route is AppRoute.LibraryShowAll
                         val libraryShowAllSwap = (initial.isShowAll() && target == libraryTab) ||
                             (target.isShowAll() && initial == libraryTab)
-                        if (tabSwap || libraryShowAllSwap) {
+                        if (panoramaOn && tabSwap && !reduceMotion) {
+                            // Panorama: the new page slides in from the side it was
+                            // swiped from, with the words above it, as Zune's pivots did.
+                            val from = (initial as AppDestination.Tab).index
+                            val to = (target as AppDestination.Tab).index
+                            val n = tabs.size
+                            val dir = if (((to - from + n) % n) <= n / 2) 1 else -1
+                            (
+                                slideInHorizontally(tween(420, easing = PanoramaEase)) { dir * it / 3 } +
+                                    fadeIn(tween(260, delayMillis = 40))
+                                ) togetherWith (
+                                slideOutHorizontally(tween(260, easing = PanoramaEase)) { -dir * it / 6 } +
+                                    fadeOut(tween(110))
+                                )
+                        } else if (tabSwap || libraryShowAllSwap) {
                             EnterTransition.None togetherWith ExitTransition.None
+                        } else if (panoramaOn && !reduceMotion) {
+                            // Panorama's turnstile: the page swings in on its left edge
+                            // (the swing itself is drawn in the page, see
+                            // [panoramaTurnstile]); here only its fade.
+                            fadeIn(tween(PANORAMA_TURN_MS, easing = PanoramaEase)) togetherWith
+                                fadeOut(tween(PANORAMA_TURN_MS * 2 / 3))
                         } else if (reduceMotion) {
                             fadeIn(tween(180)) togetherWith fadeOut(tween(180))
                         } else {
@@ -3163,6 +3355,14 @@ private fun TuneTableApp(
                         // samples, so the blur carries it rather than a band
                         // of black. Pages paint no background of their own.
                         .accentGlow(dark = MaterialTheme.colorScheme.background.luminance() < 0.5f)
+                        // Panorama's colour, from the song or the accent, behind its pages.
+                        .then(if (panoramaOn) Modifier.panoramaWash { panoramaColour } else Modifier)
+                        // Panorama, getting around by swiping: a sideways swipe on a main
+                        // page goes to the next one or the one before.
+                        .panoramaSwipe(panoramaRoot && !panoramaTabBar) { dir ->
+                            selectedTab = (selectedTab + dir + tabs.size) % tabs.size
+                            navBarScroll.expand()
+                        }
                         .then(
                             if (glassActive) {
                                 Modifier
@@ -4096,12 +4296,46 @@ private fun TuneTableApp(
                     // the background, or this page on its way out: each frame of
                     // them redraws the page under the glass, for nobody.
                     val barsMotion = artworkMotion && transition.targetState == EnterExitState.Visible
-                    CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion) {
-                        if (destination is AppDestination.Tab) {
-                            pageContent()
-                        } else {
-                            pageKeysSeen += key
-                            pageStates.SaveableStateProvider(key, pageContent)
+                    // Panorama's turnstile: in from a quarter turn on the left edge, out
+                    // turning away on it. Nothing turns for a swap between main pages.
+                    val swing by transition.animateFloat(
+                        transitionSpec = { tween(PANORAMA_TURN_MS, easing = PanoramaEase) },
+                        label = "turnstile",
+                    ) { state ->
+                        when (state) {
+                            EnterExitState.PreEnter -> -1f
+                            EnterExitState.Visible -> 0f
+                            EnterExitState.PostExit -> 1f
+                        }
+                    }
+                    val turning = panoramaTurn
+                    // When this page came up, for the rows that feather in under Panorama.
+                    val pageAt = remember(key) { System.nanoTime() }
+                    CompositionLocalProvider(
+                        LocalPlayingBarsMotion provides barsMotion,
+                        LocalPanoramaPageAt provides pageAt,
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .then(
+                                    if (turning) {
+                                        Modifier.graphicsLayer {
+                                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                                            cameraDistance = 14f * density
+                                            rotationY = swing * PANORAMA_TURN_DEGREES
+                                        }
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
+                        ) {
+                            if (destination is AppDestination.Tab) {
+                                pageContent()
+                            } else {
+                                pageKeysSeen += key
+                                pageStates.SaveableStateProvider(key, pageContent)
+                            }
                         }
                     }
                 }
@@ -4172,8 +4406,42 @@ private fun TuneTableApp(
                     )
                 }
 
+                // Panorama: the page's name huge at the top, and with swiping, the others
+                // after it. It rides up and fades as the page scrolls, giving the page back.
+                if (panoramaRoot) {
+                    val headerPx = with(LocalDensity.current) { PANORAMA_HEADER_HEIGHT.toPx() }
+                    val headerGone by remember(currentListState, headerPx) {
+                        derivedStateOf {
+                            if (currentListState.firstVisibleItemIndex > 0) {
+                                1f
+                            } else {
+                                (currentListState.firstVisibleItemScrollOffset / headerPx).coerceIn(0f, 1f)
+                            }
+                        }
+                    }
+                    PanoramaHeader(
+                        words = tabs.map { it.label },
+                        selected = selectedTab,
+                        pivot = !panoramaTabBar,
+                        motion = !reducePlayerMotion,
+                        onSelect = { index ->
+                            if (index != selectedTab) {
+                                selectedTab = index
+                                navBarScroll.expand()
+                            }
+                        },
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(top = panoramaHeaderTop)
+                            .graphicsLayer {
+                                translationY = -headerGone * headerPx * 0.6f
+                                alpha = 1f - headerGone
+                            },
+                    )
+                }
+
                 FrostedTopBar(
-                    leadingMark = homeHeadingVisible,
+                    leadingMark = homeHeadingVisible && !panoramaOn,
                     title = when (route) {
                         AppRoute.Spotify -> stringResource(R.string.spotify)
                         AppRoute.Downloads -> stringResource(R.string.downloads)
@@ -4201,6 +4469,8 @@ private fun TuneTableApp(
                             detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
                             detail != null -> detail.title
                             selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
+                            // Panorama's main pages have their name up top, huge, already.
+                            panoramaOn -> ""
                             else -> tabs[selectedTab].let {
                                 if (it.label == "Play") stringResource(R.string.listen_now) else it.label
                             }
@@ -4583,7 +4853,48 @@ private fun TuneTableApp(
                 }
 
                 val miniArtwork = rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex)
-                if (glassActive) Column(
+                if (panoramaOn) Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .onSizeChanged { floatingBarsHeight.intValue = it.height },
+                ) {
+                    // Panorama: a flat mini player the width of the screen, and the text
+                    // tab bar under it when getting around by tapping.
+                    QueueActionNoticeHost(queueNotice)
+                    player.song?.let { song ->
+                        PanoramaMiniPlayer(
+                            song = song,
+                            isPlaying = player.isPlaying,
+                            isLoading = playPauseBusy,
+                            progress = {
+                                val duration = player.durationMs
+                                if (duration > 0L) player.position.positionMs.toFloat() / duration else 0f
+                            },
+                            onPlayPause = {
+                                if (controlsLocked) showHostOnlyNotice() else togglePlayPause()
+                            },
+                            onNext = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToNextMediaItem() },
+                            onPrevious = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToPrevious() },
+                            onExpand = if (reducePlayerMotion) {
+                                { showNowPlaying = true }
+                            } else {
+                                playerSheetMotion::open
+                            },
+                            bottomInset = !panoramaTabBar,
+                        )
+                    }
+                    if (panoramaTabBar) {
+                        PanoramaTabBar(
+                            words = tabs.map { it.label },
+                            selected = selectedTab,
+                            onSelect = onTabSelected,
+                            onActiveTap = onActiveTabTap,
+                        )
+                    } else if (player.song == null) {
+                        Spacer(Modifier.navigationBarsPadding())
+                    }
+                } else if (glassActive) Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .widthIn(max = FLOATING_BAR_MAX_WIDTH)
@@ -6921,6 +7232,9 @@ private object PlayerSheetShape : Shape {
 }
 
 private const val TAB_HOME = 0
+/** Panorama's turnstile: how long a page takes to turn in, and how far round it starts. */
+private const val PANORAMA_TURN_MS = 380
+private const val PANORAMA_TURN_DEGREES = 72f
 private const val TAB_EXPLORE = 1
 private const val TAB_RADIO = 2
 private const val TAB_LIBRARY = 3

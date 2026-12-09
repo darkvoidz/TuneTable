@@ -1526,4 +1526,14 @@
     <string name="receive_beta_updates_subtitle">Get test versions before everyone else. They can have bugs. Turning this off keeps the beta until the next stable update.</string>
     <string name="save_replay_as_playlist">Save as a playlist</string>
     <string name="replay_playlist_saved">Saved “%1$s” to your playlists</string>
+    <string name="app_layout">Layout</string>
+    <string name="app_layout_subtitle">How the app is laid out</string>
+    <string name="panorama_getting_around">Getting around</string>
+    <string name="panorama_getting_around_subtitle">Swipe between the big words at the top, or tap a tab bar</string>
+    <string name="panorama_swipe_words">Swipe the words</string>
+    <string name="panorama_tab_bar">Tab bar</string>
+    <string name="panorama_colours">Colours</string>
+    <string name="panorama_colours_subtitle">From the song that is playing, or your accent colour</string>
+    <string name="panorama_colours_song">From the song</string>
+    <string name="panorama_colours_accent">Accent</string>
 </resources>

@@ -1673,4 +1673,14 @@
     <string name="receive_beta_updates_subtitle">टेस्ट वर्ज़न सबसे पहले पाएँ। इनमें बग हो सकते हैं। बंद करने पर बीटा अगले स्टेबल अपडेट तक रहेगा।</string>
     <string name="save_replay_as_playlist">प्लेलिस्ट के रूप में सेव करें</string>
     <string name="replay_playlist_saved">“%1$s” आपकी प्लेलिस्ट में सेव हो गई</string>
+    <string name="app_layout">लेआउट</string>
+    <string name="app_layout_subtitle">ऐप कैसे व्यवस्थित है</string>
+    <string name="panorama_getting_around">नेविगेशन</string>
+    <string name="panorama_getting_around_subtitle">ऊपर के बड़े शब्दों के बीच स्वाइप करें, या टैब बार पर टैप करें</string>
+    <string name="panorama_swipe_words">शब्द स्वाइप करें</string>
+    <string name="panorama_tab_bar">टैब बार</string>
+    <string name="panorama_colours">रंग</string>
+    <string name="panorama_colours_subtitle">चल रहे गाने से, या आपके एक्सेंट रंग से</string>
+    <string name="panorama_colours_song">गाने से</string>
+    <string name="panorama_colours_accent">एक्सेंट</string>
 </resources>

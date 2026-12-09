@@ -1630,4 +1630,14 @@
     <string name="receive_beta_updates_subtitle">Test sürümlerini herkesten önce al. Hata içerebilirler. Kapatınca beta, bir sonraki kararlı güncellemeye kadar kalır.</string>
     <string name="save_replay_as_playlist">Çalma listesi olarak kaydet</string>
     <string name="replay_playlist_saved">“%1$s” çalma listelerine kaydedildi</string>
+    <string name="app_layout">Düzen</string>
+    <string name="app_layout_subtitle">Uygulamanın nasıl düzenlendiği</string>
+    <string name="panorama_getting_around">Gezinme</string>
+    <string name="panorama_getting_around_subtitle">Üstteki büyük kelimeler arasında kaydırın veya bir sekme çubuğuna dokunun</string>
+    <string name="panorama_swipe_words">Kelimeleri kaydır</string>
+    <string name="panorama_tab_bar">Sekme çubuğu</string>
+    <string name="panorama_colours">Renkler</string>
+    <string name="panorama_colours_subtitle">Çalan şarkıdan veya vurgu renginizden</string>
+    <string name="panorama_colours_song">Şarkıdan</string>
+    <string name="panorama_colours_accent">Vurgu</string>
 </resources>

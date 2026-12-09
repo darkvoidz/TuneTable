@@ -1683,4 +1683,14 @@
     <string name="receive_beta_updates_subtitle">קבלו גרסאות ניסיון לפני כולם. ייתכנו בהן באגים. כיבוי משאיר את הבטא עד לעדכון היציב הבא.</string>
     <string name="save_replay_as_playlist">שמירה כפלייליסט</string>
     <string name="replay_playlist_saved">‏„%1$s” נשמר בפלייליסטים שלך</string>
+    <string name="app_layout">פריסה</string>
+    <string name="app_layout_subtitle">איך האפליקציה מסודרת</string>
+    <string name="panorama_getting_around">ניווט</string>
+    <string name="panorama_getting_around_subtitle">החלקה בין המילים הגדולות למעלה, או הקשה על סרגל לשוניות</string>
+    <string name="panorama_swipe_words">החלקת מילים</string>
+    <string name="panorama_tab_bar">סרגל לשוניות</string>
+    <string name="panorama_colours">צבעים</string>
+    <string name="panorama_colours_subtitle">מהשיר שמתנגן, או מצבע ההדגשה שלך</string>
+    <string name="panorama_colours_song">מהשיר</string>
+    <string name="panorama_colours_accent">הדגשה</string>
 </resources>

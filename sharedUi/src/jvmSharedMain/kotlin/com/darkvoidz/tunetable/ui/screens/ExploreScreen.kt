@@ -1,6 +1,7 @@
 package com.darkvoidz.tunetable.ui.screens
 
 import com.darkvoidz.tunetable.sharedui.resources.*
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -77,12 +78,13 @@ fun ExploreScreen(
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val columns = moodColumns(maxWidth)
+            val panoramaHeader = LocalPanorama.current.headerShown
             LazyColumn(
                 state = listState,
                 contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                if (showTitle) {
+                if (showTitle && !panoramaHeader) {
                     item {
                         Text(
                             text = stringResource(Res.string.explore),

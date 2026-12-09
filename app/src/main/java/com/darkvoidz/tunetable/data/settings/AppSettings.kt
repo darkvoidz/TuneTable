@@ -161,6 +161,13 @@ enum class ThemeMode(val label: String) {
 enum class AppFont { DEFAULT, LEGACY, SYSTEM }
 
 /**
+ * How the app is laid out. [TUNETABLE] is the app as it has been; [PANORAMA] is the
+ * desktop's Panorama on the phone: the sections as big thin lowercase words, flat lists,
+ * square tiles, colours from the song playing and the full-art player.
+ */
+enum class AppLayout { TUNETABLE, PANORAMA }
+
+/**
  * Which of the equaliser's two tabs is driving the sound.
  *
  * One at a time rather than both at once: they are two ways of describing the
@@ -468,6 +475,15 @@ object AppSettings {
     val playbackSpeed = MutableStateFlow(1.0f)
     val themeMode = MutableStateFlow(ThemeMode.DARK)
     val appFont = MutableStateFlow(AppFont.DEFAULT)
+
+    /** How the app is laid out: the TuneTable layout or Panorama. See [AppLayout]. */
+    val appLayout = MutableStateFlow(AppLayout.TUNETABLE)
+
+    /** Panorama only: swipe between the big words at the top, or a text tab bar. */
+    val panoramaTabBar = MutableStateFlow(false)
+
+    /** Panorama only: colour the pages from the song playing, or from the accent. */
+    val panoramaSongColours = MutableStateFlow(true)
 
     /** Keep playing similar music once the queue runs out. */
     val autoplay = MutableStateFlow(true)
@@ -1204,6 +1220,11 @@ object AppSettings {
         appFont.value = runCatching {
             AppFont.valueOf(prefs.getString(KEY_APP_FONT, null) ?: AppFont.DEFAULT.name)
         }.getOrDefault(AppFont.DEFAULT)
+        appLayout.value = runCatching {
+            AppLayout.valueOf(prefs.getString(KEY_APP_LAYOUT, null) ?: AppLayout.TUNETABLE.name)
+        }.getOrDefault(AppLayout.TUNETABLE)
+        panoramaTabBar.value = prefs.getBoolean(KEY_PANORAMA_TAB_BAR, false)
+        panoramaSongColours.value = prefs.getBoolean(KEY_PANORAMA_SONG_COLOURS, true)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
@@ -1665,6 +1686,21 @@ object AppSettings {
     fun setAppFont(value: AppFont) {
         appFont.value = value
         prefs.edit().putString(KEY_APP_FONT, value.name).apply()
+    }
+
+    fun setAppLayout(value: AppLayout) {
+        appLayout.value = value
+        prefs.edit().putString(KEY_APP_LAYOUT, value.name).apply()
+    }
+
+    fun setPanoramaTabBar(value: Boolean) {
+        panoramaTabBar.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_TAB_BAR, value).apply()
+    }
+
+    fun setPanoramaSongColours(value: Boolean) {
+        panoramaSongColours.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_SONG_COLOURS, value).apply()
     }
 
     fun setReduceAnimation(value: Boolean) {
@@ -2624,6 +2660,9 @@ object AppSettings {
     private const val KEY_SPEED = "playback_speed"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_APP_FONT = "app_font"
+    private const val KEY_APP_LAYOUT = "app_layout"
+    private const val KEY_PANORAMA_TAB_BAR = "panorama_tab_bar"
+    private const val KEY_PANORAMA_SONG_COLOURS = "panorama_song_colours"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_REPEAT_MODE = "repeat_mode"

@@ -19,3 +19,4 @@ These modifications were made with the help of AI: the design changes and the co
 ## Fonts
 
 - **Inter** by Rasmus Andersson and the Inter Project Authors ([rsms/inter](https://github.com/rsms/inter)), licensed under the SIL Open Font License 1.1 — see [docs/licenses/Inter-OFL.txt](docs/licenses/Inter-OFL.txt). TuneTable bundles Inter in place of the SF Pro files BitChord shipped, whose licence does not allow them in an Android or Windows app.
+- **Outfit** by the Outfit Project Authors ([Outfitio/Outfit-Fonts](https://github.com/Outfitio/Outfit-Fonts)), licensed under the SIL Open Font License 1.1 — see [docs/licenses/Outfit-OFL.txt](docs/licenses/Outfit-OFL.txt). The Panorama layout sets its type in it.

@@ -13,6 +13,7 @@ import com.darkvoidz.tunetable.ui.theme.Accent
 import com.darkvoidz.tunetable.ui.components.AccentColourDialog
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Dashboard
 import com.darkvoidz.tunetable.ui.icons.SfIcons
 import com.darkvoidz.tunetable.wear.WatchInstaller
 import android.content.Context
@@ -190,6 +191,7 @@ import com.darkvoidz.tunetable.data.settings.AudioQuality
 import com.darkvoidz.tunetable.data.settings.DownloadQuality
 import com.darkvoidz.tunetable.data.settings.ThemeMode
 import com.darkvoidz.tunetable.data.settings.AppFont
+import com.darkvoidz.tunetable.data.settings.AppLayout
 import com.darkvoidz.tunetable.data.settings.PlayerTheme
 import com.darkvoidz.tunetable.data.stats.Backup
 import com.darkvoidz.tunetable.playback.AudioCache
@@ -1110,6 +1112,42 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
+            val appLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
+            val panorama = appLayout == AppLayout.PANORAMA
+            val layoutTitle = stringResource(R.string.app_layout)
+            row(layoutTitle, "layout", "panorama", "zune", "metro", "tunetable") {
+                SettingsRow(icon = Icons.Rounded.Dashboard, title = layoutTitle, subtitle = stringResource(R.string.app_layout_subtitle))
+                SegmentedControl(
+                    options = listOf("TuneTable", "Panorama"),
+                    selectedIndex = AppLayout.entries.indexOf(appLayout),
+                    onSelect = { AppSettings.setAppLayout(AppLayout.entries[it]) },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
+            if (panorama) {
+                val aroundTitle = stringResource(R.string.panorama_getting_around)
+                row(aroundTitle, "swipe", "tab bar", "navigation", "panorama") {
+                    val tabBar by AppSettings.panoramaTabBar.collectAsStateWithLifecycle()
+                    SettingsRow(icon = Icons.Rounded.SwapHoriz, title = aroundTitle, subtitle = stringResource(R.string.panorama_getting_around_subtitle))
+                    SegmentedControl(
+                        options = listOf(stringResource(R.string.panorama_swipe_words), stringResource(R.string.panorama_tab_bar)),
+                        selectedIndex = if (tabBar) 1 else 0,
+                        onSelect = { AppSettings.setPanoramaTabBar(it == 1) },
+                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                    )
+                }
+                val coloursTitle = stringResource(R.string.panorama_colours)
+                row(coloursTitle, "colours", "colors", "cover", "panorama") {
+                    val songColours by AppSettings.panoramaSongColours.collectAsStateWithLifecycle()
+                    SettingsRow(icon = Icons.Rounded.Palette, title = coloursTitle, subtitle = stringResource(R.string.panorama_colours_subtitle))
+                    SegmentedControl(
+                        options = listOf(stringResource(R.string.panorama_colours_song), stringResource(R.string.panorama_colours_accent)),
+                        selectedIndex = if (songColours) 0 else 1,
+                        onSelect = { AppSettings.setPanoramaSongColours(it == 0) },
+                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                    )
+                }
+            }
             val themeTitle = stringResource(R.string.theme)
             row(themeTitle, "dark mode", "light mode") {
                 SettingsRow(icon = Icons.Rounded.Brightness4, title = themeTitle)
@@ -1145,7 +1183,8 @@ fun SettingsScreen(
                 val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
                 val accentMode by AppSettings.accentMode.collectAsStateWithLifecycle()
                 // With no accent there is nothing for a Style to colour.
-                if (accentMode != com.darkvoidz.tunetable.data.settings.AccentMode.NONE) {
+                // Panorama colours itself; the styles are the TuneTable layout's.
+                if (accentMode != com.darkvoidz.tunetable.data.settings.AccentMode.NONE && !panorama) {
                 SettingsRow(
                     icon = Icons.Rounded.AutoAwesome,
                     title = styleTitle,
@@ -1171,7 +1210,7 @@ fun SettingsScreen(
                 )
             }
             val tabLabelsTitle = stringResource(R.string.tab_labels)
-            row(tabLabelsTitle, "tab", "tabs", "labels", "names", "tab bar", "navigation") {
+            if (!panorama) row(tabLabelsTitle, "tab", "tabs", "labels", "names", "tab bar", "navigation") {
                 val tabLabels by AppSettings.tabLabels.collectAsStateWithLifecycle()
                 SettingsRow(
                     icon = Icons.Rounded.TextFields,
@@ -1187,7 +1226,7 @@ fun SettingsScreen(
                 )
             }
             val wideTabBarTitle = stringResource(R.string.wide_tab_bar)
-            row(wideTabBarTitle, "tab", "tabs", "tab bar", "wide", "width", "mini player", "navigation") {
+            if (!panorama) row(wideTabBarTitle, "tab", "tabs", "tab bar", "wide", "width", "mini player", "navigation") {
                 val wideTabBar by AppSettings.wideTabBar.collectAsStateWithLifecycle()
                 SettingsRow(
                     icon = Icons.Rounded.SwapHoriz,

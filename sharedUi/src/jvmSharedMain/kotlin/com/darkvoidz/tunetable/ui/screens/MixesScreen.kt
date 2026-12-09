@@ -1,6 +1,7 @@
 package com.darkvoidz.tunetable.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -97,12 +98,13 @@ fun MixesScreen(
         state = pullState,
         modifier = modifier,
     ) {
+        val panoramaHeader = LocalPanorama.current.headerShown
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = contentPadding,
         ) {
-            if (title != null) {
+            if (title != null && !panoramaHeader) {
                 item(key = "title") {
                     Text(
                         text = title,

@@ -1,6 +1,10 @@
 package com.darkvoidz.tunetable.ui.screens
 
 import androidx.compose.runtime.setValue
+import com.darkvoidz.tunetable.ui.theme.panoramaFeather
+import com.darkvoidz.tunetable.ui.theme.panoramaText
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
+import com.darkvoidz.tunetable.ui.theme.panoramaCorners
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.darkvoidz.tunetable.ui.components.trackArtSize
@@ -400,14 +404,16 @@ private fun RecentShelf(
 
 @Composable
 private fun RecentSectionHeader(title: String, subtitle: String) {
+    val panorama = LocalPanorama.current.on
     Column(
         modifier = Modifier
+            .panoramaFeather()
             .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
             .fillMaxWidth(),
     ) {
         Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
+            text = panoramaText(title),
+            style = if (panorama) PanoramaSectionStyle else MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -476,8 +482,8 @@ fun CompactTrackRow(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .matchParentSize()
-                    .clip(RoundedCornerShape(7.dp))
-                    .thumbnailBorder(RoundedCornerShape(7.dp))
+                    .clip(panoramaCorners(7.dp))
+                    .thumbnailBorder(panoramaCorners(7.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             )
             if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
@@ -514,18 +520,21 @@ fun CompactTrackRow(
  */
 @Composable
 internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() -> Unit)? = null) {
-    val displayTitle = localizeShelfTitle(title)
+    val panorama = LocalPanorama.current.on
+    val displayTitle = panoramaText(localizeShelfTitle(title))
     val displaySubtitle = localizeShelfSubtitle(subtitle)
     Row(
         modifier = Modifier
-            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
+            .panoramaFeather()
+            .padding(horizontal = PAGE_GUTTER, vertical = if (panorama) 6.dp else 10.dp)
             .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
                 text = displayTitle,
-                style = MaterialTheme.typography.titleMedium,
+                // Panorama: the shelf's name in big thin lowercase, the way Zune named a list.
+                style = if (panorama) PanoramaSectionStyle else MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -542,7 +551,7 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
         }
         if (onShowAll != null) {
             Text(
-                text = stringResource(Res.string.show_all),
+                text = panoramaText(stringResource(Res.string.show_all)),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -797,8 +806,8 @@ fun VideoShelfCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(VIDEO_ASPECT)
-                .clip(RoundedCornerShape(12.dp))
-                .thumbnailBorder(RoundedCornerShape(12.dp))
+                .clip(panoramaCorners(12.dp))
+                .thumbnailBorder(panoramaCorners(12.dp))
                 .background(placeholderColor),
         ) {
             AsyncImage(
@@ -857,7 +866,7 @@ internal fun NewShelfCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(panoramaCorners(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
@@ -909,7 +918,7 @@ private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp)),
+            .clip(panoramaCorners(12.dp)),
         contentAlignment = Alignment.Center,
     ) {
         MeshGradientBackground(
@@ -951,7 +960,7 @@ internal fun ShelfCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .clip(panoramaCorners(12.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     MeshGradientBackground(
@@ -993,8 +1002,8 @@ internal fun ShelfCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .thumbnailBorder(RoundedCornerShape(12.dp))
+                        .clip(panoramaCorners(12.dp))
+                        .thumbnailBorder(panoramaCorners(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     AsyncImage(
@@ -1040,3 +1049,10 @@ internal fun ShelfCard(
         )
     }
 }
+
+/** A shelf's name under Panorama: big, thin and lowercase, as Zune named its lists. */
+internal val PanoramaSectionStyle = androidx.compose.ui.text.TextStyle(
+    fontSize = androidx.compose.ui.unit.TextUnit(26f, androidx.compose.ui.unit.TextUnitType.Sp),
+    fontWeight = androidx.compose.ui.text.font.FontWeight.W300,
+    letterSpacing = androidx.compose.ui.unit.TextUnit(-0.4f, androidx.compose.ui.unit.TextUnitType.Sp),
+)

@@ -1725,4 +1725,14 @@
     <string name="receive_beta_updates_subtitle">Dostawaj wersje testowe przed innymi. Mogą zawierać błędy. Po wyłączeniu beta zostaje do następnej stabilnej aktualizacji.</string>
     <string name="save_replay_as_playlist">Zapisz jako playlistę</string>
     <string name="replay_playlist_saved">Zapisano „%1$s” w twoich playlistach</string>
+    <string name="app_layout">Układ</string>
+    <string name="app_layout_subtitle">Jak ułożona jest aplikacja</string>
+    <string name="panorama_getting_around">Nawigacja</string>
+    <string name="panorama_getting_around_subtitle">Przesuwaj między dużymi słowami u góry lub dotknij paska kart</string>
+    <string name="panorama_swipe_words">Przesuwanie słów</string>
+    <string name="panorama_tab_bar">Pasek kart</string>
+    <string name="panorama_colours">Kolory</string>
+    <string name="panorama_colours_subtitle">Z odtwarzanego utworu lub z koloru akcentu</string>
+    <string name="panorama_colours_song">Z utworu</string>
+    <string name="panorama_colours_accent">Akcent</string>
 </resources>

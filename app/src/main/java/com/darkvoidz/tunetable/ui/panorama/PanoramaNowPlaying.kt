@@ -1,0 +1,639 @@
+package com.darkvoidz.tunetable.ui.panorama
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.darkvoidz.tunetable.R
+import com.darkvoidz.tunetable.sharedui.resources.Res as SharedRes
+import com.darkvoidz.tunetable.sharedui.resources.open_lyrics
+import com.darkvoidz.tunetable.sharedui.resources.up_next
+import com.darkvoidz.tunetable.sharedui.resources.repeat_one
+import com.darkvoidz.tunetable.sharedui.resources.repeat_all
+import com.darkvoidz.tunetable.sharedui.resources.no_lyrics_for_track
+import org.jetbrains.compose.resources.stringResource
+import com.darkvoidz.tunetable.data.lyrics.LyricLine
+import com.darkvoidz.tunetable.data.model.Song
+import com.darkvoidz.tunetable.data.model.artworkAt
+import com.darkvoidz.tunetable.playback.PlaybackPosition
+import com.darkvoidz.tunetable.ui.theme.PanoramaEase
+import kotlin.math.abs
+
+/** Everything the Panorama player shows and does, gathered so the screen reads on its own. */
+class PanoramaPlayerModel(
+    val song: Song,
+    val isPlaying: Boolean,
+    val isLoading: Boolean,
+    val position: PlaybackPosition,
+    val durationMs: Long,
+    val queue: List<Song>,
+    val queueIndex: Int,
+    val hasPrevious: Boolean,
+    val hasNext: Boolean,
+    val liked: Boolean,
+    val shuffle: Boolean,
+    /** 0 off, 1 the whole queue, 2 this song. */
+    val repeat: Int,
+    val lyrics: List<LyricLine>?,
+    val lyricsUnavailable: Boolean,
+    /** Where the music is coming from — "your queue", an album, a playlist. */
+    val source: String?,
+    val motion: Boolean,
+    val onPlayPause: () -> Unit,
+    val onNext: () -> Unit,
+    val onPrevious: () -> Unit,
+    val onSeekFraction: (Float) -> Unit,
+    val onSeek: (Long) -> Unit,
+    val onToggleLike: () -> Unit,
+    val onToggleShuffle: () -> Unit,
+    val onCycleRepeat: () -> Unit,
+    val onJumpTo: (Int) -> Unit,
+    val onOpenMenu: () -> Unit,
+    val onOpenArtist: () -> Unit,
+    val onDismiss: () -> Unit,
+)
+
+private enum class PlayerPane { NOW, LYRICS, NEXT }
+
+@Composable
+private fun PlayerPane.word(): String = when (this) {
+    PlayerPane.NOW -> androidx.compose.ui.res.stringResource(R.string.now_playing)
+    PlayerPane.LYRICS -> stringResource(SharedRes.string.open_lyrics)
+    PlayerPane.NEXT -> stringResource(SharedRes.string.up_next)
+}.lowercase()
+
+/**
+ * The Panorama player, after Zune's: the cover fills the screen and the song's name is set
+ * huge over it, thin and lowercase, running off the edge. "now playing", "lyrics" and
+ * "up next" are words along the top, the one showing in white; swipe sideways, or tap a word,
+ * to move between them, and the words slide along with the page. Controls are thin rings.
+ */
+@Composable
+fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
+    var pane by remember { mutableStateOf(PlayerPane.NOW) }
+    var lastPane by remember { mutableIntStateOf(0) }
+    val livePosition = rememberLivePosition(model.position, model.isPlaying, model.durationMs)
+    val ink = Color.White
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFF060606)),
+    ) {
+        // The cover over the whole screen; dimmed, and blurred, behind the lyrics and the queue.
+        val dim by animateFloatAsState(
+            if (pane == PlayerPane.NOW) 0f else 1f,
+            if (model.motion) tween(420, easing = PanoramaEase) else snap(),
+            label = "coverDim",
+        )
+        Crossfade(
+            model.song.thumbnailUrl,
+            animationSpec = if (model.motion) tween(600) else snap(),
+            label = "panoramaCover",
+        ) { url ->
+            AsyncImage(
+                model = url.artworkAt(1080),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .blur((dim * 28f).dp),
+            )
+        }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = 0.35f + 0.4f * dim),
+                            0.3f to Color.Black.copy(alpha = 0.05f + 0.7f * dim),
+                            0.62f to Color.Black.copy(alpha = 0.45f + 0.4f * dim),
+                            1f to Color.Black.copy(alpha = 0.92f),
+                        ),
+                    )
+                },
+        )
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .pointerInput(Unit) {
+                    var total = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragEnd = {
+                            val step = when {
+                                total < -SWIPE_PX -> 1
+                                total > SWIPE_PX -> -1
+                                else -> 0
+                            }
+                            if (step != 0) {
+                                val next = (pane.ordinal + step).coerceIn(0, PlayerPane.entries.size - 1)
+                                lastPane = pane.ordinal
+                                pane = PlayerPane.entries[next]
+                            }
+                        },
+                    ) { change, amount ->
+                        total += amount
+                        change.consume()
+                    }
+                },
+        ) {
+            PlayerTop(model)
+            PaneWords(pane, model.motion) { lastPane = pane.ordinal; pane = it }
+            AnimatedContent(
+                targetState = pane,
+                transitionSpec = {
+                    val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                    if (model.motion) {
+                        (slideInHorizontally(tween(420, easing = PanoramaEase)) { dir * it / 3 } + fadeIn(tween(240, 40))) togetherWith
+                            (slideOutHorizontally(tween(260, easing = PanoramaEase)) { -dir * it / 6 } + fadeOut(tween(110)))
+                    } else {
+                        ContentTransform(fadeIn(snap()), fadeOut(snap()))
+                    }
+                },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                label = "panoramaPane",
+            ) { shown ->
+                when (shown) {
+                    PlayerPane.NOW -> NowPane(model, livePosition)
+                    PlayerPane.LYRICS -> LyricsPane(model, livePosition)
+                    PlayerPane.NEXT -> QueuePane(model)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerTop(model: PanoramaPlayerModel) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(40.dp).clickable(onClick = model.onDismiss),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp)) }
+        Text(
+            listOfNotNull(PlayerPane.NOW.word(), model.source?.lowercase()).joinToString("  ·  "),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.W400,
+            letterSpacing = 0.4.sp,
+            color = Color.White.copy(alpha = 0.8f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(start = 4.dp),
+        )
+        Box(
+            Modifier.size(40.dp).clickable(onClick = model.onOpenMenu),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.MoreHoriz, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp)) }
+    }
+}
+
+/** The three panes as words, the one showing at the front and white; the row slides along. */
+@Composable
+private fun PaneWords(pane: PlayerPane, motion: Boolean, onSelect: (PlayerPane) -> Unit) {
+    val slide = remember { Animatable(0f) }
+    var last by remember { mutableIntStateOf(pane.ordinal) }
+    val travel = with(LocalDensity.current) { 60.dp.toPx() }
+    LaunchedEffect(pane) {
+        val from = last
+        last = pane.ordinal
+        if (from == pane.ordinal || !motion) return@LaunchedEffect
+        slide.snapTo(if (pane.ordinal > from) 1f else -1f)
+        slide.animateTo(0f, tween(420, easing = PanoramaEase))
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .graphicsLayer {
+                translationX = slide.value * travel
+                alpha = 1f - abs(slide.value) * 0.5f
+            }
+            .padding(start = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // From the one showing on, as Zune's pivots: the earlier ones wrap round after.
+        val order = PlayerPane.entries.indices.map { (pane.ordinal + it) % PlayerPane.entries.size }
+        order.forEachIndexed { position, index ->
+            Text(
+                PlayerPane.entries[index].word(),
+                fontSize = 30.sp,
+                fontWeight = FontWeight.W200,
+                letterSpacing = (-0.6).sp,
+                color = Color.White.copy(alpha = if (position == 0) 1f else 0.38f),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { onSelect(PlayerPane.entries[index]) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>) {
+    Column(Modifier.fillMaxSize()) {
+        Spacer(Modifier.weight(1f))
+        // The name, huge and thin, running off the right; a new song's slides in from the right.
+        AnimatedContent(
+            targetState = model.song,
+            contentKey = { it.videoId },
+            transitionSpec = {
+                if (model.motion) {
+                    (slideInHorizontally(tween(520, easing = PanoramaEase)) { it / 2 } + fadeIn(tween(300, 60))) togetherWith
+                        (slideOutHorizontally(tween(300, easing = PanoramaEase)) { -it / 3 } + fadeOut(tween(160)))
+                } else {
+                    ContentTransform(fadeIn(snap()), fadeOut(snap()))
+                }
+            },
+            label = "panoramaTitle",
+        ) { song ->
+            Column {
+                Text(
+                    song.title.lowercase(),
+                    fontSize = 60.sp,
+                    lineHeight = 60.sp,
+                    fontWeight = FontWeight.W200,
+                    letterSpacing = (-2).sp,
+                    color = Color.White,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier.padding(start = 14.dp).panoramaArrive(model.motion, 0),
+                )
+                Text(
+                    song.artist.lowercase(),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.W300,
+                    color = Color.White.copy(alpha = 0.88f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .padding(start = 18.dp, end = 18.dp, top = 6.dp)
+                        .panoramaArrive(model.motion, 1)
+                        .clickable(onClick = model.onOpenArtist),
+                )
+                song.albumName?.takeIf { it.isNotBlank() }?.let { album ->
+                    Text(
+                        album.lowercase(),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.W300,
+                        color = Color.White.copy(alpha = 0.55f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp).panoramaArrive(model.motion, 2),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(22.dp))
+        Scrubber(model, livePosition, Modifier.padding(horizontal = 18.dp).panoramaArrive(model.motion, 3))
+        Spacer(Modifier.height(14.dp))
+        Row(
+            Modifier.fillMaxWidth().panoramaArrive(model.motion, 4),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PanoramaRoundButton(size = 50.dp, onClick = model.onPrevious, tint = Color.White) {
+                Icon(Icons.Rounded.SkipPrevious, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.width(30.dp))
+            PanoramaRoundButton(size = 72.dp, ring = 2.4.dp, onClick = model.onPlayPause, tint = Color.White) {
+                if (model.isLoading) {
+                    CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(26.dp))
+                } else {
+                    AnimatedContent(
+                        model.isPlaying,
+                        transitionSpec = {
+                            if (model.motion) {
+                                (fadeIn(tween(160)) + androidx.compose.animation.scaleIn(tween(200), initialScale = 0.6f)) togetherWith
+                                    (fadeOut(tween(120)) + androidx.compose.animation.scaleOut(tween(140), targetScale = 0.6f))
+                            } else {
+                                ContentTransform(fadeIn(snap()), fadeOut(snap()))
+                            }
+                        },
+                        label = "panoramaPlay",
+                    ) { playing ->
+                        Icon(
+                            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(34.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.width(30.dp))
+            PanoramaRoundButton(size = 50.dp, onClick = model.onNext, enabled = model.hasNext, tint = Color.White) {
+                Icon(Icons.Rounded.SkipNext, contentDescription = null, tint = Color.White.copy(alpha = if (model.hasNext) 1f else 0.35f), modifier = Modifier.size(24.dp))
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .panoramaArrive(model.motion, 5),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            ActionWord(androidx.compose.ui.res.stringResource(R.string.like).lowercase(), on = model.liked, onClick = model.onToggleLike)
+            ActionWord(androidx.compose.ui.res.stringResource(R.string.shuffle).lowercase(), on = model.shuffle, onClick = model.onToggleShuffle)
+            ActionWord(
+                stringResource(if (model.repeat == 2) SharedRes.string.repeat_one else SharedRes.string.repeat_all).lowercase(),
+                on = model.repeat != 0,
+                onClick = model.onCycleRepeat,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+/** A control as a word, Zune's way: bright and a touch heavier while it is on. */
+@Composable
+private fun ActionWord(word: String, on: Boolean, onClick: () -> Unit) {
+    Text(
+        word,
+        fontSize = 16.sp,
+        fontWeight = if (on) FontWeight.W500 else FontWeight.W300,
+        color = Color.White.copy(alpha = if (on) 1f else 0.6f),
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    )
+}
+
+/** The way through the song: a thin line you can tap or drag, the times under it. */
+@Composable
+private fun Scrubber(model: PanoramaPlayerModel, livePosition: State<Long>, modifier: Modifier) {
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    val seek by rememberUpdatedState(model.onSeekFraction)
+    Column(modifier.fillMaxWidth()) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(24.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures { seek((it.x / size.width).coerceIn(0f, 1f)) }
+                }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = { dragging?.let(seek); dragging = null },
+                        onDragCancel = { dragging = null },
+                    ) { change, _ ->
+                        change.consume()
+                        dragging = (change.position.x / size.width).coerceIn(0f, 1f)
+                    }
+                }
+                .drawBehind {
+                    val duration = model.durationMs
+                    val f = dragging ?: if (duration > 0) livePosition.value.toFloat() / duration else 0f
+                    val y = size.height / 2
+                    val stroke = (if (dragging != null) 5.dp else 3.dp).toPx()
+                    drawLine(Color.White.copy(alpha = 0.25f), Offset(0f, y), Offset(size.width, y), stroke, StrokeCap.Butt)
+                    drawLine(Color.White, Offset(0f, y), Offset(size.width * f.coerceIn(0f, 1f), y), stroke, StrokeCap.Butt)
+                },
+        )
+        Row(Modifier.fillMaxWidth()) {
+            val shownMs = dragging?.let { (it * model.durationMs).toLong() } ?: livePosition.value
+            Text(clock(shownMs), fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
+            Spacer(Modifier.weight(1f))
+            Text(clock(model.durationMs), fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
+        }
+    }
+}
+
+@Composable
+private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>) {
+    val lines = model.lyrics.orEmpty().filter { !it.isGap }
+    if (lines.isEmpty()) {
+        Text(
+            if (model.lyricsUnavailable) stringResource(SharedRes.string.no_lyrics_for_track).lowercase() else "…",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.W300,
+            color = Color.White.copy(alpha = 0.7f),
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 24.dp),
+        )
+        return
+    }
+    val synced = remember(lines) { lines.any { it.timeMs > 0 } }
+    val current by remember(lines) {
+        derivedStateOf {
+            if (!synced) -1 else lines.indexOfLast { it.timeMs <= livePosition.value }
+        }
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(current) {
+        if (current >= 0) {
+            val target = (current - 1).coerceAtLeast(0)
+            if (model.motion) listState.animateScrollToItem(target) else listState.scrollToItem(target)
+        }
+    }
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 240.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        itemsIndexed(lines, key = { i, line -> "$i:${line.timeMs}" }) { i, line ->
+            val distance = if (current < 0) 1 else abs(i - current)
+            val alpha by animateFloatAsState(
+                when {
+                    current < 0 -> 0.85f
+                    distance == 0 -> 1f
+                    else -> (0.5f - distance * 0.07f).coerceAtLeast(0.16f)
+                },
+                if (model.motion) tween(320) else snap(),
+                label = "lineAlpha",
+            )
+            val size by animateFloatAsState(
+                if (distance == 0 && current >= 0) 30f else 21f,
+                if (model.motion) tween(320, easing = PanoramaEase) else snap(),
+                label = "lineSize",
+            )
+            Text(
+                line.text.lowercase(),
+                fontSize = size.sp,
+                lineHeight = (size * 1.12f).sp,
+                fontWeight = if (distance == 0 && current >= 0) FontWeight.W400 else FontWeight.W300,
+                color = Color.White.copy(alpha = alpha),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = synced) { model.onSeek(line.timeMs) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun QueuePane(model: PanoramaPlayerModel) {
+    val upcoming = model.queue.withIndex().drop(model.queueIndex + 1).take(MAX_UP_NEXT)
+    if (upcoming.isEmpty()) {
+        Text(
+            "—",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.W300,
+            color = Color.White.copy(alpha = 0.7f),
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 24.dp),
+        )
+        return
+    }
+    LazyColumn(
+        contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        itemsIndexed(upcoming, key = { _, entry -> "${entry.index}:${entry.value.videoId}" }) { n, entry ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { model.onJumpTo(entry.index) }
+                    .padding(horizontal = 18.dp, vertical = 9.dp)
+                    .panoramaArrive(model.motion, n.coerceAtMost(8)),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "${n + 1}",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.W200,
+                    color = Color.White.copy(alpha = 0.5f),
+                    modifier = Modifier.widthIn(min = 34.dp),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(entry.value.title, fontSize = 18.sp, fontWeight = FontWeight.W400, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(entry.value.artist, fontSize = 13.sp, fontWeight = FontWeight.W300, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Zune's arrival: as the player comes up, each part of it slides in from the right and fades
+ * up, [order] by order, a beat apart — the name first, the controls last.
+ */
+@Composable
+private fun Modifier.panoramaArrive(motion: Boolean, order: Int): Modifier {
+    if (!motion) return this
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(ARRIVE_STEP_MS * order.toLong())
+        progress.animateTo(1f, tween(ARRIVE_MS, easing = PanoramaEase))
+    }
+    val travel = with(LocalDensity.current) { 70.dp.toPx() }
+    return graphicsLayer {
+        val p = progress.value
+        translationX = (1f - p) * travel
+        alpha = p
+    }
+}
+
+/** The position, run on between the player's reports so the line moves every frame. */
+@Composable
+private fun rememberLivePosition(position: PlaybackPosition, isPlaying: Boolean, durationMs: Long): State<Long> {
+    val live = remember { mutableLongStateOf(position.positionMs) }
+    LaunchedEffect(position, isPlaying, durationMs) {
+        // Paused, it only moves when the player says so (a seek): no frame clock needed.
+        if (!isPlaying) {
+            androidx.compose.runtime.snapshotFlow { position.positionMs }.collect { live.longValue = it }
+        }
+        while (true) {
+            withFrameNanos { now ->
+                val base = position.positionMs
+                val since = if (isPlaying && position.sampledAtNanos > 0L) (now - position.sampledAtNanos) / 1_000_000L else 0L
+                val value = base + since.coerceAtLeast(0L)
+                live.longValue = if (durationMs > 0) value.coerceAtMost(durationMs) else value
+            }
+        }
+    }
+    return live
+}
+
+private fun clock(ms: Long): String {
+    val total = (ms / 1000).coerceAtLeast(0)
+    return "%d:%02d".format(total / 60, total % 60)
+}
+
+private const val SWIPE_PX = 120f
+private const val MAX_UP_NEXT = 60
+private const val ARRIVE_MS = 460
+private const val ARRIVE_STEP_MS = 55L

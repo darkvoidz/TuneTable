@@ -1,6 +1,10 @@
 package com.darkvoidz.tunetable.ui.screens
 
 import com.darkvoidz.tunetable.ui.components.AccentPress
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
+import com.darkvoidz.tunetable.ui.theme.panoramaText
+import com.darkvoidz.tunetable.ui.theme.panoramaFeather
+import com.darkvoidz.tunetable.ui.theme.panoramaCorners
 import com.darkvoidz.tunetable.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import com.darkvoidz.tunetable.data.model.toSong
@@ -350,15 +354,16 @@ fun SearchScreen(
                     searchSections(results.data, filter).forEach { section ->
                         section.title?.let { title ->
                             item(key = "search-section:$title") {
+                                val panorama = LocalPanorama.current.on
                                 Text(
-                                    text = title,
-                                    modifier = Modifier.padding(
+                                    text = panoramaText(title),
+                                    modifier = Modifier.panoramaFeather().padding(
                                         start = PAGE_GUTTER,
                                         end = PAGE_GUTTER,
                                         top = 16.dp,
                                         bottom = 6.dp,
                                     ),
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = if (panorama) PanoramaSectionStyle else MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
@@ -537,7 +542,7 @@ private fun TopResultCard(
                 model = song.thumbnailUrl?.artworkAt(ROW_ART_PX),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.trackArtSize(72.dp, song.isVideo).clip(RoundedCornerShape(10.dp)),
+                modifier = Modifier.trackArtSize(72.dp, song.isVideo).clip(panoramaCorners(10.dp)),
             )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -775,8 +780,8 @@ private fun TypeaheadSongRow(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .matchParentSize()
-                        .clip(RoundedCornerShape(8.dp))
-                        .thumbnailBorder(RoundedCornerShape(8.dp))
+                        .clip(panoramaCorners(8.dp))
+                        .thumbnailBorder(panoramaCorners(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
@@ -971,8 +976,8 @@ private fun RecentSearchEntityRow(
                     contentDescription = null,
                     modifier = Modifier
                         .size(52.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .thumbnailBorder(RoundedCornerShape(8.dp))
+                        .clip(panoramaCorners(8.dp))
+                        .thumbnailBorder(panoramaCorners(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 if (isCurrent && isPlaying) {
@@ -1038,11 +1043,11 @@ private fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() ->
                 .size(52.dp)
                 .clip(
                     if (item.type == BrowseType.ARTIST) CircleShape
-                    else RoundedCornerShape(8.dp),
+                    else panoramaCorners(8.dp),
                 )
                 .thumbnailBorder(
                     if (item.type == BrowseType.ARTIST) CircleShape
-                    else RoundedCornerShape(8.dp),
+                    else panoramaCorners(8.dp),
                 )
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )

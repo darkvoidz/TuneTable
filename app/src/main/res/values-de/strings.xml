@@ -1673,4 +1673,14 @@
     <string name="receive_beta_updates_subtitle">Testversionen vor allen anderen bekommen. Sie können Fehler haben. Beim Ausschalten bleibt die Beta bis zum nächsten stabilen Update.</string>
     <string name="save_replay_as_playlist">Als Playlist speichern</string>
     <string name="replay_playlist_saved">„%1$s“ in deinen Playlists gespeichert</string>
+    <string name="app_layout">Layout</string>
+    <string name="app_layout_subtitle">Wie die App aufgebaut ist</string>
+    <string name="panorama_getting_around">Navigation</string>
+    <string name="panorama_getting_around_subtitle">Zwischen den großen Wörtern oben wischen oder eine Tableiste antippen</string>
+    <string name="panorama_swipe_words">Wörter wischen</string>
+    <string name="panorama_tab_bar">Tableiste</string>
+    <string name="panorama_colours">Farben</string>
+    <string name="panorama_colours_subtitle">Vom laufenden Song oder deiner Akzentfarbe</string>
+    <string name="panorama_colours_song">Vom Song</string>
+    <string name="panorama_colours_accent">Akzent</string>
 </resources>

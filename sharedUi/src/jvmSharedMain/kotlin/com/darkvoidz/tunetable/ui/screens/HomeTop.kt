@@ -1,6 +1,10 @@
 package com.darkvoidz.tunetable.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.unit.sp
+import com.darkvoidz.tunetable.ui.theme.panoramaFeather
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
+import com.darkvoidz.tunetable.ui.theme.panoramaCorners
 import com.darkvoidz.tunetable.ui.theme.accentFill
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -96,6 +100,35 @@ internal fun HomeGreeting(replayYear: ReplayYearBadge?) {
             else -> Res.string.good_evening
         }
     }
+    val panorama = LocalPanorama.current
+    if (panorama.on) {
+        // Panorama: the greeting huge, thin and lowercase, running off the right edge —
+        // unless the page's name is already up there in the shell's header.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .panoramaFeather()
+                .padding(start = PAGE_GUTTER, top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(greeting).lowercase(),
+                fontSize = if (panorama.headerShown) 26.sp else 56.sp,
+                fontWeight = FontWeight.W200,
+                letterSpacing = if (panorama.headerShown) (-0.4).sp else (-1.6).sp,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.weight(1f),
+            )
+            if (replayYear != null) {
+                ReplayYearButton(replayYear, height = 30.dp)
+                Spacer(Modifier.width(PAGE_GUTTER))
+            }
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -152,6 +185,23 @@ internal fun HomeFilterChips(
 /** One of Home's chips: an icon and its name, filled with the accent while [on]. */
 @Composable
 private fun HomeChip(icon: ImageVector, label: String, on: Boolean, onClick: () -> Unit) {
+    if (LocalPanorama.current.on) {
+        // Panorama: a square outline, filled white while on, the label alone in lowercase.
+        val ink = MaterialTheme.colorScheme.onBackground
+        Text(
+            label.lowercase(),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.W400,
+            color = if (on) MaterialTheme.colorScheme.background else ink,
+            maxLines = 1,
+            modifier = Modifier
+                .then(if (on) Modifier.background(ink) else Modifier)
+                .border(1.5.dp, ink.copy(alpha = if (on) 1f else 0.35f))
+                .clickable(onClick = onClick)
+                .padding(horizontal = 13.dp, vertical = 7.dp),
+        )
+        return
+    }
     val content = if (on) Accent.OnFill else MaterialTheme.colorScheme.onSurface
     Row(
         modifier = Modifier
@@ -177,7 +227,7 @@ private fun HomeChip(icon: ImageVector, label: String, on: Boolean, onClick: () 
 private fun QuickAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(panoramaCorners(14.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
@@ -205,7 +255,7 @@ data class JumpBackIn(val title: String, val thumbnailUrl: String?)
  */
 @Composable
 internal fun JumpBackInCard(target: JumpBackIn, onOpen: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = panoramaCorners(18.dp)
     Row(
         modifier = Modifier
             .padding(horizontal = PAGE_GUTTER, vertical = 8.dp)
@@ -227,7 +277,7 @@ internal fun JumpBackInCard(target: JumpBackIn, onOpen: () -> Unit) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(72.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(panoramaCorners(10.dp))
                 .background(MaterialTheme.colorScheme.surface),
         )
         Spacer(Modifier.width(14.dp))
@@ -313,7 +363,7 @@ private fun RecentTile(
     current: Boolean,
     modifier: Modifier,
 ) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = panoramaCorners(8.dp)
     // Neon lights the tile of the song that's on: an accent outline and a
     // soft glow of the same colour.
     val outline = Accent.Outline?.takeIf { current }

@@ -1645,4 +1645,14 @@
     <string name="receive_beta_updates_subtitle">テスト版をいち早く受け取ります。不具合がある場合があります。オフにしても、次の安定版までベータ版のままです。</string>
     <string name="save_replay_as_playlist">プレイリストとして保存</string>
     <string name="replay_playlist_saved">「%1$s」をプレイリストに保存しました</string>
+    <string name="app_layout">レイアウト</string>
+    <string name="app_layout_subtitle">アプリの画面構成</string>
+    <string name="panorama_getting_around">移動方法</string>
+    <string name="panorama_getting_around_subtitle">上部の大きな文字の間をスワイプ、またはタブバーをタップ</string>
+    <string name="panorama_swipe_words">文字をスワイプ</string>
+    <string name="panorama_tab_bar">タブバー</string>
+    <string name="panorama_colours">色</string>
+    <string name="panorama_colours_subtitle">再生中の曲、またはアクセントカラーから</string>
+    <string name="panorama_colours_song">曲から</string>
+    <string name="panorama_colours_accent">アクセント</string>
 </resources>

@@ -1584,4 +1584,14 @@
     <string name="receive_beta_updates_subtitle">Nhận bản thử nghiệm trước mọi người. Có thể còn lỗi. Khi tắt, bản beta vẫn giữ đến bản cập nhật ổn định tiếp theo.</string>
     <string name="save_replay_as_playlist">Lưu thành danh sách phát</string>
     <string name="replay_playlist_saved">Đã lưu “%1$s” vào danh sách phát của bạn</string>
+    <string name="app_layout">Bố cục</string>
+    <string name="app_layout_subtitle">Cách sắp xếp ứng dụng</string>
+    <string name="panorama_getting_around">Điều hướng</string>
+    <string name="panorama_getting_around_subtitle">Vuốt giữa các chữ lớn ở trên cùng, hoặc chạm vào thanh thẻ</string>
+    <string name="panorama_swipe_words">Vuốt chữ</string>
+    <string name="panorama_tab_bar">Thanh thẻ</string>
+    <string name="panorama_colours">Màu sắc</string>
+    <string name="panorama_colours_subtitle">Từ bài hát đang phát, hoặc màu nhấn của bạn</string>
+    <string name="panorama_colours_song">Từ bài hát</string>
+    <string name="panorama_colours_accent">Màu nhấn</string>
 </resources>

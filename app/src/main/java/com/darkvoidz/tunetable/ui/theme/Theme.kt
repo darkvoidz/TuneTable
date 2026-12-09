@@ -169,6 +169,39 @@ private val SystemTypography = TuneTableTypography.let { t ->
     )
 }
 
+/**
+ * Outfit, the Panorama layout's face: round and geometric, made for big thin lowercase
+ * words. One variable file draws every weight, each step of the scale a cut or two lighter
+ * than Inter draws it, so the layout reads light the way Panorama should.
+ */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val OutfitFamily: FontFamily = FontFamily(
+    listOf(
+        200 to 200, 300 to 260, 400 to 330, 500 to 400, 600 to 460, 700 to 520, 800 to 600, 900 to 680,
+    ).map { (step, drawn) ->
+        Font(
+            R.font.outfit_variable,
+            FontWeight(step),
+            variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(
+                androidx.compose.ui.text.font.FontVariation.weight(drawn),
+            ),
+        )
+    },
+)
+
+/** The Panorama type scale: the app's sizes in [OutfitFamily], spaced a touch tighter. */
+private val PanoramaTypography = Typography(
+    displayLarge = TextStyle(fontWeight = FontWeight.W300, fontSize = 40.sp, letterSpacing = (-0.8).sp),
+    headlineLarge = TextStyle(fontWeight = FontWeight.W300, fontSize = 32.sp, letterSpacing = (-0.6).sp),
+    headlineMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 24.sp, letterSpacing = (-0.3).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.W500, fontSize = 20.sp, letterSpacing = (-0.2).sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.W500, fontSize = 16.sp, letterSpacing = 0.sp),
+    bodyLarge = TextStyle(fontWeight = FontWeight.W400, fontSize = 16.sp, letterSpacing = 0.1.sp),
+    bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp, letterSpacing = 0.15.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.W500, fontSize = 12.sp, letterSpacing = 0.2.sp),
+    labelSmall = TextStyle(fontWeight = FontWeight.W500, fontSize = 11.sp, letterSpacing = 0.25.sp),
+).withFamily(OutfitFamily)
+
 @Composable
 fun TuneTableTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -187,6 +220,8 @@ fun TuneTableTheme(
      * accent (Accent colour → None), where nothing else lifts it off black.
      */
     charcoal: Boolean = false,
+    /** The Panorama layout: Outfit throughout, on a page all but black (or white). */
+    panorama: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val base = when {
@@ -195,11 +230,18 @@ fun TuneTableTheme(
         else -> LightColors
     }
     MaterialTheme(
-        colorScheme = if (accent == null) base else accentScheme(base, accent, accentEnd ?: accent, style, darkTheme),
-        typography = when (font) {
+        colorScheme = when {
+            accent == null -> base
+            panorama -> accentScheme(base, accent, accentEnd ?: accent, AccentStyle.NEON, darkTheme)
+            else -> accentScheme(base, accent, accentEnd ?: accent, style, darkTheme)
+        },
+        typography = when {
+            panorama -> PanoramaTypography
+            else -> when (font) {
             AppFont.DEFAULT -> TuneTableTypography
             AppFont.LEGACY -> LegacyTypography
             AppFont.SYSTEM -> SystemTypography
+            }
         },
         content = content,
     )
