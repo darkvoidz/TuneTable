@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -128,27 +129,67 @@ fun PanoramaHeader(
 }
 
 /**
- * Swiping sideways anywhere on the page: a swipe left goes on to the next page ([onSwipe]
- * with +1), right back to the one before (-1). Rows that scroll sideways themselves take the
- * drag first, so a shelf still scrolls; only a drag nothing else wanted turns the page.
+ * How far a sideways swipe has carried the page, in pixels, while a finger is on it: the
+ * big words follow it one to one and the page a little behind, so a swipe feels held
+ * rather than counted. Back to zero once the finger lifts.
  */
-fun Modifier.panoramaSwipe(enabled: Boolean, onSwipe: (Int) -> Unit): Modifier = composed {
+@androidx.compose.runtime.Stable
+class PanoramaDragState {
+    var offset by androidx.compose.runtime.mutableFloatStateOf(0f)
+        internal set
+}
+
+/**
+ * Swiping sideways on the page or on its big words: a swipe left goes on to the next page
+ * ([onSwipe] with +1), right back to the one before (-1). A short flick does it as well as a
+ * long drag. Rows that scroll sideways themselves take the drag first, so a shelf still
+ * scrolls; only a drag nothing else wanted turns the page.
+ */
+fun Modifier.panoramaSwipe(
+    enabled: Boolean,
+    drag: PanoramaDragState? = null,
+    onSwipe: (Int) -> Unit,
+): Modifier = composed {
     if (!enabled) return@composed this
     val swipe by rememberUpdatedState(onSwipe)
-    val threshold = with(LocalDensity.current) { 64.dp.toPx() }
-    pointerInput(Unit) {
+    val density = LocalDensity.current
+    val threshold = with(density) { 56.dp.toPx() }
+    val flick = with(density) { 500.dp.toPx() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    pointerInput(drag) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
+            val velocity = androidx.compose.ui.input.pointer.util.VelocityTracker()
+            velocity.addPosition(down.uptimeMillis, down.position)
             var total = 0f
             val slop = awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
                 total += over
                 change.consume()
             } ?: return@awaitEachGesture
+            drag?.offset = total
             horizontalDrag(slop.id) { change ->
                 total += change.positionChange().x
+                velocity.addPosition(change.uptimeMillis, change.position)
+                drag?.offset = total
                 change.consume()
             }
-            if (abs(total) > threshold) swipe(if (total < 0) 1 else -1)
+            val speed = velocity.calculateVelocity().x
+            val dir = when {
+                total < -threshold || (speed < -flick && total < 0f) -> 1
+                total > threshold || (speed > flick && total > 0f) -> -1
+                else -> 0
+            }
+            if (dir != 0) {
+                drag?.offset = 0f
+                swipe(dir)
+            } else if (drag != null) {
+                val from = drag.offset
+                scope.launch {
+                    androidx.compose.animation.core.animate(from, 0f, animationSpec = tween(220, easing = PanoramaEase)) { v, _ ->
+                        drag.offset = v
+                    }
+                }
+            }
         }
     }
 }

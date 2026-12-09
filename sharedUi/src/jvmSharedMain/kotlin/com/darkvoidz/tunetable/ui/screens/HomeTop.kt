@@ -14,13 +14,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -323,6 +324,10 @@ internal fun RecentlyPlayedGrid(
     isCurrent: (ShelfItem) -> Boolean,
     isPlaying: Boolean,
 ) {
+    if (LocalPanorama.current.on) {
+        PanoramaMosaic(items, onItemClick, onItemLongPress, isCurrent, isPlaying)
+        return
+    }
     Column(Modifier.padding(bottom = 18.dp)) {
         Text(
             stringResource(Res.string.recently_played),
@@ -406,6 +411,141 @@ private fun RecentTile(
         )
     }
 }
+
+/**
+ * Panorama's Recently played: Zune's tile mosaic. The first cover big, two tiles by two,
+ * with its name set on it; the rest as plain square covers beside and under it, three
+ * across. Nine tiles' worth at most: the big one and up to five small.
+ */
+@Composable
+private fun PanoramaMosaic(
+    items: List<ShelfItem>,
+    onItemClick: (ShelfItem) -> Unit,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+    isCurrent: (ShelfItem) -> Boolean,
+    isPlaying: Boolean,
+) {
+    val shown = items.take(MOSAIC_TILES)
+    if (shown.isEmpty()) return
+    Column(Modifier.padding(bottom = 10.dp)) {
+        Text(
+            stringResource(Res.string.recently_played).lowercase(),
+            style = PanoramaSectionStyle,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 14.dp, bottom = 10.dp)
+                .panoramaFeather(),
+        )
+        androidx.compose.foundation.layout.BoxWithConstraints(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = PAGE_GUTTER)
+                .panoramaFeather(),
+        ) {
+            val gap = MOSAIC_GAP
+            val tile = (maxWidth - gap * 2) / 3
+            val big = tile * 2 + gap
+            @Composable
+            fun Tile(index: Int, size: androidx.compose.ui.unit.Dp, named: Boolean) {
+                val item = shown.getOrNull(index)
+                if (item == null) {
+                    Spacer(Modifier.size(size))
+                    return
+                }
+                MosaicTile(
+                    item = item,
+                    size = size,
+                    named = named,
+                    playing = isCurrent(item) && isPlaying,
+                    onClick = { onItemClick(item) },
+                    onLongPress = onItemLongPress?.let { { it(item) } },
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    Tile(0, big, named = true)
+                    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                        Tile(1, tile, named = false)
+                        Tile(2, tile, named = false)
+                    }
+                }
+                if (shown.size > 3) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        Tile(3, tile, named = false)
+                        Tile(4, tile, named = false)
+                        Tile(5, tile, named = false)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One square cover of the mosaic; the big one carries its name over a soft shade. */
+@Composable
+private fun MosaicTile(
+    item: ShelfItem,
+    size: androidx.compose.ui.unit.Dp,
+    named: Boolean,
+    playing: Boolean,
+    onClick: () -> Unit,
+    onLongPress: (() -> Unit)?,
+) {
+    Box(
+        Modifier
+            .size(size)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
+            .contextClick(onLongPress),
+    ) {
+        AsyncImage(
+            model = item.thumbnailUrl.artworkAt(if (named) 720 else 360),
+            contentDescription = item.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        if (named) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0.45f to androidx.compose.ui.graphics.Color.Transparent,
+                            1f to androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.72f),
+                        ),
+                    ),
+            )
+            Column(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    item.title.lowercase(),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.W300,
+                    lineHeight = 26.sp,
+                    color = androidx.compose.ui.graphics.Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (item.subtitle.isNotBlank()) {
+                    Text(
+                        item.subtitle.lowercase(),
+                        fontSize = 13.sp,
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        if (playing) SearchPlayingBars(Modifier.align(Alignment.Center))
+    }
+}
+
+private const val MOSAIC_TILES = 6
+private val MOSAIC_GAP = 4.dp
 
 /** How many tiles Recently played shows: three rows of two. */
 private const val RECENT_GRID_TILES = 6

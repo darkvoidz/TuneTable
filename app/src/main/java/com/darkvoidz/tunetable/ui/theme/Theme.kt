@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import com.darkvoidz.tunetable.R
 import com.darkvoidz.tunetable.data.settings.AppFont
 
@@ -190,6 +191,14 @@ val OutfitFamily: FontFamily = FontFamily(
 )
 
 /** The Panorama type scale: the app's sizes in [OutfitFamily], spaced a touch tighter. */
+private val PanoramaShapes = androidx.compose.material3.Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+)
+
 private val PanoramaTypography = Typography(
     displayLarge = TextStyle(fontWeight = FontWeight.W300, fontSize = 40.sp, letterSpacing = (-0.8).sp),
     headlineLarge = TextStyle(fontWeight = FontWeight.W300, fontSize = 32.sp, letterSpacing = (-0.6).sp),
@@ -235,6 +244,8 @@ fun TuneTableTheme(
             panorama -> accentScheme(base, accent, accentEnd ?: accent, AccentStyle.NEON, darkTheme)
             else -> accentScheme(base, accent, accentEnd ?: accent, style, darkTheme)
         },
+        // Panorama: no rounded corners on menus, dialogs, sheets or fields either.
+        shapes = if (panorama) PanoramaShapes else androidx.compose.material3.Shapes(),
         typography = when {
             panorama -> PanoramaTypography
             else -> when (font) {

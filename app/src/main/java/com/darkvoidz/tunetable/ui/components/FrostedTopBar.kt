@@ -474,12 +474,19 @@ private fun ActionsRow(modifier: Modifier, content: @Composable () -> Unit) {
 @Composable
 private fun AccessoryPill(content: @Composable () -> Unit) {
     val shape = remember { SquirclePillShape() }
+    // Panorama: a plain square box with a thin outline, as its option boxes are.
+    val panorama = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(TOP_CONTROL_SIZE)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .then(
+                if (panorama) {
+                    Modifier.border(1.5.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f))
+                } else {
+                    Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)
+                },
+            ),
     ) {
         CompositionLocalProvider(LocalSearchFieldOnSurface provides true, content = content)
     }
@@ -513,6 +520,8 @@ private fun artworkPageSurface(
     shape: CornerBasedShape,
     hazeState: HazeState?,
 ): Modifier {
+    // Panorama: the bare glyphs over the page, no glass and no ring.
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on) return Modifier.clip(shape)
     val container = MaterialTheme.colorScheme.surface
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useLiquidGlass = LocalLiquidGlassEnabled.current && isGlassSupported()

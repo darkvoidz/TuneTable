@@ -10,6 +10,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import com.darkvoidz.tunetable.ui.theme.Accent
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
+import com.darkvoidz.tunetable.ui.theme.panoramaCorners
+import com.darkvoidz.tunetable.ui.theme.panoramaFeather
 import com.darkvoidz.tunetable.ui.components.AccentColourDialog
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import androidx.compose.material.icons.rounded.Palette
@@ -46,7 +49,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.material.icons.Icons
@@ -159,6 +162,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
@@ -1179,7 +1183,7 @@ fun SettingsScreen(
                 if (showAccent) AccentColourDialog(onDismiss = { showAccent = false })
             }
             val styleTitle = stringResource(R.string.accent_style)
-            row(styleTitle, "style", "glow", "duotone", "neon", "deep", "subtle", "tint") {
+            if (!panorama) row(styleTitle, "style", "glow", "duotone", "neon", "deep", "subtle", "tint") {
                 val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
                 val accentMode by AppSettings.accentMode.collectAsStateWithLifecycle()
                 // With no accent there is nothing for a Style to colour.
@@ -1200,7 +1204,7 @@ fun SettingsScreen(
                 }
             }
             val fontTitle = stringResource(R.string.font)
-            row(fontTitle, "typeface", "sf pro", "legacy") {
+            if (!panorama) row(fontTitle, "typeface", "sf pro", "legacy") {
                 SettingsRow(
                     icon = SfIcons.Font,
                     title = fontTitle,
@@ -1242,7 +1246,7 @@ fun SettingsScreen(
                 )
             }
             val reduceBlurTitle = stringResource(R.string.reduce_blur)
-            row(reduceBlurTitle, "blur", "frost", "glass", "transparency", "performance", "battery", "slow") {
+            if (!panorama) row(reduceBlurTitle, "blur", "frost", "glass", "transparency", "performance", "battery", "slow") {
                 val reduceBlur by AppSettings.reduceBlur.collectAsStateWithLifecycle()
                 SettingsRow(
                     icon = Icons.Rounded.BlurOff,
@@ -1273,7 +1277,7 @@ fun SettingsScreen(
                 )
             }
             val disableBlendEffectsTitle = stringResource(R.string.disable_blend_effects)
-            row(disableBlendEffectsTitle, "blend", "blending", "colour", "color", "tint", "player", "menu") {
+            if (!panorama) row(disableBlendEffectsTitle, "blend", "blending", "colour", "color", "tint", "player", "menu") {
                 SettingsRow(
                     icon = SfIcons.Gradient,
                     title = disableBlendEffectsTitle,
@@ -1293,7 +1297,7 @@ fun SettingsScreen(
             // honour it — see [fullBleedArtworkAvailable].
             if (fullBleedArtworkAvailable(windowWidth)) {
                 val fullScreenCoverArtTitle = stringResource(R.string.full_screen_cover_art)
-                row(fullScreenCoverArtTitle, "artwork", "player") {
+                if (!panorama) row(fullScreenCoverArtTitle, "artwork", "player") {
                     SettingsRow(
                         icon = SfIcons.Fullscreen,
                         title = fullScreenCoverArtTitle,
@@ -1342,7 +1346,7 @@ fun SettingsScreen(
                 )
             }
             val playerThemeTitle = stringResource(R.string.player_theme)
-            row(playerThemeTitle, "background", "player", "style", "simple", "blur", "glow", "neon", "deep", "duotone") {
+            if (!panorama) row(playerThemeTitle, "background", "player", "style", "simple", "blur", "glow", "neon", "deep", "duotone") {
                 SettingsRow(
                     icon = SfIcons.Gradient,
                     title = playerThemeTitle,
@@ -1407,7 +1411,7 @@ fun SettingsScreen(
             // Carries the keywords of the rows that only appear once it is on,
             // so searching "spotify" with animated covers switched off turns up
             // the switch that brings the Spotify row back rather than nothing.
-            row(animatedCoverArtTitle, "canvas", "video", "spotify") {
+            if (!panorama) row(animatedCoverArtTitle, "canvas", "video", "spotify") {
                 SettingsRow(
                     icon = SfIcons.Animation,
                     title = animatedCoverArtTitle,
@@ -1426,7 +1430,7 @@ fun SettingsScreen(
             // is off. Defaults to off: a clip loops for as long as its track
             // plays, so on cellular this is not a one-time video cost but
             // that cost repeated on every loop — see AppSettings.canvasOverCellular.
-            if (animatedCanvas) {
+            if (animatedCanvas && !panorama) {
                 val coverCellularTitle = stringResource(R.string.animated_cover_cellular)
                 row(coverCellularTitle, "canvas", "cellular", divided = false) {
                     SettingsSubRow(
@@ -2416,7 +2420,7 @@ internal fun AccountCard(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (grouped) {
+                if (grouped || LocalPanorama.current.on) {
                     Modifier
                 } else {
                     Modifier
@@ -2725,9 +2729,18 @@ private inline fun SearchableSettingsGroup(
  */
 @Composable
 internal fun SettingsPageTitle(text: String) {
+    val panorama = LocalPanorama.current.on
+    // Panorama names the page itself, up top, as it names every page.
+    if (panorama) return
     Text(
-        text = text,
-        style = MaterialTheme.typography.displayLarge,
+        text = if (panorama) text.lowercase() else text,
+        style = if (panorama) {
+            MaterialTheme.typography.displayLarge.copy(fontSize = 52.sp, lineHeight = 58.sp, fontWeight = FontWeight.W200)
+        } else {
+            MaterialTheme.typography.displayLarge
+        },
+        maxLines = if (panorama) 1 else Int.MAX_VALUE,
+        softWrap = !panorama,
         color = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
     )
@@ -2745,6 +2758,10 @@ internal fun SettingsGroup(
     topSpacing: Dp = 26.dp,
     content: @Composable () -> Unit,
 ) {
+    if (LocalPanorama.current.on) {
+        PanoramaSettingsGroup(header, footer, topSpacing, content)
+        return
+    }
     if (header != null) {
         // A small dot of the accent's run beside the section's name, in bold.
         Row(
@@ -2801,6 +2818,54 @@ internal fun SettingsGroup(
     }
 }
 
+/**
+ * Panorama's group: no card, the section's name in thin lowercase words over
+ * plain rows, sliding in with the rest of the page.
+ */
+@Composable
+private fun PanoramaSettingsGroup(
+    header: String?,
+    footer: String?,
+    topSpacing: Dp,
+    content: @Composable () -> Unit,
+) {
+    if (header != null) {
+        Text(
+            text = header.lowercase(),
+            fontSize = 26.sp,
+            fontWeight = FontWeight.W300,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET, top = 28.dp, bottom = 2.dp)
+                .panoramaFeather(),
+        )
+    } else {
+        Spacer(Modifier.height(topSpacing))
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = GROUP_INSET - ROW_INSET + 4.dp)
+            .panoramaFeather(),
+    ) {
+        content()
+    }
+    if (footer != null) {
+        Text(
+            text = footer,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET + 4.dp, top = 4.dp),
+        )
+    }
+}
+
+/** A settings row glyph's colour: white on its badge, or the plain ink in Panorama. */
+@Composable
+@ReadOnlyComposable
+internal fun settingsGlyphTint(): Color =
+    if (LocalPanorama.current.on) MaterialTheme.colorScheme.onBackground else Accent.TileGlyph
+
 /** A row's secondary text — subtitles and values — on an accent-washed card. */
 @Composable
 @ReadOnlyComposable
@@ -2815,6 +2880,11 @@ internal val ICON_GLYPH = 21.dp
 /** The round coral-to-purple badge a settings row's icon sits on. */
 @Composable
 internal fun SettingsIconTile(content: @Composable () -> Unit) {
+    if (LocalPanorama.current.on) {
+        // Panorama: the glyph alone, thin and plain, where the badge was.
+        Box(Modifier.size(ICON_TILE), contentAlignment = Alignment.Center) { content() }
+        return
+    }
     Box(
         modifier = Modifier
             .size(ICON_TILE)
@@ -2829,6 +2899,7 @@ internal fun SettingsIconTile(content: @Composable () -> Unit) {
 
 @Composable
 internal fun RowDivider() {
+    if (LocalPanorama.current.on) return
     HorizontalDivider(
         modifier = Modifier.padding(start = TEXT_INSET),
         thickness = 0.5.dp,
@@ -2903,7 +2974,7 @@ internal fun SettingsRow(
                 Icon(
                     painter = iconPainter,
                     contentDescription = null,
-                    tint = Accent.TileGlyph,
+                    tint = settingsGlyphTint(),
                     modifier = Modifier.size(ICON_GLYPH),
                 )
             }
@@ -2912,7 +2983,7 @@ internal fun SettingsRow(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = Accent.TileGlyph,
+                    tint = settingsGlyphTint(),
                     modifier = Modifier.size(ICON_GLYPH),
                 )
             }
@@ -3043,7 +3114,7 @@ internal fun Badge(text: String) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .clip(RoundedCornerShape(5.dp))
+            .clip(panoramaCorners(5.dp))
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
@@ -3083,7 +3154,7 @@ internal fun SliderRow(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = Accent.TileGlyph,
+                    tint = settingsGlyphTint(),
                     modifier = Modifier.size(ICON_GLYPH),
                 )
             }
@@ -3443,7 +3514,7 @@ internal fun <T> ChoiceGroup(
     // [SettingsPageTitle], whose own bottom padding is all the room it needs.
     SettingsGroup(header = header, footer = footer, topSpacing = 0.dp) {
         options.forEachIndexed { index, option ->
-            if (index > 0) {
+            if (index > 0 && !LocalPanorama.current.on) {
                 HorizontalDivider(
                     modifier = Modifier.padding(start = ROW_INSET),
                     thickness = 0.5.dp,

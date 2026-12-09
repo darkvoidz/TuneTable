@@ -95,6 +95,9 @@ fun IosSwitch(
     // Neon draws in lines, so its switch is an outline with a lit dot; every
     // other style fills the track with the accent's gradient.
     val outlined = Accent.style == AccentStyle.NEON
+    // Panorama: the square toggle of the Metro look — an outlined box filling
+    // with the accent behind a solid bar of a thumb.
+    val panorama = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on
     // Deep's switch takes its icon circles' colours — the accent's dark fill
     // with a pale accent thumb — rather than the bright gradient.
     val deep = Accent.style == AccentStyle.DEEP
@@ -134,7 +137,23 @@ fun IosSwitch(
             .drawBehind {
                 val r = CornerRadius(size.height / 2f)
                 val on = position.coerceIn(0f, 1f)
-                if (outlined) {
+                if (panorama) {
+                    val stroke = 2.dp.toPx()
+                    val gap = 4.dp.toPx()
+                    drawRect(
+                        lerp(ink.copy(alpha = 0.55f), ink, on),
+                        topLeft = Offset(stroke / 2f, stroke / 2f),
+                        size = Size(size.width - stroke, size.height - stroke),
+                        style = Stroke(stroke),
+                    )
+                    if (on > 0f) {
+                        drawRect(
+                            start,
+                            topLeft = Offset(stroke + gap, stroke + gap),
+                            size = Size((size.width - (stroke + gap) * 2) * on, size.height - (stroke + gap) * 2),
+                        )
+                    }
+                } else if (outlined) {
                     val stroke = 1.5.dp.toPx()
                     val inset = stroke / 2f
                     drawRoundRect(start.copy(alpha = 0.14f * on), cornerRadius = r)
@@ -171,23 +190,26 @@ fun IosSwitch(
             },
         contentAlignment = Alignment.CenterStart,
     ) {
-        val thumb = if (outlined) OutlinedThumb else FilledThumb
+        val thumb = if (panorama) PanoramaThumb else if (outlined) OutlinedThumb else FilledThumb
         Box(
             Modifier
                 .graphicsLayer {
-                    val travel = (TrackWidth - thumb - ThumbPadding * 2).toPx()
-                    val x = ThumbPadding.toPx() + travel * position
+                    val pad = if (panorama) 0.dp else ThumbPadding
+                    val travel = (TrackWidth - thumb - pad * 2).toPx()
+                    val x = pad.toPx() + travel * position
                     translationX = if (ltr) x else -x
                     // Grows from the edge it is leaving, so the stretch reads
                     // as reaching toward the other side.
                     transformOrigin = TransformOrigin(if (checked == ltr) 1f else 0f, 0.5f)
-                    scaleX = stretch
+                    scaleX = if (panorama) 1f else stretch
                 }
-                .size(thumb)
+                .then(if (panorama) Modifier.size(PanoramaThumbWidth, TrackHeight) else Modifier.size(thumb))
                 .drawBehind {
                     val on = position.coerceIn(0f, 1f)
                     val radius = size.minDimension / 2f
-                    if (outlined) {
+                    if (panorama) {
+                        drawRect(ink)
+                    } else if (outlined) {
                         // The lit dot: plain accent, no glow around it.
                         drawCircle(lerp(ink.copy(alpha = 0.45f), start, on), radius = radius)
                     } else {
@@ -199,6 +221,8 @@ fun IosSwitch(
 }
 
 private val TrackWidth = 52.dp
+private val PanoramaThumbWidth = 12.dp
+private val PanoramaThumb = 12.dp
 private val TrackHeight = 30.dp
 private val FilledThumb = 22.dp
 private val OutlinedThumb = 19.dp

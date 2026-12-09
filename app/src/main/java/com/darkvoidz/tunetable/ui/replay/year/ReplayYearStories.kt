@@ -6,7 +6,7 @@ import com.darkvoidz.tunetable.ui.haptics.rememberHaptics
 import android.content.Context
 import com.darkvoidz.tunetable.ui.theme.Accent
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.Check

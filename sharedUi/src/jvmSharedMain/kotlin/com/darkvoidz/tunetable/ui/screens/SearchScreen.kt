@@ -41,7 +41,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
@@ -824,28 +824,7 @@ private fun LazyListScope.recentSearches(
     onSongSwipe: (Song) -> Unit,
 ) {
     item(key = "recent:header") {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = PAGE_GUTTER, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.recent_searches),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(Res.string.clear),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(percent = 50))
-                    .clickable(onClick = onClear)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-            )
-        }
+        RecentSearchesHeader(onClear)
     }
     items(history, key = { "recent:${it.id}" }) { entity ->
         // A recent track gets the same menu and swipe as a result row, so it can
@@ -872,28 +851,7 @@ private fun LazyListScope.recentAddonSearches(
     onClear: () -> Unit,
 ) {
     item(key = "addon-recent:header") {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = PAGE_GUTTER, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.recent_searches),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(Res.string.clear),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(percent = 50))
-                    .clickable(onClick = onClear)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-            )
-        }
+        RecentSearchesHeader(onClear)
     }
     items(history, key = { "addon-recent:$it" }) { term ->
         Row(
@@ -1073,3 +1031,36 @@ private fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() ->
 
 /** How far an addon row the quality setting won't play is dimmed; Material's disabled level. */
 private const val BLOCKED_ROW_ALPHA = 0.38f
+
+
+/**
+ * "Recent searches" with its Clear: in Panorama the thin lowercase section
+ * words, and Clear a plain word in the page's ink rather than the accent.
+ */
+@Composable
+private fun RecentSearchesHeader(onClear: () -> Unit) {
+    val panorama = LocalPanorama.current.on
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
+            .then(if (panorama) Modifier.panoramaFeather() else Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(Res.string.recent_searches).let { if (panorama) it.lowercase() else it },
+            style = if (panorama) PanoramaSectionStyle else MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(Res.string.clear).let { if (panorama) it.lowercase() else it },
+            style = MaterialTheme.typography.titleMedium,
+            color = if (panorama) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f) else MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .clip(if (panorama) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(percent = 50))
+                .clickable(onClick = onClear)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
+}

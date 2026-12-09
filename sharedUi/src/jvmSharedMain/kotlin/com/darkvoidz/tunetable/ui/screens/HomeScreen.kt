@@ -38,7 +38,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import com.darkvoidz.tunetable.ui.components.ShelfRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -343,8 +343,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
             val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title, asVideo) }
             // Listen again and Quick picks are lists on the web player, as
             // Recents is here: one pager for all three.
-            if (shelf.layout == ShelfLayout.LIST ||
-                (index == 0 && shelf.title.equals(RECENTS_TITLE, ignoreCase = true))
+            // Panorama draws every shelf as big covers, Zune's way, lists included.
+            if (!LocalPanorama.current.on && (shelf.layout == ShelfLayout.LIST ||
+                (index == 0 && shelf.title.equals(RECENTS_TITLE, ignoreCase = true)))
             ) {
                 RecentShelf(
                     shelf = shelf,
@@ -541,7 +542,7 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
             )
             if (displaySubtitle.isNotBlank()) {
                 Text(
-                    text = displaySubtitle,
+                    text = panoramaText(displaySubtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -751,9 +752,12 @@ internal fun Shelf(
     Column(Modifier.padding(bottom = 26.dp)) {
         SectionHeader(shelf.title, shelf.subtitle)
         val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
+        // Panorama: bigger square covers, set closer together.
+        val panorama = LocalPanorama.current.on
+        val cardModifier = Modifier.width(if (panorama) PANORAMA_SHELF_CARD_WIDTH else SHELF_CARD_WIDTH)
         ShelfRow(
             contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (panorama) 10.dp else 14.dp),
         ) {
             leadingCard?.let { card -> item(key = "leading") { card() } }
             items(shelf.items) { item ->
@@ -770,6 +774,7 @@ internal fun Shelf(
                         item = item,
                         onClick = { onItemClick(item) },
                         onLongPress = onItemLongPress?.let { { it(item) } },
+                        modifier = cardModifier,
                         isCurrent = isCurrentItem(item),
                         isPlaying = isCurrentItem(item) && isPlaying,
                     )
@@ -778,6 +783,9 @@ internal fun Shelf(
         }
     }
 }
+
+/** A Panorama shelf's cover: about two and a bit to a phone's width. */
+private val PANORAMA_SHELF_CARD_WIDTH = 168.dp
 
 /**
  * A music video, as the web player lays one out: the thumbnail at its own

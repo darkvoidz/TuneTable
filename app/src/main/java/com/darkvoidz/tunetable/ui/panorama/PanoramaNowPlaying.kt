@@ -81,6 +81,11 @@ import com.darkvoidz.tunetable.sharedui.resources.up_next
 import com.darkvoidz.tunetable.sharedui.resources.repeat_one
 import com.darkvoidz.tunetable.sharedui.resources.repeat_all
 import com.darkvoidz.tunetable.sharedui.resources.no_lyrics_for_track
+import com.darkvoidz.tunetable.sharedui.resources.audio_output
+import com.darkvoidz.tunetable.ui.player.PanoramaOutputState
+import com.darkvoidz.tunetable.ui.player.rememberPanoramaOutput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import org.jetbrains.compose.resources.stringResource
 import com.darkvoidz.tunetable.data.lyrics.LyricLine
 import com.darkvoidz.tunetable.data.model.Song
@@ -121,6 +126,8 @@ class PanoramaPlayerModel(
     val onOpenMenu: () -> Unit,
     val onOpenArtist: () -> Unit,
     val onDismiss: () -> Unit,
+    /** For the output's name: "Kushagra's Phone" rather than "This phone". */
+    val accountName: String? = null,
 )
 
 private enum class PlayerPane { NOW, LYRICS, NEXT }
@@ -144,9 +151,14 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
     var lastPane by remember { mutableIntStateOf(0) }
     val livePosition = rememberLivePosition(model.position, model.isPlaying, model.durationMs)
     val ink = Color.White
+    // The output drawers blur the player behind them, as the regular player's do.
+    val haze = remember { HazeState() }
+    val output = rememberPanoramaOutput(model.accountName, haze)
+    Box(Modifier.fillMaxSize()) {
     Box(
         Modifier
             .fillMaxSize()
+            .hazeSource(haze)
             .background(Color(0xFF060606)),
     ) {
         // The cover over the whole screen; dimmed, and blurred, behind the lyrics and the queue.
@@ -227,12 +239,14 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
                 label = "panoramaPane",
             ) { shown ->
                 when (shown) {
-                    PlayerPane.NOW -> NowPane(model, livePosition)
+                    PlayerPane.NOW -> NowPane(model, livePosition, output)
                     PlayerPane.LYRICS -> LyricsPane(model, livePosition)
                     PlayerPane.NEXT -> QueuePane(model)
                 }
             }
         }
+    }
+    output.Overlays(model.isPlaying)
     }
 }
 
@@ -312,7 +326,7 @@ private fun PaneWords(pane: PlayerPane, motion: Boolean, onSelect: (PlayerPane) 
 }
 
 @Composable
-private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>) {
+private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, output: PanoramaOutputState) {
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.weight(1f))
         // The name, huge and thin, running off the right; a new song's slides in from the right.
@@ -425,7 +439,36 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>) {
                 onClick = model.onCycleRepeat,
             )
         }
-        Spacer(Modifier.height(12.dp))
+        // Where it's playing, in the same plain words: the glyph and the output's
+        // name, opening the same picker as the regular player's output button.
+        Row(
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .clickable(onClick = output.open)
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .panoramaArrive(model.motion, 6),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PanoramaRoundButton(size = 38.dp, onClick = output.open, tint = Color.White) {
+                Icon(
+                    output.icon,
+                    contentDescription = stringResource(SharedRes.string.audio_output),
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(
+                output.name.lowercase(),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.W300,
+                letterSpacing = 0.3.sp,
+                color = Color.White.copy(alpha = 0.8f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.height(6.dp))
     }
 }
 

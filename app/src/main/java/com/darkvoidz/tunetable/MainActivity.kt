@@ -10,6 +10,8 @@ import com.darkvoidz.tunetable.data.settings.AppLayout
 import com.darkvoidz.tunetable.ui.theme.stableStatusBarInsets
 import com.darkvoidz.tunetable.ui.panorama.PanoramaHeader
 import com.darkvoidz.tunetable.ui.panorama.PANORAMA_HEADER_HEIGHT
+import com.darkvoidz.tunetable.ui.panorama.PanoramaDragState
+import com.darkvoidz.tunetable.ui.theme.panoramaFeather
 import com.darkvoidz.tunetable.ui.panorama.panoramaSwipe
 import com.darkvoidz.tunetable.ui.panorama.panoramaWash
 import com.darkvoidz.tunetable.ui.panorama.PanoramaMiniPlayer
@@ -149,6 +151,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
@@ -513,13 +516,14 @@ class MainActivity : AppCompatActivity() {
             val reduceBlur = AppSettings.reduceBlur.collectAsStateWithLifecycle().value
             val accent = rememberAccentColors(dark = darkTheme)
             val chosenStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
-            // Panorama colours itself: its pages near black, highlights as thin outlines.
+            // Panorama colours itself: its pages near black (see TuneTableTheme), with
+            // none of the other layout's Styles — no outlines, glows or tints.
             val appLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
             val panorama = appLayout == AppLayout.PANORAMA
             val reduceAnimationApp by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
             val accentStyle = when {
                 noAccent -> AccentStyle.SUBTLE
-                panorama -> AccentStyle.NEON
+                panorama -> AccentStyle.SUBTLE
                 else -> chosenStyle
             }
             // The home-screen widgets are drawn in the same Style and colour.
@@ -544,9 +548,11 @@ class MainActivity : AppCompatActivity() {
                 Accent.colors = accent
                 Accent.style = accentStyle
                 Accent.none = noAccent
+                // Panorama has no rounded corners anywhere; see [SquareCorners].
+                com.darkvoidz.tunetable.ui.theme.SquareCorners.on = panorama
                 chromeBlurReduced = reduceBlur
-                PlayerAccent.override = playerOverride
-                PlayerAccent.plain = playerPlain
+                PlayerAccent.override = playerOverride.takeUnless { panorama }
+                PlayerAccent.plain = playerPlain && !panorama
             }
             TuneTableTheme(
                 darkTheme = darkTheme,
@@ -580,7 +586,7 @@ class MainActivity : AppCompatActivity() {
                 val appBackdrop = rememberLayerBackdrop(onDraw = paintBackdrop)
                 CompositionLocalProvider(
                     LocalOverscrollFactory provides iosOverscrollFactory,
-                    LocalLiquidGlassEnabled provides liquidGlassEnabled,
+                    LocalLiquidGlassEnabled provides (liquidGlassEnabled && !panorama),
                     LocalAppBackdrop provides appBackdrop,
                     LocalPanorama provides PanoramaLook(on = panorama, headerShown = panorama, motion = !reduceAnimationApp),
                 ) {
@@ -2639,8 +2645,38 @@ private fun TuneTableApp(
     // On Search the field keeps the bar's row, and the words go under it; elsewhere they
     // take the bar's row themselves, beside its buttons.
     val panoramaHeaderTop = if (selectedTab == TAB_SEARCH) topBarContentPadding() - 8.dp else statusTop
+    // Every other page gets its name the same way, one big word under the back arrow —
+    // all but the ones drawn edge to edge, which lead with their own picture.
+    val panoramaPage = panoramaOn && route != null && detail == null && selectedMoodGenre == null &&
+        route != AppRoute.Replay && route != AppRoute.Crate && route != AppRoute.Shelf && route != AppRoute.Spotify
+    // A swipe between the main pages while the finger is still down; see [panoramaSwipe].
+    val panoramaDrag = remember { PanoramaDragState() }
+    val panoramaStep: (Int) -> Unit = { dir ->
+        selectedTab = (selectedTab + dir + tabs.size) % tabs.size
+        navBarScroll.expand()
+    }
+    // A pushed page's scroll, read off whatever scrolls inside it: see the title below.
+    val panoramaPageScrolled = remember(route) { mutableFloatStateOf(0f) }
+    val panoramaPageScroll = remember(panoramaPageScrolled) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: androidx.compose.ui.geometry.Offset,
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+            ): androidx.compose.ui.geometry.Offset {
+                panoramaPageScrolled.floatValue = (panoramaPageScrolled.floatValue - consumed.y).coerceAtLeast(0f)
+                // Back at the very top of a list nothing is left to consume.
+                if (available.y > 0f) panoramaPageScrolled.floatValue = 0f
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+        }
+    }
     val listPadding = PaddingValues(
-        top = if (panoramaRoot) panoramaHeaderTop + PANORAMA_HEADER_HEIGHT + 18.dp else topBarContentPadding(),
+        top = when {
+            panoramaRoot -> panoramaHeaderTop + PANORAMA_HEADER_HEIGHT + 18.dp
+            panoramaPage -> topBarHeight() + PANORAMA_HEADER_HEIGHT + 10.dp
+            else -> topBarContentPadding()
+        },
         bottom = if (player.song != null) 210.dp else 140.dp,
     )
     // The colour Panorama's pages take: from what is playing, or the accent.
@@ -2877,6 +2913,7 @@ private fun TuneTableApp(
                         }
                     },
                     onDismiss = { dismissPlayer() },
+                    accountName = account?.name,
                 ),
             )
         } else NowPlayingScreen(
@@ -3359,10 +3396,18 @@ private fun TuneTableApp(
                         .then(if (panoramaOn) Modifier.panoramaWash { panoramaColour } else Modifier)
                         // Panorama, getting around by swiping: a sideways swipe on a main
                         // page goes to the next one or the one before.
-                        .panoramaSwipe(panoramaRoot && !panoramaTabBar) { dir ->
-                            selectedTab = (selectedTab + dir + tabs.size) % tabs.size
-                            navBarScroll.expand()
-                        }
+                        .panoramaSwipe(panoramaRoot && !panoramaTabBar, panoramaDrag, panoramaStep)
+                        // The page follows the finger a little way, the words above all the way.
+                        .then(
+                            if (panoramaRoot && !panoramaTabBar) {
+                                Modifier.graphicsLayer { translationX = panoramaDrag.offset * 0.35f }
+                            } else {
+                                Modifier
+                            },
+                        )
+                        // How far a pushed page has scrolled, from whatever list it
+                        // draws: its big Panorama title rides up by it.
+                        .then(if (panoramaPage) Modifier.nestedScroll(panoramaPageScroll) else Modifier)
                         .then(
                             if (glassActive) {
                                 Modifier
@@ -4173,7 +4218,12 @@ private fun TuneTableApp(
                                 // gap below it: the field is in the bar (see the bar's
                                 // accessory), so what comes next is the field's own
                                 // suggestions and filters, and a gap reads as a break.
-                                topPadding = topBarHeight() + 4.dp,
+                                // Panorama: below the big "search" word, which sits under the field.
+                                topPadding = if (panoramaRoot) {
+                                    panoramaHeaderTop + PANORAMA_HEADER_HEIGHT + 10.dp
+                                } else {
+                                    topBarHeight() + 4.dp
+                                },
                                 showField = false,
                                 // The settings page's own two-state selector, so the
                                 // app has one look for "pick one of these".
@@ -4406,13 +4456,53 @@ private fun TuneTableApp(
                     )
                 }
 
+                val barTitle = when (route) {
+                    AppRoute.Spotify -> stringResource(R.string.spotify)
+                    AppRoute.Downloads -> stringResource(R.string.downloads)
+                    AppRoute.Discord -> "Discord"
+                    AppRoute.History -> stringResource(R.string.history)
+                    AppRoute.Crate -> stringResource(R.string.crate_digging)
+                    AppRoute.VinylSound -> stringResource(R.string.vinyl_sound)
+                    AppRoute.Shelf -> stringResource(R.string.record_shelf)
+                    is AppRoute.LibraryShowAll -> route.shelf.title
+                    is AppRoute.ArtistShelf -> route.shelf.title
+                    AppRoute.Moods -> stringResource(R.string.find_your_mood)
+                    AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
+                    AppRoute.Sources -> stringResource(R.string.sources)
+                    AppRoute.ListenTogether -> stringResource(R.string.listen_together)
+                    AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
+                    AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
+                    AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
+                    AppRoute.Equalizer -> stringResource(R.string.equalizer)
+                    AppRoute.Settings -> stringResource(R.string.settings)
+                    is AppRoute.SettingsSection -> stringResource(route.category.title)
+                    is AppRoute.SettingsChoice -> stringResource(route.choice.title)
+                    AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)
+                    AppRoute.Replay -> stringResource(R.string.replay)
+                    null -> when {
+                        detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
+                        detail != null -> detail.title
+                        selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
+                        // Panorama's main pages have their name up top, huge, already.
+                        panoramaOn -> ""
+                        else -> tabs[selectedTab].let {
+                            if (it.label == "Play") stringResource(R.string.listen_now) else it.label
+                        }
+                    }
+                }
+
                 // Panorama: the page's name huge at the top, and with swiping, the others
                 // after it. It rides up and fades as the page scrolls, giving the page back.
                 if (panoramaRoot) {
                     val headerPx = with(LocalDensity.current) { PANORAMA_HEADER_HEIGHT.toPx() }
-                    val headerGone by remember(currentListState, headerPx) {
+                    // Search's switcher sits at a fixed height under the word, so
+                    // there the word stays put rather than leaving a gap.
+                    val headerFades = selectedTab != TAB_SEARCH
+                    val headerGone by remember(currentListState, headerPx, headerFades) {
                         derivedStateOf {
-                            if (currentListState.firstVisibleItemIndex > 0) {
+                            if (!headerFades) {
+                                0f
+                            } else if (currentListState.firstVisibleItemIndex > 0) {
                                 1f
                             } else {
                                 (currentListState.firstVisibleItemScrollOffset / headerPx).coerceIn(0f, 1f)
@@ -4433,49 +4523,42 @@ private fun TuneTableApp(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(top = panoramaHeaderTop)
+                            // The words themselves can be swiped, and they follow the finger.
+                            .panoramaSwipe(!panoramaTabBar, panoramaDrag, panoramaStep)
                             .graphicsLayer {
                                 translationY = -headerGone * headerPx * 0.6f
+                                translationX = if (panoramaTabBar) 0f else panoramaDrag.offset
                                 alpha = 1f - headerGone
+                            },
+                    )
+                }
+
+                // A pushed page's name, the same big thin word, riding up as its list scrolls.
+                if (panoramaPage) {
+                    val titlePx = with(LocalDensity.current) { PANORAMA_HEADER_HEIGHT.toPx() }
+                    val titleGone by remember(panoramaPageScrolled, titlePx) {
+                        derivedStateOf { (panoramaPageScrolled.floatValue / titlePx).coerceIn(0f, 1f) }
+                    }
+                    PanoramaHeader(
+                        words = listOf(barTitle),
+                        selected = 0,
+                        pivot = false,
+                        motion = false,
+                        onSelect = {},
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(top = topBarHeight())
+                            .panoramaFeather()
+                            .graphicsLayer {
+                                translationY = -titleGone * titlePx * 0.6f
+                                alpha = 1f - titleGone
                             },
                     )
                 }
 
                 FrostedTopBar(
                     leadingMark = homeHeadingVisible && !panoramaOn,
-                    title = when (route) {
-                        AppRoute.Spotify -> stringResource(R.string.spotify)
-                        AppRoute.Downloads -> stringResource(R.string.downloads)
-                        AppRoute.Discord -> "Discord"
-                        AppRoute.History -> stringResource(R.string.history)
-                        AppRoute.Crate -> stringResource(R.string.crate_digging)
-                        AppRoute.VinylSound -> stringResource(R.string.vinyl_sound)
-                        AppRoute.Shelf -> stringResource(R.string.record_shelf)
-                        is AppRoute.LibraryShowAll -> route.shelf.title
-                        is AppRoute.ArtistShelf -> route.shelf.title
-                        AppRoute.Moods -> stringResource(R.string.find_your_mood)
-                        AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
-                        AppRoute.Sources -> stringResource(R.string.sources)
-                        AppRoute.ListenTogether -> stringResource(R.string.listen_together)
-                        AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
-                        AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
-                        AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
-                        AppRoute.Equalizer -> stringResource(R.string.equalizer)
-                        AppRoute.Settings -> stringResource(R.string.settings)
-                        is AppRoute.SettingsSection -> stringResource(route.category.title)
-                        is AppRoute.SettingsChoice -> stringResource(route.choice.title)
-                        AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)
-                        AppRoute.Replay -> stringResource(R.string.replay)
-                        null -> when {
-                            detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
-                            detail != null -> detail.title
-                            selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
-                            // Panorama's main pages have their name up top, huge, already.
-                            panoramaOn -> ""
-                            else -> tabs[selectedTab].let {
-                                if (it.label == "Play") stringResource(R.string.listen_now) else it.label
-                            }
-                        }
-                    },
+                    title = barTitle,
                     // Every page, in either material, uses separated floating
                     // circles over the shared gradient — no full-width pane.
                     transparentBackdrop = true,
