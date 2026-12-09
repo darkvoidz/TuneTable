@@ -240,18 +240,26 @@ Decisions (the user's words in brackets):
    timer, opening the existing `AudioPipelineDialog` (`showAudioPipeline` lives in
    NowPlayingScreen; the menu is built in MainActivity, so plumb a callback/request through,
    and mind the 64KB `TuneTableApp` limit: helper functions). Landscape player too.
-3. **Shared queue** ("I would prefer shared queue"). One queue for both phones: it moves with
-   the music, both show the same Up next, songs added on either phone go into it. Phone B's
-   own queue is replaced when music arrives (as with the PC today). Work needed:
-   - `PcSpeaker.onLocalQueueChanged()` is `Unit` today: phone A's Play next / Add to queue /
-     remove / reorder while the music is elsewhere never reach the other device. Add a message,
-     e.g. `QueueUpdate(queue, index)` in ConnectMessages, sent from there; the receiver
-     replaces everything around the playing item without restarting it (player
-     `removeMediaItems` / `addMediaItems` around `currentMediaItemIndex`). Run it through
-     `sanitized()` (YouTube ids only) like `TakeOver`. An unknown type decodes to null and is
-     ignored, so older apps/desktop just skip it; teach DesktopConnect to apply it too.
-   - Phone B's `snapshotOf` sends no `upNext`; send it on song change and on queue change
-     (as the PC does), so phone A's `PcSpeaker.onStatus` mirrors B's edits.
+3. **Shared queue** ("I would prefer shared queue", "the queue should go through when changed
+   on either, even with desktop"). **DONE (9 Dec)** — phone and shared code on
+   `ccr-8464e246-tpuuwd` (on top of turntable-2.0), desktop on `ccr-8464e246-tpuuwd-desktop`
+   (on top of desktop). Not yet tried on devices. How it works:
+   - New message `QueueUpdate(queue, index)` (ConnectMessages): the device steering sends its
+     running order after a queue edit (300 ms debounce, so adding an album is one message);
+     the device playing takes it after the playing song without restarting it.
+   - The device playing reports `NowPlaying.upNext` on a new song **and on every queue edit**;
+     the device steering follows it, also on the same song (PcSpeaker.onStatus, DesktopQueue.
+     followingRemote). Both use `spliceAfterPlaying` (shared, tested), which returns null when
+     nothing differs, so edits don't echo back and forth; `agreedOrder` (phone) /
+     `connectAgreedOrder` (desktop) stop a device sending back what it just took.
+   - The whole queue travels with the music, up to `CONNECT_QUEUE_WINDOW` = 300 songs (was 50),
+     so both really hold the same queue; the desktop's hand-over also sends 20 songs of history
+     (was the entire queue, which could pass the 512 KB message cap).
+   - Only YouTube songs travel (as before): a local/WebDAV song queued on one device drops out
+     of the shared queue when the other's order is taken.
+   - The PC now follows the phone's queue while the music is on the phone (it used to keep its
+     own stale copy), so its Up next is the phone's.
+   - Apps without this ignore `QueueUpdate` and keep working as before.
 4. **Staying findable** ("should stay findable on the same network, once connected it
    shouldn't disappear, without draining the battery"). No switch (removed from the mockup).
    In `PhoneConnect.start`, discovery is wanted when `onScreen || sessions.isNotEmpty()`;
