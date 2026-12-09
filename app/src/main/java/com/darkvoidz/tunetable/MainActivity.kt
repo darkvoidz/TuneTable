@@ -2647,9 +2647,11 @@ private fun TuneTableApp(
     // See [topBarContentPadding].
     // Panorama's main pages have the big words up top: see [PanoramaHeader].
     val panoramaRoot = panoramaOn && route == null && detail == null && selectedMoodGenre == null
-    // The words go under the bar's row: History and the picture keep that row to themselves,
-    // so the faint page names never run under them.
-    val panoramaHeaderTop = topBarContentPadding() - 8.dp
+    // On Search the field keeps the bar's row, and the words go under it; elsewhere they
+    // take the bar's row themselves, beside History and the square picture, and fade out
+    // before reaching them (see [PanoramaHeader]'s fade).
+    val statusTop = stableStatusBarInsets().asPaddingValues().calculateTopPadding()
+    val panoramaHeaderTop = if (selectedTab == TAB_SEARCH) topBarContentPadding() - 8.dp else statusTop
     // Every other page gets its name the same way, one big word under the back arrow —
     // all but the ones drawn edge to edge, which lead with their own picture.
     val panoramaPage = panoramaOn && route != null && detail == null && selectedMoodGenre == null &&
@@ -4577,6 +4579,7 @@ private fun TuneTableApp(
                         selected = selectedTab,
                         pivot = !panoramaTabBar,
                         motion = !reducePlayerMotion,
+                        fadeBeforeActions = selectedTab != TAB_SEARCH,
                         onSelect = { index ->
                             if (index != selectedTab) {
                                 selectedTab = index
@@ -7765,3 +7768,4 @@ private fun homeJumpBackIn(song: Song?): JumpBackIn? {
         ?.takeIf { it.playbackSourceType == PlaybackSourceType.BROWSE && it.playbackSourceId != null }
         ?.let { JumpBackIn(it.playbackSource ?: it.albumName ?: it.title, it.thumbnailUrl) }
 }
+

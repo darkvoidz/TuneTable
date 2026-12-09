@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -82,6 +83,11 @@ fun PanoramaHeader(
     motion: Boolean,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * The words share their row with History and the square picture at the right: fade them
+     * out before they reach those, so nothing is drawn on top of a word.
+     */
+    fadeBeforeActions: Boolean = false,
 ) {
     val ink = MaterialTheme.colorScheme.onBackground
     // The direction the last change went, for the slide: +1 forward, -1 back.
@@ -103,6 +109,7 @@ fun PanoramaHeader(
             .fillMaxWidth()
             .height(PANORAMA_HEADER_HEIGHT)
             .clip(androidx.compose.ui.graphics.RectangleShape)
+            .then(if (fadeBeforeActions) Modifier.fadeBeforeActions() else Modifier)
             .graphicsLayer {
                 translationX = slide.value * travel
                 alpha = 1f - abs(slide.value) * 0.6f
@@ -129,6 +136,31 @@ fun PanoramaHeader(
         }
     }
 }
+
+/**
+ * Fades the words out from [FADE_START] before the bar's actions to fully gone at [FADE_END],
+ * measured from the right edge, where History and the picture sit.
+ */
+private fun Modifier.fadeBeforeActions(): Modifier =
+    graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val end = size.width - FADE_END.toPx()
+            val start = (size.width - FADE_START.toPx()).coerceAtMost(end - 1f)
+            drawRect(
+                brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                    0f to Color.Black,
+                    (start / size.width).coerceIn(0f, 1f) to Color.Black,
+                    (end / size.width).coerceIn(0f, 1f) to Color.Transparent,
+                    1f to Color.Transparent,
+                ),
+                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+            )
+        }
+
+/** From the right edge: where the fade begins, and where the words are gone (just left of History). */
+private val FADE_START = 170.dp
+private val FADE_END = 104.dp
 
 /**
  * How far a sideways swipe has carried the page, in pixels, while a finger is on it: the
