@@ -2,6 +2,7 @@ package com.darkvoidz.tunetable.ui.screens
 
 import com.darkvoidz.tunetable.ui.theme.panoramaFeather
 import com.darkvoidz.tunetable.ui.theme.LocalPanorama
+import com.darkvoidz.tunetable.ui.panorama.panoramaWash
 import androidx.compose.material.icons.rounded.Pause
 import com.darkvoidz.tunetable.ui.components.TopBarExtras
 import com.darkvoidz.tunetable.ui.theme.accentFill
@@ -577,12 +578,15 @@ fun DetailScreen(
             // dissolve, so it takes the same [ArtworkPalette.background] the
             // bars at either end of the screen are already fading into.
             val pageColor = if (isArtist) palette.wash else palette.background
+            val panoramaPage = LocalPanorama.current.on
             BoxWithConstraints(
                 Modifier
                     .fillMaxSize()
                     .background(pageColor)
                     // Glow's light across the top, as on every other page.
-                    .accentGlow(dark = pageColor.luminance() < 0.5f),
+                    .accentGlow(dark = pageColor.luminance() < 0.5f)
+                    // Panorama: the cover's colour washing in from the top corner, as on its other pages.
+                    .then(if (LocalPanorama.current.on) Modifier.panoramaWash { palette.accent } else Modifier),
             ) {
                 // Measured rather than read off the window. The player runs
                 // full-screen at every window size, so this page's own width in
@@ -918,7 +922,7 @@ fun DetailScreen(
                         val isCurrent = isCurrentRow(song)
                         Column(
                             Modifier
-                                .padding(horizontal = PAGE_CARD_INSET)
+                                .padding(horizontal = if (panoramaPage) 0.dp else PAGE_CARD_INSET)
                                 .pageCardSegment(first = position == 0, last = position == matches.lastIndex)
                                 // A swiped row, and the panel it reveals, stay
                                 // inside the card rather than out past its edges.
@@ -954,7 +958,7 @@ fun DetailScreen(
                             activeTint = palette.accent,
                             searchPlayingStyle = true,
                         )
-                        if (position < matches.lastIndex) {
+                        if (position < matches.lastIndex && !panoramaPage) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(
                                     start = if (numbered) NUMBERED_ROW_DIVIDER_INSET else ROW_DIVIDER_INSET,
@@ -1110,7 +1114,8 @@ private fun ReleaseHeader(
     // Behind a framed sleeve, a soft blurred copy of it fading into the page,
     // so the top of the page carries the cover's colour without the page
     // itself turning that colour. Blur needs Android 12.
-    if (!sideways && !bleed && page.thumbnailUrl != null && !artFailed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    val panoramaRelease = LocalPanorama.current.on
+    if (!panoramaRelease && !sideways && !bleed && page.thumbnailUrl != null && !artFailed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val pageColor = palette.background
         AsyncImage(
             model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
@@ -1132,7 +1137,8 @@ private fun ReleaseHeader(
             .fillMaxWidth()
             // Clear of the floating bar, which only a full-bleed sleeve runs under.
             .padding(top = if (bleed) 0.dp else topBarContentPadding(), bottom = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        // Panorama: everything set flush left, as its pages are.
+        horizontalAlignment = if (panoramaRelease) Alignment.Start else Alignment.CenterHorizontally,
     ) {
         if (bleed) {
             Box(
@@ -1196,8 +1202,9 @@ private fun ReleaseHeader(
             }
         } else Box(
             Modifier
+                .then(if (panoramaRelease) Modifier.padding(start = HEADER_GUTTER) else Modifier)
                 .size(sleeveSize)
-                .shadow(SLEEVE_SHADOW, SLEEVE_SHAPE)
+                .then(if (panoramaRelease) Modifier else Modifier.shadow(SLEEVE_SHADOW, SLEEVE_SHAPE))
                 .background(palette.elevated)
                 .thumbnailBorder(SLEEVE_SHAPE),
         ) {
@@ -1234,13 +1241,12 @@ private fun ReleaseHeader(
         }
 
         Spacer(Modifier.height(20.dp))
-        val panoramaRelease = LocalPanorama.current.on
         Text(
             text = if (panoramaRelease) page.title.lowercase() else page.title,
             style = MaterialTheme.typography.headlineMedium.copy(brush = pageHeadlineBrush(palette)).let {
-                if (panoramaRelease) it.copy(fontSize = 30.sp, fontWeight = FontWeight.W300, letterSpacing = (-0.6).sp) else it
+                if (panoramaRelease) it.copy(fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.W200, letterSpacing = (-1).sp) else it
             },
-            textAlign = TextAlign.Center,
+            textAlign = if (panoramaRelease) TextAlign.Start else TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = HEADER_GUTTER),
@@ -1250,11 +1256,12 @@ private fun ReleaseHeader(
             Text(
                 text = credit,
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 17.sp,
+                    fontWeight = if (panoramaRelease) FontWeight.W300 else FontWeight.SemiBold,
+                    fontSize = if (panoramaRelease) 20.sp else 17.sp,
                 ),
-                color = palette.accent,
-                textAlign = TextAlign.Center,
+                // Panorama keeps to ink: the colour is the page's wash, not its words.
+                color = if (panoramaRelease) palette.onBackground else palette.accent,
+                textAlign = if (panoramaRelease) TextAlign.Start else TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
@@ -1276,7 +1283,7 @@ private fun ReleaseHeader(
                 text = meta,
                 style = MaterialTheme.typography.labelMedium,
                 color = palette.onBackgroundVariant,
-                textAlign = TextAlign.Center,
+                textAlign = if (panoramaRelease) TextAlign.Start else TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = HEADER_GUTTER),
@@ -1341,7 +1348,7 @@ private fun ReleaseActions(
                         onClick = if (playingHere) onTogglePause else onPlay,
                         filled = true,
                         size = buttonSize,
-                        modifier = Modifier.weight(1f),
+                        modifier = if (LocalPanorama.current.on) Modifier else Modifier.weight(1f),
                     )
                     ActionPill(
                         icon = TuneTableIcons.Shuffle,
@@ -1349,7 +1356,7 @@ private fun ReleaseActions(
                         onClick = onShuffle,
                         filled = false,
                         size = buttonSize,
-                        modifier = Modifier.weight(1f),
+                        modifier = if (LocalPanorama.current.on) Modifier else Modifier.weight(1f),
                     )
                     // The song cache's copies, saved to Downloads in one go —
                     // from disk, so it works offline. See [LocalFolder.onDownload].
@@ -1369,7 +1376,7 @@ private fun ReleaseActions(
                     onClick = if (playingHere) onTogglePause else onPlay,
                     filled = true,
                     size = buttonSize,
-                    modifier = Modifier.weight(1f),
+                    modifier = if (LocalPanorama.current.on) Modifier else Modifier.weight(1f),
                 )
                 ActionPill(
                     icon = TuneTableIcons.Shuffle,
@@ -1377,7 +1384,7 @@ private fun ReleaseActions(
                     onClick = onShuffle,
                     filled = false,
                     size = buttonSize,
-                    modifier = Modifier.weight(1f),
+                    modifier = if (LocalPanorama.current.on) Modifier else Modifier.weight(1f),
                 )
                 if (library != null) {
                     CircleIconButton(
@@ -1851,6 +1858,25 @@ private fun ActionRow(
     subscription: SubscriptionState? = null,
     onToggleSubscription: (() -> Unit)? = null,
 ) {
+    // Panorama: the words in a row, play first, as in its approved artist page.
+    if (LocalPanorama.current.on) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = HEADER_GUTTER),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            PanoramaWordButton(stringResource(R.string.play), onPlay, strong = true)
+            PanoramaWordButton(stringResource(R.string.shuffle), onShuffle, strong = false)
+            if (subscription != null) {
+                PanoramaWordButton(
+                    stringResource(if (subscription.subscribed) R.string.unsubscribe else R.string.subscribe),
+                    { onToggleSubscription?.invoke() },
+                    strong = false,
+                )
+            }
+        }
+        Spacer(Modifier.height(bottomSpace))
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1873,7 +1899,7 @@ private fun ActionRow(
             onClick = onPlay,
             filled = true,
             size = ARTIST_SIDE_BUTTON,
-            modifier = Modifier.weight(1f),
+            modifier = if (LocalPanorama.current.on) Modifier else Modifier.weight(1f),
         )
 
         if (subscription != null) {
@@ -1917,6 +1943,10 @@ private fun ActionPill(
     // Resume rather than a flat tap: both start a queue, and the rising pair
     // says so.
     val haptics = rememberHaptics()
+    if (LocalPanorama.current.on) {
+        PanoramaWordButton(label, onClick, strong = filled, modifier = modifier)
+        return
+    }
     val content = if (filled) Accent.OnFill else pageButtonInk()
     Row(
         modifier = modifier
@@ -1963,6 +1993,43 @@ private fun ActionPill(
 }
 
 /**
+ * Panorama's button: a lowercase word in a square outline, as in the desktop's
+ * Panorama and the approved phone mockup ("play all", "shuffle", "follow"). The
+ * first of a row is drawn in full ink, the rest fainter.
+ */
+@Composable
+private fun PanoramaWordButton(
+    label: String,
+    onClick: () -> Unit,
+    strong: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = rememberHaptics()
+    val ink = MaterialTheme.colorScheme.onBackground
+    Box(
+        modifier = modifier
+            .height(PANORAMA_WORD_BUTTON_HEIGHT)
+            .border(1.5.dp, if (strong) ink else ink.copy(alpha = 0.35f))
+            .clickable {
+                haptics.play(Haptic.Resume)
+                onClick()
+            }
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label.lowercase(),
+            color = ink,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Normal,
+            maxLines = 1,
+        )
+    }
+}
+
+private val PANORAMA_WORD_BUTTON_HEIGHT = 40.dp
+
+/**
  * Small circular icon-only button — Shuffle and its partner either side of
  * Play, on both the release and the artist page. A light veil with a hairline
  * edge, Apple's look for these, rather than the dark glass.
@@ -1982,6 +2049,24 @@ private fun CircleIconButton(
     enabled: Boolean = true,
 ) {
     val haptics = rememberHaptics()
+    if (LocalPanorama.current.on) {
+        // Panorama: a square outlined box, the same family as its word buttons.
+        val ink = MaterialTheme.colorScheme.onBackground
+        Box(
+            modifier = Modifier
+                .size(PANORAMA_WORD_BUTTON_HEIGHT)
+                .alpha(if (enabled) 1f else DISABLED_ACTION_ALPHA)
+                .border(1.5.dp, ink.copy(alpha = 0.35f))
+                .clickable(enabled = enabled) {
+                    haptics.play(haptic)
+                    onClick()
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription, tint = ink, modifier = Modifier.size(18.dp))
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .size(size)
@@ -2741,6 +2826,8 @@ private fun pageHeadlineBrush(palette: ArtworkPalette): Brush =
 /** The card a page's song list sits in, as the accent style draws one. */
 @Composable
 private fun Modifier.pageCard(shape: Shape): Modifier {
+    // Panorama: plain rows straight on the page, no card.
+    if (LocalPanorama.current.on) return this
     val (fill, edge) = pageCardColors()
     return clip(shape).background(fill, shape).border(pageCardEdgeWidth(), edge, shape)
 }
@@ -2752,6 +2839,7 @@ private fun Modifier.pageCard(shape: Shape): Modifier {
  */
 @Composable
 private fun Modifier.pageCardSegment(first: Boolean, last: Boolean): Modifier {
+    if (LocalPanorama.current.on) return this
     val (fill, edge) = pageCardColors()
     val edgeWidth = pageCardEdgeWidth()
     return drawBehind {
