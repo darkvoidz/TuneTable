@@ -281,6 +281,10 @@ object PhoneConnect {
             HandBack -> if (pc == null) startOn(from)
             // The PC steering this phone's player, while the music is here.
             is Command -> if (pc == null) obey(message)
+            // A queue edit on the device steering this one, while the music is here.
+            is QueueUpdate -> if (pc == null) localPlayer()?.let { player ->
+                player.currentMediaItem?.mediaId?.let { player.applyRunningOrder(it, message.queue) }
+            }
             else -> Unit
         }
     }
@@ -323,6 +327,7 @@ object PhoneConnect {
         var last: NowPlaying? = null
         var lastSent = 0L
         var lastPeers = emptySet<String>()
+        var lastOrder = emptyList<String>()
         while (true) {
             // Asleep, not checking every second, while no PC is connected.
             if (sessions.value.isEmpty()) {
@@ -331,18 +336,38 @@ object PhoneConnect {
             }
             delay(PUBLISH_CHECK_MS)
             if (sessions.value.isEmpty() || speaker?.active == true) continue
-            val state = withContext(Dispatchers.Main) { localPlayer()?.let(::snapshotOf) } ?: continue
+            // The running order's ids every check (cheap); the songs themselves only to send.
+            val (snapshot, order) = withContext(Dispatchers.Main) {
+                localPlayer()?.let { snapshotOf(it) to orderIdsOf(it) }
+            } ?: continue
             val now = System.currentTimeMillis()
             val peers = sessions.value.keys
-            val changed = peers != lastPeers ||
-                last?.let { it.song != state.song || it.isPlaying != state.isPlaying || jumped(it, state) } ?: true
+            val newOrder = order != lastOrder
+            val changed = peers != lastPeers || newOrder ||
+                last?.let { it.song != snapshot.song || it.isPlaying != snapshot.isPlaying || jumped(it, snapshot) } ?: true
             // Paused, the PC's view stands still: nothing to repeat until something changes.
-            if (!changed && (!state.isPlaying || now - lastSent < PUBLISH_EVERY_MS)) continue
+            if (!changed && (!snapshot.isPlaying || now - lastSent < PUBLISH_EVERY_MS)) continue
+            // The running order goes with a new song, a queue edit, or someone new to tell, so
+            // the device steering this one shows the same Up next, and its queue follows.
+            val tellOrder = newOrder || peers != lastPeers || last?.song?.videoId != snapshot.song?.videoId
+            val state = if (!tellOrder) snapshot else {
+                withContext(Dispatchers.Main) { localPlayer()?.let { snapshot.copy(upNext = runningOrder(it).filter { s -> s.isYouTubeId }) } }
+                    ?: snapshot
+            }
             last = state
             lastSent = now
             lastPeers = peers
+            lastOrder = order
             for (session in sessions.value.values) session.send(state)
         }
+    }
+
+    /** The ids of [runningOrder], to tell when it changes. */
+    private fun orderIdsOf(player: Player): List<String> {
+        val from = player.currentMediaItemIndex
+        if (from !in 0 until player.mediaItemCount) return emptyList()
+        val last = (from + CONNECT_QUEUE_WINDOW - 1).coerceAtMost(player.mediaItemCount - 1)
+        return (from..last).map { player.getMediaItemAt(it).mediaId }
     }
 
     /** The playhead isn't where [before] said it would be by now: a seek, or a stall. */
@@ -420,6 +445,33 @@ object PhoneConnect {
 
     /** How long finding PCs keeps on after TuneTable leaves the screen with no PC connected. */
     private const val DISCOVERY_LINGER_MS = 30_000L
+}
+
+/**
+ * The song at [from] and what follows it, as a running order: at most [CONNECT_QUEUE_WINDOW]
+ * songs, the first with its length. Main thread.
+ */
+internal fun runningOrder(player: Player, from: Int = player.currentMediaItemIndex): List<ConnectSong> {
+    if (from !in 0 until player.mediaItemCount) return emptyList()
+    val last = (from + CONNECT_QUEUE_WINDOW - 1).coerceAtMost(player.mediaItemCount - 1)
+    return (from..last).map { i ->
+        player.getMediaItemAt(i).toSong().toConnectSong(if (i == from) player.duration else 0L)
+    }
+}
+
+/**
+ * Brings what follows the playing song in line with another device's running [order]
+ * ([spliceAfterPlaying]); nothing if [playingId] isn't playing here or isn't in it. The song
+ * playing carries on untouched. Only YouTube songs travel between devices, so a local or
+ * WebDAV song queued here drops out once the other device's order is taken. Main thread.
+ */
+internal fun Player.applyRunningOrder(playingId: String, order: List<ConnectSong>) {
+    if (currentMediaItem?.mediaId != playingId) return
+    val next = currentMediaItemIndex + 1
+    val after = (next until mediaItemCount).map { getMediaItemAt(it).mediaId }
+    val splice = spliceAfterPlaying(after, order, playingId) ?: return
+    if (splice.removeCount > 0) removeMediaItems(next, next + splice.removeCount)
+    if (splice.insert.isNotEmpty()) addMediaItems(next, splice.insert.map { it.toSong().toMediaItem() })
 }
 
 /** A queue entry as Connect carries it. */

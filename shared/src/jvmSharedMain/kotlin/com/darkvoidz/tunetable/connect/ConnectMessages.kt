@@ -121,6 +121,18 @@ data class TakeOver(
     val play: Boolean = true,
 ) : ConnectMessage
 
+/**
+ * The queue changed on one side while the music plays on the other: [queue] is the playing
+ * song and what follows it (at most [CONNECT_QUEUE_WINDOW] songs: all of it, as a rule), [index] the playing one.
+ * The device playing the music keeps the song going and takes the rest as what comes next
+ * (see [spliceAfterPlaying]). Sent by the remote; the player answers with [NowPlaying.upNext],
+ * so both end up showing the same running order. Older versions don't know this message and
+ * skip it.
+ */
+@Serializable
+@SerialName("queue")
+data class QueueUpdate(val queue: List<ConnectSong>, val index: Int = 0) : ConnectMessage
+
 /** Ask the other side to hand its music back here: it answers with a [TakeOver]. */
 @Serializable
 @SerialName("hand_back")
@@ -136,6 +148,14 @@ data object Pong : ConnectMessage
 
 /** The version both ends must speak. Raised when a message changes in a way the other can't read. */
 const val CONNECT_PROTOCOL = 1
+
+/**
+ * The most songs a running order carries, the playing one first. The whole queue travels with
+ * the music up to this many, so the device playing holds the same queue as the one steering it
+ * and each can take the other's order as it stands; past it, only this much of it is shared.
+ * 300 songs come to well under [ConnectLink.MAX_MESSAGE_CHARS].
+ */
+const val CONNECT_QUEUE_WINDOW = 300
 
 /** The TCP port a device listens on, and the UDP port its beacons go out on. */
 const val CONNECT_PORT = 47_700
@@ -164,19 +184,52 @@ val ConnectSong.isYouTubeId: Boolean get() = YOUTUBE_VIDEO_ID.matches(videoId)
 private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 
 /**
- * [this], with what a paired device may not ask for taken out: a [TakeOver] keeps only the
- * songs with YouTube ids, its position moved to match.
+ * [this], with what a paired device may not ask for taken out: a [TakeOver] or [QueueUpdate]
+ * keeps only the songs with YouTube ids, its position moved to match.
  */
 fun ConnectMessage.sanitized(): ConnectMessage? = when (this) {
-    is TakeOver -> {
-        val kept = queue.withIndex().filter { it.value.isYouTubeId }
-        if (kept.isEmpty()) {
-            null
-        } else {
-            val at = kept.indexOfFirst { it.index >= index }.let { if (it < 0) kept.lastIndex else it }
-            val samePlace = kept[at].index == index
-            copy(queue = kept.map { it.value }, index = at, positionMs = if (samePlace) positionMs else 0L)
-        }
+    is TakeOver -> keptFrom(queue, index)?.let { (kept, at, samePlace) ->
+        copy(queue = kept, index = at, positionMs = if (samePlace) positionMs else 0L)
     }
+    is QueueUpdate -> keptFrom(queue, index)?.let { (kept, at, _) -> copy(queue = kept, index = at) }
     else -> this
+}
+
+/**
+ * The YouTube songs of [queue], where [index] lands among them (the next kept one if that
+ * song itself went), and whether it is still the same song. Null if none are left.
+ */
+private fun keptFrom(queue: List<ConnectSong>, index: Int): Triple<List<ConnectSong>, Int, Boolean>? {
+    val kept = queue.withIndex().filter { it.value.isYouTubeId }
+    if (kept.isEmpty()) return null
+    val at = kept.indexOfFirst { it.index >= index }.let { if (it < 0) kept.lastIndex else it }
+    return Triple(kept.map { it.value }, at, kept[at].index == index)
+}
+
+/** How to bring a queue in line with another device's running order, after the playing song. */
+data class QueueSplice(
+    /** How many songs straight after the playing one to take out. */
+    val removeCount: Int,
+    /** What goes in their place, in order. */
+    val insert: List<ConnectSong>,
+)
+
+/**
+ * What to change after the playing song so that what follows it matches [incoming]: another
+ * device's running order, the playing song somewhere in it and what follows after. Null if
+ * [playingId] isn't in it (the two are out of step; the next song change sorts that out) or
+ * nothing needs to change.
+ *
+ * [localAfter] is every song id queued after the playing one here. A running order is capped
+ * at [CONNECT_QUEUE_WINDOW]: one that fills it may have more behind it, so only as many songs
+ * as it names are replaced and the rest of the queue here stays; a shorter one is all there is.
+ */
+fun spliceAfterPlaying(localAfter: List<String>, incoming: List<ConnectSong>, playingId: String): QueueSplice? {
+    val at = incoming.indexOfFirst { it.videoId == playingId }
+    if (at < 0) return null
+    val wanted = incoming.drop(at + 1)
+    val complete = incoming.size < CONNECT_QUEUE_WINDOW
+    val removeCount = if (complete) localAfter.size else minOf(localAfter.size, wanted.size)
+    if (localAfter.take(removeCount) == wanted.map { it.videoId } && removeCount == wanted.size) return null
+    return QueueSplice(removeCount, wanted)
 }

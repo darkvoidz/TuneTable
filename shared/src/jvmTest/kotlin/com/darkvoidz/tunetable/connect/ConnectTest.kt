@@ -164,6 +164,51 @@ class ConnectTest {
     }
 
     @Test
+    fun aQueueUpdateTravelsAndKeepsOnlyYouTubeSongs() {
+        val yt1 = ConnectSong("dQw4w9WgXcQ", "One", "x")
+        val yt2 = ConnectSong("abcdefghijk", "Two", "y")
+        val webdav = ConnectSong("webdav:http://192.168.1.2/secret.mp3", "Nope", "z")
+        val update = QueueUpdate(listOf(yt1, webdav, yt2), index = 0)
+        assertEquals(update, connectMessageOf(update.toLine()))
+        val clean = update.sanitized() as QueueUpdate
+        assertEquals(listOf(yt1, yt2), clean.queue)
+        assertEquals(0, clean.index)
+        assertNull(QueueUpdate(listOf(webdav)).sanitized())
+    }
+
+    @Test
+    fun aRunningOrderIsSplicedInAfterThePlayingSong() {
+        fun song(id: String) = ConnectSong(id.padEnd(11, '_'), id, "a")
+        fun ids(vararg names: String) = names.map { it.padEnd(11, '_') }
+        val playing = "now".padEnd(11, '_')
+
+        // Play next on the other device: what follows here becomes its order.
+        val added = spliceAfterPlaying(ids("b", "c"), listOf(song("now"), song("new"), song("b"), song("c")), playing)
+        assertEquals(QueueSplice(removeCount = 2, insert = listOf(song("new"), song("b"), song("c"))), added)
+
+        // A song taken out there goes here too.
+        assertEquals(QueueSplice(2, listOf(song("c"))), spliceAfterPlaying(ids("b", "c"), listOf(song("now"), song("c")), playing))
+
+        // Already the same: nothing to do, so the two don't echo edits back and forth.
+        assertNull(spliceAfterPlaying(ids("b", "c"), listOf(song("now"), song("b"), song("c")), playing))
+
+        // The playing song isn't in it: out of step, left for the next song change.
+        assertNull(spliceAfterPlaying(ids("b"), listOf(song("x"), song("b")), playing))
+
+        // Songs before the playing one in the order are history, not what comes next.
+        assertNull(spliceAfterPlaying(ids("b"), listOf(song("old"), song("now"), song("b")), playing))
+
+        // A full window may have more behind it: only the songs it names are replaced.
+        val window = listOf(song("now")) + (1 until CONNECT_QUEUE_WINDOW).map { song("w$it") }
+        val local = (1 until CONNECT_QUEUE_WINDOW).map { "w$it".padEnd(11, '_') } + ids("tail1", "tail2")
+        assertNull(spliceAfterPlaying(local, window, playing))
+        val changed = window.toMutableList().apply { this[1] = song("swap") }
+        val splice = spliceAfterPlaying(local, changed, playing)!!
+        assertEquals(CONNECT_QUEUE_WINDOW - 1, splice.removeCount)
+        assertEquals(changed.drop(1), splice.insert)
+    }
+
+    @Test
     fun anEndlessLineBeforePairingIsCutOff() = runBlocking {
         java.net.Socket("127.0.0.1", server.localPort).use { socket ->
             val out = socket.getOutputStream()

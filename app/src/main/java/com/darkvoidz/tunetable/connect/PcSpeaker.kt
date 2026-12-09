@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.connect
 
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -46,6 +48,14 @@ class PcSpeaker internal constructor(
     private var requestedAt = 0L
     /** The song the PC was last sent to play. */
     private var sentId: String? = null
+    /**
+     * The running order (ids, the playing song first) the PC and this phone last agreed on:
+     * what was last sent, or last heard back. A queue change here that comes to the same is
+     * this phone following the PC, not news for it.
+     */
+    private var agreedOrder: List<String> = emptyList()
+    private val main = Handler(Looper.getMainLooper())
+    private val sendQueue = Runnable { sendQueue() }
 
     override val playWhenReady: Boolean get() = wantsPlay
     override val isPlaying: Boolean get() = active && !loading && status?.isPlaying == true
@@ -103,6 +113,8 @@ class PcSpeaker internal constructor(
         status = null
         loading = false
         sentId = null
+        agreedOrder = emptyList()
+        main.removeCallbacks(sendQueue)
         localPlayer()?.let { player ->
             val index = playingId?.let { indexOf(player, it) }
             if (index != null) player.seekTo(index, position) else player.seekTo(position)
@@ -159,7 +171,32 @@ class PcSpeaker internal constructor(
         load(player.currentMediaItemIndex, 0L, play = wantsPlay || reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
     }
 
-    override fun onLocalQueueChanged() = Unit
+    /**
+     * Play next, Add to queue, a removal or a reorder here while the music is on the PC: the
+     * PC's queue takes it too. A moment's wait first, so a burst of edits (adding an album)
+     * goes as one message.
+     */
+    override fun onLocalQueueChanged() {
+        if (!active) return
+        main.removeCallbacks(sendQueue)
+        main.postDelayed(sendQueue, QUEUE_SEND_DELAY_MS)
+    }
+
+    /** The playing song and what follows it here, to the PC: [QueueUpdate]. */
+    private fun sendQueue() {
+        if (!active) return
+        val player = localPlayer() ?: return
+        val id = deviceId ?: return
+        val playing = status?.song?.videoId ?: sentId ?: return
+        // Out of step with the PC (a song change on its way one way or the other): the
+        // TakeOver or report that comes with it carries the queue.
+        if (player.currentMediaItem?.mediaId != playing) return
+        val order = runningOrder(player).filter { it.isYouTubeId }
+        val ids = order.map { it.videoId }
+        if (ids == agreedOrder || ids.firstOrNull() != playing) return
+        agreedOrder = ids
+        PhoneConnect.send(id, QueueUpdate(queue = order, index = 0))
+    }
 
     override fun onLocalRepeatChanged(repeatMode: Int) = Unit
 
@@ -183,6 +220,13 @@ class PcSpeaker internal constructor(
         loading = false
         wantsPlay = state.isPlaying
         val player = localPlayer()
+        val reported = state.upNext
+        if (player != null && songId != null && reported != null && player.currentMediaItem?.mediaId == songId) {
+            // The same song, a new running order: Play next, Add to queue and the like on the PC.
+            val order = reported.filter { it.isYouTubeId }
+            agreedOrder = order.map { it.videoId }
+            player.applyRunningOrder(songId, order)
+        }
         if (player != null && songId != null && player.currentMediaItem?.mediaId != songId) {
             // The PC moved on by itself, or someone picked another song on it: the phone's queue
             // follows — to that song in the queue, or with it put in next and moved to.
@@ -190,8 +234,13 @@ class PcSpeaker internal constructor(
             val at = indexOf(player, songId)
             // Only YouTube songs are taken into this phone's queue: see [isYouTubeId].
             val upNext = state.upNext?.filter { it.isYouTubeId }?.takeIf { it.firstOrNull()?.videoId == songId }
+            if (upNext != null) agreedOrder = upNext.map { it.videoId }
             when {
-                at != null -> player.seekTo(at, 0L)
+                at != null -> {
+                    player.seekTo(at, 0L)
+                    // And what follows it, if the PC's order has changed since.
+                    if (upNext != null) player.applyRunningOrder(songId, upNext)
+                }
                 // A song picked on the PC: the phone's queue takes the PC's running order from it,
                 // after what has played here, so both show the same songs coming up.
                 upNext != null -> {
@@ -220,14 +269,12 @@ class PcSpeaker internal constructor(
         val player = localPlayer() ?: return
         val id = deviceId ?: return
         if (index !in 0 until player.mediaItemCount) return
-        val last = (index + AHEAD).coerceAtMost(player.mediaItemCount - 1)
-        val queue = (index..last).map { i ->
-            val item = player.getMediaItemAt(i)
-            item.toSong().toConnectSong(if (i == index) player.duration else 0L)
-        }
+        val queue = runningOrder(player, index)
         wantsPlay = play
         loading = true
         sentId = queue.first().videoId
+        agreedOrder = queue.filter { it.isYouTubeId }.map { it.videoId }
+        main.removeCallbacks(sendQueue)
         requestedPositionMs = positionMs
         requestedAt = SystemClock.elapsedRealtime()
         PhoneConnect.send(id, TakeOver(queue = queue, index = 0, positionMs = positionMs, play = play)) { delivered ->
@@ -259,8 +306,8 @@ class PcSpeaker internal constructor(
     }
 
     private companion object {
-        /** Songs sent past the playing one, so the PC moves on by itself. */
-        const val AHEAD = 49
+        /** How long a queue edit waits for more before it goes to the PC. */
+        const val QUEUE_SEND_DELAY_MS = 300L
 
         /** How long a seek is believed over the PC's last report. */
         const val SEEK_GRACE_MS = 1_500L
