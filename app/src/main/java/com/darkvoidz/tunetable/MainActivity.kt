@@ -79,6 +79,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -4348,17 +4349,24 @@ private fun TuneTableApp(
                     val barsMotion = artworkMotion && transition.targetState == EnterExitState.Visible
                     // Panorama's turnstile: in from a quarter turn on the left edge, out
                     // turning away on it. Nothing turns for a swap between main pages.
+                    val turning = panoramaTurn
+                    // Only while it turns: this animation is part of the page's own
+                    // enter/exit, so running it on a change that should be instant
+                    // (a swap between main pages, the Library's Show all, any change
+                    // outside Panorama) kept the page going out drawn under the one
+                    // coming in for the whole of it.
                     val swing by transition.animateFloat(
-                        transitionSpec = { tween(PANORAMA_TURN_MS, easing = PanoramaEase) },
+                        transitionSpec = {
+                            if (turning) tween(PANORAMA_TURN_MS, easing = PanoramaEase) else snap()
+                        },
                         label = "turnstile",
                     ) { state ->
                         when (state) {
-                            EnterExitState.PreEnter -> -1f
+                            EnterExitState.PreEnter -> if (turning) -1f else 0f
                             EnterExitState.Visible -> 0f
-                            EnterExitState.PostExit -> 1f
+                            EnterExitState.PostExit -> if (turning) 1f else 0f
                         }
                     }
-                    val turning = panoramaTurn
                     // When this page came up, for the rows that feather in under Panorama.
                     val pageAt = remember(key) { System.nanoTime() }
                     CompositionLocalProvider(
