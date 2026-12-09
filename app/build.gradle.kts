@@ -57,15 +57,20 @@ val listenTogetherServer: String = (
 
 /*
  * The service that checks this app's hardware key attestation and issues addon
- * tokens. See AddonAuth. Overridable for a staging deployment. A fork that
- * points this at its own server gains nothing: addons only trust tokens signed
- * by the official service's key.
+ * tokens. See AddonAuth. Set ADDON_AUTH_SERVER in local.properties (CI: the
+ * ADDON_AUTH_SERVER secret). Left out, as it is by default, addons that ask
+ * for this sign-in say so and don't work; every other addon is unaffected.
+ * There is no default: BitChord's own service only vouches for BitChord's
+ * signing key, so pointing TuneTable at it only sent it requests it refused.
  */
 val addonAuthServer: String = (
     localProps.getProperty("ADDON_AUTH_SERVER")
         ?: System.getenv("ADDON_AUTH_SERVER")
-        ?: "https://bitchord-auth.kushagrasingh.in"
+        ?: ""
     ).trim().trimEnd('/')
+if (addonAuthServer.isEmpty()) {
+    logger.info("ADDON_AUTH_SERVER is not set: addons that ask for addon sign-in won't work in this build.")
+}
 
 // See the root build.gradle.kts: one version for the phone and its watch app.
 val betaSuffix = rootProject.extra["tunetableBetaSuffix"] as String
