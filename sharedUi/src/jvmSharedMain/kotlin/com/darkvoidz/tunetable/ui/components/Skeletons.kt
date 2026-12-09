@@ -258,6 +258,18 @@ fun LazyListScope.librarySkeleton() {
 /** The Play / Shuffle pair, which only appears once there is something to play. */
 @Composable
 private fun DetailActionsSkeleton(isArtist: Boolean) {
+    // Panorama: the word buttons' square boxes, flush left, as the page will draw them.
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER + 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ShimmerBox(Modifier.width(76.dp).height(40.dp), androidx.compose.ui.graphics.RectangleShape)
+            ShimmerBox(Modifier.width(104.dp).height(40.dp), androidx.compose.ui.graphics.RectangleShape)
+            ShimmerBox(Modifier.size(40.dp), androidx.compose.ui.graphics.RectangleShape)
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
