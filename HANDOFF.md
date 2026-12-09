@@ -205,9 +205,84 @@ Gotchas:
   phone, not the other way). Songs picked on either side play where the music is; the phone
   takes the PC's running order (NowPlaying.upNext); the phone's slider is the PC's volume.
 
+## Next build: Connect phone to phone (approved 9 Dec, NOT built yet)
+The user wants TuneTable Connect between two Android phones, not only phone ↔ PC. Mockup
+approved: artifact DQ3nA6Ktt7EjoD5AFM9rtN ("TuneTable Connect: phone to phone", 6 screens; the
+decisions are on its sticky notes). The user will build it from their own working branch, from
+these notes. Build on turntable-2.0; it goes out in a 2.0 phone beta.
+
+**Why it is mostly there already:** every phone already runs a `ConnectServer`, sends beacons
+as `ConnectDeviceKind.PHONE`, and obeys `TakeOver` / `Command` / `HandBack`, publishing
+`NowPlaying` back (PhoneConnect.handle, takeOverHere, obey, publishLoop). `PcSpeaker` only
+speaks those messages, so it can drive a second phone exactly as it drives a PC.
+`PhoneConnect.refreshPeers` doesn't filter by kind, and phones already get a phone icon
+(ad8eb12). Read with the code before changing anything.
+
+Decisions (the user's words in brackets):
+1. **Wording: one "Pair a device" row** ("pair a device instead of pair phone or pair pc, it's
+   getting too crowded"). In `AudioOutputSheet.ConnectRows`, replace `ConnectByAddress`
+   ("Connect a PC") with one **Pair a device** row (subtitle "A phone or PC with TuneTable").
+   It opens one panel: the 4-digit code big (`server.showCode()`, 2 min), "Waiting for the
+   other device · works for 2:00", New code / Done; under it a "Not listed on the other
+   device?" box with this phone's address (today's `showConnectAddressCode` pair, folded in).
+   Strings (sharedUi composeResources, all 19 languages): `connect_pair_prompt` → "Type the
+   code shown on %1$s. To show one there: Audio output → Pair a device";
+   `connect_pair_expired` → "…Show a new one on the other device."; `connect_add_pc` →
+   "Pair a device"; `connect_add_pc_subtitle`, `connect_address_prompt` to match
+   ("…There: Audio output → Pair a device → Connect by address…"). `PhoneConnect.refreshPeers`
+   falls back to the name "PC" and kind DESKTOP: use the kind, and a neutral "Device" name.
+   Desktop (`desktop` branch, DesktopConnectUi): "Pair a phone…" → "Pair a device…",
+   "Add a phone by address" → "Connect by address", so both ends say the same.
+2. **Audio pipeline moves to the player's ⋯ menu** ("we can shift the audio pipeline to the
+   menu"). Remove `AudioPipelineRow` (and the `onOpenPipeline` param) from AudioOutputSheet;
+   the sheet ends with the volume row. Add an "Audio pipeline" row (subtitle
+   `audio_pipeline_subtitle`) to SongActionsMenu's player-only section, right under Sleep
+   timer, opening the existing `AudioPipelineDialog` (`showAudioPipeline` lives in
+   NowPlayingScreen; the menu is built in MainActivity, so plumb a callback/request through,
+   and mind the 64KB `TuneTableApp` limit: helper functions). Landscape player too.
+3. **Shared queue** ("I would prefer shared queue"). One queue for both phones: it moves with
+   the music, both show the same Up next, songs added on either phone go into it. Phone B's
+   own queue is replaced when music arrives (as with the PC today). Work needed:
+   - `PcSpeaker.onLocalQueueChanged()` is `Unit` today: phone A's Play next / Add to queue /
+     remove / reorder while the music is elsewhere never reach the other device. Add a message,
+     e.g. `QueueUpdate(queue, index)` in ConnectMessages, sent from there; the receiver
+     replaces everything around the playing item without restarting it (player
+     `removeMediaItems` / `addMediaItems` around `currentMediaItemIndex`). Run it through
+     `sanitized()` (YouTube ids only) like `TakeOver`. An unknown type decodes to null and is
+     ignored, so older apps/desktop just skip it; teach DesktopConnect to apply it too.
+   - Phone B's `snapshotOf` sends no `upNext`; send it on song change and on queue change
+     (as the PC does), so phone A's `PcSpeaker.onStatus` mirrors B's edits.
+4. **Staying findable** ("should stay findable on the same network, once connected it
+   shouldn't disappear, without draining the battery"). No switch (removed from the mockup).
+   In `PhoneConnect.start`, discovery is wanted when `onScreen || sessions.isNotEmpty()`;
+   add **"music is playing here"** (a StateFlow fed from the playback service's player).
+   Keep the 30 s `DISCOVERY_LINGER_MS`. A connected session keeps it listed (already so).
+   Also remember each paired device's last address (in `StoredConnectKeys`) and let
+   `sessionFor` dial it when the device isn't beaconing, so a paired phone in the background
+   can still be reached once it's playing/connected. Fully closed app = not findable; that is
+   accepted (a service running all the time would drain the battery). Tell the user so in the
+   notes.
+5. **Phone B shows "Playing from <name>"** (screen 4): a bar at the top of B's player, "One
+   shared queue · add songs from either phone", with **Send back**. Add
+   `PhoneConnect.playingFrom: StateFlow<Peer?>`, set in `takeOverHere`, cleared when B picks
+   another output, or the music leaves. Send back = B sends `TakeOver` (its queue, index,
+   position) to A and pauses; A's `takeOverHere` already stops its speaker and plays.
+   Phone A (screen 5) needs nothing new: mini player shows the device glyph + name, the
+   notification/lock screen/volume buttons steer B (PcSpeaker as RemoteSpeaker). Check the
+   output caption and Output list wording say the device's name, not "PC".
+6. Tests: `shared/src/jvmTest/.../ConnectTest.kt` — pairing with both ends PHONE,
+   `QueueUpdate` round-trip and sanitising. Then a test APK (signed with the release key, see
+   above) on two phones: pair, play on B, skip/seek/volume from A, add to queue on A and on B,
+   Send back, lock A's screen, put B in the background while playing, PC still works.
+7. Security: phone-to-phone makes **Connect on public Wi-Fi** (Open items) more pressing —
+   people will try it in cafés. Still before 2.0 stable.
+- Later, not in this build: phone A typing another phone's address (today only a PC can dial
+  by address); Wi-Fi Direct / Nearby for phones with no shared network.
+
 ## Open items
-- **Where we stopped (3 Dec):** desktop Panorama test build 47157582672 was building; the user
-  left before trying it. Next: their feedback on it, then the Library panorama.
+- **Where we stopped (9 Dec):** Connect phone to phone was mocked up and approved (see "Next
+  build" above); the user builds it from their working branch. Earlier (3 Dec): the desktop
+  Panorama test build 47157582672; their feedback on it, then the Library panorama.
 - **Next phone beta (the user's request):** a setting to show labels under the tab bar icons;
   icons only stays the default. Mockup first. (Also in ROADMAP.md → Next up.)
 - **Before 2.0 stable — Connect on public Wi-Fi (the user's request):** Connect traffic is not

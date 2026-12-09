@@ -2,6 +2,9 @@
 
 ## Next up
 
+- **Connect phone to phone (approved 9 Dec, next phone beta)** — Connect between two Android
+  phones: one "Pair a device" row, shared queue, "Playing from…" with Send back, findable while
+  open or playing, Audio pipeline moved to the player's ⋯ menu. Plan in HANDOFF.md.
 - **Tab bar labels, as an option (next phone beta, the user's request)** — the tab bar shows
   icons only. Add a setting to show the names (Home, Explore, Radio, Library, Search) under
   the icons; icons only stays the default. Mockup first.
