@@ -156,7 +156,7 @@ object ConnectLink {
     /** The longest handshake line accepted: a Hello with a long device name fits many times over. */
     internal const val MAX_HANDSHAKE_CHARS = 4_096
 
-    /** The longest message a paired device may send: a running order of 50 songs fits with room. */
+    /** The longest message a paired device may send: a running order of [CONNECT_QUEUE_WINDOW] songs fits with room. */
     internal const val MAX_MESSAGE_CHARS = 512 * 1024
 
     /**
