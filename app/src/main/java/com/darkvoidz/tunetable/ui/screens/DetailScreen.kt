@@ -598,7 +598,9 @@ fun DetailScreen(
                 // the narrow one it was written for.
                 val artHeight = (maxWidth / ARTIST_PHOTO_RATIO).coerceAtMost(maxHeight * ARTIST_PHOTO_MAX_HEIGHT)
                 val sleeveSize = (maxWidth * SLEEVE_FRACTION).coerceAtMost(maxHeight * SLEEVE_MAX_HEIGHT)
-                val fullBleedSleeve = fullBleedArtwork && maxWidth * FULL_BLEED_HEIGHT_RATIO <= maxHeight * FULL_BLEED_MAX_HEIGHT
+                // Panorama has its own release header and no setting for this, so it
+                // never takes the full-bleed sleeve.
+                val fullBleedSleeve = fullBleedArtwork && !panoramaPage && maxWidth * FULL_BLEED_HEIGHT_RATIO <= maxHeight * FULL_BLEED_MAX_HEIGHT
                 // A folder's grid view: the same column count the Library's
                 // "Show all" grids reach at this width.
                 val gridColumns = libraryGrid(maxWidth - PAGE_GUTTER * 2).columns
