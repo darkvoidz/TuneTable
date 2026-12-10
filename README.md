@@ -1,55 +1,37 @@
 <div align="center">
 
 <br/>
-<br/>
 
-<img src="docs/readme/icon.png" alt="TuneTable app icon" width="180" />
+<img src="docs/readme/icon.png" alt="TuneTable app icon" width="140" />
 
 # TuneTable
 
-### Music, your way
+### Music, your way.
+
+A free, open-source music player for Android, with a look you set yourself.<br/>
+Your colour, your style, your player, and now two whole layouts to choose from.
 
 <br/>
 
-TuneTable is a modified version of [**BitChord**](https://github.com/kushagrasinghx/BitChord), created by [**kushagrasinghx**](https://github.com/kushagrasinghx).<br/>
-All the credit for the app itself goes to BitChord's author and contributors. [Support the original author ↓](#credits)
+<a href="https://github.com/darkvoidz/TuneTable/releases/latest"><img src="https://img.shields.io/github/v/release/darkvoidz/TuneTable?style=for-the-badge&label=Download&color=e8566c&logo=android&logoColor=white" alt="Download the latest stable release" /></a>
+&nbsp;
+<a href="https://github.com/darkvoidz/TuneTable/releases"><img src="https://img.shields.io/github/v/release/darkvoidz/TuneTable?include_prereleases&style=for-the-badge&label=Try%20the%202.0%20beta&color=7b4dd6" alt="Try the 2.0 beta" /></a>
+
+<img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0 and later" />
+<img src="https://img.shields.io/badge/Wear%20OS-included-4285f4?style=flat-square&logo=wearos&logoColor=white" alt="Wear OS app included" />
+<img src="https://img.shields.io/github/license/darkvoidz/TuneTable?style=flat-square&color=555" alt="GPLv3 licence" />
+<img src="https://img.shields.io/badge/ads-none-222?style=flat-square" alt="No ads" />
+<img src="https://img.shields.io/badge/tracking-none-222?style=flat-square" alt="No tracking" />
+
+<br/><br/>
+
+<img src="docs/readme/banner-tunetable.jpg" alt="TuneTable: Home, the now playing screen, light mode and the styles" width="100%" />
 
 <br/>
 
-<img src="docs/readme/banner.gif" alt="TuneTable banner: Home and player in the Subtle, Glow, Neon, Duotone and Deep styles, with the tab bar folding away as Home scrolls" width="100%" />
+[**Panorama**](#panorama) · [**TuneTable layout**](#tunetable-layout) · [**New in 2.0**](#new-in-2) · [**Features**](#features) · [**Download**](#download) · [**Build**](#build) · [**Credits**](#credits)
 
-<br/>
-
-[**Features**](#features) · [**What's new**](#whats-new) · [**Download**](#download) · [**Build from source**](#build) · [**Credits**](#credits) · [**Disclaimer**](#disclaimer)
-
-<br/>
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/readme/style-subtle.jpg" alt="TuneTable Home in the Subtle style" width="160" /><br/><b>Subtle</b></td>
-    <td align="center"><img src="docs/readme/style-deep.jpg" alt="TuneTable Home in the Deep style" width="160" /><br/><b>Deep</b></td>
-    <td align="center"><img src="docs/readme/style-glow.jpg" alt="TuneTable Home in the Glow style" width="160" /><br/><b>Glow</b></td>
-    <td align="center"><img src="docs/readme/style-duotone.jpg" alt="TuneTable Home in the Duotone style" width="160" /><br/><b>Duotone</b></td>
-    <td align="center"><img src="docs/readme/style-neon.jpg" alt="TuneTable Home in the Neon style" width="160" /><br/><b>Neon</b></td>
-  </tr>
-</table>
-
-<sub>Home in each of the five styles.</sub>
-
-<br/>
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/readme/player-subtle.jpg" alt="TuneTable player in the Subtle style" width="130" /><br/><b>Subtle</b></td>
-    <td align="center"><img src="docs/readme/player-deep.jpg" alt="TuneTable player in the Deep style" width="130" /><br/><b>Deep</b></td>
-    <td align="center"><img src="docs/readme/player-glow.jpg" alt="TuneTable player in the Glow style" width="130" /><br/><b>Glow</b></td>
-    <td align="center"><img src="docs/readme/player-duotone.jpg" alt="TuneTable player in the Duotone style" width="130" /><br/><b>Duotone</b></td>
-    <td align="center"><img src="docs/readme/player-neon.jpg" alt="TuneTable player in the Neon style" width="130" /><br/><b>Neon</b></td>
-    <td align="center"><img src="docs/readme/player-simple.jpg" alt="TuneTable player in the Simple style" width="130" /><br/><b>Simple</b></td>
-  </tr>
-</table>
-
-<sub>The now playing screen in each player style.</sub>
+<sub>TuneTable is a modified version of <a href="https://github.com/kushagrasinghx/BitChord"><b>BitChord</b></a> by <a href="https://github.com/kushagrasinghx"><b>kushagrasinghx</b></a>. All the credit for the app itself goes to BitChord's author and contributors. <a href="#credits">Support the original author ↓</a></sub>
 
 </div>
 
@@ -63,63 +45,196 @@ All the credit for the app itself goes to BitChord's author and contributors. [S
 
 <div align="center">
 
-<h1><a id="whats-new"></a>What's new in TuneTable</h1>
+<h1><a id="panorama"></a>Panorama</h1>
 
-</div>
-
-#### Look and feel
-- **Your own accent colour** — the icon's coral-to-purple gradient, your phone's system colours, a set of presets, or any colour you pick. Highlights, switches, selected items and the app's background all follow it.
-- **Five styles** — choose how the accent dresses the app, in Settings → Appearance → Style:
-  - **Subtle** — a hint of the accent in the backgrounds.
-  - **Deep** — surfaces built from the accent's darkest shades, with pale accent icons.
-  - **Glow** — a dark page lit by a soft glow of the accent, with gradient highlights.
-  - **Duotone** — surfaces in the accent's second colour, highlights in its first.
-  - **Neon** — near-black pages, frosted charcoal menus and bars, thin accent outlines on the bars, menus, buttons and the song that's playing, and line-drawn player controls.
-- **Previews in Settings** — Style, Player style and App icon each show a small preview of every option, in your own accent.
-- **Progressive blur** — what scrolls under the status bar and behind the mini player and tab bar is softly blurred.
-- **A new icon** — TuneTable's two Ts on a dark vinyl record, with four more versions to pick from, and a themed version that takes your wallpaper's colours on Android 13 and later.
-
-#### Now playing
-- **Spotify-style now playing screen** — big cover art, bold title with a heart to like, shuffle and repeat beside a round play button.
-- **Player styles** — the player can follow the app's style, take one of its own (Subtle, Deep, Glow, Duotone, Neon), or use Simple's blurred cover. Mix and match in Settings → Appearance → Player style.
-- **Redesigned Audio output and Cast** — the output picker, the Cast device list and the song menus match the rest of the app.
-
-#### Home and library
-- **A new Home** — TuneTable's mark at the top, a greeting for the time of day, filters for songs, videos and mixes, your playlists one tap away, a "Jump back in" card for what you were last playing, and recently played as a grid.
-- **Folding bars** — scroll down and the tab bar folds into a single button at the bottom-left while the mini player slides in beside it; scroll up and both unfold.
-- **Album, playlist and artist pages that follow your style** — the page, Play button and the buttons beside it take the style's colours instead of the cover's.
-- **Spotify playlists in your Playlists** — signed in to Spotify, its playlists sit alongside your YouTube Music ones.
-
-<p align="center"><img src="docs/readme/folding-bars.gif" alt="Scrolling Home: the tab bar folds into one button and the mini player slides in beside it, then both unfold" width="260" /><br/><sub>Folding bars, in the Neon style.</sub></p>
-
-#### And more
-- **Redesigned Settings** — cards washed in your accent, round gradient icons and clearer section headings.
-- **Its own app** — TuneTable installs alongside BitChord and updates itself from this repository's releases.
-- **Smaller touches** — a heart for Like everywhere, sliding page transitions and a tidier account menu.
-
-<div align="center">
+**A whole new way to look at your music.** <sup><kbd>2.0 beta</kbd></sup><br/>
+Big thin lowercase words, square covers and pages you swipe between. Turn it on in Settings → Appearance → **Layout**.
 
 <br/>
 
-<img src="docs/readme/settings-appearance.png" alt="TuneTable's Appearance settings, with previews for Style, Player style and App icon" width="260" />
+<img src="docs/readme/banner-panorama.jpg" alt="Panorama layout: Home and the now playing screen" width="100%" />
+
+<br/><br/>
+
+</div>
+
+<table>
+  <tr>
+<td width="50%" valign="top">
+
+#### Getting around
+- **Swipe the words** — page names sit huge across the top, and the page follows your finger. Or pick a plain text **tab bar**.
+- **Tap the big word** for *go to*: every page, your account, history and settings in one list.
+- **Pages turn like a book**, rows slide in one after another, and the player's parts arrive in turn. Reduce animation turns it all off.
+
+#### Now playing
+- **The cover fills the screen**, fetched as big as your screen, with the song name set huge over it. Long titles scroll.
+- **Animated covers** play right in the player when a song has one.
+- Swipe between **now playing**, **lyrics** and **up next**.
+
+</td>
+<td width="50%" valign="top">
+
+#### Behind every page
+- **The song's colours** wash each page, or use your accent instead.
+- **Cover behind pages** — the cover sits faintly behind everything and drifts as you swipe. Its **animated cover** plays there too.
+- **The song's name** drifts slowly across Home, huge and very faint.
+- **Idle screen** — after a minute untouched, the cover, the time and the song fill the app.
+
+#### And
+- **Home** with a mosaic of recent covers, a flipping tile and your top artists.
+- **Library** with letter jumps, and **widgets** in Panorama's look.
+- **Any font** — Panorama's Outfit, your phone's, or a font file of your own.
+
+</td>
+  </tr>
+</table>
+
+---
+
+<div align="center">
+
+<h1><a id="tunetable-layout"></a>The TuneTable layout</h1>
+
+**Five styles. Any colour.**<br/>
+Pick an accent colour, from the icon's coral-to-purple, your phone's own colours, or anything you like, then choose how it dresses the app.
+
+<br/>
+
+<table>
+  <tr>
+<td align="center"><img src="docs/readme/style-subtle.jpg" alt="TuneTable Home in the Subtle style" width="150" /><br/><b>Subtle</b></td>
+<td align="center"><img src="docs/readme/style-deep.jpg" alt="TuneTable Home in the Deep style" width="150" /><br/><b>Deep</b></td>
+<td align="center"><img src="docs/readme/style-glow.jpg" alt="TuneTable Home in the Glow style" width="150" /><br/><b>Glow</b></td>
+<td align="center"><img src="docs/readme/style-duotone.jpg" alt="TuneTable Home in the Duotone style" width="150" /><br/><b>Duotone</b></td>
+<td align="center"><img src="docs/readme/style-neon.jpg" alt="TuneTable Home in the Neon style" width="150" /><br/><b>Neon</b></td>
+  </tr>
+</table>
+
+<sub>Home in each of the five styles.</sub>
 
 <br/><br/>
 
 <table>
   <tr>
-    <td align="center"><img src="docs/readme/appicon-dark-vinyl.png" alt="Dark vinyl app icon" width="72" /><br/><sub>Dark vinyl</sub></td>
-    <td align="center"><img src="docs/readme/appicon-record.png" alt="Record app icon" width="72" /><br/><sub>Record</sub></td>
-    <td align="center"><img src="docs/readme/appicon-grooves.png" alt="Grooves app icon" width="72" /><br/><sub>Grooves</sub></td>
-    <td align="center"><img src="docs/readme/appicon-solid.png" alt="Solid app icon" width="72" /><br/><sub>Solid</sub></td>
-    <td align="center"><img src="docs/readme/appicon-label.png" alt="Label app icon" width="72" /><br/><sub>Label</sub></td>
+<td align="center"><img src="docs/readme/player-subtle.jpg" alt="TuneTable player in the Subtle style" width="120" /><br/><b>Subtle</b></td>
+<td align="center"><img src="docs/readme/player-deep.jpg" alt="TuneTable player in the Deep style" width="120" /><br/><b>Deep</b></td>
+<td align="center"><img src="docs/readme/player-glow.jpg" alt="TuneTable player in the Glow style" width="120" /><br/><b>Glow</b></td>
+<td align="center"><img src="docs/readme/player-duotone.jpg" alt="TuneTable player in the Duotone style" width="120" /><br/><b>Duotone</b></td>
+<td align="center"><img src="docs/readme/player-neon.jpg" alt="TuneTable player in the Neon style" width="120" /><br/><b>Neon</b></td>
+<td align="center"><img src="docs/readme/player-simple.jpg" alt="TuneTable player in the Simple style" width="120" /><br/><b>Simple</b></td>
   </tr>
 </table>
 
-<sub>The Appearance settings and the five app icons. Preview renders.</sub>
+<sub>The now playing screen in each player style.</sub>
+
+</div>
+
+<table>
+  <tr>
+<td width="50%" valign="top">
+
+#### Look and feel
+- **Your own accent colour** — the icon's gradient, your phone's system colours, presets, any colour, or **None** for BitChord's plain look.
+- **Five styles** — Subtle, Deep, Glow, Duotone and Neon, each in dark and light.
+- **Frosted glass** bars and menus that blur what's behind them, or solid ones with **Reduce blur**.
+- **Folding bars** — scroll down and the tab bar folds into one button while the mini player slides in beside it.
+- **Seven app icons**, plus a themed one that takes your wallpaper's colours.
+
+</td>
+<td width="50%" valign="top">
+
+#### Now playing
+- **Big cover art**, bold title, a heart to like, and a round play button.
+- **Player styles** — follow the app's style, take one of its own, or use Simple's blurred cover.
+- **Animated covers** from Apple Music, Tidal, the community and Spotify Canvas, at the best size your screen shows.
+- **Where it's playing** — the phone, your headphones, a speaker or a PC, named right beside the output button.
+
+</td>
+  </tr>
+</table>
+
+<div align="center">
+
+<img src="docs/readme/folding-bars.gif" alt="Scrolling Home: the tab bar folds into one button and the mini player slides in beside it, then both unfold" width="240" />
+&nbsp;&nbsp;&nbsp;
+<img src="docs/readme/settings-appearance.png" alt="TuneTable's Appearance settings, with previews for Style, Player style and App icon" width="240" />
+
+<sub>Folding bars in the Neon style, and the Appearance settings.</sub>
+
+<br/><br/>
+
+<table>
+  <tr>
+<td align="center"><img src="docs/readme/appicon-dark-vinyl.png" alt="Dark vinyl app icon" width="64" /><br/><sub>Dark vinyl</sub></td>
+<td align="center"><img src="docs/readme/appicon-record.png" alt="Record app icon" width="64" /><br/><sub>Record</sub></td>
+<td align="center"><img src="docs/readme/appicon-grooves.png" alt="Grooves app icon" width="64" /><br/><sub>Grooves</sub></td>
+<td align="center"><img src="docs/readme/appicon-solid.png" alt="Solid app icon" width="64" /><br/><sub>Solid</sub></td>
+<td align="center"><img src="docs/readme/appicon-label.png" alt="Label app icon" width="64" /><br/><sub>Label</sub></td>
+<td align="center"><img src="docs/readme/appicon-cutout.png" alt="Cutout app icon" width="64" /><br/><sub>Cutout</sub></td>
+<td align="center"><img src="docs/readme/appicon-ink.png" alt="Ink app icon" width="64" /><br/><sub>Ink</sub></td>
+  </tr>
+</table>
+
+<sub>The seven app icons.</sub>
 
 </div>
 
 ---
+
+<div align="center">
+
+<h1><a id="new-in-2"></a>New in 2.0</h1>
+
+**Now in beta.** Get it from [**Releases**](https://github.com/darkvoidz/TuneTable/releases), or turn on Settings → Miscellaneous → **Receive beta updates**.
+
+</div>
+
+<table>
+  <tr>
+<td width="33%" valign="top">
+
+#### 🪟 Panorama
+A second layout, built around big type and your music's colours. [See above ↑](#panorama)
+
+#### 💿 Turntable mode
+The player becomes a record player. Turn the record to scrub, let the sleep timer spin it down, and add a **Vinyl Sound** with record speeds from 16⅔ to 78.
+
+#### 📦 Crate digging and Record shelf
+Flick through records one by one, and see your most played albums in record-store bins.
+
+</td>
+<td width="33%" valign="top">
+
+#### 📡 TuneTable Connect
+Send your music to a PC or **another phone** on the same Wi-Fi. Your phone becomes the remote, both share **one queue**, and **Send back** brings it home where it left off.
+
+#### 🎞️ Animated covers everywhere
+Sharper clips, in Panorama's player and faintly behind its pages.
+
+#### 📚 A new Library
+Everything you saved in one list, with chips, sorting, and rows or a grid.
+
+</td>
+<td width="33%" valign="top">
+
+#### 🔤 Your own font
+Pick a .ttf or .otf from your phone, in either layout.
+
+#### 🎛️ Small things
+Tab names, a wide tab bar, Reduce blur, an Audio quality page, lyrics offset in every player, and better landscape.
+
+#### 📅 Replay
+Save your Replay, or your whole year, as a playlist.
+
+</td>
+  </tr>
+</table>
+
+<p align="center"><sub>The full list is in each <a href="https://github.com/darkvoidz/TuneTable/releases">release's notes</a>.</sub></p>
+
+---
+
 
 <div align="center">
 
@@ -150,7 +265,7 @@ All the credit for the app itself goes to BitChord's author and contributors. [S
     <td width="50%" valign="top">
 
 #### Experience
-- **Animated album canvas** — motion artwork on the now-playing screen.
+- **Animated album canvas** — motion artwork on the now-playing screen, and behind Panorama's pages.
 - **Word-synced lyrics** — word/syllable-level highlighting from multiple sources.
 - **Lyrics providers** — credit to [lrc.red](https://lrc.red), [BiniLyrics](https://github.com/binimum), [BetterLyrics](https://github.com/better-lyrics/better-lyrics), [LyricsPlus](https://github.com/ibratabian17/YouLyPlus), [SimpMusic](https://github.com/maxrave-dev/SimpMusic), [Unison](https://unison.boidu.dev), [Megalobiz](https://www.megalobiz.com), [KuGou](https://www.kugou.com), [LRCLIB](https://lrclib.net) and [Genius](https://genius.com).
 - **Accent colours and styles** — choose the colour the whole app is tinted with, one of five styles for how it is used, and a style for the player.
