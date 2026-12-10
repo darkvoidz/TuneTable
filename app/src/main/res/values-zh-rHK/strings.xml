@@ -1664,4 +1664,9 @@
     <string name="panorama_go_to">前往</string>
     <string name="panorama_you">你</string>
     <string name="panorama_account">帳號</string>
+    <string name="font_custom">自訂</string>
+    <string name="font_custom_subtitle">選擇字型檔案（.ttf 或 .otf）</string>
+    <string name="font_custom_failed">此檔案不是 TuneTable 可使用的字型。</string>
+    <string name="font_default_panorama_subtitle">Outfit · Panorama 內建</string>
+    <string name="font_footer_panorama">Panorama 在任何字型下都保留纖細字重。自訂使用手機中的字型檔案。</string>
 </resources>

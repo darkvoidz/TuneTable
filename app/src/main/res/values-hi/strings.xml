@@ -1693,4 +1693,9 @@
     <string name="panorama_go_to">यहाँ जाएँ</string>
     <string name="panorama_you">आप</string>
     <string name="panorama_account">खाता</string>
+    <string name="font_custom">कस्टम</string>
+    <string name="font_custom_subtitle">फ़ॉन्ट फ़ाइल चुनें (.ttf या .otf)</string>
+    <string name="font_custom_failed">यह फ़ाइल ऐसा फ़ॉन्ट नहीं है जिसे TuneTable इस्तेमाल कर सके।</string>
+    <string name="font_default_panorama_subtitle">Outfit · Panorama का अपना</string>
+    <string name="font_footer_panorama">Panorama हर फ़ॉन्ट में अपने पतले वज़न रखता है। कस्टम आपके फ़ोन की फ़ॉन्ट फ़ाइल इस्तेमाल करता है।</string>
 </resources>

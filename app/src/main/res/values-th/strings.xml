@@ -1670,4 +1670,9 @@
     <string name="panorama_go_to">ไปที่</string>
     <string name="panorama_you">คุณ</string>
     <string name="panorama_account">บัญชี</string>
+    <string name="font_custom">กำหนดเอง</string>
+    <string name="font_custom_subtitle">เลือกไฟล์ฟอนต์ (.ttf หรือ .otf)</string>
+    <string name="font_custom_failed">ไฟล์นี้ไม่ใช่ฟอนต์ที่ TuneTable ใช้ได้</string>
+    <string name="font_default_panorama_subtitle">Outfit · ฟอนต์ของ Panorama</string>
+    <string name="font_footer_panorama">Panorama คงน้ำหนักบางไว้ในทุกฟอนต์ กำหนดเองจะใช้ไฟล์ฟอนต์จากโทรศัพท์ของคุณ</string>
 </resources>

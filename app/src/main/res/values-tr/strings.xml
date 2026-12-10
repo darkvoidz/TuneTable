@@ -1650,4 +1650,9 @@
     <string name="panorama_go_to">git</string>
     <string name="panorama_you">sen</string>
     <string name="panorama_account">hesap</string>
+    <string name="font_custom">Özel</string>
+    <string name="font_custom_subtitle">Yazı tipi dosyası seç (.ttf veya .otf)</string>
+    <string name="font_custom_failed">Bu dosya TuneTable\'ın kullanabileceği bir yazı tipi değil.</string>
+    <string name="font_default_panorama_subtitle">Outfit · Panorama\'nın kendi yazı tipi</string>
+    <string name="font_footer_panorama">Panorama her yazı tipinde ince kalınlıklarını korur. Özel, telefonundaki bir yazı tipi dosyasını kullanır.</string>
 </resources>

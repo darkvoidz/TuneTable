@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.panorama
 
+import androidx.compose.foundation.basicMarquee
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.Crossfade
@@ -193,6 +195,14 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
                 )
             }
         }
+        // The animated cover, where the song has one and it's switched on, over
+        // the still; dimmed and blurred with it behind the lyrics and the queue.
+        com.darkvoidz.tunetable.ui.player.PanoramaCanvas(
+            song = model.song,
+            isPlaying = model.isPlaying,
+            motion = model.motion,
+            modifier = Modifier.fillMaxSize().blur((dim * 28f).dp),
+        )
         Box(
             Modifier
                 .fillMaxSize()
@@ -201,7 +211,9 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
                         Brush.verticalGradient(
                             0f to Color.Black.copy(alpha = 0.35f + 0.4f * dim),
                             0.3f to Color.Black.copy(alpha = 0.05f + 0.7f * dim),
-                            0.62f to Color.Black.copy(alpha = 0.45f + 0.4f * dim),
+                            // Darker where the name sits, so it reads over a bright cover.
+                            0.46f to Color.Black.copy(alpha = 0.3f + 0.5f * dim),
+                            0.62f to Color.Black.copy(alpha = 0.6f + 0.3f * dim),
                             1f to Color.Black.copy(alpha = 0.92f),
                         ),
                     )
@@ -368,16 +380,35 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
                     fontWeight = FontWeight.W200,
                     letterSpacing = (-2).sp,
                     color = Color.White,
+                    style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW),
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip,
-                    modifier = Modifier.padding(start = 14.dp).panoramaArrive(model.motion, 0),
+                    modifier = Modifier
+                        .padding(start = 14.dp)
+                        .panoramaArrive(model.motion, 0)
+                        // A name too long for the screen drifts across after a pause,
+                        // then comes round again; one that fits stays still.
+                        .then(
+                            if (model.motion) {
+                                Modifier.basicMarquee(
+                                    iterations = Int.MAX_VALUE,
+                                    initialDelayMillis = TITLE_MARQUEE_DELAY_MS,
+                                    repeatDelayMillis = TITLE_MARQUEE_DELAY_MS,
+                                    spacing = androidx.compose.foundation.MarqueeSpacing(48.dp),
+                                    velocity = 36.dp,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
                 )
                 Text(
                     song.artist.lowercase(),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.W300,
                     color = Color.White.copy(alpha = 0.88f),
+                    style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
@@ -390,7 +421,8 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
                         album.lowercase(),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.W300,
-                        color = Color.White.copy(alpha = 0.55f),
+                        color = Color.White.copy(alpha = 0.7f),
+                        style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp).panoramaArrive(model.motion, 2),
@@ -574,9 +606,13 @@ private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>) {
         return
     }
     val synced = remember(lines) { lines.any { it.timeMs > 0 } }
+    // The same Lyrics offset the regular player applies: a positive offset
+    // shows each line later, and tapping a line seeks to where it is shown.
+    val offsetMs by com.darkvoidz.tunetable.data.settings.AppSettings.lyricsOffsetMs.collectAsStateWithLifecycle()
     val current by remember(lines) {
         derivedStateOf {
-            if (!synced) -1 else lines.indexOfLast { it.timeMs <= livePosition.value }
+            val at = (livePosition.value - offsetMs).coerceAtLeast(0L)
+            if (!synced) -1 else lines.indexOfLast { it.timeMs <= at }
         }
     }
     val listState = rememberLazyListState()
@@ -616,7 +652,7 @@ private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>) {
                 color = Color.White.copy(alpha = alpha),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(enabled = synced) { model.onSeek(line.timeMs) },
+                    .clickable(enabled = synced) { model.onSeek((line.timeMs + offsetMs).coerceAtLeast(0L)) },
             )
         }
     }
@@ -730,3 +766,13 @@ private fun panoramaCoverPx(): Int {
 }
 
 private val PANORAMA_COVER_SIZES = intArrayOf(1600, 2048, 2560, 3072)
+
+/** A soft dark halo behind the player's white words, for a bright cover. */
+private val TITLE_SHADOW = androidx.compose.ui.graphics.Shadow(
+    color = Color.Black.copy(alpha = 0.55f),
+    offset = androidx.compose.ui.geometry.Offset(0f, 2f),
+    blurRadius = 18f,
+)
+
+/** How long a too-long song name rests before it drifts across, and between rounds. */
+private const val TITLE_MARQUEE_DELAY_MS = 1_800

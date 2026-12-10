@@ -17,4 +17,13 @@ object PlayerRequests {
     fun openAudioPipeline() {
         _audioPipeline.tryEmit(Unit)
     }
+
+    private val _lyricsOffset = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Each emission: open the Lyrics offset drawer, for a player that draws its own (Panorama's). */
+    val lyricsOffset: SharedFlow<Unit> = _lyricsOffset.asSharedFlow()
+
+    fun openLyricsOffset() {
+        _lyricsOffset.tryEmit(Unit)
+    }
 }

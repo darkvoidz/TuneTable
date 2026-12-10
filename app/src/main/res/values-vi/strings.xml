@@ -1604,4 +1604,9 @@
     <string name="panorama_go_to">đi tới</string>
     <string name="panorama_you">bạn</string>
     <string name="panorama_account">tài khoản</string>
+    <string name="font_custom">Tùy chỉnh</string>
+    <string name="font_custom_subtitle">Chọn tệp phông chữ (.ttf hoặc .otf)</string>
+    <string name="font_custom_failed">Tệp đó không phải phông chữ TuneTable có thể dùng.</string>
+    <string name="font_default_panorama_subtitle">Outfit · Phông riêng của Panorama</string>
+    <string name="font_footer_panorama">Panorama giữ nét mảnh ở mọi phông chữ. Tùy chỉnh dùng tệp phông chữ từ điện thoại của bạn.</string>
 </resources>

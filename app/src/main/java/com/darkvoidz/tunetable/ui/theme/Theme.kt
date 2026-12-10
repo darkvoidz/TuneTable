@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.theme
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -235,6 +237,18 @@ fun TuneTableTheme(
 ) {
     // Accent icons darken on light pages; the frosted bars follow suit.
     androidx.compose.runtime.SideEffect { Accent.dark = darkTheme }
+    // The font file picked in Settings → Font → Custom, reloaded when a new one is imported.
+    val customFontVersion by com.darkvoidz.tunetable.data.settings.AppSettings.customFontVersion
+        .collectAsState()
+    val customFamily = androidx.compose.runtime.remember(customFontVersion, font) {
+        if (font != AppFont.CUSTOM) {
+            null
+        } else {
+            com.darkvoidz.tunetable.data.settings.AppSettings.customFontFile()?.let {
+                runCatching { FontFamily(androidx.compose.ui.text.font.Font(it)) }.getOrNull()
+            }
+        }
+    }
     val base = when {
         darkTheme && charcoal -> CharcoalColors
         darkTheme -> DarkColors
@@ -249,11 +263,18 @@ fun TuneTableTheme(
         // Panorama: no rounded corners on menus, dialogs, sheets or fields either.
         shapes = if (panorama) PanoramaShapes else androidx.compose.material3.Shapes(),
         typography = when {
-            panorama -> PanoramaTypography
+            // Panorama keeps its own sizes and thin weights in whichever face is
+            // picked; Outfit is its default (Legacy has no meaning there).
+            panorama -> when (font) {
+                AppFont.DEFAULT, AppFont.LEGACY -> PanoramaTypography
+                AppFont.SYSTEM -> PanoramaTypography.withFamily(FontFamily.Default)
+                AppFont.CUSTOM -> customFamily?.let { PanoramaTypography.withFamily(it) } ?: PanoramaTypography
+            }
             else -> when (font) {
             AppFont.DEFAULT -> TuneTableTypography
             AppFont.LEGACY -> LegacyTypography
             AppFont.SYSTEM -> SystemTypography
+            AppFont.CUSTOM -> customFamily?.let { TuneTableTypography.withFamily(it) } ?: TuneTableTypography
             }
         },
         content = content,

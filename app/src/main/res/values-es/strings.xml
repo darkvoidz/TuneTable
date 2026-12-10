@@ -1670,4 +1670,9 @@
     <string name="panorama_go_to">ir a</string>
     <string name="panorama_you">tú</string>
     <string name="panorama_account">cuenta</string>
+    <string name="font_custom">Personalizada</string>
+    <string name="font_custom_subtitle">Elige un archivo de fuente (.ttf u .otf)</string>
+    <string name="font_custom_failed">Ese archivo no es una fuente que TuneTable pueda usar.</string>
+    <string name="font_default_panorama_subtitle">Outfit · La de Panorama</string>
+    <string name="font_footer_panorama">Panorama mantiene sus trazos finos con cualquier fuente. Personalizada usa un archivo de fuente de tu teléfono.</string>
 </resources>

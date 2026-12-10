@@ -1664,4 +1664,9 @@
     <string name="panorama_go_to">buka</string>
     <string name="panorama_you">kamu</string>
     <string name="panorama_account">akun</string>
+    <string name="font_custom">Kustom</string>
+    <string name="font_custom_subtitle">Pilih file font (.ttf atau .otf)</string>
+    <string name="font_custom_failed">File itu bukan font yang bisa dipakai TuneTable.</string>
+    <string name="font_default_panorama_subtitle">Outfit · Bawaan Panorama</string>
+    <string name="font_footer_panorama">Panorama mempertahankan ketebalan tipisnya di font apa pun. Kustom memakai file font dari ponselmu.</string>
 </resources>

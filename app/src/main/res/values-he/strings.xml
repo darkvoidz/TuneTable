@@ -1703,4 +1703,9 @@
     <string name="panorama_go_to">מעבר אל</string>
     <string name="panorama_you">אתה</string>
     <string name="panorama_account">חשבון</string>
+    <string name="font_custom">מותאם</string>
+    <string name="font_custom_subtitle">בחר קובץ גופן (‎.ttf או ‎.otf)</string>
+    <string name="font_custom_failed">הקובץ הזה אינו גופן ש-TuneTable יכול להשתמש בו.</string>
+    <string name="font_default_panorama_subtitle">Outfit · הגופן של Panorama</string>
+    <string name="font_footer_panorama">Panorama שומר על המשקלים הדקים שלו בכל גופן. מותאם משתמש בקובץ גופן מהטלפון שלך.</string>
 </resources>

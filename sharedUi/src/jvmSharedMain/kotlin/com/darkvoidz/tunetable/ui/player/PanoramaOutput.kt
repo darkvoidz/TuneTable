@@ -25,6 +25,7 @@ class PanoramaOutputState internal constructor(
     internal var showOutput by mutableStateOf(false)
     internal var showPipeline by mutableStateOf(false)
     internal var showCast by mutableStateOf(false)
+    internal var showLyricsOffset by mutableStateOf(false)
 
     /** Opens the system's picker where the platform has one, else the drawer. */
     var open: () -> Unit = {}
@@ -41,6 +42,7 @@ class PanoramaOutputState internal constructor(
     fun Overlays(isPlaying: Boolean) {
         // From the player's ⋯ menu.
         androidx.compose.runtime.LaunchedEffect(Unit) { PlayerRequests.audioPipeline.collect { showPipeline = true } }
+        androidx.compose.runtime.LaunchedEffect(Unit) { PlayerRequests.lyricsOffset.collect { showLyricsOffset = true } }
         if (showOutput) {
             AudioOutputSheet(
                 hazeState = hazeState,
@@ -51,6 +53,9 @@ class PanoramaOutputState internal constructor(
         }
         PopupFade(showPipeline) {
             AudioPipelineDialog(hazeState = hazeState, isPlaying = isPlaying, onDismiss = { showPipeline = false })
+        }
+        if (showLyricsOffset) {
+            LyricsOffsetSheet(hazeState = hazeState, onDismiss = { showLyricsOffset = false })
         }
         PopupFade(showCast) {
             PlayerPlatform.host.CastDialog(hazeState = hazeState, onDismiss = { showCast = false })

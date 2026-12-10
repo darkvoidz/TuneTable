@@ -5623,6 +5623,7 @@ private fun TuneTableApp(
                     {
                         songActions = null
                         showLyricsOffset = true
+                        com.darkvoidz.tunetable.ui.player.PlayerRequests.openLyricsOffset()
                     }
                 } else {
                     null

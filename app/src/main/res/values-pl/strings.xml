@@ -1745,4 +1745,9 @@
     <string name="panorama_go_to">przejdź do</string>
     <string name="panorama_you">ty</string>
     <string name="panorama_account">konto</string>
+    <string name="font_custom">Własna</string>
+    <string name="font_custom_subtitle">Wybierz plik czcionki (.ttf lub .otf)</string>
+    <string name="font_custom_failed">Ten plik nie jest czcionką, której TuneTable może użyć.</string>
+    <string name="font_default_panorama_subtitle">Outfit · Własna czcionka Panoramy</string>
+    <string name="font_footer_panorama">Panorama zachowuje cienkie odmiany w każdej czcionce. Własna używa pliku czcionki z telefonu.</string>
 </resources>

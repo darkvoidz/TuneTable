@@ -1239,11 +1239,11 @@ fun SettingsScreen(
                 }
             }
             val fontTitle = stringResource(R.string.font)
-            if (!panorama) row(fontTitle, "typeface", "sf pro", "legacy") {
+            row(fontTitle, "typeface", "sf pro", "legacy", "custom", "ttf", "otf") {
                 SettingsRow(
                     icon = SfIcons.Font,
                     title = fontTitle,
-                    subtitle = appFont.description(),
+                    subtitle = appFont.description(panorama),
                     value = appFont.localizedLabel(),
                     onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
                 )
@@ -1446,7 +1446,7 @@ fun SettingsScreen(
             // Carries the keywords of the rows that only appear once it is on,
             // so searching "spotify" with animated covers switched off turns up
             // the switch that brings the Spotify row back rather than nothing.
-            if (!panorama) row(animatedCoverArtTitle, "canvas", "video", "spotify") {
+            row(animatedCoverArtTitle, "canvas", "video", "spotify") {
                 SettingsRow(
                     icon = SfIcons.Animation,
                     title = animatedCoverArtTitle,
@@ -1465,7 +1465,7 @@ fun SettingsScreen(
             // is off. Defaults to off: a clip loops for as long as its track
             // plays, so on cellular this is not a one-time video cost but
             // that cost repeated on every loop — see AppSettings.canvasOverCellular.
-            if (animatedCanvas && !panorama) {
+            if (animatedCanvas) {
                 val coverCellularTitle = stringResource(R.string.animated_cover_cellular)
                 row(coverCellularTitle, "canvas", "cellular", divided = false) {
                     SettingsSubRow(
@@ -2386,17 +2386,31 @@ private fun AppFont.localizedLabel(): String = stringResource(
         AppFont.DEFAULT -> R.string.font_default
         AppFont.LEGACY -> R.string.font_legacy
         AppFont.SYSTEM -> R.string.font_system
+        AppFont.CUSTOM -> R.string.font_custom
     },
 )
 
-/** The typeface each [AppFont] sets, named under its label. */
+/** The typeface each [AppFont] sets, named under its label; Panorama's default is Outfit. */
 @Composable
-private fun AppFont.description(): String = stringResource(
-    when (this) {
-        AppFont.DEFAULT -> R.string.font_default_subtitle
-        AppFont.LEGACY -> R.string.font_legacy_subtitle
-        AppFont.SYSTEM -> R.string.font_system_subtitle
-    },
+private fun AppFont.description(panorama: Boolean = false): String {
+    if (this == AppFont.CUSTOM) {
+        val name by AppSettings.customFontName.collectAsStateWithLifecycle()
+        return name?.takeIf { it.isNotBlank() && AppSettings.customFontFile() != null }
+            ?: stringResource(R.string.font_custom_subtitle)
+    }
+    return stringResource(
+        when (this) {
+            AppFont.DEFAULT -> if (panorama) R.string.font_default_panorama_subtitle else R.string.font_default_subtitle
+            AppFont.LEGACY -> R.string.font_legacy_subtitle
+            else -> R.string.font_system_subtitle
+        },
+    )
+}
+
+/** What the font picker offers: font files, and the generic type many file apps give them. */
+private val FONT_MIME_TYPES = arrayOf(
+    "font/*", "application/x-font-ttf", "application/x-font-otf", "application/font-sfnt",
+    "application/vnd.ms-opentype", "application/octet-stream",
 )
 
 @Composable
@@ -3511,15 +3525,40 @@ fun SettingsChoicePage(
 
             SettingsChoiceKind.FONT -> {
                 val selected by AppSettings.appFont.collectAsStateWithLifecycle()
+                val layout by AppSettings.appLayout.collectAsStateWithLifecycle()
+                val context = LocalContext.current
+                val failed = stringResource(R.string.font_custom_failed)
+                // Custom: a .ttf or .otf from the phone, copied into the app. Only
+                // switched to once it has been read as a font.
+                val fontPicker = rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+                ) { uri ->
+                    if (uri == null) return@rememberLauncherForActivityResult
+                    val name = runCatching {
+                        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                    }.getOrNull()
+                    if (AppSettings.importCustomFont(context, uri, name)) {
+                        onChosen()
+                    } else {
+                        android.widget.Toast.makeText(context, failed, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
+                // Legacy is the TuneTable layout's old Inter scale; Panorama has no use for it.
+                val panoramaLayout = layout == AppLayout.PANORAMA
                 ChoiceGroup(
-                    options = AppFont.entries,
-                    selected = selected,
+                    options = AppFont.entries.filter { !(panoramaLayout && it == AppFont.LEGACY) },
+                    selected = if (panoramaLayout && selected == AppFont.LEGACY) AppFont.DEFAULT else selected,
                     label = { it.localizedLabel() },
-                    detail = { it.description() },
-                    footer = stringResource(R.string.font_footer),
+                    detail = { it.description(panoramaLayout) },
+                    footer = stringResource(if (panoramaLayout) R.string.font_footer_panorama else R.string.font_footer),
                 ) { font ->
-                    AppSettings.setAppFont(font)
-                    onChosen()
+                    if (font == AppFont.CUSTOM) {
+                        fontPicker.launch(FONT_MIME_TYPES)
+                    } else {
+                        AppSettings.setAppFont(font)
+                        onChosen()
+                    }
                 }
             }
         }

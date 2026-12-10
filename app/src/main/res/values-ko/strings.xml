@@ -1528,4 +1528,9 @@
     <string name="panorama_go_to">이동</string>
     <string name="panorama_you">나</string>
     <string name="panorama_account">계정</string>
+    <string name="font_custom">사용자 지정</string>
+    <string name="font_custom_subtitle">글꼴 파일 선택(.ttf 또는 .otf)</string>
+    <string name="font_custom_failed">이 파일은 TuneTable에서 사용할 수 있는 글꼴이 아닙니다.</string>
+    <string name="font_default_panorama_subtitle">Outfit · Panorama 기본</string>
+    <string name="font_footer_panorama">Panorama는 어떤 글꼴에서도 얇은 굵기를 유지합니다. 사용자 지정은 휴대전화의 글꼴 파일을 사용합니다.</string>
 </resources>

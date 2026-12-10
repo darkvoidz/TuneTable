@@ -158,7 +158,12 @@ enum class ThemeMode(val label: String) {
  * app first set its type, every weight its own and spaced tight; [SYSTEM] is
  * the phone's own font, on the same scale.
  */
-enum class AppFont { DEFAULT, LEGACY, SYSTEM }
+enum class AppFont {
+    DEFAULT, LEGACY, SYSTEM,
+
+    /** A font file the user picked, copied into the app — see [AppSettings.importCustomFont]. */
+    CUSTOM,
+}
 
 /**
  * How the app is laid out. [TUNETABLE] is the app as it has been; [PANORAMA] is the
@@ -1107,6 +1112,7 @@ object AppSettings {
      */
     fun init(context: Context, authStore: AuthStore) {
         prefs = context.getSharedPreferences("tunetable_settings", Context.MODE_PRIVATE)
+        customFontDir = java.io.File(context.filesDir, "fonts")
         this.authStore = authStore
         moveSecretsOutOfSettings()
         com.darkvoidz.tunetable.data.spotify.LocalPlaylistStore.init(context)
@@ -1228,9 +1234,12 @@ object AppSettings {
         themeMode.value = runCatching {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "DARK")
         }.getOrDefault(ThemeMode.DARK)
+        customFontName.value = prefs.getString(KEY_CUSTOM_FONT_NAME, null)
         appFont.value = runCatching {
             AppFont.valueOf(prefs.getString(KEY_APP_FONT, null) ?: AppFont.DEFAULT.name)
         }.getOrDefault(AppFont.DEFAULT)
+            // A custom font whose file has gone (cleared storage) falls back to the default.
+            .let { if (it == AppFont.CUSTOM && customFontFile() == null) AppFont.DEFAULT else it }
         appLayout.value = runCatching {
             AppLayout.valueOf(prefs.getString(KEY_APP_LAYOUT, null) ?: AppLayout.TUNETABLE.name)
         }.getOrDefault(AppLayout.TUNETABLE)
@@ -1701,6 +1710,50 @@ object AppSettings {
     fun setAppFont(value: AppFont) {
         appFont.value = value
         prefs.edit().putString(KEY_APP_FONT, value.name).apply()
+    }
+
+    private var customFontDir: java.io.File? = null
+
+    /** The picked font's file name, as shown in Settings, or null if none was ever picked. */
+    val customFontName = MutableStateFlow<String?>(null)
+
+    /** Bumped each time a new custom font is imported, so the theme reloads it. */
+    val customFontVersion = MutableStateFlow(0)
+
+    /** The imported custom font, or null if there is none. */
+    fun customFontFile(): java.io.File? =
+        customFontDir?.let { java.io.File(it, CUSTOM_FONT_FILE) }?.takeIf { it.isFile && it.length() > 0 }
+
+    /**
+     * Copies the font at [uri] into the app and switches to it. False, changing
+     * nothing, if it can't be read or isn't a font Android can draw.
+     */
+    fun importCustomFont(context: Context, uri: android.net.Uri, displayName: String?): Boolean {
+        val dir = customFontDir ?: return false
+        val incoming = java.io.File(dir, "$CUSTOM_FONT_FILE.new")
+        val ok = runCatching {
+            dir.mkdirs()
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                incoming.outputStream().use { input.copyTo(it) }
+            } ?: return@runCatching false
+            // A file Android can't parse comes back null here rather than throwing.
+            android.graphics.Typeface.Builder(incoming).build() != null
+        }.getOrDefault(false)
+        if (!ok) {
+            incoming.delete()
+            return false
+        }
+        val target = java.io.File(dir, CUSTOM_FONT_FILE)
+        target.delete()
+        if (!incoming.renameTo(target)) {
+            incoming.delete()
+            return false
+        }
+        customFontName.value = displayName
+        prefs.edit().putString(KEY_CUSTOM_FONT_NAME, displayName).apply()
+        customFontVersion.value++
+        setAppFont(AppFont.CUSTOM)
+        return true
     }
 
     fun setAppLayout(value: AppLayout) {
@@ -2695,6 +2748,8 @@ object AppSettings {
     private const val KEY_SPEED = "playback_speed"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_APP_FONT = "app_font"
+    private const val KEY_CUSTOM_FONT_NAME = "custom_font_name"
+    private const val CUSTOM_FONT_FILE = "custom_font"
     private const val KEY_APP_LAYOUT = "app_layout"
     private const val KEY_PANORAMA_TAB_BAR = "panorama_tab_bar"
     private const val KEY_PANORAMA_SONG_COLOURS = "panorama_song_colours"

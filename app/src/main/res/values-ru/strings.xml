@@ -1737,4 +1737,9 @@
     <string name="panorama_go_to">перейти</string>
     <string name="panorama_you">вы</string>
     <string name="panorama_account">аккаунт</string>
+    <string name="font_custom">Своя</string>
+    <string name="font_custom_subtitle">Выберите файл шрифта (.ttf или .otf)</string>
+    <string name="font_custom_failed">Этот файл не является шрифтом, который может использовать TuneTable.</string>
+    <string name="font_default_panorama_subtitle">Outfit · Шрифт Panorama</string>
+    <string name="font_footer_panorama">Panorama сохраняет тонкие начертания в любом шрифте. «Своя» использует файл шрифта с телефона.</string>
 </resources>
