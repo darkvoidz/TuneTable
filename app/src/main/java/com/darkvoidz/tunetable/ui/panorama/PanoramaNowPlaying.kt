@@ -90,6 +90,7 @@ import org.jetbrains.compose.resources.stringResource
 import com.darkvoidz.tunetable.data.lyrics.LyricLine
 import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.data.model.artworkAt
+import com.darkvoidz.tunetable.data.model.PLAYER_ART_PX
 import com.darkvoidz.tunetable.playback.PlaybackPosition
 import com.darkvoidz.tunetable.ui.theme.PanoramaEase
 import kotlin.math.abs
@@ -172,14 +173,25 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
             animationSpec = if (model.motion) tween(600) else snap(),
             label = "panoramaCover",
         ) { url ->
-            AsyncImage(
-                model = url.artworkAt(1080),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur((dim * 28f).dp),
-            )
+            // The cover is cropped to fill the screen, so a square the screen's
+            // height across is what it takes to stay sharp: 1080px stretched over
+            // a 2400px-tall phone was blurry. The player's usual 1200px copy, most
+            // likely cached already, shows underneath while the big one loads.
+            val coverPx = panoramaCoverPx()
+            Box(Modifier.fillMaxSize().blur((dim * 28f).dp)) {
+                AsyncImage(
+                    model = url.artworkAt(PLAYER_ART_PX),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                AsyncImage(
+                    model = url.artworkAt(coverPx),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
         Box(
             Modifier
@@ -702,3 +714,19 @@ private const val SWIPE_PX = 120f
 private const val MAX_UP_NEXT = 60
 private const val ARRIVE_MS = 460
 private const val ARRIVE_STEP_MS = 55L
+
+
+/**
+ * How big a cover to ask for so it stays sharp cropped over the whole screen:
+ * the screen's longer side in pixels, rounded up to a few fixed sizes so every
+ * phone shares a handful of cache entries rather than one each.
+ */
+@Composable
+private fun panoramaCoverPx(): Int {
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    val longest = (maxOf(configuration.screenHeightDp, configuration.screenWidthDp) * density).toInt()
+    return PANORAMA_COVER_SIZES.firstOrNull { it >= longest } ?: PANORAMA_COVER_SIZES.last()
+}
+
+private val PANORAMA_COVER_SIZES = intArrayOf(1600, 2048, 2560, 3072)
