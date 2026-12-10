@@ -81,6 +81,9 @@ object Accent {
      */
     var none: Boolean by mutableStateOf(false)
 
+    /** The app's pages are dark. Set by the app; icons drawn on a light page darken to show. */
+    var dark: Boolean by mutableStateOf(true)
+
     /**
      * The liked heart under None: red, as BitChord's was, since white or black
      * would say nothing about it being liked. Null to draw it in the accent.
@@ -115,10 +118,15 @@ object Accent {
     }
 
     /** A plain icon drawn in the accent on a surface. */
-    val Icon: Color get() = iconFor(style)
+    val Icon: Color get() = iconFor(style, onLight = !dark)
 
-    /** [Icon] as [style] would draw it. */
-    fun iconFor(style: AccentStyle): Color = when (style) {
+    /**
+     * [Icon] as [style] would draw it. Deep's and Neon's pale accent and Glow's
+     * white are made for their dark pages; [onLight], on a light page, they take
+     * a deep shade of the accent instead, so they don't vanish into it.
+     */
+    fun iconFor(style: AccentStyle, onLight: Boolean = false): Color =
+        if (onLight && style != AccentStyle.SUBTLE) Start.withLightness(LIGHT_PAGE_ICON_LIGHTNESS) else when (style) {
         AccentStyle.SUBTLE -> Start
         AccentStyle.DEEP -> Start.withLightness(0.80f)
         AccentStyle.GLOW -> Color.White
@@ -308,3 +316,6 @@ private val LIKED_RED = Color(0xFFFA2D48)
 
 /** None's icon tiles: a grey of the page's own ink rather than a solid disc of it. */
 private const val NONE_TILE_ALPHA = 0.16f
+
+/** How light an accent icon is drawn on a light page, in the styles made for dark ones. */
+private const val LIGHT_PAGE_ICON_LIGHTNESS = 0.38f

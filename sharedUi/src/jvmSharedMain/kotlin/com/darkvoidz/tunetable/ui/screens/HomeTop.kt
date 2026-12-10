@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import com.darkvoidz.tunetable.ui.components.WordSafeText
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -483,14 +484,13 @@ private fun RecentTile(
             )
             if (playing) SearchPlayingBars(Modifier.align(Alignment.Center))
         }
-        Text(
+        // Shrinks rather than split a long word ("Photograp / h") at big font sizes.
+        WordSafeText(
             item.title,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
         )
     }
 }

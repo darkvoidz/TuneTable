@@ -233,6 +233,8 @@ fun TuneTableTheme(
     panorama: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    // Accent icons darken on light pages; the frosted bars follow suit.
+    androidx.compose.runtime.SideEffect { Accent.dark = darkTheme }
     val base = when {
         darkTheme && charcoal -> CharcoalColors
         darkTheme -> DarkColors

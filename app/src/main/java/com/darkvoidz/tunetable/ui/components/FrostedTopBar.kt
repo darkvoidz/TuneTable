@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.components
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.DisposableEffect
@@ -326,6 +327,9 @@ fun FrostedTopBar(
                 Image(
                     painter = painterResource(R.drawable.ic_logo),
                     contentDescription = stringResource(R.string.app_name),
+                    // The mark is white and pale grey, for dark pages. On a light
+                    // one it's drawn inverted, black and dark grey, so it shows.
+                    colorFilter = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) LOGO_ON_LIGHT else null,
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .padding(start = if (useFloatingChrome) BAR_GUTTER else 16.dp)
@@ -755,3 +759,15 @@ object TopBarExtras {
         }
     }
 }
+
+/** Inverts the mark's colours, keeping its alpha: white and pale grey become black and dark grey. */
+private val LOGO_ON_LIGHT = androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+    androidx.compose.ui.graphics.ColorMatrix(
+        floatArrayOf(
+            -1f, 0f, 0f, 0f, 255f,
+            0f, -1f, 0f, 0f, 255f,
+            0f, 0f, -1f, 0f, 255f,
+            0f, 0f, 0f, 1f, 0f,
+        ),
+    ),
+)
