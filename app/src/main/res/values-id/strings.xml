@@ -1669,4 +1669,6 @@
     <string name="font_custom_failed">File itu bukan font yang bisa dipakai TuneTable.</string>
     <string name="font_default_panorama_subtitle">Outfit · Bawaan Panorama</string>
     <string name="font_footer_panorama">Panorama mempertahankan ketebalan tipisnya di font apa pun. Kustom memakai file font dari ponselmu.</string>
+    <string name="panorama_cover_behind_animated">Putar sampul animasi</string>
+    <string name="panorama_cover_behind_animated_subtitle">Jika lagunya punya. Berhenti saat Penghemat baterai aktif.</string>
 </resources>

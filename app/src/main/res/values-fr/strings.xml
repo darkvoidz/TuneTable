@@ -1704,4 +1704,6 @@
     <string name="font_custom_failed">Ce fichier n\'est pas une police utilisable par TuneTable.</string>
     <string name="font_default_panorama_subtitle">Outfit · Celle de Panorama</string>
     <string name="font_footer_panorama">Panorama garde ses graisses fines avec toute police. Personnalisée utilise un fichier de police de votre téléphone.</string>
+    <string name="panorama_cover_behind_animated">Lire la pochette animée</string>
+    <string name="panorama_cover_behind_animated_subtitle">Quand le titre en a une. En pause avec l\'économiseur de batterie.</string>
 </resources>

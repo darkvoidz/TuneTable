@@ -1533,4 +1533,6 @@
     <string name="font_custom_failed">이 파일은 TuneTable에서 사용할 수 있는 글꼴이 아닙니다.</string>
     <string name="font_default_panorama_subtitle">Outfit · Panorama 기본</string>
     <string name="font_footer_panorama">Panorama는 어떤 글꼴에서도 얇은 굵기를 유지합니다. 사용자 지정은 휴대전화의 글꼴 파일을 사용합니다.</string>
+    <string name="panorama_cover_behind_animated">움직이는 커버 재생</string>
+    <string name="panorama_cover_behind_animated_subtitle">곡에 있을 때. 절전 모드에서는 일시정지됩니다.</string>
 </resources>

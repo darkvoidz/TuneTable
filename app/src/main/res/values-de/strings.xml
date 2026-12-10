@@ -1698,4 +1698,6 @@
     <string name="font_custom_failed">Diese Datei ist keine Schrift, die TuneTable verwenden kann.</string>
     <string name="font_default_panorama_subtitle">Outfit · Panoramas eigene</string>
     <string name="font_footer_panorama">Panorama behält seine dünnen Schnitte in jeder Schrift. Eigene nutzt eine Schriftdatei von deinem Handy.</string>
+    <string name="panorama_cover_behind_animated">Animiertes Cover abspielen</string>
+    <string name="panorama_cover_behind_animated_subtitle">Wenn der Song eines hat. Pausiert im Energiesparmodus.</string>
 </resources>

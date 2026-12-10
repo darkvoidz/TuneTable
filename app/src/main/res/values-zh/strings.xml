@@ -1669,4 +1669,6 @@
     <string name="font_custom_failed">该文件不是 TuneTable 可用的字体。</string>
     <string name="font_default_panorama_subtitle">Outfit · Panorama 自带</string>
     <string name="font_footer_panorama">Panorama 在任何字体下都保留纤细字重。自定义使用手机中的字体文件。</string>
+    <string name="panorama_cover_behind_animated">播放动态封面</string>
+    <string name="panorama_cover_behind_animated_subtitle">歌曲有动态封面时。省电模式下暂停。</string>
 </resources>

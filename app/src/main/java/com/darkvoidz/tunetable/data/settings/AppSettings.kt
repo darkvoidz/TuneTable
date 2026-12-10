@@ -493,6 +493,9 @@ object AppSettings {
     /** Panorama only: the playing song's cover, faint, behind the pages, drifting as they're swiped. */
     val panoramaCoverBehind = MutableStateFlow(true)
 
+    /** Panorama only: when the song has an animated cover, play it behind the pages instead of the still one. */
+    val panoramaCoverBehindAnimated = MutableStateFlow(true)
+
     /** Panorama only: the playing song's name, huge and faint, sliding slowly behind Home. */
     val panoramaDriftingTitle = MutableStateFlow(true)
 
@@ -1246,6 +1249,7 @@ object AppSettings {
         panoramaTabBar.value = prefs.getBoolean(KEY_PANORAMA_TAB_BAR, false)
         panoramaSongColours.value = prefs.getBoolean(KEY_PANORAMA_SONG_COLOURS, true)
         panoramaCoverBehind.value = prefs.getBoolean(KEY_PANORAMA_COVER_BEHIND, true)
+        panoramaCoverBehindAnimated.value = prefs.getBoolean(KEY_PANORAMA_COVER_BEHIND_ANIMATED, true)
         panoramaDriftingTitle.value = prefs.getBoolean(KEY_PANORAMA_DRIFTING_TITLE, true)
         panoramaIdleScreen.value = prefs.getBoolean(KEY_PANORAMA_IDLE_SCREEN, false)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
@@ -1769,6 +1773,11 @@ object AppSettings {
     fun setPanoramaCoverBehind(value: Boolean) {
         panoramaCoverBehind.value = value
         prefs.edit().putBoolean(KEY_PANORAMA_COVER_BEHIND, value).apply()
+    }
+
+    fun setPanoramaCoverBehindAnimated(value: Boolean) {
+        panoramaCoverBehindAnimated.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_COVER_BEHIND_ANIMATED, value).apply()
     }
 
     fun setPanoramaDriftingTitle(value: Boolean) {
@@ -2754,6 +2763,7 @@ object AppSettings {
     private const val KEY_PANORAMA_TAB_BAR = "panorama_tab_bar"
     private const val KEY_PANORAMA_SONG_COLOURS = "panorama_song_colours"
     private const val KEY_PANORAMA_COVER_BEHIND = "panorama_cover_behind"
+    private const val KEY_PANORAMA_COVER_BEHIND_ANIMATED = "panorama_cover_behind_animated"
     private const val KEY_PANORAMA_DRIFTING_TITLE = "panorama_drifting_title"
     private const val KEY_PANORAMA_IDLE_SCREEN = "panorama_idle_screen"
     private const val KEY_AUTOPLAY = "autoplay"

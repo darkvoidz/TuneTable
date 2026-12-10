@@ -1551,4 +1551,6 @@
     <string name="font_custom_failed">That file isn\'t a font TuneTable can use.</string>
     <string name="font_default_panorama_subtitle">Outfit · Panorama\'s own</string>
     <string name="font_footer_panorama">Panorama keeps its thin weights in any font. Custom uses a font file from your phone.</string>
+    <string name="panorama_cover_behind_animated">Play the animated cover</string>
+    <string name="panorama_cover_behind_animated_subtitle">When the song has one. Pauses on Battery saver.</string>
 </resources>

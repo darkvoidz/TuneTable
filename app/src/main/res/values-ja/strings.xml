@@ -1670,4 +1670,6 @@
     <string name="font_custom_failed">このファイルは TuneTable で使えるフォントではありません。</string>
     <string name="font_default_panorama_subtitle">Outfit · Panorama 標準</string>
     <string name="font_footer_panorama">Panorama はどのフォントでも細いウェイトを保ちます。カスタムはスマートフォン内のフォントファイルを使います。</string>
+    <string name="panorama_cover_behind_animated">アニメーションカバーを再生</string>
+    <string name="panorama_cover_behind_animated_subtitle">曲にある場合。バッテリーセーバー中は一時停止します。</string>
 </resources>

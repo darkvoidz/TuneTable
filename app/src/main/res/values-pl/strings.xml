@@ -1750,4 +1750,6 @@
     <string name="font_custom_failed">Ten plik nie jest czcionką, której TuneTable może użyć.</string>
     <string name="font_default_panorama_subtitle">Outfit · Własna czcionka Panoramy</string>
     <string name="font_footer_panorama">Panorama zachowuje cienkie odmiany w każdej czcionce. Własna używa pliku czcionki z telefonu.</string>
+    <string name="panorama_cover_behind_animated">Odtwarzaj animowaną okładkę</string>
+    <string name="panorama_cover_behind_animated_subtitle">Gdy utwór ją ma. Wstrzymywana w oszczędzaniu baterii.</string>
 </resources>

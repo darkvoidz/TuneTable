@@ -11,7 +11,15 @@ import com.darkvoidz.tunetable.data.model.Song
  * the song has no clip, so the still cover under it shows as before.
  */
 @Composable
-fun PanoramaCanvas(song: Song, isPlaying: Boolean, motion: Boolean, modifier: Modifier = Modifier) {
+fun PanoramaCanvas(
+    song: Song,
+    isPlaying: Boolean,
+    motion: Boolean,
+    modifier: Modifier = Modifier,
+    /** False for a second surface (the cover behind the pages): it opens its own decoder rather than the player's. */
+    nowPlaying: Boolean = true,
+    onRenderedChanged: (Boolean) -> Unit = {},
+) {
     val canvas = rememberCanvasArtwork(song) ?: return
     CanvasArtworkPlayer(
         canvas = canvas,
@@ -19,6 +27,7 @@ fun PanoramaCanvas(song: Song, isPlaying: Boolean, motion: Boolean, modifier: Mo
         modifier = modifier,
         contentMode = CanvasContentMode.CROP,
         pausedForTransition = !motion,
-        nowPlaying = true,
+        nowPlaying = nowPlaying,
+        onRenderedChanged = onRenderedChanged,
     )
 }

@@ -1708,4 +1708,6 @@
     <string name="font_custom_failed">הקובץ הזה אינו גופן ש-TuneTable יכול להשתמש בו.</string>
     <string name="font_default_panorama_subtitle">Outfit · הגופן של Panorama</string>
     <string name="font_footer_panorama">Panorama שומר על המשקלים הדקים שלו בכל גופן. מותאם משתמש בקובץ גופן מהטלפון שלך.</string>
+    <string name="panorama_cover_behind_animated">הפעל את העטיפה המונפשת</string>
+    <string name="panorama_cover_behind_animated_subtitle">כשלשיר יש אחת. מושהה בחיסכון בסוללה.</string>
 </resources>

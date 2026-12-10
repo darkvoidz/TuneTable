@@ -34,7 +34,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.darkvoidz.tunetable.data.settings.AppSettings
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -77,13 +80,19 @@ fun PanoramaCoverBackdrop(
     motion: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val url = song?.thumbnailUrl ?: return
+    song ?: return
+    val url = song.thumbnailUrl ?: return
     val along by animateFloatAsState(
         targetValue = if (pages > 1) page / (pages - 1f) else 0f,
         animationSpec = if (motion) tween(700, easing = PanoramaEase) else tween(0),
         label = "coverBackdropAlong",
     )
     val background = MaterialTheme.colorScheme.background
+    // The song's animated cover in place of the still one (Settings → Cover
+    // behind pages → Play the animated cover). Stands down while the full
+    // player is open, which plays the same clip, and on Battery saver.
+    val animatedWanted by AppSettings.panoramaCoverBehindAnimated.collectAsStateWithLifecycle()
+    val clip = animatedWanted && motion && !PanoramaBackdropSignals.playerOpen && !rememberPowerSaveMode()
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val extra = maxWidth * 0.45f
         val extraPx = with(LocalDensity.current) { extra.toPx() }
@@ -92,6 +101,9 @@ fun PanoramaCoverBackdrop(
             transitionSpec = { fadeIn(tween(600)) togetherWith fadeOut(tween(600)) },
             label = "coverBackdrop",
         ) { art ->
+            // Once the clip is showing, the still under it steps aside rather
+            // than doubling up: two faint layers would read twice as strong.
+            var clipShowing by remember(art) { mutableStateOf(false) }
             AsyncImage(
                 model = art.artworkAt(720),
                 contentDescription = null,
@@ -101,9 +113,27 @@ fun PanoramaCoverBackdrop(
                     .fillMaxHeight()
                     .graphicsLayer {
                         translationX = extraPx / 2f - along * extraPx + drag.offset * 0.12f
-                        alpha = 0.32f
+                        alpha = if (clipShowing) 0f else BACKDROP_ALPHA
                     },
             )
+            if (clip && art == url) {
+                com.darkvoidz.tunetable.ui.player.PanoramaCanvas(
+                    song = song,
+                    isPlaying = PanoramaBackdropSignals.musicPlaying,
+                    motion = true,
+                    nowPlaying = false,
+                    onRenderedChanged = { clipShowing = it },
+                    modifier = Modifier
+                        .requiredWidth(maxWidth + extra)
+                        .fillMaxHeight()
+                        .graphicsLayer {
+                            translationX = extraPx / 2f - along * extraPx + drag.offset * 0.12f
+                            alpha = BACKDROP_ALPHA
+                        },
+                )
+            } else if (clipShowing) {
+                SideEffect { clipShowing = false }
+            }
         }
         // Settles into the page colour lower down, so lists stay easy to read.
         Box(
@@ -118,6 +148,29 @@ fun PanoramaCoverBackdrop(
                 ),
         )
     }
+}
+
+private const val BACKDROP_ALPHA = 0.32f
+
+/** Battery saver, followed as it is switched on and off. */
+@Composable
+private fun rememberPowerSaveMode(): Boolean {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val power = remember(context) { context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager }
+    var saving by remember(power) { mutableStateOf(power.isPowerSaveMode) }
+    androidx.compose.runtime.DisposableEffect(context, power) {
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context, i: android.content.Intent) { saving = power.isPowerSaveMode }
+        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            context, receiver,
+            android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        saving = power.isPowerSaveMode
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    return saving
 }
 
 /**

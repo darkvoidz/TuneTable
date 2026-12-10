@@ -1164,6 +1164,21 @@ fun SettingsScreen(
                         onClick = { AppSettings.setPanoramaCoverBehind(!on) },
                     )
                 }
+                // Part of the row above, and only while there is a clip to play:
+                // it takes its clips from Animated cover art.
+                val coverBehindOn by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+                if (coverBehindOn && animatedCanvas) {
+                    val coverBehindAnimatedTitle = stringResource(R.string.panorama_cover_behind_animated)
+                    row(coverBehindAnimatedTitle, "animated", "canvas", "video", "cover", "panorama", divided = false) {
+                        val on by AppSettings.panoramaCoverBehindAnimated.collectAsStateWithLifecycle()
+                        SettingsSubRow(
+                            title = coverBehindAnimatedTitle,
+                            subtitle = stringResource(R.string.panorama_cover_behind_animated_subtitle),
+                            checked = on,
+                            onCheckedChange = AppSettings::setPanoramaCoverBehindAnimated,
+                        )
+                    }
+                }
                 val driftTitleTitle = stringResource(R.string.panorama_drifting_title)
                 row(driftTitleTitle, "drift", "title", "home", "panorama") {
                     val on by AppSettings.panoramaDriftingTitle.collectAsStateWithLifecycle()

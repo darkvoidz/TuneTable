@@ -1698,4 +1698,6 @@
     <string name="font_custom_failed">यह फ़ाइल ऐसा फ़ॉन्ट नहीं है जिसे TuneTable इस्तेमाल कर सके।</string>
     <string name="font_default_panorama_subtitle">Outfit · Panorama का अपना</string>
     <string name="font_footer_panorama">Panorama हर फ़ॉन्ट में अपने पतले वज़न रखता है। कस्टम आपके फ़ोन की फ़ॉन्ट फ़ाइल इस्तेमाल करता है।</string>
+    <string name="panorama_cover_behind_animated">एनिमेटेड कवर चलाएँ</string>
+    <string name="panorama_cover_behind_animated_subtitle">जब गाने में हो। बैटरी सेवर पर रुक जाता है।</string>
 </resources>

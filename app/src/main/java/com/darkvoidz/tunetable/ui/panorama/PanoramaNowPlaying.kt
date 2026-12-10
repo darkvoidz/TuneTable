@@ -150,6 +150,10 @@ private fun PlayerPane.word(): String = when (this) {
  */
 @Composable
 fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        PanoramaBackdropSignals.playersOpen++
+        onDispose { PanoramaBackdropSignals.playersOpen-- }
+    }
     var pane by remember { mutableStateOf(PlayerPane.NOW) }
     var lastPane by remember { mutableIntStateOf(0) }
     val livePosition = rememberLivePosition(model.position, model.isPlaying, model.durationMs)

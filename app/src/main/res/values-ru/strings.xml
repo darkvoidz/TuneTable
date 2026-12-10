@@ -1742,4 +1742,6 @@
     <string name="font_custom_failed">Этот файл не является шрифтом, который может использовать TuneTable.</string>
     <string name="font_default_panorama_subtitle">Outfit · Шрифт Panorama</string>
     <string name="font_footer_panorama">Panorama сохраняет тонкие начертания в любом шрифте. «Своя» использует файл шрифта с телефона.</string>
+    <string name="panorama_cover_behind_animated">Воспроизводить анимированную обложку</string>
+    <string name="panorama_cover_behind_animated_subtitle">Если она есть у трека. Останавливается в режиме энергосбережения.</string>
 </resources>

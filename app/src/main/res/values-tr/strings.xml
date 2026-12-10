@@ -1655,4 +1655,6 @@
     <string name="font_custom_failed">Bu dosya TuneTable\'ın kullanabileceği bir yazı tipi değil.</string>
     <string name="font_default_panorama_subtitle">Outfit · Panorama\'nın kendi yazı tipi</string>
     <string name="font_footer_panorama">Panorama her yazı tipinde ince kalınlıklarını korur. Özel, telefonundaki bir yazı tipi dosyasını kullanır.</string>
+    <string name="panorama_cover_behind_animated">Hareketli kapağı oynat</string>
+    <string name="panorama_cover_behind_animated_subtitle">Şarkıda varsa. Pil tasarrufunda duraklar.</string>
 </resources>

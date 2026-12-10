@@ -1609,4 +1609,6 @@
     <string name="font_custom_failed">Tệp đó không phải phông chữ TuneTable có thể dùng.</string>
     <string name="font_default_panorama_subtitle">Outfit · Phông riêng của Panorama</string>
     <string name="font_footer_panorama">Panorama giữ nét mảnh ở mọi phông chữ. Tùy chỉnh dùng tệp phông chữ từ điện thoại của bạn.</string>
+    <string name="panorama_cover_behind_animated">Phát ảnh bìa động</string>
+    <string name="panorama_cover_behind_animated_subtitle">Khi bài hát có. Tạm dừng khi bật Tiết kiệm pin.</string>
 </resources>

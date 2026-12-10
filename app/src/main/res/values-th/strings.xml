@@ -1675,4 +1675,6 @@
     <string name="font_custom_failed">ไฟล์นี้ไม่ใช่ฟอนต์ที่ TuneTable ใช้ได้</string>
     <string name="font_default_panorama_subtitle">Outfit · ฟอนต์ของ Panorama</string>
     <string name="font_footer_panorama">Panorama คงน้ำหนักบางไว้ในทุกฟอนต์ กำหนดเองจะใช้ไฟล์ฟอนต์จากโทรศัพท์ของคุณ</string>
+    <string name="panorama_cover_behind_animated">เล่นปกแบบเคลื่อนไหว</string>
+    <string name="panorama_cover_behind_animated_subtitle">เมื่อเพลงมีปกแบบนี้ หยุดชั่วคราวเมื่อเปิดโหมดประหยัดแบตเตอรี่</string>
 </resources>
