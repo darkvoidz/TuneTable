@@ -2048,7 +2048,7 @@ fun NowPlayingScreen(
                 onDismiss = { showAudioPipeline = false },
             )
         }
-        if (showCast) {
+        PopupFade(showCast) {
             PlayerPlatform.host.CastDialog(
                 hazeState = playerHaze,
                 onDismiss = { showCast = false },

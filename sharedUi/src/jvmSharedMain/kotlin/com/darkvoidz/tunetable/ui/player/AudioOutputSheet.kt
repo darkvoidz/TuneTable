@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.player
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -549,7 +550,8 @@ private fun PairDevice(devices: List<ConnectDeviceUi>) {
     var remaining by remember { mutableIntStateOf(PAIR_CODE_SECONDS) }
     var pairedBefore by remember { mutableStateOf(emptySet<String>()) }
     DisposableEffect(open, round) {
-        shown = if (open) PlayerPlatform.host.showConnectAddressCode() else null
+        // Kept while the panel folds away, so it doesn't flash "Connect to Wi-Fi first".
+        if (open) shown = PlayerPlatform.host.showConnectAddressCode()
         onDispose { if (open) PlayerPlatform.host.hideConnectAddressCode() }
     }
     LaunchedEffect(open, round) {
@@ -601,14 +603,27 @@ private fun PairDevice(devices: List<ConnectDeviceUi>) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        // Turns to point down as the panel opens, rather than swapping glyphs.
+        val turn by androidx.compose.animation.core.animateFloatAsState(
+            if (open) 90f else 0f,
+            androidx.compose.animation.core.tween(PAIR_PANEL_MS),
+            label = "pairArrow",
+        )
         Icon(
-            imageVector = if (open) Icons.Rounded.KeyboardArrowDown else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.55f),
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = turn },
         )
     }
-    if (!open) return
+    // Unfolds under the row, and the sheet grows with it, instead of both jumping.
+    androidx.compose.animation.AnimatedVisibility(
+        visible = open,
+        enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(PAIR_PANEL_MS)) +
+            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(PAIR_PANEL_MS)),
+        exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(PAIR_PANEL_MS)) +
+            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(PAIR_PANEL_MS / 2)),
+    ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -704,6 +719,7 @@ private fun PairDevice(devices: List<ConnectDeviceUi>) {
                 colors = ButtonDefaults.buttonColors(containerColor = Accent.Icon, contentColor = Color(0xFF121016)),
             ) { Text(stringResource(Res.string.connect_done)) }
         }
+    }
     }
 }
 
@@ -865,3 +881,6 @@ private fun ConnectCodeEntry(
         }
     }
 }
+
+/** How long the Pair a device panel takes to open or close. */
+private const val PAIR_PANEL_MS = 260

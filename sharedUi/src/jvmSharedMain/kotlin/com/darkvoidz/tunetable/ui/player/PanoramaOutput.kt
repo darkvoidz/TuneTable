@@ -49,10 +49,10 @@ class PanoramaOutputState internal constructor(
                 onOpenCast = { showCast = true },
             )
         }
-        if (showPipeline) {
+        PopupFade(showPipeline) {
             AudioPipelineDialog(hazeState = hazeState, isPlaying = isPlaying, onDismiss = { showPipeline = false })
         }
-        if (showCast) {
+        PopupFade(showCast) {
             PlayerPlatform.host.CastDialog(hazeState = hazeState, onDismiss = { showCast = false })
         }
     }
