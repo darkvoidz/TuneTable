@@ -2,11 +2,8 @@
 <resources>
     <string name="app_name">TuneTable</string>
     <string name="playback_channel_name">מתנגן כעת</string>
-    <string name="download_channel_name">הורדות</string>
-    <string name="download_channel_description">שירים שנשמרים בתיקיית המוזיקה שלך</string>
     <string name="download_notification_title">מוריד</string>
     <string name="download_notification_starting">מתחיל</string>
-    <string name="download_notification_queued">%1$s · עוד %2$d בתור</string>
     <string name="upload_channel_name">העלאות</string>
     <string name="upload_channel_description">שירים שנשלחים לשרת ה-WebDAV שלכם</string>
     <string name="upload_notification_title">מעלה</string>
@@ -33,7 +30,6 @@
     <string name="downloaded_songs">שירים שהורדו</string>
     <string name="local_music">מוזיקה מקומית</string>
     <string name="audio_files_on_device">קובצי אודיו במכשיר</string>
-    <string name="on_device">במכשיר</string>
     <string name="playlists">פלייליסטים</string>
     <string name="new_playlist">פלייליסט חדש</string>
     <string name="saved_to_youtube_music">נשמר ל-YouTube Music</string>
@@ -50,23 +46,13 @@
     <string name="download_all">הורדת הכול</string>
     <string name="top_songs">השירים המובילים</string>
     <string name="suggested">מומלץ</string>
-    <string name="song_count">%1$d שיר</string>
     <plurals name="song_count_plural">
         <item quantity="one">%1$d שיר</item>
         <item quantity="other">%1$d שירים</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d אמן</item>
-        <item quantity="other">%1$d אמנים</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d אלבום</item>
-        <item quantity="other">%1$d אלבומים</item>
-    </plurals>
     <string name="songs">שירים</string>
     <string name="artists">אמנים</string>
     <string name="albums">אלבומים</string>
-    <string name="no_album_metadata">אף אחת מהרצועות האלה לא מציינת מאיזה אלבום היא.</string>
     <string name="search_empty">חפשו מיליוני שירים ב-YouTube Music.</string>
     <string name="recent_searches">חיפושים אחרונים</string>
     <string name="clear">ניקוי</string>
@@ -75,18 +61,12 @@
     <string name="recent_search_remove">הסרת “%1$s” מהחיפושים האחרונים</string>
     <string name="storage_required_save">נדרשת גישה לאחסון כדי לשמור שירים</string>
     <string name="storage_required_read">נדרש אישור אחסון כדי לקרוא קובצי אודיו מקומיים</string>
-    <string name="sharing_coming_soon">שיתוף יגיע בקרוב</string>
     <string name="already_downloaded">כבר הורד</string>
     <plurals name="downloading_song_count">
         <item quantity="one">מוריד %1$d שיר</item>
         <item quantity="other">מוריד %1$d שירים</item>
     </plurals>
     <string name="source">מקורות</string>
-    <string name="lossless_audio">אודיו Lossless</string>
-    <string name="prefer_lossless">העדפת Lossless</string>
-    <string name="lossless_source_subtitle">FLAC ו-ALAC ישירות מהמקור</string>
-    <string name="overridden">נדרס</string>
-    <string name="add_module_source">הוספת מקור מודול</string>
     <string name="remove_source">הסרת מקור זה</string>
     <string name="test">בדיקה</string>
     <string name="testing">בודק…</string>
@@ -105,8 +85,6 @@
     <string name="song_cache_cleared">מטמון השירים נוקה</string>
     <string name="image_cache_cleared">מטמון התמונות נוקה</string>
     <string name="no_equalizer">אין אקולייזר מערכת במכשיר זה</string>
-    <string name="no_dolby_atmos">אין פאנל Dolby Atmos במכשיר זה</string>
-    <string name="dolby_atmos_open_failed">לא ניתן לפתוח את הגדרות Dolby Atmos</string>
     <string name="update_available">עדכון זמין: גרסה %1$s</string>
     <string name="software_update">עדכון תוכנה</string>
     <string name="update_available_body">TuneTable %1$s זמין להורדה.</string>
@@ -120,10 +98,7 @@
     <string name="try_again">נסה שוב</string>
     <string name="open_releases_page">פתיחת דף הגרסאות</string>
     <string name="whats_new">מה חדש</string>
-    <string name="log_copied">היומן הועתק · %1$d שורות</string>
     <string name="sign_in_youtube_music">התחברות ל-YouTube Music</string>
-    <string name="sign_in_discord">התחברות ל-Discord</string>
-    <string name="personalized_recommendations">קבל המלצות מותאמות אישית עבורך</string>
     <string name="play_next">נגן הבא</string>
     <string name="queue">תור ההשמעה</string>
     <string name="source_setup_required">הקש כדי לסיים את ההגדרה</string>
@@ -176,7 +151,6 @@
     <string name="hindi">הינדי</string>
     <string name="japanese">יפנית</string>
     <string name="russian">רוסית</string>
-    <string name="chinese">סינית (מפושטת)</string>
     <string name="chinese_simplified">סינית (מפושטת)</string>
     <string name="chinese_traditional">סינית (מסורתית)</string>
     <string name="italian">איטלקית</string>
@@ -184,8 +158,6 @@
     <string name="thai">תאית</string>
     <string name="korean">קוריאנית</string>
     <string name="show_all">הצג הכול</string>
-    <string name="grid_view">רשת</string>
-    <string name="list_view">רשימה</string>
     <string name="switch_to_grid_view">מעבר לתצוגת רשת</string>
     <string name="switch_to_list_view">מעבר לתצוגת רשימה</string>
     <string name="audio_quality">איכות אודיו</string>
@@ -194,7 +166,6 @@
     <string name="storage">אחסון</string>
     <string name="your_data">גיבוי ושחזור</string>
     <string name="miscellaneous">שונות</string>
-    <string name="lossless_hq_audio">אודיו Lossless / HQ</string>
     <string name="on_wifi">ב-Wi-Fi</string>
     <string name="on_mobile_data">בנתונים סלולריים</string>
     <string name="in_use">בשימוש</string>
@@ -213,8 +184,6 @@
     <string name="theme">ערכת נושא</string>
     <string name="reduce_animation">הפחתת אנימציה</string>
     <string name="reduce_animation_subtitle">מקפיא את הגרדיאנט של הנגן הראשי במקום לתת לו לנוע</string>
-    <string name="reduce_dynamic_blur">הפחתת טשטוש דינמי</string>
-    <string name="reduce_dynamic_blur_subtitle">מחליף אפקט זכוכית מטושטשת במילוי אחיד בכל האפליקציה</string>
     <string name="disable_blend_effects">השבתת אפקטי מיזוג</string>
     <string name="disable_blend_effects_subtitle">מציג את סמלי הנגן, הטקסט והתפריטים הכהים בלבן רגיל במקום לצבוע אותם בצבעי העטיפה</string>
     <string name="wide_tab_bar">סרגל לשוניות רחב</string>
@@ -225,8 +194,6 @@
     <string name="tab_labels_subtitle">מציג את שם כל לשונית מתחת לסמל שלה</string>
     <string name="full_screen_cover_art">עטיפת אלבום במסך מלא</string>
     <string name="animated_cover_art">עטיפת אלבום מונפשת</string>
-    <string name="synced_lyrics">מילות שיר מסונכרנות</string>
-    <string name="synced_lyrics_subtitle">מדגיש את המילים בנגן בזמן שהן מושרות</string>
     <string name="lyrics_sources">מקורות מילות שיר</string>
     <string name="song_cache_limit">מגבלת מטמון שירים</string>
     <string name="clear_song_cache">ניקוי מטמון שירים</string>
@@ -257,14 +224,12 @@
     <string name="full_screen_detail_cover_subtitle">מותח את עטיפות האלבומים והפלייליסטים עד לקצוות העמוד במקום עטיפה ממוסגרת</string>
     <string name="animated_cover_art_subtitle">מנגן את סרטון הלופ שמגיע עם חלק מההוצאות במקום עטיפה סטטית</string>
     <string name="dont_repeat_songs_subtitle">ההשמעה האוטומטית לא תציע שיר שכבר הושמע או הוצע בהפעלה הנוכחית</string>
-    <string name="download_quality_subtitle">%1$s לרצועה, ללא קשר לחיבור</string>
     <string name="filter_non_music_audio">סנן שמע שאינו מוזיקה</string>
     <string name="filter_non_music_audio_subtitle">מסתיר קטעים קצרים מ-30 שניות, קבצי WAV, הודעות קוליות, הקלטות וצלילי מערכת</string>
     <string name="performance">ביצועים</string>
     <string name="high_performance_mode">מצב ביצועים גבוהים</string>
     <string name="high_performance_subtitle">משתמש באנימציות מלאות וטשטוש, ומבקש קצב רענון מסך גבוה יותר</string>
     <string name="high_performance_active">%1$d הרץ התבקש. מערכת אנדרואיד עשויה להפחית זאת במידת הצורך.</string>
-    <string name="beta">בטא</string>
     <string name="refresh_rate">קצב רענון</string>
     <string name="high_performance_before_enabling">לפני ההפעלה</string>
     <string name="high_performance_battery_warning">תחילה הגדר את השימוש בסוללה של TuneTable ללא הגבלה. קצבי רענון גבוהים צורכים יותר סוללה, מעבד ומאיץ גרפי, ועשויים לחמם את המכשיר.</string>
@@ -343,7 +308,6 @@
     <string name="saved_to_tunetable_folder">נשמר ב-Music/TuneTable</string>
     <string name="nothing_downloading">שום דבר לא יורד</string>
     <string name="nothing_to_explore">אין מה לחקור כרגע</string>
-    <string name="no_youtube_music_results">אין תוצאות מ-YouTube Music</string>
     <string name="library_empty">שום דבר בספרייה שלך עדיין</string>
     <string name="history_sign_in_required">היכנס כדי לראות למה האזנת</string>
     <string name="history_empty">שום דבר לא הושמע עדיין</string>
@@ -361,9 +325,6 @@
     <string name="nothing_matches">שום דבר כאן לא תואם ל-“%1$s”</string>
     <string name="close_search">סגור חיפוש</string>
     <string name="less">פחות</string>
-    <string name="song_count_with_minutes">%1$s, %2$d דקות</string>
-    <string name="song_count_with_duration">%1$s, %2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d דקות</string>
     <string name="integrate_spotify_canvas">הגדר Spotify Canvas</string>
     <string name="lastfm_login">התחברות ל-Last.fm</string>
     <string name="lastfm_login_description">היכנס עם חשבון Last.fm שלך כדי להפעיל scrobbling.</string>
@@ -419,7 +380,6 @@
     <string name="scrobble_tracks_subtitle">רשום הפעלות לציר הזמן של Last.fm שלך</string>
     <string name="scrobbling_footer">תעד את ההאזנות שלך ל-Last.fm ו-ListenBrainz.</string>
     <string name="scrobbling_paused_footer">Last.fm ו-ListenBrainz מושהים בגרסה זו ויחזרו מאוחר יותר. חיבורים קיימים נשארים שמורים.</string>
-    <string name="search_this_folder">חפש בתיקייה זו</string>
     <string name="search_this_list">חפש ברשימה זו</string>
     <string name="second_button">כפתור שני</string>
     <string name="share">שתף</string>
@@ -469,7 +429,6 @@
     <string name="tap_to_sign_in_discord">הקש כדי להיכנס עם דיסקורד</string>
     <string name="token">אסימון</string>
     <string name="turn_off_timer">כבה טיימר</string>
-    <string name="undo_dislike">בטל לא אוהב</string>
     <string name="verb_competing">מתחרה ב-</string>
     <string name="verb_listening">מאזין ל-</string>
     <string name="verb_playing">משחק</string>
@@ -524,12 +483,10 @@
     <string name="replay_intro_start">ה-</string>
     <string name="replay_minutes_end"> עם מוזיקה.</string>
     <string name="replay_minutes_start">בילית </string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="one">%1$s דקה</item>
         <item quantity="other">%1$s דקות</item>
     </plurals>
-    <string name="replay_mostly_around">, רובם סביב %1$s.</string>
     <string name="replay_private_counting">נבנה באופן פרטי מההיסטוריה המקומית שלך</string>
     <string name="replay_share_card_description">כרטיס מלוטש עם דגשי ההאזנה העיקריים שלך.</string>
     <string name="replay_share_summary_description">תמונה מלאה עם שירים, אמנים ועוד.</string>
@@ -599,7 +556,6 @@
     <string name="delete_download">מחק הורדה</string>
     <string name="delete_playlist_confirmation">למחוק את “%1$s”? הקש שוב לאישור.</string>
     <string name="delete_download_confirmation">להסיר את “%1$s” מהמכשיר? הקש שוב לאישור.</string>
-    <string name="running">פועל</string>
     <string name="automix_enabled_subtitle">מתזמן ומשלב כל מעבר מהרצועות עצמן. כבה זאת אם הטלפון מתחמם או ההפעלה מגמגמת.</string>
     <string name="automix_disabled_subtitle">מתזמן ומשלב מעברים באופן אוטומטי, ללא מחוון. הביצועים עשויים להשתנות במכשירים איטיים.</string>
     <string name="automix_models_downloading">מוריד את Automix (%1$d MB)… %2$d%%. עד הסיום השירים יתחלפו במעבר רגיל.</string>
@@ -652,10 +608,6 @@
         <item quantity="one">כל השיר ה-%1$d ירד</item>
         <item quantity="other">כל %1$d השירים ירדו</item>
     </plurals>
-    <plurals name="hour_count">
-        <item quantity="one">שעה %1$d</item>
-        <item quantity="other">%1$d שעות</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="one">שיר %1$d יתנגן בהמשך</item>
         <item quantity="other">%1$d שירים יתנגנו בהמשך</item>
@@ -699,20 +651,15 @@
     <string name="listen_together_subtitle">שתפו קוד ונגנו את אותה מוזיקה, יחד</string>
     <string name="listen_together_in_party">במסיבה · %1$s</string>
     <string name="listen_together_sign_in_footer">האזנה משותפת דורשת חשבון, כדי שכל מי שבמסיבה יראה מי עוד נמצא בה.</string>
-    <string name="listen_together_server">שרת המסיבה</string>
     <string name="listen_together_server_online">מחובר · %1$d מ״ש</string>
-    <string name="listen_together_server_online_fallback">מחובר (גיבוי ברירת מחדל) · %1$d מ״ש</string>
     <string name="listen_together_server_offline">לא ניתן להגיע אליו כרגע</string>
     <string name="listen_together_server_checking">בבדיקה…</string>
-    <string name="listen_together_server_unknown">הקישו לבדיקה</string>
     <string name="listen_together_custom_server">שימוש בשרת שלכם</string>
     <string name="listen_together_custom_server_footer">השאירו ריק כדי להשתמש בשרת המובנה. אם אתם מריצים עותק משלכם, כל מי שבמסיבה צריך להפנות לאותו שרת.</string>
     <string name="listen_together_using_default">נעשה שימוש בשרת המובנה</string>
     <string name="listen_together_remove_server">הסרת השרת</string>
     <string name="listen_together_switched_to_default">עברתם לשרת ברירת המחדל</string>
     <string name="listen_together_create">יצירת מסיבה</string>
-    <string name="listen_together_create_subtitle">קבלו קוד לשיתוף עם חברים</string>
-    <string name="listen_together_create_footer">תקבלו קוד של שישה תווים. כל מי שיש לו אותו יכול להצטרף, עד %1$d מכשירים כולל שלכם.</string>
     <string name="listen_together_nickname_hint">כינוי למסיבה הזו</string>
     <string name="listen_together_party_size">גודל המסיבה</string>
     <string name="listen_together_party_size_subtitle">בחרו 2–10 מאזינים</string>
@@ -781,7 +728,6 @@
 
     <string name="vietnamese">וייטנאמית</string>
 
-    <string name="miscellaneous_footer">כשמופעל, סגירת האפליקציה ממסך האפליקציות האחרונות תעצור גם את השמעת המוזיקה.</string>
 
 
     <plurals name="track_count_plural">
@@ -830,22 +776,16 @@
 
 
 
-    <string name="channel_session_unavailable">אין עדיין סשן כאן — פתח תחילה את YouTube Music</string>
 
-    <string name="channel_switch_instructions">החלף באמצעות האווטאר, ואז לחץ על \'השתמש בערוץ זה\'</string>
 
-    <string name="choose_a_channel">בחר ערוץ</string>
 
     <string name="choose_profile">בחר פרופיל</string>
 
     <string name="convert_to_audio">המר לאודיו</string>
     <string name="convert_to_video">המרה לווידאו</string>
 
-    <string name="converting_to_audio">ממיר לאודיו…</string>
 
-    <string name="current_account">חשבון נוכחי</string>
 
-    <string name="current_profile">פרופיל נוכחי</string>
 
     <string name="default_youtube_profile">פרופיל ברירת מחדל של YouTube Music</string>
 
@@ -870,11 +810,8 @@
     <string name="player_theme_simple_subtitle">העטיפה מטושטשת מאחורי הנגן כולו</string>
 
 
-    <string name="liquid_glass">זכוכית נוזלית</string>
 
-    <string name="liquid_glass_subtitle">אפקט זכוכית בסרגל הניווט. Android 12+ בלבד.</string>
 
-    <string name="liquid_glass_unavailable">דורש Android 12 ומעלה</string>
 
     <string name="listen_as">האזן כ-</string>
 
@@ -901,7 +838,6 @@
 
     <string name="profile_unavailable">אין עדיין פרופיל מחובר זמין בדף זה.</string>
 
-    <string name="profiles">פרופילים</string>
 
     <string name="radio_started">רדיו %1$s הופעל</string>
 
@@ -982,7 +918,6 @@
 
     <string name="upgrade_quality">שדרג איכות</string>
 
-    <string name="use_this_channel">השתמש בערוץ זה</string>
 
     <string name="use_this_profile">השתמש בפרופיל זה</string>
 
@@ -1582,7 +1517,6 @@
     <string name="record_shelf">המדף שלך</string>
     <string name="record_shelf_card">האלבומים שהכי שמעת</string>
     <string name="shelf_empty">המדף מתמלא ככל שמאזינים — נגנו כמה אלבומים וחזרו לכאן.</string>
-    <string name="shelf_subtitle">האלבומים שהכי שמעת, הנפוצים ביותר קודם. הקישו על אחד כדי לשלוף אותו.</string>
     <string name="shelf_plays">הושמע %1$d פעמים</string>
     <string name="vinyl_sound">צליל ויניל</string>
     <string name="vinyl_sound_subtitle">פצפוץ וחמימות של תקליט, או Lo-fi: כל שיר מואט, עמום ועם הד רך</string>
@@ -1675,8 +1609,6 @@
     <string name="turntable_lofi_button_subtitle">בנגן, ליד התור. לחיצה ארוכה לכל הגדרות Vinyl Sound</string>
     <string name="turntable_home_cards">חפירה בארגז ומדף תקליטים</string>
     <string name="turntable_home_cards_subtitle">שני כרטיסי התקליטים בדף הבית</string>
-    <string name="turntable_share_card">כרטיס מסתובב עכשיו</string>
-    <string name="turntable_share_card_subtitle">שיתוף מהנגן כתמונה לסטורי שלכם</string>
     <string name="link_import_looking">בודק את הקישור…</string>
     <string name="link_import_added">\'%1$s\' נוסף לספרייה שלך</string>
     <string name="receive_beta_updates">קבלת עדכוני בטא</string>

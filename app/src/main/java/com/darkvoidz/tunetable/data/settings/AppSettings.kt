@@ -644,14 +644,6 @@ object AppSettings {
      */
     val glassPerformance: StateFlow<Boolean> = MutableStateFlow(false)
 
-    /**
-     * Blurs what scrolls under the status bar and the top controls, easing out
-     * just below them, instead of fading it to the page colour. A Liquid Glass
-     * option, honoured only while [liquidGlass] is on. Off by default: it costs
-     * frames. Reduce dynamic blur overrides it.
-     */
-    val progressiveBlur: StateFlow<Boolean> = MutableStateFlow(false)
-
     /** Blurs unfocused lyric lines, keeping the active line sharp. */
     val lyricsBlur = MutableStateFlow(true)
 
@@ -2147,12 +2139,6 @@ object AppSettings {
         refreshTurntable()
     }
 
-    fun setTurntableShareCard(value: Boolean) {
-        turntableShareCardSetting.value = value
-        prefs.edit().putBoolean(KEY_TURNTABLE_SHARE_CARD, value).apply()
-        refreshTurntable()
-    }
-
     fun setFullBleedArtwork(value: Boolean) {
         fullBleedArtwork.value = value
         prefs.edit().putBoolean(KEY_FULL_BLEED_ARTWORK, value).apply()
@@ -2215,21 +2201,6 @@ object AppSettings {
         // belong to the account that just left and must not be sent under the
         // next one, nor left on disk for it to find.
         if (value.isBlank()) ScrobbleRetry.clearLastFm()
-    }
-
-    fun setLastfmApiKey(value: String) {
-        lastfmApiKey.value = value
-        putSecret(KEY_LASTFM_API_KEY, value)
-    }
-
-    fun setLastfmSecret(value: String) {
-        lastfmSecret.value = value
-        putSecret(KEY_LASTFM_SECRET, value)
-    }
-
-    fun setLastfmEndpoint(value: String) {
-        lastfmEndpoint.value = value
-        prefs.edit().putString(KEY_LASTFM_ENDPOINT, value).apply()
     }
 
     fun setSpotifySpdcToken(value: String) {

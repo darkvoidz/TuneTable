@@ -1,11 +1,8 @@
 <resources>
     <string name="app_name">TuneTable</string>
     <string name="playback_channel_name">Şu an çalıyor</string>
-    <string name="download_channel_name">İndirmeler</string>
-    <string name="download_channel_description">Müzik klasörüne kaydedilen şarkılar</string>
     <string name="download_notification_title">İndiriliyor</string>
     <string name="download_notification_starting">Başlatılıyor</string>
-    <string name="download_notification_queued">%1$s · %2$d tane daha sırada</string>
     <string name="upload_channel_name">Yüklemeler</string>
     <string name="upload_channel_description">WebDAV sunucuna gönderilen şarkılar</string>
     <string name="upload_notification_title">Yükleniyor</string>
@@ -31,7 +28,6 @@
     <string name="downloaded_songs">İndirilen şarkılar</string>
     <string name="local_music">Yerel Müzik</string>
     <string name="audio_files_on_device">Cihazdaki ses dosyaları</string>
-    <string name="on_device">Cihazda</string>
     <string name="playlists">Çalma listeleri</string>
     <string name="new_playlist">Yeni çalma listesi</string>
     <string name="saved_to_youtube_music">YouTube Music\'e kaydedildi</string>
@@ -48,7 +44,6 @@
     <string name="download_all">Tümünü indir</string>
     <string name="top_songs">En çok dinlenen şarkılar</string>
     <string name="suggested">Önerilen</string>
-    <string name="song_count">%1$d şarkı</string>
     <plurals name="song_count_plural">
         <item quantity="one">%1$d şarkı</item>
         <item quantity="other">%1$d şarkı</item>
@@ -57,18 +52,9 @@
         <item quantity="one">%1$d parça</item>
         <item quantity="other">%1$d parça</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d sanatçı</item>
-        <item quantity="other">%1$d sanatçı</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d albüm</item>
-        <item quantity="other">%1$d albüm</item>
-    </plurals>
     <string name="songs">Şarkılar</string>
     <string name="artists">Sanatçılar</string>
     <string name="albums">Albümler</string>
-    <string name="no_album_metadata">Bu parçaların hiçbiri hangi albümden geldiğini belirtmiyor.</string>
     <string name="search_empty">YouTube Music\'te milyonlarca şarkı arayın.</string>
     <string name="recent_searches">Son aramalar</string>
     <string name="clear">Temizle</string>
@@ -77,18 +63,12 @@
     <string name="recent_search_remove">“%1$s” öğesini son aramalardan kaldır</string>
     <string name="storage_required_save">Şarkıları kaydetmek için depolama erişimi gerekiyor</string>
     <string name="storage_required_read">Yerel ses dosyalarını okumak için depolama izni gerekiyor</string>
-    <string name="sharing_coming_soon">Paylaşım yakında geliyor</string>
     <string name="already_downloaded">Zaten indirildi</string>
     <plurals name="downloading_song_count">
         <item quantity="one">%1$d şarkı indiriliyor</item>
         <item quantity="other">%1$d şarkı indiriliyor</item>
     </plurals>
     <string name="source">Kaynaklar</string>
-    <string name="lossless_audio">Kayıpsız ses</string>
-    <string name="prefer_lossless">Kayıpsızı tercih et</string>
-    <string name="lossless_source_subtitle">Doğrudan kaynaktan FLAC ve ALAC</string>
-    <string name="overridden">Geçersiz kılındı</string>
-    <string name="add_module_source">Modül kaynağı ekle</string>
     <string name="remove_source">Bu kaynağı kaldır</string>
     <string name="test">Test et</string>
     <string name="testing">Test ediliyor…</string>
@@ -108,8 +88,6 @@
     <string name="song_cache_cleared">Şarkı önbelleği temizlendi</string>
     <string name="image_cache_cleared">Resim önbelleği temizlendi</string>
     <string name="no_equalizer">Bu cihazda sistem ekolayzırı yok</string>
-    <string name="no_dolby_atmos">Bu cihazda Dolby Atmos paneli yok</string>
-    <string name="dolby_atmos_open_failed">Dolby Atmos ayarları açılamadı</string>
     <string name="update_available">Güncelleme mevcut: v%1$s</string>
     <string name="software_update">Yazılım Güncellemesi</string>
     <string name="update_available_body">TuneTable %1$s indirilmeye hazır.</string>
@@ -123,14 +101,7 @@
     <string name="try_again">Tekrar Dene</string>
     <string name="open_releases_page">Sürümler Sayfasını Aç</string>
     <string name="whats_new">Yenilikler</string>
-    <string name="log_copied">Günlük kopyalandı · %1$d satır</string>
     <string name="sign_in_youtube_music">YouTube Music\'e giriş yap</string>
-    <string name="choose_a_channel">Bir kanal seç</string>
-    <string name="channel_session_unavailable">Bu sayfada henüz oturum yok — önce YouTube Music\'i aç</string>
-    <string name="channel_switch_instructions">Avatarla değiştir, sonra Bu kanalı kullan\'a dokun</string>
-    <string name="use_this_channel">Bu kanalı kullan</string>
-    <string name="sign_in_discord">Discord\'a giriş yap</string>
-    <string name="personalized_recommendations">Size özel öneriler alın</string>
     <string name="play_next">Sonra çal</string>
     <string name="queue">Sıra</string>
     <string name="source_setup_required">Kurulumu tamamlamak için dokun</string>
@@ -155,7 +126,6 @@
     <string name="download_wifi_only">Yalnızca Wi-Fi üzerinden indir</string>
     <string name="convert_to_audio">Sese dönüştür</string>
     <string name="convert_to_video">Videoya dönüştür</string>
-    <string name="converting_to_audio">Sese dönüştürülüyor…</string>
     <string name="revert_to_original">Orijinaline geri dön</string>
     <string name="spatial_audio">Uzamsal ses</string>
     <string name="spatial_audio_subtitle">Daha sürükleyici bir dinleme için stereo parçaları genişletir</string>
@@ -187,7 +157,6 @@
     <string name="hindi">Hintçe</string>
     <string name="japanese">Japonca</string>
     <string name="russian">Rusça</string>
-    <string name="chinese">Çince (Basitleştirilmiş)</string>
     <string name="chinese_simplified">Çince (Basitleştirilmiş)</string>
     <string name="chinese_traditional">Çince (Geleneksel)</string>
     <string name="hebrew">İbranice</string>
@@ -196,8 +165,6 @@
     <string name="thai">Tayca</string>
     <string name="korean">Korece</string>
     <string name="show_all">Tümünü göster</string>
-    <string name="grid_view">Izgara</string>
-    <string name="list_view">Liste</string>
     <string name="switch_to_grid_view">Izgara görünümüne geç</string>
     <string name="switch_to_list_view">Liste görünümüne geç</string>
     <string name="audio_quality">Ses kalitesi</string>
@@ -206,7 +173,6 @@
     <string name="storage">Depolama</string>
     <string name="your_data">Yedekleme ve Geri Yükleme</string>
     <string name="miscellaneous">Diğer</string>
-    <string name="lossless_hq_audio">Kayıpsız / Yüksek Kaliteli Ses</string>
     <string name="on_wifi">Wi-Fi\'de</string>
     <string name="on_mobile_data">Mobil veride</string>
     <string name="in_use">Kullanımda</string>
@@ -234,8 +200,6 @@
     <string name="theme">Tema</string>
     <string name="reduce_animation">Animasyonu azalt</string>
     <string name="reduce_animation_subtitle">Ana oynatıcının gradyanını kaymak yerine dondurur</string>
-    <string name="reduce_dynamic_blur">Dinamik bulanıklığı azalt</string>
-    <string name="reduce_dynamic_blur_subtitle">Uygulama genelinde buzlu camı düz dolgularla değiştirir</string>
     <string name="disable_blend_effects">Karışım efektlerini kapat</string>
     <string name="disable_blend_effects_subtitle">Oynatıcı simgelerini, metni ve koyu menüleri kapak rengiyle boyamak yerine düz beyaz gösterir</string>
     <string name="wide_tab_bar">Geniş sekme çubuğu</string>
@@ -244,13 +208,8 @@
     <string name="reduce_blur_subtitle">Buzlu cam yerine düz çubuklar ve menüler. Yavaş telefonlarda işe yarayabilir</string>
     <string name="tab_labels">Sekme adları</string>
     <string name="tab_labels_subtitle">Her sekmenin adını simgesinin altında gösterir</string>
-    <string name="liquid_glass">Liquid Glass</string>
-    <string name="liquid_glass_subtitle">Yüzen gezinme çubuğunda gerçek kırılan cam. Yalnızca Android 12+; daha fazla GPU kullanır.</string>
-    <string name="liquid_glass_unavailable">Android 12 veya daha yenisini gerektirir</string>
     <string name="full_screen_cover_art">Tam ekran kapak resmi</string>
     <string name="animated_cover_art">Hareketli kapak resmi</string>
-    <string name="synced_lyrics">Senkronize sözler</string>
-    <string name="synced_lyrics_subtitle">Söylenirken oynatıcıdaki kelimeleri aydınlatır</string>
     <string name="lyrics_sources">Söz kaynakları</string>
     <string name="song_cache_limit">Şarkı önbelleği sınırı</string>
     <string name="clear_song_cache">Şarkı önbelleğini temizle</string>
@@ -281,14 +240,12 @@
     <string name="full_screen_detail_cover_subtitle">Albüm ve çalma listesi kapaklarını çerçeve yerine sayfanın kenarlarına kadar uzatır</string>
     <string name="animated_cover_art_subtitle">Bazı sürümlerin geldiği döngülü videoyu sabit bir kılıf yerine oynatır</string>
     <string name="dont_repeat_songs_subtitle">AutoPlay bu oturumda zaten çalınmış veya önerilmiş bir şarkıyı önermez</string>
-    <string name="download_quality_subtitle">Bağlantı ne olursa olsun parça başına %1$s</string>
     <string name="filter_non_music_audio">Müzik olmayan sesleri filtrele</string>
     <string name="filter_non_music_audio_subtitle">30 saniyeden kısa klipleri, WAV dosyalarını, sesli notları, kayıtları ve sistem seslerini gizler</string>
     <string name="performance">Performans</string>
     <string name="high_performance_mode">Yüksek performans modu</string>
     <string name="high_performance_subtitle">Tam animasyonlar ve bulanıklık kullanır ve daha yüksek bir ekran yenileme hızı ister</string>
     <string name="high_performance_active">%1$d Hz istendi. Android gerektiğinde bunu düşürebilir.</string>
-    <string name="beta">Beta</string>
     <string name="refresh_rate">Yenileme hızı</string>
     <string name="high_performance_before_enabling">Etkinleştirmeden önce</string>
     <string name="high_performance_battery_warning">Önce TuneTable\'un pil kullanımını Sınırsız olarak ayarlayın. Daha yüksek yenileme hızları daha fazla pil, CPU ve GPU kullanır ve cihazınızı ısıtabilir.</string>
@@ -369,7 +326,6 @@
     <string name="saved_to_tunetable_folder">Müzik/TuneTable klasörüne kaydedildi</string>
     <string name="nothing_downloading">İndirilen bir şey yok</string>
     <string name="nothing_to_explore">Şu anda keşfedilecek bir şey yok</string>
-    <string name="no_youtube_music_results">YouTube Music\'ten sonuç yok</string>
     <string name="library_empty">Kitaplığında henüz bir şey yok</string>
     <string name="history_sign_in_required">Ne dinlediğini görmek için giriş yap</string>
     <string name="history_empty">Henüz bir şey çalınmadı</string>
@@ -407,13 +363,6 @@
     <string name="nothing_matches">“%1$s” ile eşleşen bir şey yok</string>
     <string name="close_search">Aramayı kapat</string>
     <string name="less">Daha az</string>
-    <string name="song_count_with_minutes">%1$s, %2$d dakika</string>
-    <string name="song_count_with_duration">%1$s, %2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d dakika</string>
-    <plurals name="hour_count">
-        <item quantity="one">%1$d saat</item>
-        <item quantity="other">%1$d saat</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="one">%1$d şarkı sonra çalacak</item>
         <item quantity="other">%1$d şarkı sonra çalacak</item>
@@ -483,7 +432,6 @@
     <string name="scrobble_tracks_subtitle">Çalmaları Last.fm zaman çizelgenize kaydet</string>
     <string name="scrobbling_footer">Dinlediklerini Last.fm ve ListenBrainz\'e scrobble et.</string>
     <string name="scrobbling_paused_footer">Last.fm ve ListenBrainz bu sürüm için duraklatıldı ve daha sonra geri dönecek. Mevcut bağlantılar kayıtlı kalır.</string>
-    <string name="search_this_folder">Bu klasörde ara</string>
     <string name="search_this_list">Bu listede ara</string>
     <string name="second_button">İkinci düğme</string>
     <string name="share">Paylaş</string>
@@ -530,7 +478,6 @@
     <string name="tap_to_sign_in_discord">Discord ile giriş yapmak için dokun</string>
     <string name="token">Belirteç</string>
     <string name="turn_off_timer">Zamanlayıcıyı kapat</string>
-    <string name="undo_dislike">Beğenmemeyi geri al</string>
     <string name="verb_competing">Yarışıyor:</string>
     <string name="verb_listening">Dinliyor:</string>
     <string name="verb_playing">Çalıyor:</string>
@@ -589,12 +536,10 @@
     <string name="replay_intro_start">Senin </string>
     <string name="replay_minutes_end"> geçirdin.</string>
     <string name="replay_minutes_start">Müzikle </string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="one">%1$s dakika</item>
         <item quantity="other">%1$s dakika</item>
     </plurals>
-    <string name="replay_mostly_around">, çoğunlukla %1$s civarında.</string>
     <string name="replay_private_counting">Bu cihazdaki dinleme geçmişinden gizlice oluşturuldu</string>
     <string name="replay_share_card_description">Ana dinleme öne çıkanlarını içeren şık bir kart.</string>
     <string name="replay_share_summary_description">Şarkılar, sanatçılar, albümler, türler ve alışkanlıklarla dolu tam bir tablo.</string>
@@ -677,7 +622,6 @@
     <string name="delete_download">İndirmeyi sil</string>
     <string name="delete_playlist_confirmation">“%1$s” silinsin mi? Onaylamak için tekrar dokun.</string>
     <string name="delete_download_confirmation">“%1$s” bu cihazdan kaldırılsın mı? Onaylamak için tekrar dokun.</string>
-    <string name="running">Çalışıyor</string>
     <string name="automix_enabled_subtitle">Her geçişin zamanlamasını ve karışımını parçaların kendisinden yapar. Telefon ısınırsa veya çalma takılırsa kapat.</string>
     <string name="automix_disabled_subtitle">Geçişlerin zamanlamasını ve karışımını kaydırıcı olmadan otomatik olarak yapar. Performans daha yavaş cihazlarda değişebilir.</string>
     <string name="automix_models_downloading">Automix indiriliyor (%1$d MB)… %2$d%%. Bitene kadar şarkılar normal geçişle değişir.</string>
@@ -716,13 +660,10 @@
     <string name="all_time">Tüm zamanlar</string>
     <string name="switch_account">Hesap değiştir</string>
     <string name="accounts">Hesaplar</string>
-    <string name="profiles">Profiller</string>
     <string name="personal">Kişisel</string>
     <string name="brand_account">Marka hesabı</string>
     <string name="add_account">Hesap ekle</string>
     <string name="manage_accounts">Hesapları yönet</string>
-    <string name="current_account">Mevcut hesap</string>
-    <string name="current_profile">Mevcut profil</string>
     <string name="selected_account">Seçili hesap</string>
     <string name="listen_as">Şu şekilde dinle</string>
     <string name="default_youtube_profile">YouTube Music varsayılan profili</string>
@@ -737,20 +678,15 @@
     <string name="listen_together_subtitle">Bir kod paylaş, aynı müziği aynı anda dinleyin</string>
     <string name="listen_together_in_party">Partide · %1$s</string>
     <string name="listen_together_sign_in_footer">Birlikte dinlemek için hesap gerekir; böylece partideki herkes kimlerin olduğunu görür.</string>
-    <string name="listen_together_server">Parti sunucusu</string>
     <string name="listen_together_server_online">Çevrimiçi · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">Çevrimiçi (varsayılan yedek) · %1$d ms</string>
     <string name="listen_together_server_offline">Şu anda erişilemiyor</string>
     <string name="listen_together_server_checking">Kontrol ediliyor…</string>
-    <string name="listen_together_server_unknown">Kontrol etmek için dokun</string>
     <string name="listen_together_custom_server">Kendi sunucunu kullan</string>
     <string name="listen_together_custom_server_footer">Yerleşik sunucuyu kullanmak için boş bırak. Kendi kopyanı çalıştırıyorsan partideki herkesin aynı adresi göstermesi gerekir.</string>
     <string name="listen_together_using_default">Yerleşik sunucu kullanılıyor</string>
     <string name="listen_together_remove_server">Sunucuyu kaldır</string>
     <string name="listen_together_switched_to_default">Varsayılan sunucuya geçildi</string>
     <string name="listen_together_create">Parti oluştur</string>
-    <string name="listen_together_create_subtitle">Arkadaşlarınla paylaşacak bir kod al</string>
-    <string name="listen_together_create_footer">Altı karakterlik bir kod alırsın. Koda sahip olan herkes katılabilir; seninle birlikte en fazla %1$d cihaz.</string>
     <string name="listen_together_nickname_hint">Bu parti için takma ad</string>
     <string name="listen_together_party_size">Parti boyutu</string>
     <string name="listen_together_party_size_subtitle">2–10 dinleyici seç</string>
@@ -819,7 +755,6 @@
 
     <string name="vietnamese">Vietnamca</string>
 
-    <string name="miscellaneous_footer">Etkinleştirildiğinde, uygulamayı son kullanılanlar ekranından kapatmak müzik çalmayı da durdurur.</string>
 
 
     <string name="add_addon">Eklenti ekle</string>
@@ -1529,7 +1464,6 @@
     <string name="record_shelf">Rafın</string>
     <string name="record_shelf_card">En çok dinlediğin albümler</string>
     <string name="shelf_empty">Rafın sen dinledikçe dolar — birkaç albüm çal ve tekrar gel.</string>
-    <string name="shelf_subtitle">En çok dinlediğin albümler, en çok çalınanlar önce. Çıkarmak için birine dokun.</string>
     <string name="shelf_plays">%1$d kez çalındı</string>
     <string name="vinyl_sound">Plak sesi</string>
     <string name="vinyl_sound_subtitle">Plağın cızırtısı ve sıcaklığı ya da Lo-fi: her şarkı yavaşlatılmış, boğuk ve hafif yankılı</string>
@@ -1622,8 +1556,6 @@
     <string name="turntable_lofi_button_subtitle">Oynatıcıda, sıranın yanında. Tüm Vinyl Sound ayarları için basılı tut</string>
     <string name="turntable_home_cards">Plak kazısı ve plak rafı</string>
     <string name="turntable_home_cards_subtitle">Ana sayfadaki iki plak kartı</string>
-    <string name="turntable_share_card">Şimdi dönüyor kartı</string>
-    <string name="turntable_share_card_subtitle">Oynatıcıdan hikâyen için görsel olarak paylaş</string>
     <string name="link_import_looking">Bağlantı kontrol ediliyor…</string>
     <string name="link_import_added">\'%1$s\' kitaplığına eklendi</string>
     <string name="receive_beta_updates">Beta güncellemelerini al</string>

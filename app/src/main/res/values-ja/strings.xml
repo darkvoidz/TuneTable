@@ -1,11 +1,8 @@
 <resources>
     <string name="app_name">TuneTable</string>
     <string name="playback_channel_name">再生中</string>
-    <string name="download_channel_name">ダウンロード</string>
-    <string name="download_channel_description">ミュージックフォルダに保存中の曲</string>
     <string name="download_notification_title">ダウンロード中</string>
     <string name="download_notification_starting">開始しています</string>
-    <string name="download_notification_queued">%1$s · あと%2$d件が待機中</string>
     <string name="upload_channel_name">アップロード</string>
     <string name="upload_channel_description">WebDAVサーバーへ送信中の曲</string>
     <string name="upload_notification_title">アップロード中</string>
@@ -30,7 +27,6 @@
     <string name="downloaded_songs">ダウンロード済みの曲</string>
     <string name="local_music">ローカルの音楽</string>
     <string name="audio_files_on_device">デバイス内のオーディオファイル</string>
-    <string name="on_device">デバイス内</string>
     <string name="playlists">プレイリスト</string>
     <string name="new_playlist">新しいプレイリスト</string>
     <string name="saved_to_youtube_music">YouTube Musicに保存済み</string>
@@ -47,20 +43,12 @@
     <string name="download_all">すべてダウンロード</string>
     <string name="top_songs">よく聴いた曲</string>
     <string name="suggested">おすすめ</string>
-    <string name="song_count">%1$d曲</string>
     <plurals name="song_count_plural">
         <item quantity="other">%1$d曲</item>
-    </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d組のアーティスト</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d枚のアルバム</item>
     </plurals>
     <string name="songs">曲</string>
     <string name="artists">アーティスト</string>
     <string name="albums">アルバム</string>
-    <string name="no_album_metadata">これらの曲はどのアルバムに属するか示されていません。</string>
     <string name="search_empty">YouTube Musicで何百万もの曲を検索できます。</string>
     <string name="recent_searches">最近の検索</string>
     <string name="clear">消去</string>
@@ -69,17 +57,11 @@
     <string name="recent_search_remove">最近の検索から「%1$s」を削除</string>
     <string name="storage_required_save">曲を保存するにはストレージへのアクセスが必要です</string>
     <string name="storage_required_read">ローカルの音声ファイルを読み込むにはストレージの権限が必要です</string>
-    <string name="sharing_coming_soon">共有機能は近日公開予定です</string>
     <string name="already_downloaded">ダウンロード済み</string>
     <plurals name="downloading_song_count">
         <item quantity="other">%1$d曲をダウンロード中</item>
     </plurals>
     <string name="source">ソース</string>
-    <string name="lossless_audio">ロスレスオーディオ</string>
-    <string name="prefer_lossless">ロスレスを優先</string>
-    <string name="lossless_source_subtitle">ソースから直接FLACやALACを取得</string>
-    <string name="overridden">上書き済み</string>
-    <string name="add_module_source">モジュールソースを追加</string>
     <string name="remove_source">このソースを削除</string>
     <string name="test">テスト</string>
     <string name="testing">テスト中…</string>
@@ -98,8 +80,6 @@
     <string name="song_cache_cleared">曲のキャッシュを削除しました</string>
     <string name="image_cache_cleared">画像のキャッシュを削除しました</string>
     <string name="no_equalizer">このデバイスにはシステムイコライザーがありません</string>
-    <string name="no_dolby_atmos">このデバイスにはDolby Atmosパネルがありません</string>
-    <string name="dolby_atmos_open_failed">Dolby Atmosの設定を開けませんでした</string>
     <string name="update_available">アップデートが利用可能です：v%1$s</string>
     <string name="software_update">ソフトウェアアップデート</string>
     <string name="update_available_body">TuneTable %1$s がダウンロード可能です。</string>
@@ -113,10 +93,7 @@
     <string name="try_again">再試行</string>
     <string name="open_releases_page">リリースページを開く</string>
     <string name="whats_new">新機能</string>
-    <string name="log_copied">ログをコピーしました · %1$d行</string>
     <string name="sign_in_youtube_music">YouTube Musicにログイン</string>
-    <string name="sign_in_discord">Discordにログイン</string>
-    <string name="personalized_recommendations">あなたに合わせたおすすめを受け取る</string>
     <string name="play_next">次に再生</string>
     <string name="queue">再生キュー</string>
     <string name="source_setup_required">タップして設定を完了</string>
@@ -169,7 +146,6 @@
     <string name="hindi">ヒンディー語</string>
     <string name="japanese">日本語</string>
     <string name="russian">ロシア語</string>
-    <string name="chinese">中国語（簡体字）</string>
     <string name="chinese_simplified">中国語（簡体字）</string>
     <string name="chinese_traditional">中国語（繁体字）</string>
     <string name="hebrew">ヘブライ語</string>
@@ -178,8 +154,6 @@
     <string name="thai">タイ語</string>
     <string name="korean">韓国語</string>
     <string name="show_all">すべて表示</string>
-    <string name="grid_view">グリッド表示</string>
-    <string name="list_view">リスト表示</string>
     <string name="switch_to_grid_view">グリッド表示に切り替え</string>
     <string name="switch_to_list_view">リスト表示に切り替え</string>
     <string name="audio_quality">音質</string>
@@ -188,7 +162,6 @@
     <string name="storage">ストレージ</string>
     <string name="your_data">バックアップと復元</string>
     <string name="miscellaneous">その他</string>
-    <string name="lossless_hq_audio">ロスレス / 高音質オーディオ</string>
     <string name="on_wifi">Wi-Fi接続時</string>
     <string name="on_mobile_data">モバイルデータ接続時</string>
     <string name="in_use">使用中</string>
@@ -207,8 +180,6 @@
     <string name="theme">テーマ</string>
     <string name="reduce_animation">アニメーションを減らす</string>
     <string name="reduce_animation_subtitle">メインプレイヤーのグラデーションを動かさず固定します</string>
-    <string name="reduce_dynamic_blur">動的なぼかしを減らす</string>
-    <string name="reduce_dynamic_blur_subtitle">アプリ全体ですりガラス効果を単色の塗りつぶしに置き換えます</string>
     <string name="disable_blend_effects">ブレンド効果をオフ</string>
     <string name="disable_blend_effects_subtitle">プレーヤーのアイコン、テキスト、ダークメニューをアートワークの色に染めず、白で表示します</string>
     <string name="wide_tab_bar">ワイドなタブバー</string>
@@ -219,8 +190,6 @@
     <string name="tab_labels_subtitle">各タブのアイコンの下に名前を表示</string>
     <string name="full_screen_cover_art">全画面カバーアート</string>
     <string name="animated_cover_art">アニメーションカバーアート</string>
-    <string name="synced_lyrics">同期歌詞</string>
-    <string name="synced_lyrics_subtitle">歌われている歌詞をプレイヤー上でハイライト表示します</string>
     <string name="lyrics_sources">歌詞のソース</string>
     <string name="song_cache_limit">曲キャッシュの上限</string>
     <string name="clear_song_cache">曲のキャッシュを削除</string>
@@ -251,14 +220,12 @@
     <string name="full_screen_detail_cover_subtitle">アルバムとプレイリストのカバーを枠に収めず、ページの端まで広げます</string>
     <string name="animated_cover_art_subtitle">静止画のジャケットの代わりに一部のリリースが持つループ動画を再生します</string>
     <string name="dont_repeat_songs_subtitle">オートプレイは、このセッションで既に再生または提案された曲を再度提案しません</string>
-    <string name="download_quality_subtitle">接続にかかわらず、1トラックあたり%1$s</string>
     <string name="filter_non_music_audio">音楽以外の音声を除外</string>
     <string name="filter_non_music_audio_subtitle">30秒未満のクリップ、WAVファイル、ボイスメモ、録音、システム音を非表示にします</string>
     <string name="performance">パフォーマンス</string>
     <string name="high_performance_mode">高パフォーマンスモード</string>
     <string name="high_performance_subtitle">フルアニメーションとぼかしを使用し、より高いディスプレイリフレッシュレートをリクエストします</string>
     <string name="high_performance_active">%1$d Hzをリクエスト中です。必要に応じてAndroidが下げることがあります。</string>
-    <string name="beta">ベータ</string>
     <string name="refresh_rate">リフレッシュレート</string>
     <string name="high_performance_before_enabling">有効にする前に</string>
     <string name="high_performance_battery_warning">まずTuneTableのバッテリー使用を「制限なし」に設定してください。リフレッシュレートを上げるとバッテリー、CPU、GPUの消費が増え、デバイスが熱くなることがあります。</string>
@@ -337,7 +304,6 @@
     <string name="saved_to_tunetable_folder">Music/TuneTableに保存済み</string>
     <string name="nothing_downloading">ダウンロード中の項目はありません</string>
     <string name="nothing_to_explore">現在探索できるものはありません</string>
-    <string name="no_youtube_music_results">YouTube Musicからの結果はありません</string>
     <string name="library_empty">ライブラリにはまだ何もありません</string>
     <string name="history_sign_in_required">これまでの再生履歴を見るにはログインしてください</string>
     <string name="history_empty">まだ何も再生されていません</string>
@@ -370,12 +336,6 @@
     <string name="nothing_matches">「%1$s」に一致するものはありません</string>
     <string name="close_search">検索を閉じる</string>
     <string name="less">折りたたむ</string>
-    <string name="song_count_with_minutes">%1$s、%2$d分</string>
-    <string name="song_count_with_duration">%1$s、%2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s、%2$s %3$d分</string>
-    <plurals name="hour_count">
-        <item quantity="other">%1$d時間</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="other">%1$d曲が次に再生されます</item>
     </plurals>
@@ -440,7 +400,6 @@
     <string name="scrobble_tracks_subtitle">再生をLast.fmのタイムラインに記録します</string>
     <string name="scrobbling_footer">再生した曲をLast.fmとListenBrainzにスクロブルします。</string>
     <string name="scrobbling_paused_footer">Last.fmとListenBrainzは今回のリリースでは一時停止しており、後日再開されます。既存の連携は保存されたままです。</string>
-    <string name="search_this_folder">このフォルダ内を検索</string>
     <string name="search_this_list">このリスト内を検索</string>
     <string name="second_button">2つ目のボタン</string>
     <string name="share">共有</string>
@@ -487,7 +446,6 @@
     <string name="tap_to_sign_in_discord">タップしてDiscordでログイン</string>
     <string name="token">トークン</string>
     <string name="turn_off_timer">タイマーをオフにする</string>
-    <string name="undo_dislike">低評価を取り消す</string>
     <string name="verb_competing">参加中</string>
     <string name="verb_listening">再生中</string>
     <string name="verb_playing">プレイ中</string>
@@ -545,11 +503,9 @@
     <string name="replay_intro_start">あなたの</string>
     <string name="replay_minutes_end">です。</string>
     <string name="replay_minutes_start">音楽と過ごした時間は</string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="other">%1$s分</item>
     </plurals>
-    <string name="replay_mostly_around">、主に%1$s頃でした。</string>
     <string name="replay_private_counting">このデバイス内の再生履歴から非公開で集計されています</string>
     <string name="replay_share_card_description">主な再生ハイライトをまとめた、洗練されたカードです。</string>
     <string name="replay_share_summary_description">曲、アーティスト、アルバム、ジャンル、傾向をまとめた全体像です。</string>
@@ -628,7 +584,6 @@
     <string name="delete_download">ダウンロードを削除</string>
     <string name="delete_playlist_confirmation">「%1$s」を削除しますか？もう一度タップして確定します。</string>
     <string name="delete_download_confirmation">「%1$s」をこのデバイスから削除しますか？もう一度タップして確定します。</string>
-    <string name="running">実行中</string>
     <string name="automix_enabled_subtitle">トラック自体からすべての切り替えのタイミングとブレンドを計算します。端末が熱くなったり再生が途切れたりする場合はオフにしてください。</string>
     <string name="automix_disabled_subtitle">スライダーなしで切り替えのタイミングとブレンドを自動的に計算します。低スペック端末ではパフォーマンスが変わることがあります。</string>
     <string name="automix_models_downloading">Automix をダウンロード中（%1$d MB）… %2$d%%。完了までは通常のクロスフェードで切り替わります。</string>
@@ -670,20 +625,15 @@
     <string name="listen_together_subtitle">コードを共有して、同じ音楽を同時に再生</string>
     <string name="listen_together_in_party">パーティー中 · %1$s</string>
     <string name="listen_together_sign_in_footer">一緒に聴くにはアカウントが必要です。パーティーの全員が、ほかに誰がいるかを見られるようにするためです。</string>
-    <string name="listen_together_server">パーティーサーバー</string>
     <string name="listen_together_server_online">オンライン · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">オンライン（既定のフォールバック） · %1$d ms</string>
     <string name="listen_together_server_offline">今は接続できません</string>
     <string name="listen_together_server_checking">確認中…</string>
-    <string name="listen_together_server_unknown">タップして確認</string>
     <string name="listen_together_custom_server">自分のサーバーを使う</string>
     <string name="listen_together_custom_server_footer">空のままにすると内蔵サーバーを使います。自分でコピーを動かしている場合は、パーティーの全員が同じサーバーを指している必要があります。</string>
     <string name="listen_together_using_default">内蔵サーバーを使用中</string>
     <string name="listen_together_remove_server">サーバーを削除</string>
     <string name="listen_together_switched_to_default">既定のサーバーに切り替えました</string>
     <string name="listen_together_create">パーティーを作る</string>
-    <string name="listen_together_create_subtitle">友だちに共有するコードを取得</string>
-    <string name="listen_together_create_footer">6文字のコードが発行されます。コードを知っている人は誰でも参加でき、自分を含めて%1$d台までです。</string>
     <string name="listen_together_nickname_hint">このパーティーでのニックネーム</string>
     <string name="listen_together_party_size">パーティーの人数</string>
     <string name="listen_together_party_size_subtitle">2〜10人から選択</string>
@@ -752,14 +702,12 @@
 
     <string name="vietnamese">ベトナム語</string>
 
-    <string name="miscellaneous_footer">オンにすると、最近のアプリ画面からアプリを終了した際に音楽の再生も停止します。</string>
 
 
     <string name="switch_account">アカウントを切り替える</string>
 
     <string name="accounts">アカウント</string>
 
-    <string name="profiles">プロフィール</string>
 
     <string name="personal">個人</string>
 
@@ -769,9 +717,7 @@
 
     <string name="manage_accounts">アカウントを管理</string>
 
-    <string name="current_account">現在のアカウント</string>
 
-    <string name="current_profile">現在のプロフィール</string>
 
     <string name="selected_account">選択したアカウント</string>
 
@@ -889,16 +835,12 @@
 
     <string name="automix_performance_warning">高いパフォーマンスを設定すると分析が速くなりますが、バッテリーを多く消費し端末が温かくなる可能性があります。</string>
 
-    <string name="channel_session_unavailable">このページにはまだセッションがありません — 最初に YouTube Music を開いてください</string>
 
-    <string name="channel_switch_instructions">アバターで切り替え、[このチャンネルを使用] をタップします</string>
 
-    <string name="choose_a_channel">チャンネルを選択</string>
 
     <string name="convert_to_audio">音声に変換</string>
     <string name="convert_to_video">動画に変換</string>
 
-    <string name="converting_to_audio">音声に変換中…</string>
 
     <string name="dolby_atmos">Dolby Atmos</string>
 
@@ -911,11 +853,8 @@
     <string name="player_theme_simple_subtitle">ぼかしたカバーをプレーヤー全体の背景に表示します</string>
 
 
-    <string name="liquid_glass">リキッド グラス</string>
 
-    <string name="liquid_glass_subtitle">フローティング ナビゲーション バーの屈折ガラス効果。Android 12 以降のみ。</string>
 
-    <string name="liquid_glass_unavailable">Android 12 以降が必要です</string>
 
 
     <string name="playlist_action">プレイリスト</string>
@@ -955,7 +894,6 @@
 
     <string name="upgrade_quality">音質をアップグレード</string>
 
-    <string name="use_this_channel">このチャンネルを使用</string>
 
 
     <string name="lyrics_offset">Lyrics offset</string>
@@ -1544,7 +1482,6 @@
     <string name="record_shelf">あなたの棚</string>
     <string name="record_shelf_card">よく聴くアルバム</string>
     <string name="shelf_empty">聴くほど棚が埋まっていきます。いくつかアルバムを再生してからまた来てください。</string>
-    <string name="shelf_subtitle">よく聴くアルバムを再生回数の多い順に。タップすると取り出せます。</string>
     <string name="shelf_plays">%1$d回再生</string>
     <string name="vinyl_sound">レコードサウンド</string>
     <string name="vinyl_sound_subtitle">レコードのノイズと温かみ、またはLo-fi：どの曲もスロー、こもった音、やわらかな残響に</string>
@@ -1637,8 +1574,6 @@
     <string name="turntable_lofi_button_subtitle">プレーヤーのキューの横。長押しで Vinyl Sound のすべての設定</string>
     <string name="turntable_home_cards">クレートディギングとレコード棚</string>
     <string name="turntable_home_cards_subtitle">ホームの2枚のレコードカード</string>
-    <string name="turntable_share_card">再生中のレコードカード</string>
-    <string name="turntable_share_card_subtitle">プレーヤーからストーリー用の画像としてシェア</string>
     <string name="link_import_looking">リンクを確認しています…</string>
     <string name="link_import_added">「%1$s」をライブラリに追加しました</string>
     <string name="receive_beta_updates">ベータ版の更新を受け取る</string>

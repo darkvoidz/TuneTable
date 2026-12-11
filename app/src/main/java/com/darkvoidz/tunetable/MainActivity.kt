@@ -438,7 +438,6 @@ import com.darkvoidz.tunetable.ui.replay.ReplayStoryPage
 import com.darkvoidz.tunetable.ui.replay.rememberReplayState
 import com.darkvoidz.tunetable.ui.theme.TuneTableTheme
 import com.darkvoidz.tunetable.ui.theme.rememberArtworkPalette
-import com.darkvoidz.tunetable.data.canvas.AppleArtistArtRepository
 import com.darkvoidz.tunetable.data.canvas.keyColors
 import com.darkvoidz.tunetable.ui.theme.SystemBarIcons
 import com.darkvoidz.tunetable.ui.utils.guardSheetFromContentTouches
@@ -1509,7 +1508,6 @@ private fun TuneTableApp(
     // and every glass surface on them recompose once per frame for the length of
     // a fold. Keyed on the labels so a locale change still rebuilds it.
     val homeLabel = stringResource(R.string.home)
-    val playLabel = stringResource(R.string.play)
     val exploreLabel = stringResource(R.string.explore)
     val libraryLabel = stringResource(R.string.library)
     val radioLabel = stringResource(R.string.radio)
@@ -2718,15 +2716,6 @@ private fun TuneTableApp(
     // handing them the theme's background puts a black band on a page that is
     // washed in an artwork's colour instead. Off a detail page this resolves
     // to the theme's background anyway, which is exactly right there.
-    //
-    // An artist page is coloured from Apple's art when it has some, so this has
-    // to read the same source the page does or the bars stay the YouTube photo's
-    // colour while the page beneath them has moved on.
-    val appleArtVersion by AppleArtistArtRepository.updates.collectAsStateWithLifecycle()
-    val detailApple = remember(topDetail?.browseId, topDetail?.type, appleArtVersion) {
-        topDetail?.takeIf { it.type == BrowseType.ARTIST }
-            ?.let { AppleArtistArtRepository.cached(it.browseId) }
-    }
     // Release and artist pages follow the accent style, not their artwork.
     val detailPalette = styledPagePalette()
 

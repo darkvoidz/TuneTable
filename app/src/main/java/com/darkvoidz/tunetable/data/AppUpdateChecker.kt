@@ -85,7 +85,7 @@ object AppUpdateChecker {
             val betas = com.darkvoidz.tunetable.data.settings.AppSettings.betaUpdates.value
             val request = Request.Builder().url(if (betas) ALL_RELEASES_URL else LATEST_RELEASE_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) null else response.body?.string()
+                if (!response.isSuccessful) null else response.body.string()
             } ?: return@runCatching
             val parsed = json.parseToJsonElement(body)
             val release = (if (betas) newestPhoneRelease(parsed.jsonArray.mapNotNull { it as? JsonObject }) else parsed as? JsonObject)
@@ -212,7 +212,7 @@ object AppUpdateChecker {
             var readTotal = 0L
             Http.client.newCall(request).execute().use { response ->
                 check(response.isSuccessful) { "Download failed: HTTP ${response.code}" }
-                val body = response.body ?: error("Empty download body")
+                val body = response.body
                 val total = body.contentLength().takeIf { it > 0 }
 
                 body.byteStream().use { input ->

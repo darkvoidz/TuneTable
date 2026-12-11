@@ -1,11 +1,8 @@
 <resources>
     <string name="app_name">TuneTable</string>
     <string name="playback_channel_name">Now playing</string>
-    <string name="download_channel_name">Downloads</string>
-    <string name="download_channel_description">Songs being saved to your Music folder</string>
     <string name="download_notification_title">Downloading</string>
     <string name="download_notification_starting">Starting</string>
-    <string name="download_notification_queued">%1$s · %2$d more queued</string>
     <string name="upload_channel_name">Uploads</string>
     <string name="upload_channel_description">Songs being sent to your WebDAV server</string>
     <string name="upload_notification_title">Uploading</string>
@@ -40,7 +37,6 @@
     <string name="download_addon_not_allowed">%1$s doesn\'t allow downloads, so your songs are being saved from your other sources instead.</string>
     <string name="download_addon_needs_lossless_output">%1$s only serves music while wired, USB or LDAC-class headphones are connected. Downloads skip it until one is, so your songs are being saved from your other sources instead.</string>
     <string name="audio_files_on_device">Audio files on device</string>
-    <string name="on_device">On Device</string>
     <string name="playlists">Playlists</string>
     <string name="new_playlist">New playlist</string>
     <string name="saved_to_youtube_music">Saved to YouTube Music</string>
@@ -78,7 +74,6 @@
     <string name="download_all">Download all</string>
     <string name="top_songs">Top songs</string>
     <string name="suggested">Suggested</string>
-    <string name="song_count">%1$d song</string>
     <plurals name="song_count_plural">
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
@@ -87,18 +82,9 @@
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d artist</item>
-        <item quantity="other">%1$d artists</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albums</item>
-    </plurals>
     <string name="songs">Songs</string>
     <string name="artists">Artists</string>
     <string name="albums">Albums</string>
-    <string name="no_album_metadata">None of these tracks say what album they are from.</string>
     <string name="search_empty">Search millions of songs on YouTube Music.</string>
     <string name="recent_searches">Recent searches</string>
     <string name="clear">Clear</string>
@@ -109,7 +95,6 @@
     <string name="recent_search_remove">Remove “%1$s” from recent searches</string>
     <string name="storage_required_save">Storage access is needed to save songs</string>
     <string name="storage_required_read">Storage permission is required to read local audio files</string>
-    <string name="sharing_coming_soon">Sharing is coming soon</string>
     <string name="already_downloaded">Already downloaded</string>
     <plurals name="downloading_song_count">
         <item quantity="one">Downloading %1$d song</item>
@@ -118,11 +103,6 @@
     <string name="source">Sources</string>
     <string name="direct_source_stream">Direct Source Stream</string>
     <string name="direct_source_stream_in_party">Off while you\'re in a Listen Together party</string>
-    <string name="lossless_audio">Lossless audio</string>
-    <string name="prefer_lossless">Prefer lossless</string>
-    <string name="lossless_source_subtitle">FLAC and ALAC straight from the source</string>
-    <string name="overridden">Overridden</string>
-    <string name="add_module_source">Add a module source</string>
     <string name="remove_source">Remove this source</string>
     <string name="test">Test</string>
     <string name="testing">Testing…</string>
@@ -151,8 +131,6 @@
     <string name="song_cache_cleared">Song cache cleared</string>
     <string name="image_cache_cleared">Image cache cleared</string>
     <string name="no_equalizer">No system equalizer on this device</string>
-    <string name="no_dolby_atmos">No Dolby Atmos panel on this device</string>
-    <string name="dolby_atmos_open_failed">Couldn’t open Dolby Atmos settings</string>
     <string name="update_available">Update available: v%1$s</string>
     <string name="software_update">Software Update</string>
     <string name="update_available_body">TuneTable %1$s is available to download.</string>
@@ -166,14 +144,7 @@
     <string name="try_again">Try Again</string>
     <string name="open_releases_page">Open Releases Page</string>
     <string name="whats_new">What’s new</string>
-    <string name="log_copied">Log copied · %1$d lines</string>
     <string name="sign_in_youtube_music">Sign in to YouTube Music</string>
-    <string name="choose_a_channel">Choose a channel</string>
-    <string name="channel_session_unavailable">No session on this page yet — open YouTube Music first</string>
-    <string name="channel_switch_instructions">Switch with the avatar, then tap Use this channel</string>
-    <string name="use_this_channel">Use this channel</string>
-    <string name="sign_in_discord">Sign in to Discord</string>
-    <string name="personalized_recommendations">Get personalized recommendations for you</string>
     <string name="play_next">Play next</string>
     <string name="queue">Queue</string>
     <string name="source_unrecognised">TuneTable could not tell what that link is</string>
@@ -207,7 +178,6 @@
     <string name="download_wifi_only">Download over Wi-Fi only</string>
     <string name="convert_to_audio">Convert to audio</string>
     <string name="convert_to_video">Convert to video</string>
-    <string name="converting_to_audio">Converting to audio…</string>
     <string name="revert_to_original">Revert to original</string>
     <string name="upgrade_quality">Upgrade quality</string>
     <string name="dolby_atmos">Dolby Atmos</string>
@@ -250,7 +220,6 @@
     <string name="hindi">Hindi</string>
     <string name="japanese">Japanese</string>
     <string name="russian">Russian</string>
-    <string name="chinese">Chinese (Simplified)</string>
     <string name="chinese_simplified">Chinese (Simplified)</string>
     <string name="chinese_traditional">Chinese (Traditional)</string>
     <string name="hebrew">Hebrew</string>
@@ -259,8 +228,6 @@
     <string name="thai">Thai</string>
     <string name="korean">Korean</string>
     <string name="show_all">Show all</string>
-    <string name="grid_view">Grid</string>
-    <string name="list_view">List</string>
     <string name="switch_to_grid_view">Switch to grid view</string>
     <string name="switch_to_list_view">Switch to list view</string>
     <string name="audio_quality">Audio quality</string>
@@ -269,7 +236,6 @@
     <string name="storage">Storage</string>
     <string name="your_data">Backup and Restore</string>
     <string name="miscellaneous">Miscellaneous</string>
-    <string name="lossless_hq_audio">Lossless / HQ Audio</string>
     <string name="on_wifi">On Wi-Fi</string>
     <string name="on_mobile_data">On mobile data</string>
     <string name="in_use">In use</string>
@@ -373,8 +339,6 @@
     <string name="font_footer">Legacy brings back the heavier, tighter type the app used before it was matched to Apple Music.</string>
     <string name="reduce_animation">Reduce animation</string>
     <string name="reduce_animation_subtitle">Freezes the main player\'s gradient instead of drifting</string>
-    <string name="reduce_dynamic_blur">Reduce dynamic blur</string>
-    <string name="reduce_dynamic_blur_subtitle">Swaps frosted glass for solid fills across the app</string>
     <string name="disable_blend_effects">Disable blend effects</string>
     <string name="disable_blend_effects_subtitle">Shows player icons, text and dark menus in plain white instead of tinting them with the artwork</string>
     <string name="wide_tab_bar">Wide tab bar</string>
@@ -383,9 +347,6 @@
     <string name="reduce_blur_subtitle">Solid bars and menus instead of frosted glass. Can help on slower phones</string>
     <string name="tab_labels">Tab names</string>
     <string name="tab_labels_subtitle">Shows each tab\'s name under its icon</string>
-    <string name="liquid_glass">Liquid Glass</string>
-    <string name="liquid_glass_subtitle">Real refracting glass on the floating nav bar. Android 12+ only; uses more GPU.</string>
-    <string name="liquid_glass_unavailable">Requires Android 12 or newer</string>
     <string name="full_screen_cover_art">Full-screen cover art</string>
     <string name="player_theme">Player style</string>
     <string name="player_style_follow">Follow theme</string>
@@ -400,8 +361,6 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Not configured — tap to set the API URL</string>
     <string name="artist_signatures_test_failed">Could not reach the API at that URL</string>
-    <string name="synced_lyrics">Synced lyrics</string>
-    <string name="synced_lyrics_subtitle">Lights up the words on the player as they’re sung</string>
     <string name="hide_lyrics_preview">Hide Lyrics Preview</string>
     <string name="hide_lyrics_preview_subtitle">Hides the lyrics line on the main player screen</string>
     <string name="lyrics_sources">Lyrics sources</string>
@@ -438,14 +397,12 @@
     <string name="show_total_duration_subtitle">Shows the song\'s full length instead of the time remaining</string>
     <string name="animated_cover_art_subtitle">Plays the looping video some releases ship instead of a still sleeve</string>
     <string name="dont_repeat_songs_subtitle">AutoPlay won’t suggest a song already played or suggested this session</string>
-    <string name="download_quality_subtitle">%1$s per track, whatever the connection</string>
     <string name="filter_non_music_audio">Filter non-music audio</string>
     <string name="filter_non_music_audio_subtitle">Hides clips under 30 seconds, WAV files, voice notes, recordings and system sounds</string>
     <string name="performance">Performance</string>
     <string name="high_performance_mode">High performance mode</string>
     <string name="high_performance_subtitle">Uses full animations and blur, and requests a higher display refresh rate</string>
     <string name="high_performance_active">%1$d Hz requested. Android may lower it when needed.</string>
-    <string name="beta">Beta</string>
     <string name="refresh_rate">Refresh rate</string>
     <string name="high_performance_before_enabling">Before enabling</string>
     <string name="high_performance_battery_warning">First set TuneTable\'s battery usage to Unrestricted. Higher refresh rates use more battery, CPU and GPU, and may warm your device.</string>
@@ -585,7 +542,6 @@
     <string name="saved_to_tunetable_folder">Saved to Music/TuneTable</string>
     <string name="nothing_downloading">Nothing downloading</string>
     <string name="nothing_to_explore">Nothing to explore right now</string>
-    <string name="no_youtube_music_results">No results from YouTube Music</string>
     <string name="library_empty">Nothing in your library yet</string>
     <string name="history_sign_in_required">Sign in to see what you have been listening to</string>
     <string name="history_empty">Nothing played yet</string>
@@ -626,13 +582,6 @@
     <string name="nothing_matches">Nothing here matches “%1$s”</string>
     <string name="close_search">Close search</string>
     <string name="less">Less</string>
-    <string name="song_count_with_minutes">%1$s, %2$d minutes</string>
-    <string name="song_count_with_duration">%1$s, %2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d minutes</string>
-    <plurals name="hour_count">
-        <item quantity="one">%1$d hour</item>
-        <item quantity="other">%1$d hours</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="one">%1$d song will play next</item>
         <item quantity="other">%1$d songs will play next</item>
@@ -720,7 +669,6 @@
     <string name="scrobble_tracks_subtitle">Log plays to your Last.fm timeline</string>
     <string name="scrobbling_footer">Scrobble your listens to Last.fm and ListenBrainz.</string>
     <string name="scrobbling_paused_footer">Last.fm and ListenBrainz are paused for this release and will return later. Existing connections remain saved.</string>
-    <string name="search_this_folder">Search this folder</string>
     <string name="search_this_list">Search this list</string>
     <string name="second_button">Second button</string>
     <string name="share">Share</string>
@@ -769,7 +717,6 @@
     <string name="tap_to_sign_in_discord">Tap to sign in with Discord</string>
     <string name="token">Token</string>
     <string name="turn_off_timer">Turn off timer</string>
-    <string name="undo_dislike">Undo dislike</string>
     <string name="verb_competing">Competing in</string>
     <string name="verb_listening">Listening to</string>
     <string name="verb_playing">Playing</string>
@@ -832,12 +779,10 @@
     <string name="replay_intro_start">Your </string>
     <string name="replay_minutes_end"> with music.</string>
     <string name="replay_minutes_start">You spent </string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="one">%1$s minute</item>
         <item quantity="other">%1$s minutes</item>
     </plurals>
-    <string name="replay_mostly_around">%1$s</string>
     <string name="replay_private_counting">Built privately from your listening history on this device.</string>
     <string name="replay_share_card_description">A polished card with your main listening highlights.</string>
     <string name="replay_share_summary_description">A full picture with songs, artists, albums, genres, and habits.</string>
@@ -928,7 +873,6 @@
     <string name="delete_download">Delete download</string>
     <string name="delete_playlist_confirmation">Delete “%1$s”? Tap again to confirm.</string>
     <string name="delete_download_confirmation">Remove “%1$s” from this device? Tap again to confirm.</string>
-    <string name="running">Running</string>
     <string name="automix_enabled_subtitle">Times and blends every transition from the tracks themselves. Turn it off if the phone gets hot or playback stutters.</string>
     <string name="automix_disabled_subtitle">Times and blends transitions automatically, without a slider. Performance may vary on slower devices.</string>
     <string name="automix_models_downloading">Downloading Automix (%1$d MB)… %2$d%%. Songs crossfade normally until it finishes.</string>
@@ -972,13 +916,10 @@
     <string name="all_time">All time</string>
     <string name="switch_account">Switch account</string>
     <string name="accounts">Accounts</string>
-    <string name="profiles">Profiles</string>
     <string name="personal">Personal</string>
     <string name="brand_account">Brand account</string>
     <string name="add_account">Add account</string>
     <string name="manage_accounts">Manage accounts</string>
-    <string name="current_account">Current account</string>
-    <string name="current_profile">Current profile</string>
     <string name="selected_account">Selected account</string>
     <string name="listen_as">Listen as</string>
     <string name="default_youtube_profile">YouTube Music default profile</string>
@@ -993,20 +934,15 @@
     <string name="listen_together_subtitle">Share a code and play the same music, in time</string>
     <string name="listen_together_in_party">In a party · %1$s</string>
     <string name="listen_together_sign_in_footer">Listening together needs an account, so everyone in the party can see who else is in it.</string>
-    <string name="listen_together_server">Party server</string>
     <string name="listen_together_server_online">Online · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">Online (default fallback) · %1$d ms</string>
     <string name="listen_together_server_offline">Can’t be reached right now</string>
     <string name="listen_together_server_checking">Checking…</string>
-    <string name="listen_together_server_unknown">Tap to check</string>
     <string name="listen_together_custom_server">Use your own server</string>
     <string name="listen_together_custom_server_footer">Leave this empty to use the default server. If you run your own copy, everyone in the party has to be pointed at the same one.</string>
     <string name="listen_together_using_default">Using default server</string>
     <string name="listen_together_remove_server">Remove server</string>
     <string name="listen_together_switched_to_default">Switched to default server</string>
     <string name="listen_together_create">Create a party</string>
-    <string name="listen_together_create_subtitle">Get a code to share with friends</string>
-    <string name="listen_together_create_footer">You get a six-character code. Anyone who has it can join, up to %1$d devices including yours.</string>
     <string name="listen_together_nickname_hint">Nickname for this party</string>
     <string name="listen_together_party_size">Party size</string>
     <string name="listen_together_party_size_subtitle">Choose 2–10 listeners</string>
@@ -1075,7 +1011,6 @@
 
     <string name="vietnamese">Vietnamese</string>
 
-    <string name="miscellaneous_footer">When enabled, closing the app from the recent apps screen will also stop music playback.</string>
 
     <string name="export_compatible_downloads">Export compatible downloads</string>
     <string name="sync_downloaded_playlists">Keep playlists updated</string>
@@ -1437,7 +1372,6 @@
     <string name="record_shelf">Your shelf</string>
     <string name="record_shelf_card">Your most played albums</string>
     <string name="shelf_empty">Your shelf fills up as you listen — play a few albums and come back.</string>
-    <string name="shelf_subtitle">Your most played albums, most played first. Tap one to pull it out.</string>
     <string name="shelf_plays">Played %1$d times</string>
     <string name="vinyl_sound">Vinyl Sound</string>
     <string name="vinyl_sound_subtitle">Record crackle and warmth, or Lo-fi: any song slowed, muffled and softly echoing</string>
@@ -1518,8 +1452,6 @@
     <string name="turntable_lofi_button_subtitle">On the player, beside the queue. Hold it for every Vinyl Sound setting</string>
     <string name="turntable_home_cards">Crate digging and Record shelf</string>
     <string name="turntable_home_cards_subtitle">The two record cards on Home</string>
-    <string name="turntable_share_card">Now spinning card</string>
-    <string name="turntable_share_card_subtitle">Share from the player as a picture for your story</string>
     <string name="link_import_looking">Looking up the link…</string>
     <string name="link_import_added">Added \'%1$s\' to your library</string>
     <string name="receive_beta_updates">Receive beta updates</string>

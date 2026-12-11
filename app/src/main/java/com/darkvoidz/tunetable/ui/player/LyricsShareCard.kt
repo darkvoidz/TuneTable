@@ -346,7 +346,6 @@ internal class LyricsCardPainter internal constructor(
             canvas.drawText(row.text, placed.x, placed.baseline, scratch)
             return
         }
-        timing!!
         // How far the sweep has got, in this row's own characters.
         val revealedInLine = if (row.isSub) {
             val lead = timing.text.length.coerceAtLeast(1)
@@ -576,7 +575,7 @@ private fun planAt(type: Fonts, lines: List<LyricsShareLine>, size: Float, width
             // and a dim grey. Keep its row compact so the marker follows the
             // preceding lyric closely; the regular gap on the next lyric line
             // provides the separation below it.
-            val marker = type.body(size * 0.65f, 0x66FFFFFF.toInt())
+            val marker = type.body(size * 0.65f, 0x66FFFFFF)
             val markerHeight = marker.descent() - marker.ascent()
             rows += Row("(...)", marker, markerHeight, 0f, isGap = true, line = index)
             return@forEachIndexed

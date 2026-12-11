@@ -413,7 +413,7 @@ fun SongActionsMenu(
                     label = stringResource(R.string.audio_pipeline),
                     description = stringResource(R.string.audio_pipeline_subtitle),
                     accent = palette.accent,
-                    onClick = onOpenAudioPipeline ?: {},
+                    onClick = onOpenAudioPipeline,
                 )
             }
             // The same popup "Mixing" opens mid-blend, on the transition

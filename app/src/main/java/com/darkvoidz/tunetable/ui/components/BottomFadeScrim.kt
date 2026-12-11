@@ -136,7 +136,7 @@ fun BottomFadeScrim(
             .fillMaxWidth()
             .height(height)
             .then(
-                if (blurred && hazeState != null) {
+                if (blurred) {
                     // A progressive blur under the fade: what scrolls down
                     // behind the bars is frosted, hardest at the foot of the
                     // screen and easing to nothing at the top of the strip.

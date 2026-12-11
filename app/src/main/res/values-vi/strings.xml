@@ -2,11 +2,8 @@
 <resources>
     <string name="app_name">TuneTable</string>
     <string name="playback_channel_name">Đang phát</string>
-    <string name="download_channel_name">Tải xuống</string>
-    <string name="download_channel_description">Các bài hát đang được lưu vào thư mục Nhạc của bạn</string>
     <string name="download_notification_title">Đang tải xuống</string>
     <string name="download_notification_starting">Đang bắt đầu</string>
-    <string name="download_notification_queued">%1$s · %2$d bài khác đang chờ</string>
     <string name="upload_channel_name">Tải lên</string>
     <string name="upload_channel_description">Các bài hát đang được gửi tới máy chủ WebDAV của bạn</string>
     <string name="upload_notification_title">Đang tải lên</string>
@@ -31,7 +28,6 @@
     <string name="downloaded_songs">Bài hát đã tải</string>
     <string name="local_music">Nhạc trên thiết bị</string>
     <string name="audio_files_on_device">Tệp âm thanh trên thiết bị</string>
-    <string name="on_device">Trên thiết bị</string>
     <string name="playlists">Danh sách phát</string>
     <string name="new_playlist">Danh sách phát mới</string>
     <string name="saved_to_youtube_music">Đã lưu vào YouTube Music</string>
@@ -50,23 +46,15 @@
     <string name="download_all">Tải xuống tất cả</string>
     <string name="top_songs">Bài hát hàng đầu</string>
     <string name="suggested">Gợi ý</string>
-    <string name="song_count">%1$d bài hát</string>
     <plurals name="song_count_plural">
         <item quantity="other">%1$d bài hát</item>
     </plurals>
     <plurals name="track_count_plural">
         <item quantity="other">%1$d bản nhạc</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d nghệ sĩ</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d album</item>
-    </plurals>
     <string name="songs">Bài hát</string>
     <string name="artists">Nghệ sĩ</string>
     <string name="albums">Album</string>
-    <string name="no_album_metadata">Không có thông tin album cho các bản nhạc này.</string>
     <string name="search_empty">Tìm kiếm hàng triệu bài hát trên YouTube Music.</string>
     <string name="recent_searches">Tìm kiếm gần đây</string>
     <string name="clear">Xóa</string>
@@ -75,17 +63,11 @@
     <string name="recent_search_remove">Xóa “%1$s” khỏi tìm kiếm gần đây</string>
     <string name="storage_required_save">Cần quyền truy cập bộ nhớ để lưu bài hát</string>
     <string name="storage_required_read">Cần quyền bộ nhớ để đọc các tệp âm thanh trên thiết bị</string>
-    <string name="sharing_coming_soon">Tính năng chia sẻ sắp ra mắt</string>
     <string name="already_downloaded">Đã tải xuống</string>
     <plurals name="downloading_song_count">
         <item quantity="other">Đang tải xuống %1$d bài hát</item>
     </plurals>
     <string name="source">Nguồn nhạc</string>
-    <string name="lossless_audio">Âm thanh Lossless</string>
-    <string name="prefer_lossless">Ưu tiên Lossless</string>
-    <string name="lossless_source_subtitle">FLAC và ALAC trực tiếp từ nguồn gốc</string>
-    <string name="overridden">Đã ghi đè</string>
-    <string name="add_module_source">Thêm nguồn module</string>
     <string name="remove_source">Xóa nguồn này</string>
     <string name="test">Kiểm tra</string>
     <string name="testing">Đang kiểm tra…</string>
@@ -105,8 +87,6 @@
     <string name="song_cache_cleared">Đã xóa bộ nhớ đệm bài hát</string>
     <string name="image_cache_cleared">Đã xóa bộ nhớ đệm hình ảnh</string>
     <string name="no_equalizer">Thiết bị này không có bộ chỉnh âm hệ thống</string>
-    <string name="no_dolby_atmos">Thiết bị này không có bảng điều khiển Dolby Atmos</string>
-    <string name="dolby_atmos_open_failed">Không thể mở cài đặt Dolby Atmos</string>
     <string name="update_available">Có bản cập nhật mới: v%1$s</string>
     <string name="software_update">Cập nhật phần mềm</string>
     <string name="update_available_body">TuneTable %1$s đã sẵn sàng để tải xuống.</string>
@@ -120,14 +100,7 @@
     <string name="try_again">Thử lại</string>
     <string name="open_releases_page">Mở trang Bản phát hành</string>
     <string name="whats_new">Có gì mới</string>
-    <string name="log_copied">Đã sao chép nhật ký · %1$d dòng</string>
     <string name="sign_in_youtube_music">Đăng nhập vào YouTube Music</string>
-    <string name="choose_a_channel">Chọn một kênh</string>
-    <string name="channel_session_unavailable">Chưa có phiên nào trên trang này — hãy mở YouTube Music trước</string>
-    <string name="channel_switch_instructions">Chuyển bằng ảnh đại diện, sau đó nhấn Sử dụng kênh này</string>
-    <string name="use_this_channel">Sử dụng kênh này</string>
-    <string name="sign_in_discord">Đăng nhập vào Discord</string>
-    <string name="personalized_recommendations">Nhận các đề xuất dành riêng cho bạn</string>
     <string name="play_next">Phát tiếp theo</string>
     <string name="queue">Hàng đợi</string>
     <string name="source_unrecognised">TuneTable không nhận dạng được liên kết đó</string>
@@ -155,7 +128,6 @@
     <string name="download_wifi_only">Chỉ tải xuống qua Wi-Fi</string>
     <string name="convert_to_audio">Chuyển đổi thành âm thanh</string>
     <string name="convert_to_video">Chuyển đổi thành video</string>
-    <string name="converting_to_audio">Đang chuyển đổi thành âm thanh…</string>
     <string name="revert_to_original">Khôi phục về bản gốc</string>
     <string name="upgrade_quality">Nâng cấp chất lượng</string>
     <string name="dolby_atmos">Dolby Atmos</string>
@@ -191,7 +163,6 @@
     <string name="hindi">Tiếng Hindi</string>
     <string name="japanese">Tiếng Nhật</string>
     <string name="russian">Tiếng Nga</string>
-    <string name="chinese">Tiếng Trung (Giản thể)</string>
     <string name="chinese_simplified">Tiếng Trung (Giản thể)</string>
     <string name="chinese_traditional">Tiếng Trung (Phồn thể)</string>
     <string name="hebrew">Tiếng Do Thái</string>
@@ -200,8 +171,6 @@
     <string name="korean">Tiếng Hàn</string>
     <string name="vietnamese">Tiếng Việt</string>
     <string name="show_all">Xem tất cả</string>
-    <string name="grid_view">Lưới</string>
-    <string name="list_view">Danh sách</string>
     <string name="switch_to_grid_view">Chuyển sang dạng lưới</string>
     <string name="switch_to_list_view">Chuyển sang dạng danh sách</string>
     <string name="audio_quality">Chất lượng âm thanh</string>
@@ -210,7 +179,6 @@
     <string name="storage">Bộ nhớ</string>
     <string name="your_data">Sao lưu và khôi phục</string>
     <string name="miscellaneous">Khác</string>
-    <string name="lossless_hq_audio">Âm thanh Lossless / HQ</string>
     <string name="on_wifi">Khi dùng Wi-Fi</string>
     <string name="on_mobile_data">Khi dùng dữ liệu di động</string>
     <string name="in_use">Đang dùng</string>
@@ -238,8 +206,6 @@
     <string name="theme">Giao diện</string>
     <string name="reduce_animation">Giảm hiệu ứng chuyển động</string>
     <string name="reduce_animation_subtitle">Cố định dải màu của trình phát thay vì chuyển động</string>
-    <string name="reduce_dynamic_blur">Giảm độ mờ động</string>
-    <string name="reduce_dynamic_blur_subtitle">Dùng màu nền đặc thay cho hiệu ứng kính mờ trong toàn bộ ứng dụng</string>
     <string name="disable_blend_effects">Tắt hiệu ứng hòa màu</string>
     <string name="disable_blend_effects_subtitle">Hiển thị biểu tượng, chữ và menu tối của trình phát bằng màu trắng thay vì nhuộm theo ảnh bìa</string>
     <string name="wide_tab_bar">Thanh thẻ rộng</string>
@@ -248,16 +214,11 @@
     <string name="reduce_blur_subtitle">Thanh và menu đặc thay cho kính mờ. Có thể giúp máy chậm chạy mượt hơn</string>
     <string name="tab_labels">Tên thẻ</string>
     <string name="tab_labels_subtitle">Hiển thị tên của mỗi thẻ bên dưới biểu tượng</string>
-    <string name="liquid_glass">Kính lỏng (Liquid Glass)</string>
-    <string name="liquid_glass_subtitle">Hiệu ứng kính khúc xạ trên thanh điều hướng nổi. Chỉ dành cho Android 12+; sử dụng nhiều GPU hơn.</string>
-    <string name="liquid_glass_unavailable">Yêu cầu Android 12 trở lên</string>
     <string name="full_screen_cover_art">Ảnh bìa toàn màn hình</string>
     <string name="player_theme">Giao diện trình phát</string>
     <string name="player_theme_simple">Đơn giản</string>
     <string name="player_theme_simple_subtitle">Ảnh bìa làm mờ phía sau toàn bộ trình phát</string>
     <string name="animated_cover_art">Ảnh bìa động</string>
-    <string name="synced_lyrics">Lời bài hát đồng bộ</string>
-    <string name="synced_lyrics_subtitle">Làm sáng các từ trên trình phát khi đang được hát</string>
     <string name="lyrics_sources">Nguồn lời bài hát</string>
     <string name="song_cache_limit">Giới hạn bộ nhớ đệm bài hát</string>
     <string name="clear_song_cache">Xóa bộ nhớ đệm bài hát</string>
@@ -287,16 +248,13 @@
     <string name="full_screen_detail_cover">Ảnh bìa album/danh sách phát toàn màn hình</string>
     <string name="full_screen_detail_cover_subtitle">Mở rộng ảnh bìa album và danh sách phát ra các cạnh trang thay vì khung</string>
     <string name="animated_cover_art_subtitle">Phát video vòng lặp mà một số bản phát hành cung cấp thay vì ảnh tĩnh</string>
-    <string name="miscellaneous_footer">Khi bật, việc đóng ứng dụng khỏi màn hình ứng dụng gần đây cũng sẽ dừng phát nhạc.</string>
     <string name="dont_repeat_songs_subtitle">Tự động phát sẽ không gợi ý bài hát đã phát hoặc đã được gợi ý trong phiên này</string>
-    <string name="download_quality_subtitle">%1$s mỗi bài, bất kể loại kết nối</string>
     <string name="filter_non_music_audio">Lọc âm thanh không phải nhạc</string>
     <string name="filter_non_music_audio_subtitle">Ẩn các đoạn âm thanh dưới 30 giây, tệp WAV, ghi âm giọng nói, bản thu âm và âm thanh hệ thống</string>
     <string name="performance">Hiệu năng</string>
     <string name="high_performance_mode">Chế độ hiệu năng cao</string>
     <string name="high_performance_subtitle">Sử dụng đầy đủ hiệu ứng chuyển động và làm mờ, đồng thời yêu cầu tần số quét màn hình cao hơn</string>
     <string name="high_performance_active">Đã yêu cầu %1$d Hz. Android có thể giảm tần số khi cần.</string>
-    <string name="beta">Beta</string>
     <string name="refresh_rate">Tần số quét</string>
     <string name="high_performance_before_enabling">Trước khi bật</string>
     <string name="high_performance_battery_warning">Trước tiên hãy đặt mức sử dụng pin của TuneTable thành Không hạn chế. Tần số quét cao hơn sử dụng nhiều pin, CPU và GPU hơn, đồng thời có thể làm thiết bị ấm lên.</string>
@@ -379,7 +337,6 @@
     <string name="saved_to_tunetable_folder">Đã lưu vào Music/TuneTable</string>
     <string name="nothing_downloading">Không có nội dung đang tải</string>
     <string name="nothing_to_explore">Hiện không có gì để khám phá</string>
-    <string name="no_youtube_music_results">Không có kết quả nào từ YouTube Music</string>
     <string name="library_empty">Chưa có gì trong thư viện của bạn</string>
     <string name="history_sign_in_required">Đăng nhập để xem những gì bạn đã nghe gần đây</string>
     <string name="history_empty">Chưa phát bài nào</string>
@@ -412,12 +369,6 @@
     <string name="nothing_matches">Không có nội dung nào khớp với “%1$s”</string>
     <string name="close_search">Đóng tìm kiếm</string>
     <string name="less">Thu gọn</string>
-    <string name="song_count_with_minutes">%1$s, %2$d phút</string>
-    <string name="song_count_with_duration">%1$s, %2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d phút</string>
-    <plurals name="hour_count">
-        <item quantity="other">%1$d giờ</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="other">%1$d bài hát sẽ phát tiếp theo</item>
     </plurals>
@@ -485,7 +436,6 @@
     <string name="scrobble_tracks_subtitle">Ghi lại lượt phát vào dòng thời gian Last.fm của bạn</string>
     <string name="scrobbling_footer">Scrobble các lượt nghe của bạn lên Last.fm và ListenBrainz.</string>
     <string name="scrobbling_paused_footer">Last.fm và ListenBrainz tạm dừng trong bản phát hành này và sẽ trở lại sau. Các kết nối hiện tại vẫn được lưu.</string>
-    <string name="search_this_folder">Tìm kiếm thư mục này</string>
     <string name="search_this_list">Tìm kiếm danh sách này</string>
     <string name="second_button">Nút thứ hai</string>
     <string name="share">Chia sẻ</string>
@@ -525,7 +475,6 @@
     <string name="tap_to_sign_in_discord">Nhấn để đăng nhập với Discord</string>
     <string name="token">Token</string>
     <string name="turn_off_timer">Tắt hẹn giờ</string>
-    <string name="undo_dislike">Bỏ không thích</string>
     <string name="verb_competing">Đang thi đấu trong</string>
     <string name="verb_listening">Đang nghe</string>
     <string name="verb_playing">Đang phát</string>
@@ -583,11 +532,9 @@
     <string name="replay_intro_start">Bản tóm tắt </string>
     <string name="replay_minutes_end"> cho âm nhạc.</string>
     <string name="replay_minutes_start">Bạn đã dành </string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="other">%1$s phút</item>
     </plurals>
-    <string name="replay_mostly_around">, chủ yếu vào khoảng %1$s.</string>
     <string name="replay_private_counting">Được tạo riêng tư từ lịch sử nghe nhạc trên thiết bị này</string>
     <string name="replay_share_card_description">Một tấm thẻ tinh tế với những điểm nổi bật trong gu nghe nhạc của bạn.</string>
     <string name="replay_share_summary_description">Một bức tranh toàn cảnh gồm bài hát, nghệ sĩ, album, thể loại và thói quen nghe.</string>
@@ -673,7 +620,6 @@
     <string name="delete_download">Xóa bản tải xuống</string>
     <string name="delete_playlist_confirmation">Xóa “%1$s”? Nhấn lần nữa để xác nhận.</string>
     <string name="delete_download_confirmation">Xóa “%1$s” khỏi thiết bị này? Nhấn lần nữa để xác nhận.</string>
-    <string name="running">Đang chạy</string>
     <string name="automix_enabled_subtitle">Tự động căn thời gian và hòa âm từng đoạn chuyển bài dựa trên bản nhạc. Tắt đi nếu điện thoại nóng lên hoặc nhạc bị giật lag.</string>
     <string name="automix_disabled_subtitle">Tự động căn thời gian và hòa âm đoạn chuyển bài mà không cần thanh trượt. Hiệu năng có thể khác nhau trên các thiết bị yếu hơn.</string>
     <string name="automix_models_downloading">Đang tải Automix (%1$d MB)… %2$d%%. Cho đến khi xong, bài hát chuyển bằng crossfade thông thường.</string>
@@ -711,13 +657,10 @@
     <string name="all_time">Tất cả thời gian</string>
     <string name="switch_account">Chuyển đổi tài khoản</string>
     <string name="accounts">Tài khoản</string>
-    <string name="profiles">Hồ sơ</string>
     <string name="personal">Cá nhân</string>
     <string name="brand_account">Tài khoản thương hiệu</string>
     <string name="add_account">Thêm tài khoản</string>
     <string name="manage_accounts">Quản lý tài khoản</string>
-    <string name="current_account">Tài khoản hiện tại</string>
-    <string name="current_profile">Hồ sơ hiện tại</string>
     <string name="selected_account">Tài khoản đã chọn</string>
     <string name="listen_as">Nghe dưới danh nghĩa</string>
     <string name="default_youtube_profile">Hồ sơ mặc định của YouTube Music</string>
@@ -994,7 +937,6 @@
 
     <string name="listen_together_sign_in_footer">Listening together needs an account, so everyone in the party can see who else is in it.</string>
 
-    <string name="listen_together_server">Party server</string>
 
     <string name="listen_together_server_online">Online · %1$d ms</string>
 
@@ -1002,7 +944,6 @@
 
     <string name="listen_together_server_checking">Checking…</string>
 
-    <string name="listen_together_server_unknown">Tap to check</string>
 
     <string name="listen_together_custom_server">Use your own server</string>
 
@@ -1014,9 +955,7 @@
 
     <string name="listen_together_create">Create a party</string>
 
-    <string name="listen_together_create_subtitle">Get a code to share with friends</string>
 
-    <string name="listen_together_create_footer">Bạn sẽ nhận được mã gồm sáu ký tự. Ai có mã đều có thể tham gia, tối đa %1$d thiết bị kể cả của bạn.</string>
 
     <string name="listen_together_join">Join a party</string>
 
@@ -1110,7 +1049,6 @@
     <plurals name="added_to_playlists_notice">
         <item quantity="other">Đã thêm vào %1$d danh sách phát</item>
     </plurals>
-    <string name="listen_together_server_online_fallback">Trực tuyến (dự phòng mặc định) · %1$d ms</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">URL máy chủ không hợp lệ. Vui lòng nhập địa chỉ hợp lệ (ví dụ: https://your-server.com)</string>
@@ -1483,7 +1421,6 @@
     <string name="record_shelf">Kệ của bạn</string>
     <string name="record_shelf_card">Các album bạn nghe nhiều nhất</string>
     <string name="shelf_empty">Kệ của bạn sẽ đầy dần khi bạn nghe — hãy phát vài album rồi quay lại.</string>
-    <string name="shelf_subtitle">Các album bạn nghe nhiều nhất, nghe nhiều nhất lên trước. Chạm vào một album để rút ra.</string>
     <string name="shelf_plays">Đã phát %1$d lần</string>
     <string name="vinyl_sound">Âm thanh đĩa than</string>
     <string name="vinyl_sound_subtitle">Tiếng rè và sự ấm áp của đĩa than, hoặc Lo-fi: bài hát nào cũng được làm chậm, trầm đục và vang nhẹ</string>
@@ -1576,8 +1513,6 @@
     <string name="turntable_lofi_button_subtitle">Trên trình phát, cạnh hàng chờ. Nhấn giữ để xem mọi cài đặt Vinyl Sound</string>
     <string name="turntable_home_cards">Lục thùng đĩa và kệ đĩa</string>
     <string name="turntable_home_cards_subtitle">Hai thẻ đĩa trên Trang chủ</string>
-    <string name="turntable_share_card">Thẻ Đang quay</string>
-    <string name="turntable_share_card_subtitle">Chia sẻ từ trình phát dưới dạng ảnh cho story</string>
     <string name="link_import_looking">Đang kiểm tra liên kết…</string>
     <string name="link_import_added">Đã thêm \'%1$s\' vào thư viện</string>
     <string name="receive_beta_updates">Nhận bản cập nhật beta</string>

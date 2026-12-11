@@ -5,7 +5,6 @@
     <string name="analysis_refining">analysée, affinage…</string>
     <string name="audio_output">Audio output</string>
     <string name="audio_output_playing">Playing here</string>
-    <string name="audio_pipeline">Audio Pipeline</string>
     <string name="automix_analysis_status">Automix · cette chanson : %1$s · suivante : %2$s</string>
     <string name="automix_not_supported_video">Automix non pris en charge sur les morceaux vidéo</string>
     <string name="automix_stopped_in_party">Automix : arrêté pendant Écouter ensemble</string>
@@ -24,14 +23,11 @@
     <string name="choose_lyrics_provider">Choisir la source des paroles</string>
     <string name="clear">Effacer</string>
     <string name="close_lyrics">Fermer les paroles</string>
-    <string name="data_saver">Data-Saver</string>
     <string name="decrease_lyrics_offset">Decrease lyrics offset</string>
-    <string name="downgraded_from">↓ depuis %1$s</string>
     <string name="drag_to_reorder">Glisser pour réorganiser</string>
     <string name="failed">Échec</string>
     <string name="hi_res_lossless">Sans perte haute résolution</string>
     <string name="high_quality">Haute qualité</string>
-    <string name="high_quality_upgrading">Haute qualité, amélioration en cours</string>
     <string name="increase_lyrics_offset">Increase lyrics offset</string>
     <string name="instrumental">Instrumental</string>
     <string name="like">J'aime</string>
@@ -93,7 +89,6 @@
     <string name="lyrics_share_pick_limit">La carte est pleine</string>
     <string name="lyrics_translated_to">Traduit en %1$s</string>
     <string name="lyrics_translation_unavailable">La traduction est indisponible pour le moment</string>
-    <string name="medium_quality">Medium Quality</string>
     <string name="mono">Mono</string>
     <string name="more">Plus</string>
     <string name="next_from">À suivre depuis : %1$s</string>
@@ -142,8 +137,6 @@
     <string name="library">Bibliothèque</string>
     <string name="library_sign_in_description">Connectez-vous à votre compte Google pour voir vos chansons aimées, vos playlists et votre historique YouTube Music.</string>
     <string name="new_playlist">Nouvelle playlist</string>
-    <string name="on_device">Sur l'appareil</string>
-    <string name="personalized_recommendations">Recevez des recommandations personnalisées</string>
     <string name="pinned">Épinglé</string>
     <string name="play_next">Lire ensuite</string>
     <string name="playlist">playlist</string>
@@ -152,7 +145,6 @@
     <string name="recent_search_edit">Modifier « %1$s »</string>
     <string name="recent_search_remove">Retirer « %1$s » des recherches récentes</string>
     <string name="recent_searches">Recherches récentes</string>
-    <string name="replay_subtitle">Vos meilleures chansons, artistes, albums et genres</string>
     <string name="retry">Réessayer</string>
     <string name="saved_to_youtube_music">Enregistrée sur YouTube Music</string>
     <string name="search">Rechercher</string>
@@ -189,7 +181,6 @@
     <string name="sign_in">Se connecter</string>
     <string name="sign_in_youtube_music">Se connecter à YouTube Music</string>
     <string name="subscriptions">Abonnements</string>
-    <string name="your_replay">Votre Replay</string>
     <string name="your_listening_experience">Votre expérience d'écoute</string>
     <string name="default_replay_holder">Auditeur TuneTable</string>
     <string name="member_since">Membre depuis</string>
@@ -221,7 +212,6 @@
     <string name="connect_add_pc_subtitle">Un téléphone ou un PC avec TuneTable</string>
     <string name="connect_address_prompt">Certains réseaux masquent les appareils entre eux. Sur un PC : Lire sur → Se connecter par adresse, puis saisissez cette adresse et le code.</string>
     <string name="connect_address_label">Adresse</string>
-    <string name="connect_code_label">Code</string>
     <string name="connect_no_network">Connectez-vous d’abord à un Wi-Fi.</string>
     <string name="connect_kind_pc">PC</string>
     <string name="connect_send_back">Renvoyer</string>

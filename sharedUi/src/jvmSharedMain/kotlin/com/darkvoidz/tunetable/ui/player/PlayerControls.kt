@@ -700,7 +700,7 @@ internal fun TransportRow(
                     if (shuffleEnabled == true) Res.string.shuffle_on else Res.string.shuffle_off,
                 ),
                 active = shuffleEnabled == true,
-                onClick = onToggleShuffle!!,
+                onClick = onToggleShuffle,
                 haptic = if (shuffleEnabled == true) Haptic.ToggleOff else Haptic.ToggleOn,
                 tapWindowMs = SHUFFLE_TAP_WINDOW_MS,
             )
@@ -764,7 +764,7 @@ internal fun TransportRow(
                     else -> stringResource(Res.string.repeat_off)
                 },
                 active = repeatMode != RepeatModes.OFF,
-                onClick = onCycleRepeat!!,
+                onClick = onCycleRepeat,
                 haptic = when (repeatMode) {
                     RepeatModes.OFF -> Haptic.ToggleOn
                     RepeatModes.ONE -> Haptic.ToggleOff

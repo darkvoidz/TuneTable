@@ -1,11 +1,8 @@
 <resources>
     <string name="app_name">TuneTable</string>
     <string name="playback_channel_name">अभी चल रहा है</string>
-    <string name="download_channel_name">डाउनलोड</string>
-    <string name="download_channel_description">आपके संगीत फ़ोल्डर में सेव हो रहे गाने</string>
     <string name="download_notification_title">डाउनलोड हो रहा है</string>
     <string name="download_notification_starting">शुरू हो रहा है</string>
-    <string name="download_notification_queued">%1$s · %2$d और कतार में</string>
     <string name="upload_channel_name">अपलोड</string>
     <string name="upload_channel_description">आपके WebDAV सर्वर पर भेजे जा रहे गाने</string>
     <string name="upload_notification_title">अपलोड हो रहा है</string>
@@ -31,7 +28,6 @@
     <string name="downloaded_songs">डाउनलोड किए गए गाने</string>
     <string name="local_music">लोकल संगीत</string>
     <string name="audio_files_on_device">डिवाइस पर ऑडियो फ़ाइलें</string>
-    <string name="on_device">डिवाइस पर</string>
     <string name="playlists">प्लेलिस्ट</string>
     <string name="new_playlist">नई प्लेलिस्ट</string>
     <string name="saved_to_youtube_music">YouTube Music में सेव की गई</string>
@@ -48,23 +44,13 @@
     <string name="download_all">सभी डाउनलोड करें</string>
     <string name="top_songs">टॉप गाने</string>
     <string name="suggested">सुझाए गए</string>
-    <string name="song_count">%1$d गाना</string>
     <plurals name="song_count_plural">
         <item quantity="one">%1$d गाना</item>
         <item quantity="other">%1$d गाने</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d कलाकार</item>
-        <item quantity="other">%1$d कलाकार</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d एल्बम</item>
-        <item quantity="other">%1$d एल्बम</item>
-    </plurals>
     <string name="songs">गाने</string>
     <string name="artists">कलाकार</string>
     <string name="albums">एल्बम</string>
-    <string name="no_album_metadata">इनमें से कोई भी ट्रैक यह नहीं बताता कि वह किस एल्बम का है।</string>
     <string name="search_empty">YouTube Music पर लाखों गाने खोजें।</string>
     <string name="recent_searches">हाल की खोजें</string>
     <string name="clear">साफ़ करें</string>
@@ -73,18 +59,12 @@
     <string name="recent_search_remove">हाल की खोजों से “%1$s” हटाएं</string>
     <string name="storage_required_save">गाने सेव करने के लिए स्टोरेज एक्सेस ज़रूरी है</string>
     <string name="storage_required_read">लोकल ऑडियो फ़ाइलें पढ़ने के लिए स्टोरेज अनुमति ज़रूरी है</string>
-    <string name="sharing_coming_soon">शेयरिंग जल्द आ रही है</string>
     <string name="already_downloaded">पहले से डाउनलोड है</string>
     <plurals name="downloading_song_count">
         <item quantity="one">%1$d गाना डाउनलोड हो रहा है</item>
         <item quantity="other">%1$d गाने डाउनलोड हो रहे हैं</item>
     </plurals>
     <string name="source">स्रोत</string>
-    <string name="lossless_audio">लॉसलेस ऑडियो</string>
-    <string name="prefer_lossless">लॉसलेस को प्राथमिकता दें</string>
-    <string name="lossless_source_subtitle">सीधे स्रोत से FLAC और ALAC</string>
-    <string name="overridden">बदल दिया गया</string>
-    <string name="add_module_source">मॉड्यूल स्रोत जोड़ें</string>
     <string name="remove_source">यह स्रोत हटाएं</string>
     <string name="test">जांचें</string>
     <string name="testing">जांच हो रही है…</string>
@@ -103,8 +83,6 @@
     <string name="song_cache_cleared">गाना कैश साफ़ किया गया</string>
     <string name="image_cache_cleared">इमेज कैश साफ़ किया गया</string>
     <string name="no_equalizer">इस डिवाइस पर कोई सिस्टम इक्वलाइज़र नहीं है</string>
-    <string name="no_dolby_atmos">इस डिवाइस पर कोई Dolby Atmos पैनल नहीं है</string>
-    <string name="dolby_atmos_open_failed">Dolby Atmos सेटिंग्स नहीं खोली जा सकीं</string>
     <string name="update_available">अपडेट उपलब्ध है: v%1$s</string>
     <string name="software_update">सॉफ़्टवेयर अपडेट</string>
     <string name="update_available_body">TuneTable %1$s डाउनलोड के लिए उपलब्ध है।</string>
@@ -118,10 +96,7 @@
     <string name="try_again">फिर से कोशिश करें</string>
     <string name="open_releases_page">रिलीज़ पेज खोलें</string>
     <string name="whats_new">नया क्या है</string>
-    <string name="log_copied">लॉग कॉपी किया गया · %1$d लाइनें</string>
     <string name="sign_in_youtube_music">YouTube Music में साइन इन करें</string>
-    <string name="sign_in_discord">Discord में साइन इन करें</string>
-    <string name="personalized_recommendations">अपने लिए पर्सनलाइज़्ड सुझाव पाएं</string>
     <string name="play_next">आगे चलाएं</string>
     <string name="queue">कतार</string>
     <string name="source_setup_required">सेटअप पूरा करने के लिए टैप करें</string>
@@ -174,7 +149,6 @@
     <string name="hindi">हिन्दी</string>
     <string name="japanese">जापानी</string>
     <string name="russian">रूसी</string>
-    <string name="chinese">चीनी (सरलीकृत)</string>
     <string name="chinese_simplified">चीनी (सरलीकृत)</string>
     <string name="chinese_traditional">चीनी (पारंपरिक)</string>
     <string name="hebrew">हिब्रू</string>
@@ -183,8 +157,6 @@
     <string name="thai">थाई</string>
     <string name="korean">कोरियाई</string>
     <string name="show_all">सभी देखें</string>
-    <string name="grid_view">ग्रिड</string>
-    <string name="list_view">लिस्ट</string>
     <string name="switch_to_grid_view">ग्रिड व्यू पर स्विच करें</string>
     <string name="switch_to_list_view">लिस्ट व्यू पर स्विच करें</string>
     <string name="audio_quality">ऑडियो क्वालिटी</string>
@@ -193,7 +165,6 @@
     <string name="storage">स्टोरेज</string>
     <string name="your_data">बैकअप और रीस्टोर</string>
     <string name="miscellaneous">विविध</string>
-    <string name="lossless_hq_audio">लॉसलेस / HQ ऑडियो</string>
     <string name="on_wifi">Wi-Fi पर</string>
     <string name="on_mobile_data">मोबाइल डेटा पर</string>
     <string name="in_use">उपयोग में</string>
@@ -212,8 +183,6 @@
     <string name="theme">थीम</string>
     <string name="reduce_animation">एनिमेशन कम करें</string>
     <string name="reduce_animation_subtitle">मुख्य प्लेयर के ग्रेडिएंट को बहने के बजाय स्थिर रखता है</string>
-    <string name="reduce_dynamic_blur">डायनामिक ब्लर कम करें</string>
-    <string name="reduce_dynamic_blur_subtitle">पूरे ऐप में फ्रॉस्टेड ग्लास की जगह ठोस रंग लगाता है</string>
     <string name="disable_blend_effects">ब्लेंड इफ़ेक्ट बंद करें</string>
     <string name="disable_blend_effects_subtitle">प्लेयर आइकन, टेक्स्ट और डार्क मेनू को आर्टवर्क के रंग में रंगने के बजाय सादे सफ़ेद में दिखाता है</string>
     <string name="wide_tab_bar">चौड़ा टैब बार</string>
@@ -224,8 +193,6 @@
     <string name="tab_labels_subtitle">हर टैब का नाम उसके आइकन के नीचे दिखाता है</string>
     <string name="full_screen_cover_art">फ़ुल-स्क्रीन कवर आर्ट</string>
     <string name="animated_cover_art">एनिमेटेड कवर आर्ट</string>
-    <string name="synced_lyrics">सिंक किए गए लिरिक्स</string>
-    <string name="synced_lyrics_subtitle">गाए जाने के साथ प्लेयर पर शब्दों को हाइलाइट करता है</string>
     <string name="lyrics_sources">लिरिक्स के स्रोत</string>
     <string name="song_cache_limit">गाना कैश सीमा</string>
     <string name="clear_song_cache">गाना कैश साफ़ करें</string>
@@ -256,14 +223,12 @@
     <string name="full_screen_detail_cover_subtitle">एल्बम और प्लेलिस्ट कवर को फ़्रेम के बजाय पेज के किनारों तक ले जाता है</string>
     <string name="animated_cover_art_subtitle">स्थिर स्लीव के बजाय कुछ रिलीज़ में मौजूद लूपिंग वीडियो चलाता है</string>
     <string name="dont_repeat_songs_subtitle">ऑटोप्ले इस सेशन में पहले से चलाया या सुझाया गया गाना दोबारा सुझाव नहीं देगा</string>
-    <string name="download_quality_subtitle">%1$s प्रति ट्रैक, कनेक्शन चाहे जो भी हो</string>
     <string name="filter_non_music_audio">गैर-संगीत ऑडियो फ़िल्टर करें</string>
     <string name="filter_non_music_audio_subtitle">30 सेकंड से छोटे क्लिप, WAV फ़ाइलें, वॉइस नोट्स, रिकॉर्डिंग और सिस्टम साउंड छिपाता है</string>
     <string name="performance">परफ़ॉर्मेंस</string>
     <string name="high_performance_mode">हाई परफ़ॉर्मेंस मोड</string>
     <string name="high_performance_subtitle">पूरे एनिमेशन और ब्लर का उपयोग करता है, और डिस्प्ले का ज़्यादा रिफ़्रेश रेट मांगता है</string>
     <string name="high_performance_active">%1$d Hz का अनुरोध किया गया। ज़रूरत पड़ने पर Android इसे कम कर सकता है।</string>
-    <string name="beta">बीटा</string>
     <string name="refresh_rate">रिफ़्रेश रेट</string>
     <string name="high_performance_before_enabling">चालू करने से पहले</string>
     <string name="high_performance_battery_warning">पहले TuneTable की बैटरी उपयोग सेटिंग को “अप्रतिबंधित” पर सेट करें। ज़्यादा रिफ़्रेश रेट ज़्यादा बैटरी, CPU और GPU इस्तेमाल करते हैं, और इससे आपका डिवाइस गर्म हो सकता है।</string>
@@ -342,7 +307,6 @@
     <string name="saved_to_tunetable_folder">Music/TuneTable में सेव किया गया</string>
     <string name="nothing_downloading">कुछ भी डाउनलोड नहीं हो रहा</string>
     <string name="nothing_to_explore">अभी एक्सप्लोर करने के लिए कुछ नहीं है</string>
-    <string name="no_youtube_music_results">YouTube Music से कोई नतीजे नहीं मिले</string>
     <string name="library_empty">आपकी लाइब्रेरी में अभी कुछ नहीं है</string>
     <string name="history_sign_in_required">आपने क्या सुना है, यह देखने के लिए साइन इन करें</string>
     <string name="history_empty">अभी तक कुछ नहीं चलाया गया</string>
@@ -380,13 +344,6 @@
     <string name="nothing_matches">यहां कुछ भी “%1$s” से मेल नहीं खाता</string>
     <string name="close_search">खोज बंद करें</string>
     <string name="less">कम</string>
-    <string name="song_count_with_minutes">%1$s, %2$d मिनट</string>
-    <string name="song_count_with_duration">%1$s, %2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d मिनट</string>
-    <plurals name="hour_count">
-        <item quantity="one">%1$d घंटा</item>
-        <item quantity="other">%1$d घंटे</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="one">%1$d गाना आगे चलेगा</item>
         <item quantity="other">%1$d गाने आगे चलेंगे</item>
@@ -454,7 +411,6 @@
     <string name="scrobble_tracks_subtitle">अपनी Last.fm टाइमलाइन पर प्ले लॉग करें</string>
     <string name="scrobbling_footer">अपनी सुनी चीज़ों को Last.fm और ListenBrainz पर स्क्रॉबल करें।</string>
     <string name="scrobbling_paused_footer">इस रिलीज़ के लिए Last.fm और ListenBrainz को रोक दिया गया है और वे बाद में वापस आएंगे। मौजूदा कनेक्शन सेव रहेंगे।</string>
-    <string name="search_this_folder">इस फ़ोल्डर में खोजें</string>
     <string name="search_this_list">इस लिस्ट में खोजें</string>
     <string name="second_button">दूसरा बटन</string>
     <string name="share">शेयर करें</string>
@@ -501,7 +457,6 @@
     <string name="tap_to_sign_in_discord">Discord से साइन इन करने के लिए टैप करें</string>
     <string name="token">टोकन</string>
     <string name="turn_off_timer">टाइमर बंद करें</string>
-    <string name="undo_dislike">नापसंद वापस लें</string>
     <string name="verb_competing">में प्रतिस्पर्धा कर रहे हैं</string>
     <string name="verb_listening">सुन रहे हैं</string>
     <string name="verb_playing">चला रहे हैं</string>
@@ -560,12 +515,10 @@
     <string name="replay_intro_start">आपका </string>
     <string name="replay_minutes_end"> संगीत के साथ बिताए।</string>
     <string name="replay_minutes_start">आपने बिताए </string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="one">%1$s मिनट</item>
         <item quantity="other">%1$s मिनट</item>
     </plurals>
-    <string name="replay_mostly_around">, ज़्यादातर %1$s के आसपास।</string>
     <string name="replay_private_counting">इस डिवाइस पर आपके सुनने के इतिहास से निजी तौर पर तैयार किया गया</string>
     <string name="replay_share_card_description">आपकी मुख्य सुनने की झलकियों के साथ एक पॉलिश्ड कार्ड।</string>
     <string name="replay_share_summary_description">गाने, कलाकार, एल्बम, शैलियां और आदतों के साथ पूरी तस्वीर।</string>
@@ -647,7 +600,6 @@
     <string name="delete_download">डाउनलोड मिटाएं</string>
     <string name="delete_playlist_confirmation">“%1$s” मिटाएं? पुष्टि के लिए फिर से टैप करें।</string>
     <string name="delete_download_confirmation">“%1$s” को इस डिवाइस से हटाएं? पुष्टि के लिए फिर से टैप करें।</string>
-    <string name="running">चल रहा है</string>
     <string name="automix_enabled_subtitle">ट्रैक्स से खुद हर ट्रांज़िशन का समय और मिश्रण तय करता है। फ़ोन गर्म होने या प्लेबैक अटकने पर इसे बंद कर दें।</string>
     <string name="automix_disabled_subtitle">बिना स्लाइडर के, ट्रांज़िशन का समय और मिश्रण अपने आप तय करता है। धीमे डिवाइस पर परफ़ॉर्मेंस अलग हो सकती है।</string>
     <string name="automix_models_downloading">Automix डाउनलोड हो रहा है (%1$d MB)… %2$d%%. पूरा होने तक गाने सामान्य क्रॉसफ़ेड से बदलेंगे।</string>
@@ -690,20 +642,15 @@
     <string name="listen_together_subtitle">एक कोड शेयर करें और एक ही म्यूज़िक, एक साथ सुनें</string>
     <string name="listen_together_in_party">पार्टी में · %1$s</string>
     <string name="listen_together_sign_in_footer">साथ में सुनने के लिए अकाउंट चाहिए, ताकि पार्टी में सबको दिखे कि और कौन है।</string>
-    <string name="listen_together_server">पार्टी सर्वर</string>
     <string name="listen_together_server_online">ऑनलाइन · %1$d मि.से.</string>
-    <string name="listen_together_server_online_fallback">ऑनलाइन (डिफ़ॉल्ट फ़ॉलबैक) · %1$d मि.से.</string>
     <string name="listen_together_server_offline">अभी पहुँच में नहीं है</string>
     <string name="listen_together_server_checking">जाँच हो रही है…</string>
-    <string name="listen_together_server_unknown">जाँचने के लिए टैप करें</string>
     <string name="listen_together_custom_server">अपना सर्वर इस्तेमाल करें</string>
     <string name="listen_together_custom_server_footer">बिल्ट-इन सर्वर इस्तेमाल करने के लिए इसे खाली छोड़ दें। अगर आप अपनी कॉपी चलाते हैं, तो पार्टी में सबको वही सर्वर देना होगा।</string>
     <string name="listen_together_using_default">बिल्ट-इन सर्वर इस्तेमाल हो रहा है</string>
     <string name="listen_together_remove_server">सर्वर हटाएँ</string>
     <string name="listen_together_switched_to_default">डिफ़ॉल्ट सर्वर पर स्विच किया गया</string>
     <string name="listen_together_create">पार्टी बनाएँ</string>
-    <string name="listen_together_create_subtitle">दोस्तों के साथ शेयर करने के लिए कोड पाएँ</string>
-    <string name="listen_together_create_footer">आपको छह अक्षरों का कोड मिलेगा। जिसके पास यह है वह जुड़ सकता है — आपके साथ मिलाकर %1$d डिवाइस तक।</string>
     <string name="listen_together_nickname_hint">इस पार्टी के लिए उपनाम</string>
     <string name="listen_together_party_size">पार्टी का आकार</string>
     <string name="listen_together_party_size_subtitle">2–10 श्रोता चुनें</string>
@@ -772,7 +719,6 @@
 
     <string name="vietnamese">वियतनामी</string>
 
-    <string name="miscellaneous_footer">चालू होने पर, हाल के ऐप्स स्क्रीन से ऐप बंद करने पर संगीत प्लेबैक भी रुक जाएगा।</string>
 
 
     <plurals name="track_count_plural">
@@ -821,22 +767,16 @@
 
 
 
-    <string name="channel_session_unavailable">यहाँ अभी कोई सत्र नहीं है — पहले YouTube Music खोलें</string>
 
-    <string name="channel_switch_instructions">अवतार से बदलें, फिर \'इस चैनल का उपयोग करें\' पर टैप करें</string>
 
-    <string name="choose_a_channel">चैनल चुनें</string>
 
     <string name="choose_profile">प्रोफ़ाइल चुनें</string>
 
     <string name="convert_to_audio">ऑडियो में बदलें</string>
     <string name="convert_to_video">वीडियो में बदलें</string>
 
-    <string name="converting_to_audio">ऑडियो में बदला जा रहा है…</string>
 
-    <string name="current_account">वर्तमान खाता</string>
 
-    <string name="current_profile">वर्तमान प्रोफ़ाइल</string>
 
     <string name="default_youtube_profile">YouTube Music डिफ़ॉल्ट प्रोफ़ाइल</string>
 
@@ -861,11 +801,8 @@
     <string name="player_theme_simple_subtitle">पूरे प्लेयर के पीछे धुंधला कवर</string>
 
 
-    <string name="liquid_glass">लिक्विड ग्लास</string>
 
-    <string name="liquid_glass_subtitle">नेविगेशन बार पर ग्लास प्रभाव। केवल Android 12+।</string>
 
-    <string name="liquid_glass_unavailable">Android 12 या नए की आवश्यकता है</string>
 
     <string name="listen_as">इस रूप में सुनें</string>
 
@@ -892,7 +829,6 @@
 
     <string name="profile_unavailable">इस पृष्ठ पर अभी कोई साइन-इन प्रोफ़ाइल उपलब्ध नहीं है।</string>
 
-    <string name="profiles">प्रोफ़ाइलें</string>
 
     <string name="radio_started">%1$s रेडियो शुरू हुआ</string>
 
@@ -973,7 +909,6 @@
 
     <string name="upgrade_quality">गुणवत्ता सुधारें</string>
 
-    <string name="use_this_channel">इस चैनल का उपयोग करें</string>
 
     <string name="use_this_profile">इस प्रोफ़ाइल का उपयोग करें</string>
 
@@ -1572,7 +1507,6 @@
     <string name="record_shelf">आपकी शेल्फ़</string>
     <string name="record_shelf_card">आपके सबसे ज़्यादा सुने गए एल्बम</string>
     <string name="shelf_empty">जैसे-जैसे आप सुनेंगे, आपकी शेल्फ़ भरती जाएगी — कुछ एल्बम चलाएँ और फिर वापस आएँ।</string>
-    <string name="shelf_subtitle">आपके सबसे ज़्यादा सुने गए एल्बम, सबसे ज़्यादा बजाए गए पहले। किसी एक को निकालने के लिए टैप करें।</string>
     <string name="shelf_plays">%1$d बार चलाया गया</string>
     <string name="vinyl_sound">विनाइल साउंड</string>
     <string name="vinyl_sound_subtitle">रिकॉर्ड की चटक और गर्माहट, या Lo-fi: कोई भी गाना धीमा, दबा हुआ और हल्की गूँज के साथ</string>
@@ -1665,8 +1599,6 @@
     <string name="turntable_lofi_button_subtitle">प्लेयर में, कतार के पास। सभी Vinyl Sound सेटिंग्स के लिए दबाकर रखें</string>
     <string name="turntable_home_cards">क्रेट डिगिंग और रिकॉर्ड शेल्फ़</string>
     <string name="turntable_home_cards_subtitle">होम पर दो रिकॉर्ड कार्ड</string>
-    <string name="turntable_share_card">अभी घूम रहा है कार्ड</string>
-    <string name="turntable_share_card_subtitle">प्लेयर से अपनी स्टोरी के लिए तस्वीर के रूप में शेयर करें</string>
     <string name="link_import_looking">लिंक देखा जा रहा है…</string>
     <string name="link_import_added">\'%1$s\' आपकी लाइब्रेरी में जोड़ा गया</string>
     <string name="receive_beta_updates">बीटा अपडेट पाएँ</string>

@@ -108,13 +108,6 @@ object WebDavClient {
         }
     }
 
-    suspend fun listAudioFiles(
-        baseUrl: String,
-        username: String,
-        password: String,
-        maxFiles: Int = 10_000,
-    ): Result<List<Entry>> = listLibrary(baseUrl, username, password, maxFiles).map { it.audio }
-
     fun isImageFile(name: String): Boolean {
         val ext = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
         return ext == "jpg" || ext == "jpeg" || ext == "png" || ext == "webp"
@@ -223,7 +216,7 @@ object WebDavClient {
                 if (response.code != 207 && response.code !in 200..299) {
                     throw WebDavException("Listing failed with ${response.code}")
                 }
-                val body = response.body?.string().orEmpty()
+                val body = response.body.string().orEmpty()
                 if (body.isBlank()) return@runCatching emptyList()
                 parseMultistatus(body, dirUrl)
             }

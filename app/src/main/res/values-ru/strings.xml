@@ -1,11 +1,8 @@
 <resources>
     <string name="app_name">TuneTable</string>
     <string name="playback_channel_name">Сейчас играет</string>
-    <string name="download_channel_name">Загрузки</string>
-    <string name="download_channel_description">Песни сохраняются в папку «Музыка»</string>
     <string name="download_notification_title">Загрузка</string>
     <string name="download_notification_starting">Начало</string>
-    <string name="download_notification_queued">%1$s · ещё %2$d в очереди</string>
     <string name="upload_channel_name">Загрузки на сервер</string>
     <string name="upload_channel_description">Песни, отправляемые на ваш сервер WebDAV</string>
     <string name="upload_notification_title">Отправка</string>
@@ -33,7 +30,6 @@
     <string name="downloaded_songs">Загруженные песни</string>
     <string name="local_music">Локальная музыка</string>
     <string name="audio_files_on_device">Аудиофайлы на устройстве</string>
-    <string name="on_device">На устройстве</string>
     <string name="playlists">Плейлисты</string>
     <string name="new_playlist">Новый плейлист</string>
     <string name="saved_to_youtube_music">Сохранено в YouTube Music</string>
@@ -50,29 +46,15 @@
     <string name="download_all">Загрузить всё</string>
     <string name="top_songs">Топ песен</string>
     <string name="suggested">Рекомендации</string>
-    <string name="song_count">%1$d песня</string>
     <plurals name="song_count_plural">
         <item quantity="one">%1$d песня</item>
         <item quantity="few">%1$d песни</item>
         <item quantity="many">%1$d песен</item>
         <item quantity="other">%1$d песни</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d исполнитель</item>
-        <item quantity="few">%1$d исполнителя</item>
-        <item quantity="many">%1$d исполнителей</item>
-        <item quantity="other">%1$d исполнителя</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d альбом</item>
-        <item quantity="few">%1$d альбома</item>
-        <item quantity="many">%1$d альбомов</item>
-        <item quantity="other">%1$d альбома</item>
-    </plurals>
     <string name="songs">Песни</string>
     <string name="artists">Исполнители</string>
     <string name="albums">Альбомы</string>
-    <string name="no_album_metadata">Ни один из этих треков не указывает свой альбом.</string>
     <string name="search_empty">Ищите миллионы песен на YouTube Music.</string>
     <string name="recent_searches">Недавние запросы</string>
     <string name="clear">Очистить</string>
@@ -81,7 +63,6 @@
     <string name="recent_search_remove">Удалить «%1$s» из недавних запросов</string>
     <string name="storage_required_save">Для сохранения песен нужен доступ к хранилищу</string>
     <string name="storage_required_read">Для чтения локальных аудиофайлов нужно разрешение на доступ к хранилищу</string>
-    <string name="sharing_coming_soon">Функция «Поделиться» скоро появится</string>
     <string name="already_downloaded">Уже загружено</string>
     <plurals name="downloading_song_count">
         <item quantity="one">Загрузка %1$d песни</item>
@@ -90,11 +71,6 @@
         <item quantity="other">Загрузка %1$d песни</item>
     </plurals>
     <string name="source">Источники</string>
-    <string name="lossless_audio">Аудио без потерь</string>
-    <string name="prefer_lossless">Предпочитать без потерь</string>
-    <string name="lossless_source_subtitle">FLAC и ALAC прямо из источника</string>
-    <string name="overridden">Переопределено</string>
-    <string name="add_module_source">Добавить источник-модуль</string>
     <string name="remove_source">Удалить этот источник</string>
     <string name="test">Проверить</string>
     <string name="testing">Проверка…</string>
@@ -113,8 +89,6 @@
     <string name="song_cache_cleared">Кэш песен очищен</string>
     <string name="image_cache_cleared">Кэш изображений очищен</string>
     <string name="no_equalizer">На этом устройстве нет системного эквалайзера</string>
-    <string name="no_dolby_atmos">На этом устройстве нет панели Dolby Atmos</string>
-    <string name="dolby_atmos_open_failed">Не удалось открыть настройки Dolby Atmos</string>
     <string name="update_available">Доступно обновление: v%1$s</string>
     <string name="software_update">Обновление ПО</string>
     <string name="update_available_body">TuneTable %1$s доступен для загрузки.</string>
@@ -128,10 +102,7 @@
     <string name="try_again">Повторить попытку</string>
     <string name="open_releases_page">Открыть страницу релизов</string>
     <string name="whats_new">Что нового</string>
-    <string name="log_copied">Журнал скопирован · %1$d строк</string>
     <string name="sign_in_youtube_music">Войти в YouTube Music</string>
-    <string name="sign_in_discord">Войти в Discord</string>
-    <string name="personalized_recommendations">Получайте персональные рекомендации</string>
     <string name="play_next">Следующим</string>
     <string name="queue">Очередь</string>
     <string name="source_setup_required">Нажмите, чтобы завершить настройку</string>
@@ -184,7 +155,6 @@
     <string name="hindi">Хинди</string>
     <string name="japanese">Японский</string>
     <string name="russian">Русский</string>
-    <string name="chinese">Китайский (упрощённый)</string>
     <string name="chinese_simplified">Китайский (упрощённый)</string>
     <string name="chinese_traditional">Китайский (традиционный)</string>
     <string name="hebrew">Иврит</string>
@@ -193,8 +163,6 @@
     <string name="thai">Тайский</string>
     <string name="korean">Корейский</string>
     <string name="show_all">Показать все</string>
-    <string name="grid_view">Сетка</string>
-    <string name="list_view">Список</string>
     <string name="switch_to_grid_view">Переключить на сетку</string>
     <string name="switch_to_list_view">Переключить на список</string>
     <string name="audio_quality">Качество звука</string>
@@ -203,7 +171,6 @@
     <string name="storage">Хранилище</string>
     <string name="your_data">Резервное копирование и восстановление</string>
     <string name="miscellaneous">Разное</string>
-    <string name="lossless_hq_audio">Без потерь / HQ-аудио</string>
     <string name="on_wifi">По Wi-Fi</string>
     <string name="on_mobile_data">По мобильным данным</string>
     <string name="in_use">Используется</string>
@@ -222,8 +189,6 @@
     <string name="theme">Тема</string>
     <string name="reduce_animation">Уменьшить анимацию</string>
     <string name="reduce_animation_subtitle">Останавливает градиент главного плеера вместо плавного движения</string>
-    <string name="reduce_dynamic_blur">Уменьшить динамическое размытие</string>
-    <string name="reduce_dynamic_blur_subtitle">Заменяет матовое стекло сплошной заливкой во всём приложении</string>
     <string name="disable_blend_effects">Отключить эффекты смешивания</string>
     <string name="disable_blend_effects_subtitle">Показывает значки, текст и тёмные меню плеера чисто белыми, не окрашивая их в цвета обложки</string>
     <string name="wide_tab_bar">Широкая панель вкладок</string>
@@ -234,8 +199,6 @@
     <string name="tab_labels_subtitle">Показывает название каждой вкладки под её значком</string>
     <string name="full_screen_cover_art">Обложка на весь экран</string>
     <string name="animated_cover_art">Анимированная обложка</string>
-    <string name="synced_lyrics">Синхронизированный текст</string>
-    <string name="synced_lyrics_subtitle">Подсвечивает слова в плеере по мере исполнения</string>
     <string name="lyrics_sources">Источники текстов</string>
     <string name="song_cache_limit">Лимит кэша песен</string>
     <string name="clear_song_cache">Очистить кэш песен</string>
@@ -266,14 +229,12 @@
     <string name="full_screen_detail_cover_subtitle">Растягивает обложки альбомов и плейлистов до краёв страницы вместо рамки</string>
     <string name="animated_cover_art_subtitle">Воспроизводит зацикленное видео, которое есть у некоторых релизов вместо неподвижной обложки</string>
     <string name="dont_repeat_songs_subtitle">Автовоспроизведение не будет предлагать уже сыгранную или предложенную в этой сессии песню</string>
-    <string name="download_quality_subtitle">%1$s за трек, независимо от соединения</string>
     <string name="filter_non_music_audio">Фильтровать немузыкальное аудио</string>
     <string name="filter_non_music_audio_subtitle">Скрывает клипы короче 30 секунд, файлы WAV, голосовые заметки, записи и системные звуки</string>
     <string name="performance">Производительность</string>
     <string name="high_performance_mode">Режим высокой производительности</string>
     <string name="high_performance_subtitle">Использует полную анимацию и размытие, а также запрашивает более высокую частоту обновления экрана</string>
     <string name="high_performance_active">Запрошена частота %1$d Гц. Android может снизить её при необходимости.</string>
-    <string name="beta">Бета</string>
     <string name="refresh_rate">Частота обновления</string>
     <string name="high_performance_before_enabling">Перед включением</string>
     <string name="high_performance_battery_warning">Сначала установите для использования батареи TuneTable значение «Без ограничений». Более высокая частота обновления расходует больше заряда батареи, ресурсов процессора и графического процессора и может нагревать устройство.</string>
@@ -352,7 +313,6 @@
     <string name="saved_to_tunetable_folder">Сохранено в Музыка/TuneTable</string>
     <string name="nothing_downloading">Ничего не загружается</string>
     <string name="nothing_to_explore">Сейчас нечего смотреть в обзоре</string>
-    <string name="no_youtube_music_results">Нет результатов из YouTube Music</string>
     <string name="library_empty">В библиотеке пока ничего нет</string>
     <string name="history_sign_in_required">Войдите, чтобы увидеть, что вы слушали</string>
     <string name="history_empty">Пока ничего не воспроизводилось</string>
@@ -395,14 +355,6 @@
     <string name="nothing_matches">Здесь ничего не соответствует запросу «%1$s»</string>
     <string name="close_search">Закрыть поиск</string>
     <string name="less">Меньше</string>
-    <string name="song_count_with_minutes">%1$s, %2$d мин</string>
-    <string name="song_count_with_duration">%1$s, %2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d мин</string>
-    <plurals name="hour_count">
-        <item quantity="one">%1$d час</item>
-        <item quantity="few">%1$d часа</item>
-        <item quantity="many">%1$d часов</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="one">%1$d песня будет сыграна следующей</item>
         <item quantity="few">%1$d песни будут сыграны следующими</item>
@@ -473,7 +425,6 @@
     <string name="scrobble_tracks_subtitle">Записывать прослушивания в вашу ленту Last.fm</string>
     <string name="scrobbling_footer">Отправляйте свои прослушивания в Last.fm и ListenBrainz.</string>
     <string name="scrobbling_paused_footer">Last.fm и ListenBrainz приостановлены для этого релиза и вернутся позже. Существующие подключения остаются сохранёнными.</string>
-    <string name="search_this_folder">Искать в этой папке</string>
     <string name="search_this_list">Искать в этом списке</string>
     <string name="second_button">Вторая кнопка</string>
     <string name="share">Поделиться</string>
@@ -520,7 +471,6 @@
     <string name="tap_to_sign_in_discord">Нажмите, чтобы войти через Discord</string>
     <string name="token">Токен</string>
     <string name="turn_off_timer">Выключить таймер</string>
-    <string name="undo_dislike">Отменить «не нравится»</string>
     <string name="verb_competing">Участвует в</string>
     <string name="verb_listening">Слушает</string>
     <string name="verb_playing">Играет</string>
@@ -580,14 +530,12 @@
     <string name="replay_intro_start">Ваш </string>
     <string name="replay_minutes_end"> с музыкой.</string>
     <string name="replay_minutes_start">Вы провели </string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="one">%1$s минуту</item>
         <item quantity="few">%1$s минуты</item>
         <item quantity="many">%1$s минут</item>
         <item quantity="other">%1$s минуты</item>
     </plurals>
-    <string name="replay_mostly_around">, в основном около %1$s.</string>
     <string name="replay_private_counting">Формируется приватно на основе истории прослушивания на этом устройстве</string>
     <string name="replay_share_card_description">Аккуратная карточка с главными моментами вашего прослушивания.</string>
     <string name="replay_share_summary_description">Полная картина: песни, исполнители, альбомы, жанры и привычки.</string>
@@ -672,7 +620,6 @@
     <string name="delete_download">Удалить загрузку</string>
     <string name="delete_playlist_confirmation">Удалить «%1$s»? Нажмите ещё раз для подтверждения.</string>
     <string name="delete_download_confirmation">Удалить «%1$s» с этого устройства? Нажмите ещё раз для подтверждения.</string>
-    <string name="running">Выполняется</string>
     <string name="automix_enabled_subtitle">Рассчитывает время и смешивает каждый переход на основе самих треков. Отключите, если телефон нагревается или воспроизведение прерывается.</string>
     <string name="automix_disabled_subtitle">Автоматически рассчитывает время и смешивает переходы без ползунка. Производительность может отличаться на медленных устройствах.</string>
     <string name="automix_models_downloading">Загрузка Automix (%1$d МБ)… %2$d%%. До завершения треки сменяются обычным кроссфейдом.</string>
@@ -716,20 +663,15 @@
     <string name="listen_together_subtitle">Поделитесь кодом и слушайте одну музыку синхронно</string>
     <string name="listen_together_in_party">В вечеринке · %1$s</string>
     <string name="listen_together_sign_in_footer">Для совместного прослушивания нужен аккаунт, чтобы все участники видели, кто ещё слушает.</string>
-    <string name="listen_together_server">Сервер вечеринки</string>
     <string name="listen_together_server_online">В сети · %1$d мс</string>
-    <string name="listen_together_server_online_fallback">В сети (резервный по умолчанию) · %1$d мс</string>
     <string name="listen_together_server_offline">Сейчас недоступен</string>
     <string name="listen_together_server_checking">Проверка…</string>
-    <string name="listen_together_server_unknown">Нажмите, чтобы проверить</string>
     <string name="listen_together_custom_server">Использовать свой сервер</string>
     <string name="listen_together_custom_server_footer">Оставьте пустым, чтобы использовать встроенный сервер. Если у вас своя копия, все участники должны указать один и тот же адрес.</string>
     <string name="listen_together_using_default">Используется встроенный сервер</string>
     <string name="listen_together_remove_server">Удалить сервер</string>
     <string name="listen_together_switched_to_default">Переключено на сервер по умолчанию</string>
     <string name="listen_together_create">Создать вечеринку</string>
-    <string name="listen_together_create_subtitle">Получите код, чтобы поделиться с друзьями</string>
-    <string name="listen_together_create_footer">Вы получите код из шести символов. Присоединиться может любой, у кого он есть, — до %1$d устройств, включая ваше.</string>
     <string name="listen_together_nickname_hint">Никнейм для этой вечеринки</string>
     <string name="listen_together_party_size">Размер вечеринки</string>
     <string name="listen_together_party_size_subtitle">Выберите от 2 до 10 слушателей</string>
@@ -798,7 +740,6 @@
 
     <string name="vietnamese">Вьетнамский</string>
 
-    <string name="miscellaneous_footer">При включении закрытие приложения из недавних также останавливает воспроизведение музыки.</string>
 
 
     <plurals name="track_count_plural">
@@ -849,22 +790,16 @@
 
 
 
-    <string name="channel_session_unavailable">Сессия еще не найдена — сначала откройте YouTube Music</string>
 
-    <string name="channel_switch_instructions">Смените через аватар, затем нажмите \'Использовать этот канал\'</string>
 
-    <string name="choose_a_channel">Выберите канал</string>
 
     <string name="choose_profile">Выберите профиль</string>
 
     <string name="convert_to_audio">Конвертировать в аудио</string>
     <string name="convert_to_video">Преобразовать в видео</string>
 
-    <string name="converting_to_audio">Конвертация в аудио…</string>
 
-    <string name="current_account">Текущий аккаунт</string>
 
-    <string name="current_profile">Текущий профиль</string>
 
     <string name="default_youtube_profile">Стандартный профиль YouTube Music</string>
 
@@ -889,11 +824,8 @@
     <string name="player_theme_simple_subtitle">Размытая обложка за всем плеером</string>
 
 
-    <string name="liquid_glass">Жидкое стекло</string>
 
-    <string name="liquid_glass_subtitle">Эффект стекла на панели навигации. Только Android 12+.</string>
 
-    <string name="liquid_glass_unavailable">Требуется Android 12 или новее</string>
 
     <string name="listen_as">Слушать как</string>
 
@@ -920,7 +852,6 @@
 
     <string name="profile_unavailable">На этой странице еще нет авторизованного профиля.</string>
 
-    <string name="profiles">Профили</string>
 
     <string name="radio_started">Радио %1$s запущено</string>
 
@@ -1001,7 +932,6 @@
 
     <string name="upgrade_quality">Улучшить качество</string>
 
-    <string name="use_this_channel">Использовать этот канал</string>
 
     <string name="use_this_profile">Использовать этот профиль</string>
 
@@ -1616,7 +1546,6 @@
     <string name="record_shelf">Ваша полка</string>
     <string name="record_shelf_card">Ваши самые прослушиваемые альбомы</string>
     <string name="shelf_empty">Полка заполняется по мере прослушивания — включите несколько альбомов и возвращайтесь.</string>
-    <string name="shelf_subtitle">Ваши самые прослушиваемые альбомы, сначала самые частые. Нажмите на альбом, чтобы достать его.</string>
     <string name="shelf_plays">Прослушано раз: %1$d</string>
     <string name="vinyl_sound">Звук винила</string>
     <string name="vinyl_sound_subtitle">Треск и теплота пластинки или Lo-fi: любая песня замедленная, приглушённая и с мягким эхом</string>
@@ -1709,8 +1638,6 @@
     <string name="turntable_lofi_button_subtitle">В плеере, рядом с очередью. Удерживайте для всех настроек Vinyl Sound</string>
     <string name="turntable_home_cards">Поиск пластинок и полка</string>
     <string name="turntable_home_cards_subtitle">Две карточки пластинок на главной</string>
-    <string name="turntable_share_card">Карточка «Сейчас крутится»</string>
-    <string name="turntable_share_card_subtitle">Делитесь из плеера картинкой для истории</string>
     <string name="link_import_looking">Проверяем ссылку…</string>
     <string name="link_import_added">«%1$s» добавлен в медиатеку</string>
     <string name="receive_beta_updates">Получать бета-обновления</string>

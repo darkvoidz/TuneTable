@@ -230,29 +230,6 @@ private fun HomeChip(icon: ImageVector, label: String, on: Boolean, onClick: () 
     }
 }
 
-@Composable
-private fun QuickAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier) {
-    Row(
-        modifier = modifier
-            .clip(panoramaCorners(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = null, tint = Accent.Icon, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
 /** The album or playlist to jump back into: its name and a picture for it. */
 data class JumpBackIn(val title: String, val thumbnailUrl: String?)
 

@@ -53,10 +53,6 @@ val LocalPanoramaPageAt = staticCompositionLocalOf { 0L }
 /** Panorama's own curve: quick off the mark, a long settle, the way Zune's pages moved. */
 val PanoramaEase = CubicBezierEasing(0.1f, 0.9f, 0.2f, 1f)
 
-/** [shape], or square corners under Panorama. */
-@Composable
-fun panoramaShape(shape: Shape): Shape = if (LocalPanorama.current.on) RectangleShape else shape
-
 /** Rounded by [radius], or square under Panorama. */
 @Composable
 fun panoramaCorners(radius: androidx.compose.ui.unit.Dp): Shape =
