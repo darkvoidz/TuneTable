@@ -4,7 +4,9 @@ import com.darkvoidz.tunetable.data.sources.addon.cleartextAddonRefusal
 import com.darkvoidz.tunetable.data.webdav.WebDavConfig
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class CleartextSourceTest {
 
@@ -27,5 +29,12 @@ class CleartextSourceTest {
         assertNotNull(refusal)
         assertNull(WebDavConfig.cleartextRefusal("https://dav.example", cleartextAllowed = false))
         assertNull(WebDavConfig.cleartextRefusal("http://dav.local", cleartextAllowed = true))
+    }
+
+    @Test
+    fun `the app as a whole still refuses cleartext`() {
+        val manifest = listOf("app/src/main/AndroidManifest.xml", "src/main/AndroidManifest.xml")
+            .map(::File).first { it.exists() }.readText()
+        assertTrue(manifest.contains("android:usesCleartextTraffic=\"false\""))
     }
 }
