@@ -115,7 +115,8 @@ internal fun HomeGreeting(replayYear: ReplayYearBadge?) {
             modifier = Modifier
                 .fillMaxWidth()
                 .panoramaFeather()
-                .padding(start = PAGE_GUTTER, top = 4.dp),
+                // Room under the big words, so the header doesn't read as one block (#15).
+                .padding(start = PAGE_GUTTER, top = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -173,11 +174,18 @@ internal fun HomeFilterChips(
     /** Your playlists; null leaves its chip out. */
     onOpenPlaylists: (() -> Unit)? = null,
 ) {
+    // Panorama spaces them off the greeting above and the first shelf below (#15).
+    val panorama = LocalPanorama.current.on
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
+            .padding(
+                start = PAGE_GUTTER,
+                end = PAGE_GUTTER,
+                top = if (panorama) 12.dp else 4.dp,
+                bottom = if (panorama) 14.dp else 4.dp,
+            ),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         HomeFilter.entries.filter { showVideos || it != HomeFilter.VIDEOS }.forEach { filter ->

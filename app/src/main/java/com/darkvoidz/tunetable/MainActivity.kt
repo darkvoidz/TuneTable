@@ -2650,6 +2650,8 @@ private fun TuneTableApp(
     // take the bar's row themselves. History and the picture are off the top in Panorama:
     // they're in the jump list, under the big word.
     val statusTop = stableStatusBarInsets().asPaddingValues().calculateTopPadding()
+    // Where a Panorama tab's list starts from. On Search that is below the field, which
+    // sits under the big words there (#10).
     val panoramaHeaderTop = if (selectedTab == TAB_SEARCH) topBarContentPadding() - 8.dp else statusTop
     // Every other page gets its name the same way, one big word under the back arrow —
     // all but the ones drawn edge to edge, which lead with their own picture.
@@ -2839,6 +2841,9 @@ private fun TuneTableApp(
                     },
                     lyrics = lyrics,
                     lyricsUnavailable = lyricsChecked && lyrics.isNullOrEmpty(),
+                    lyricsSource = lyricsSource,
+                    lyricsProviderStates = lyricsProviderStates,
+                    onSelectLyricsProvider = viewModel::selectLyricsProvider,
                     source = displayedSong.playbackSource ?: displayedSong.albumName,
                     motion = !reducePlayerMotion,
                     onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },
@@ -4268,7 +4273,7 @@ private fun TuneTableApp(
                                 // gap below it: the field is in the bar (see the bar's
                                 // accessory), so what comes next is the field's own
                                 // suggestions and filters, and a gap reads as a break.
-                                // Panorama: below the big "search" word, which sits under the field.
+                                // Panorama: below the field, which sits under the big "search" word.
                                 topPadding = if (panoramaRoot) {
                                     panoramaHeaderTop + PANORAMA_HEADER_HEIGHT + 10.dp
                                 } else {
@@ -4583,7 +4588,8 @@ private fun TuneTableApp(
                         },
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .padding(top = panoramaHeaderTop)
+                            // At the top on every tab: on Search the field comes under it (#10).
+                            .padding(top = statusTop)
                             // The words themselves can be swiped, and they follow the finger.
                             .panoramaSwipe(!panoramaTabBar, panoramaDrag, panoramaStep)
                             .graphicsLayer {
@@ -4648,7 +4654,16 @@ private fun TuneTableApp(
                         route != null || detail != null || selectedMoodGenre != null -> goBack
                         else -> null
                     },
-                    modifier = Modifier.align(Alignment.TopCenter),
+                    // Panorama's Search: the bar, and the field in it, under the big words.
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .then(
+                            if (panoramaRoot && selectedTab == TAB_SEARCH) {
+                                Modifier.offset(y = PANORAMA_HEADER_HEIGHT)
+                            } else {
+                                Modifier
+                            },
+                        ),
                     // Only on the Search tab itself, not on anything pushed over it.
                     accessory = if (
                         selectedTab == TAB_SEARCH && route == null && detail == null && selectedMoodGenre == null

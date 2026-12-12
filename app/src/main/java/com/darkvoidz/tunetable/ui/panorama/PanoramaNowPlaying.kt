@@ -7,6 +7,8 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -35,6 +37,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -85,6 +88,9 @@ import com.darkvoidz.tunetable.sharedui.resources.repeat_one
 import com.darkvoidz.tunetable.sharedui.resources.repeat_all
 import com.darkvoidz.tunetable.sharedui.resources.no_lyrics_for_track
 import com.darkvoidz.tunetable.sharedui.resources.audio_output
+import com.darkvoidz.tunetable.sharedui.resources.choose_lyrics_provider
+import com.darkvoidz.tunetable.sharedui.resources.lyrics_by
+import com.darkvoidz.tunetable.sharedui.resources.previously_played
 import com.darkvoidz.tunetable.ui.player.PanoramaOutputState
 import com.darkvoidz.tunetable.ui.player.rememberPanoramaOutput
 import dev.chrisbanes.haze.HazeState
@@ -132,6 +138,11 @@ class PanoramaPlayerModel(
     val onDismiss: () -> Unit,
     /** For the output's name: "Kushagra's Phone" rather than "This phone". */
     val accountName: String? = null,
+    /** The provider the lyrics came from, named over them; tap it to choose another. */
+    val lyricsSource: com.darkvoidz.tunetable.data.lyrics.LyricsSource? = null,
+    val lyricsProviderStates: Map<com.darkvoidz.tunetable.data.lyrics.LyricsSource, com.darkvoidz.tunetable.ui.LyricsProviderState> = emptyMap(),
+    /** Null hides the provider line: nothing to switch to. */
+    val onSelectLyricsProvider: ((com.darkvoidz.tunetable.data.lyrics.LyricsSource) -> Unit)? = null,
 )
 
 private enum class PlayerPane { NOW, LYRICS, NEXT }
@@ -162,6 +173,7 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
     // The output drawers blur the player behind them, as the regular player's do.
     val haze = remember { HazeState() }
     val output = rememberPanoramaOutput(model.accountName, haze)
+    var choosingProvider by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
     Box(
         Modifier
@@ -274,13 +286,23 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
             ) { shown ->
                 when (shown) {
                     PlayerPane.NOW -> NowPane(model, livePosition, output)
-                    PlayerPane.LYRICS -> LyricsPane(model, livePosition)
+                    PlayerPane.LYRICS -> LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true })
                     PlayerPane.NEXT -> QueuePane(model)
                 }
             }
         }
     }
     output.Overlays(model.isPlaying)
+    val selectProvider = model.onSelectLyricsProvider
+    if (choosingProvider && selectProvider != null) {
+        com.darkvoidz.tunetable.ui.player.LyricsProviderSheet(
+            hazeState = haze,
+            currentSource = model.lyricsSource,
+            states = model.lyricsProviderStates,
+            onSelect = selectProvider,
+            onDismiss = { choosingProvider = false },
+        )
+    }
     }
 }
 
@@ -431,6 +453,22 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp).panoramaArrive(model.motion, 2),
+                    )
+                }
+                // What is actually playing, when it is better than the usual stream:
+                // "flac · 24-bit · 96 khz". Nothing for an ordinary one.
+                val stats by com.darkvoidz.tunetable.data.NerdStats.current.collectAsStateWithLifecycle()
+                panoramaQualityLine(stats)?.let { quality ->
+                    Text(
+                        quality,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.W300,
+                        letterSpacing = 0.3.sp,
+                        color = Color.White.copy(alpha = 0.72f),
+                        style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW, fontFamily = MaterialTheme.typography.bodyLarge.fontFamily),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 3.dp).panoramaArrive(model.motion, 2),
                     )
                 }
             }
@@ -598,16 +636,23 @@ private fun Scrubber(model: PanoramaPlayerModel, livePosition: State<Long>, modi
 }
 
 @Composable
-private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>) {
+private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>, onChooseProvider: () -> Unit) {
     val lines = model.lyrics.orEmpty().filter { !it.isGap }
+    val canChoose = model.onSelectLyricsProvider != null
     if (lines.isEmpty()) {
-        Text(
-            if (model.lyricsUnavailable) stringResource(SharedRes.string.no_lyrics_for_track).lowercase() else "…",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.W300,
-            color = Color.White.copy(alpha = 0.7f),
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 24.dp),
-        )
+        Column {
+            Text(
+                if (model.lyricsUnavailable) stringResource(SharedRes.string.no_lyrics_for_track).lowercase() else "…",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.W300,
+                color = Color.White.copy(alpha = 0.7f),
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 24.dp),
+            )
+            // Nothing found where it looked first: another provider may have it.
+            if (model.lyricsUnavailable && canChoose) {
+                ProviderLine(stringResource(SharedRes.string.choose_lyrics_provider).lowercase(), null, onChooseProvider)
+            }
+        }
         return
     }
     val synced = remember(lines) { lines.any { it.timeMs > 0 } }
@@ -633,6 +678,17 @@ private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
+        val source = model.lyricsSource
+        if (source != null && canChoose) {
+            item(key = "provider") {
+                ProviderLine(
+                    stringResource(SharedRes.string.lyrics_by, source.label).lowercase(),
+                    source.label.lowercase(),
+                    onChooseProvider,
+                    horizontal = 0.dp,
+                )
+            }
+        }
         itemsIndexed(lines, key = { i, line -> "$i:${line.timeMs}" }) { i, line ->
             val distance = if (current < 0) 1 else abs(i - current)
             val alpha by animateFloatAsState(
@@ -663,10 +719,52 @@ private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>) {
     }
 }
 
+/**
+ * "lyrics by lrclib" over the lyrics, quiet, with the provider's name underlined: tap it to
+ * choose another. [name] is the part to underline; null underlines all of [text].
+ */
+@Composable
+private fun ProviderLine(
+    text: String,
+    name: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    horizontal: androidx.compose.ui.unit.Dp = 18.dp,
+) {
+    val start = name?.let { text.indexOf(it) }?.takeIf { it >= 0 } ?: 0
+    val end = if (name != null && text.indexOf(name) >= 0) start + name.length else text.length
+    val styled = androidx.compose.ui.text.buildAnnotatedString {
+        append(text)
+        addStyle(
+            androidx.compose.ui.text.SpanStyle(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+            start,
+            end,
+        )
+    }
+    Text(
+        styled,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.W300,
+        color = Color.White.copy(alpha = 0.72f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .clickable(onClick = onClick)
+            .padding(horizontal = horizontal, vertical = 6.dp),
+    )
+}
+
 @Composable
 private fun QueuePane(model: PanoramaPlayerModel) {
+    val showHistory by com.darkvoidz.tunetable.data.settings.AppSettings.showQueueHistory.collectAsStateWithLifecycle()
+    val played = if (showHistory) {
+        model.queue.withIndex().take(model.queueIndex.coerceAtLeast(0)).toList().takeLast(MAX_HISTORY)
+    } else {
+        emptyList()
+    }
+    val current = model.queue.getOrNull(model.queueIndex)?.takeIf { played.isNotEmpty() }
     val upcoming = model.queue.withIndex().drop(model.queueIndex + 1).take(MAX_UP_NEXT)
-    if (upcoming.isEmpty()) {
+    if (upcoming.isEmpty() && played.isEmpty()) {
         Text(
             "—",
             fontSize = 22.sp,
@@ -676,31 +774,107 @@ private fun QueuePane(model: PanoramaPlayerModel) {
         )
         return
     }
+    // Opened on the current song, with what was played above it to scroll back to.
+    val firstShown = if (played.isNotEmpty()) played.size + 1 else 0
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = firstShown)
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
+        if (played.isNotEmpty()) {
+            item(key = "played") { QueueHeading(stringResource(SharedRes.string.previously_played)) }
+            items(played, key = { "h${it.index}:${it.value.videoId}" }) { entry ->
+                QueueRow(model, entry.index, entry.value, number = null, alpha = 0.42f, order = 0)
+            }
+        }
+        if (current != null) {
+            item(key = "now:${model.queueIndex}") {
+                QueueRow(model, model.queueIndex, current, number = null, alpha = 1f, order = 0, now = true)
+            }
+            if (upcoming.isNotEmpty()) {
+                item(key = "next") { QueueHeading(stringResource(SharedRes.string.up_next).lowercase()) }
+            }
+        }
         itemsIndexed(upcoming, key = { _, entry -> "${entry.index}:${entry.value.videoId}" }) { n, entry ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { model.onJumpTo(entry.index) }
-                    .padding(horizontal = 18.dp, vertical = 9.dp)
-                    .panoramaArrive(model.motion, n.coerceAtMost(8)),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            QueueRow(model, entry.index, entry.value, number = n + 1, alpha = 1f, order = n.coerceAtMost(8))
+        }
+    }
+}
+
+@Composable
+private fun QueueHeading(text: String) {
+    Text(
+        text.lowercase(),
+        fontSize = 13.sp,
+        fontWeight = FontWeight.W300,
+        color = Color.White.copy(alpha = 0.55f),
+        modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 2.dp),
+    )
+}
+
+/** One song in Up next: numbered if it is still to come, dimmed if it has played, marked if it is on. */
+@Composable
+private fun QueueRow(
+    model: PanoramaPlayerModel,
+    index: Int,
+    song: Song,
+    number: Int?,
+    alpha: Float,
+    order: Int,
+    now: Boolean = false,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(if (now) Modifier.background(Color.White.copy(alpha = 0.10f)) else Modifier)
+            .clickable(enabled = !now) { model.onJumpTo(index) }
+            .padding(horizontal = 18.dp, vertical = 9.dp)
+            .panoramaArrive(model.motion, order)
+            .graphicsLayer { this.alpha = alpha },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.widthIn(min = 34.dp)) {
+            if (now) {
+                PlayingBars(model.isPlaying && model.motion)
+            } else if (number != null) {
                 Text(
-                    "${n + 1}",
+                    "$number",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.W200,
                     color = Color.White.copy(alpha = 0.5f),
-                    modifier = Modifier.widthIn(min = 34.dp),
                 )
-                Column(Modifier.weight(1f)) {
-                    Text(entry.value.title, fontSize = 18.sp, fontWeight = FontWeight.W400, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(entry.value.artist, fontSize = 13.sp, fontWeight = FontWeight.W300, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
             }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(song.title, fontSize = 18.sp, fontWeight = FontWeight.W400, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.artist, fontSize = 13.sp, fontWeight = FontWeight.W300, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** Three bars in the accent, moving while the song plays, still otherwise. */
+@Composable
+private fun PlayingBars(moving: Boolean) {
+    val accent = MaterialTheme.colorScheme.primary
+    val phase = if (moving) {
+        val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "bars")
+        transition.animateFloat(
+            0f,
+            1f,
+            androidx.compose.animation.core.infiniteRepeatable(tween(900, easing = LinearEasing)),
+            label = "barsPhase",
+        ).value
+    } else {
+        0.25f
+    }
+    androidx.compose.foundation.Canvas(Modifier.size(width = 18.dp, height = 16.dp)) {
+        val w = size.width / 5f
+        val heights = listOf(0.6f, 0.9f, 0.45f)
+        heights.forEachIndexed { i, base ->
+            val wave = kotlin.math.sin((phase + i * 0.33f) * 2f * kotlin.math.PI.toFloat())
+            val h = (base + 0.3f * wave).coerceIn(0.2f, 1f) * size.height
+            drawRect(accent, topLeft = androidx.compose.ui.geometry.Offset(i * 2f * w, size.height - h), size = androidx.compose.ui.geometry.Size(w, h))
         }
     }
 }
@@ -752,7 +926,39 @@ private fun clock(ms: Long): String {
 }
 
 private const val SWIPE_PX = 120f
+/**
+ * The Panorama player's quality line, lowercase: "flac · 24-bit · 96 khz", "dolby atmos",
+ * "high · aac · 320 kbps". Null for an ordinary stream, or before the decoder has said.
+ */
+internal fun panoramaQualityLine(stats: com.darkvoidz.tunetable.data.NerdStats.Snapshot?): String? {
+    val s = stats ?: return null
+    val mime = s.mimeType ?: return null
+    return when {
+        s.isDolbyAtmos -> if (mime.endsWith("eac3-joc")) "dolby atmos" else "dolby digital plus"
+        s.isLossless -> {
+            val codec = com.darkvoidz.tunetable.data.NerdStats.codecLabel(mime)?.lowercase()
+            val depth = (s.bitDepth ?: s.claimed?.bitDepth)?.let { "$it-bit" }
+            val rate = (s.sampleRateHz ?: s.claimed?.sampleRateHz)?.let(::rateLabel)
+            listOfNotNull(codec, depth, rate).joinToString(" · ").ifEmpty { null }
+        }
+        s.isHiQuality -> listOfNotNull(
+            "high",
+            com.darkvoidz.tunetable.data.NerdStats.codecLabel(mime)?.lowercase(),
+            s.bitrateKbps?.let { "$it kbps" },
+        ).joinToString(" · ")
+        else -> null
+    }
+}
+
+/** 96000 -> "96 khz", 44100 -> "44.1 khz", a DSD rate -> "2.8224 mhz". */
+private fun rateLabel(hz: Int): String =
+    com.darkvoidz.tunetable.data.NerdStats.megahertzLabel(hz)?.lowercase()
+        ?: (java.math.BigDecimal(hz).movePointLeft(3).stripTrailingZeros().toPlainString() + " khz")
+
 private const val MAX_UP_NEXT = 60
+
+/** As many played songs as the regular queue shows. */
+private const val MAX_HISTORY = 25
 private const val ARRIVE_MS = 460
 private const val ARRIVE_STEP_MS = 55L
 
