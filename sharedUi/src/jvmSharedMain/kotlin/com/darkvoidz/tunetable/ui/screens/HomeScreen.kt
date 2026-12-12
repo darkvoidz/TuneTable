@@ -1058,9 +1058,16 @@ internal fun ShelfCard(
     }
 }
 
-/** A shelf's name under Panorama: big, thin and lowercase, as Zune named its lists. */
-internal val PanoramaSectionStyle = androidx.compose.ui.text.TextStyle(
-    fontSize = androidx.compose.ui.unit.TextUnit(26f, androidx.compose.ui.unit.TextUnitType.Sp),
-    fontWeight = androidx.compose.ui.text.font.FontWeight.W300,
-    letterSpacing = androidx.compose.ui.unit.TextUnit(-0.4f, androidx.compose.ui.unit.TextUnitType.Sp),
-)
+/**
+ * A shelf's name under Panorama: big, thin and lowercase, as Zune named its lists. In the
+ * typeface the theme sets, which a style built from nothing would otherwise drop.
+ */
+internal val PanoramaSectionStyle: androidx.compose.ui.text.TextStyle
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = androidx.compose.ui.text.TextStyle(
+        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+        fontSize = androidx.compose.ui.unit.TextUnit(26f, androidx.compose.ui.unit.TextUnitType.Sp),
+        fontWeight = androidx.compose.ui.text.font.FontWeight.W300,
+        letterSpacing = androidx.compose.ui.unit.TextUnit(-0.4f, androidx.compose.ui.unit.TextUnitType.Sp),
+    )

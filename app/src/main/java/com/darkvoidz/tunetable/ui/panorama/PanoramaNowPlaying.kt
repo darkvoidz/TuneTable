@@ -46,6 +46,7 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -384,7 +385,7 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
                     fontWeight = FontWeight.W200,
                     letterSpacing = (-2).sp,
                     color = Color.White,
-                    style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW),
+                    style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW, fontFamily = MaterialTheme.typography.bodyLarge.fontFamily),
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip,
@@ -412,7 +413,7 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
                     fontSize = 22.sp,
                     fontWeight = FontWeight.W300,
                     color = Color.White.copy(alpha = 0.88f),
-                    style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW),
+                    style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW, fontFamily = MaterialTheme.typography.bodyLarge.fontFamily),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
@@ -426,7 +427,7 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
                         fontSize = 15.sp,
                         fontWeight = FontWeight.W300,
                         color = Color.White.copy(alpha = 0.7f),
-                        style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW),
+                        style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW, fontFamily = MaterialTheme.typography.bodyLarge.fontFamily),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp).panoramaArrive(model.motion, 2),
