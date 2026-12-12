@@ -672,23 +672,23 @@ private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>, on
             if (model.motion) listState.animateScrollToItem(target) else listState.scrollToItem(target)
         }
     }
+    Column(Modifier.fillMaxSize()) {
+    // Pinned over the lyrics rather than scrolled away with them, as the regular player's is.
+    val source = model.lyricsSource
+    if (source != null && canChoose) {
+        ProviderLine(
+            stringResource(SharedRes.string.lyrics_by, source.label).lowercase(),
+            source.label.lowercase(),
+            onChooseProvider,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 240.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxWidth().weight(1f),
     ) {
-        val source = model.lyricsSource
-        if (source != null && canChoose) {
-            item(key = "provider") {
-                ProviderLine(
-                    stringResource(SharedRes.string.lyrics_by, source.label).lowercase(),
-                    source.label.lowercase(),
-                    onChooseProvider,
-                    horizontal = 0.dp,
-                )
-            }
-        }
         itemsIndexed(lines, key = { i, line -> "$i:${line.timeMs}" }) { i, line ->
             val distance = if (current < 0) 1 else abs(i - current)
             val alpha by animateFloatAsState(
@@ -717,6 +717,7 @@ private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>, on
             )
         }
     }
+    }
 }
 
 /**
@@ -729,7 +730,6 @@ private fun ProviderLine(
     name: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    horizontal: androidx.compose.ui.unit.Dp = 18.dp,
 ) {
     val start = name?.let { text.indexOf(it) }?.takeIf { it >= 0 } ?: 0
     val end = if (name != null && text.indexOf(name) >= 0) start + name.length else text.length
@@ -750,7 +750,7 @@ private fun ProviderLine(
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .clickable(onClick = onClick)
-            .padding(horizontal = horizontal, vertical = 6.dp),
+            .padding(horizontal = 18.dp, vertical = 6.dp),
     )
 }
 
