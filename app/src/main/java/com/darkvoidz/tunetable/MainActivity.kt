@@ -87,6 +87,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -3312,6 +3313,7 @@ private fun TuneTableApp(
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 // Panorama: the cover behind the pages, and on Home the song's name
                 // drifting behind it, under everything the pages draw.
+                IsolatedBox {
                 if (panoramaOn) {
                     val coverBehind by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
                     val driftingTitle by AppSettings.panoramaDriftingTitle.collectAsStateWithLifecycle()
@@ -3329,6 +3331,7 @@ private fun TuneTableApp(
                     ) {
                         com.darkvoidz.tunetable.ui.panorama.PanoramaDriftingTitle(player.song)
                     }
+                }
                 }
                 // How deep the stack is, against the last time it was looked at:
                 // shallower means back, which slides the other way.
@@ -4447,6 +4450,7 @@ private fun TuneTableApp(
                 // The top-bar footprint is transparent on every page so the
                 // shared app-level gradient is continuous; its controls float
                 // as separate circles in both the glass and blur materials.
+                IsolatedBox {
                 val isDetailVisible = detail.hasArtworkPage() && !isLocalDetail
                 val chromePageColor = if (isDetailVisible) {
                     detailPalette.background
@@ -4945,9 +4949,11 @@ private fun TuneTableApp(
                     pageColor = chromePageColor,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
+                }
 
                 // Whichever bar is drawing reports its height here, for the
                 // guard to read at layout — never in composition, see the guard.
+                IsolatedBox {
                 val floatingBarsHeight = remember { mutableIntStateOf(0) }
                 // How much of that height the bars give up while folded: the
                 // mini player drops into the tab's row, leaving its own row
@@ -5199,6 +5205,7 @@ private fun TuneTableApp(
                                 }
                             },
                     )
+                }
                 }
             }
 
@@ -5629,6 +5636,7 @@ private fun TuneTableApp(
                 },
             )
         }
+        Isolated {
         // ---- Now Playing ----
         if (playerRaised) {
             // What rememberModalBottomSheetState builds, but able to start open,
@@ -5809,7 +5817,9 @@ private fun TuneTableApp(
                 }
             }
         }
+        }
 
+        Isolated {
         // ---- Replay stories ----
         // Mounted out here rather than inside the pane above, because a story
         // covers the window: on a tablet the page is only the left half of the
@@ -5865,6 +5875,7 @@ private fun TuneTableApp(
             onSave = { year, done -> saveYearAsPlaylist(viewModel, year, replayLabel, done) },
             onOpenPlaylist = { id, title -> viewModel.openDetail(id, title, "", null) },
         )
+        }
 
         // ---- Track menu ----
         // In a recompose scope of its own: whether a menu is up is read in
@@ -5923,6 +5934,7 @@ private fun TuneTableApp(
             }
         }
 
+        Isolated {
         queuePlaylistSongs?.let { targets ->
             val completion = queuePlaylistCompletion
             val finish: (Boolean) -> Unit = { completed ->
@@ -6074,6 +6086,7 @@ private fun TuneTableApp(
                 showNotice = showQueueNotice,
                 onDismiss = { showSpotifyImportDialog = false },
             )
+        }
         }
 
         // ---- Album / playlist actions ----
@@ -6381,6 +6394,7 @@ private fun TuneTableApp(
             }
         }
 
+        Isolated {
         // ---- Welcome (once; under the sign-in WebView it can open) ----
         // There from the first frame, so no way in; on the way out it drops
         // like a dismissed sheet onto the app it was standing in front of.
@@ -6492,6 +6506,7 @@ private fun TuneTableApp(
                     )
                 }
             }
+        }
         }
 
         // The dialogs from here to the sign-in pages, in a function of their own:
@@ -6831,6 +6846,7 @@ private fun TuneTableApp(
         }
         }
 
+        Isolated {
         // ---- Discord sign-in (full screen WebView) ----
         if (showDiscordLogin) {
             BackHandler { showDiscordLogin = false }
@@ -7098,6 +7114,7 @@ private fun TuneTableApp(
                     panoramaLastTouch = System.currentTimeMillis()
                 },
             )
+        }
         }
     }
 }
@@ -7402,6 +7419,10 @@ private const val PLAYER_SCRIM_ALPHA = 0.32f
  */
 @Composable
 private fun Isolated(content: @Composable () -> Unit) = content()
+
+/** [Isolated] for a block that places itself in the [BoxScope] it is written in. */
+@Composable
+private fun BoxScope.IsolatedBox(content: @Composable BoxScope.() -> Unit) = content()
 
 /** Longer than the ⋯ menu's exit, so its panel keeps its frost on the way out. */
 private const val SNAPSHOT_RELEASE_DELAY_MS = 400L
