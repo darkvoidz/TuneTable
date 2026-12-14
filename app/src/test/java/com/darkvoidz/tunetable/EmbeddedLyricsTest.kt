@@ -57,6 +57,26 @@ class EmbeddedLyricsTest {
         assertEquals("слова песни", EmbeddedLyrics.fromBytes(id3(major = 3, encoding = 1, lyrics = "слова песни")))
     }
 
+    /** A FLAC holding nothing but a VORBIS_COMMENT block with [comments]. */
+    private fun flacWith(vararg comments: Pair<String, String>): ByteArray {
+        fun le(v: Int) = byteArrayOf(v.toByte(), (v ushr 8).toByte(), (v ushr 16).toByte(), (v ushr 24).toByte())
+        val vendor = "test".toByteArray()
+        var body = le(vendor.size) + vendor + le(comments.size)
+        for ((name, value) in comments) {
+            val entry = "$name=$value".toByteArray(Charsets.UTF_8)
+            body += le(entry.size) + entry
+        }
+        val header = byteArrayOf((0x80 or 4).toByte(), (body.size ushr 16).toByte(), (body.size ushr 8).toByte(), body.size.toByte())
+        return "fLaC".toByteArray() + header + body
+    }
+
+    @Test
+    fun `word-timed lyrics tagged under the app's old name are still read`() {
+        val timed = "[00:01.00]<00:01.00>old <00:01.50>name"
+        assertEquals(timed, EmbeddedLyrics.fromBytes(flacWith("LYRICS" to lrc, "BITCHORD_LYRICS" to timed)))
+        assertEquals(timed, EmbeddedLyrics.fromBytes(flacWith("LYRICS" to lrc, "TUNETABLE_LYRICS" to timed)))
+    }
+
     @Test
     fun `an mp3 without lyrics has none`() {
         assertNull(EmbeddedLyrics.fromBytes(byteArrayOf('I'.code.toByte(), 'D'.code.toByte(), '3'.code.toByte(), 3, 0, 0, 0, 0, 0, 16) + ByteArray(16)))

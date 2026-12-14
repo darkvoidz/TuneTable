@@ -71,6 +71,12 @@ private fun LyricLine.flattened(): String =
  */
 const val WORD_LYRICS_FIELD = "TUNETABLE_LYRICS"
 
+/**
+ * The names this app's own field is read under: [WORD_LYRICS_FIELD], then the one it had
+ * before the app was renamed, so word-timed lyrics in songs downloaded back then still show.
+ */
+val WORD_LYRICS_FIELDS = listOf(WORD_LYRICS_FIELD, "BITCHORD_LYRICS")
+
 fun List<LyricLine>.toEnhancedLrc(): String {
     if (isEmpty()) return ""
     if (none { it.isWordSynced || it.background?.isWordSynced == true }) return ""
