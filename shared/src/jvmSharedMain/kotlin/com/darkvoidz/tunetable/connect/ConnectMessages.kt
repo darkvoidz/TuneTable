@@ -173,14 +173,6 @@ const val CONNECT_PROTOCOL = 2
  */
 const val CONNECT_QUEUE_WINDOW = 300
 
-/**
- * The most songs a running order carries, the playing one first. The whole queue travels with
- * the music up to this many, so the device playing holds the same queue as the one steering it
- * and each can take the other's order as it stands; past it, only this much of it is shared.
- * 300 songs come to well under [ConnectLink.MAX_MESSAGE_CHARS].
- */
-const val CONNECT_QUEUE_WINDOW = 300
-
 /** The TCP port a device listens on, and the UDP port its beacons go out on. */
 const val CONNECT_PORT = 47_700
 const val CONNECT_BEACON_PORT = 47_701
