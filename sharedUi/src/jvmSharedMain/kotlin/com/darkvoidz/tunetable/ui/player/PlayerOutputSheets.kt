@@ -15,8 +15,9 @@ import dev.chrisbanes.haze.HazeState
 fun rememberPlayerOutputName(accountName: String?): String = rememberAudioOutputName(accountName)
 
 /**
- * The player's Audio output sheet, with the audio pipeline and cast dialogs it opens, for a
- * player layout drawn outside [NowPlayingScreen]. [hazeState] is the layout's own backdrop.
+ * The player's Audio output sheet, with the cast dialog it opens, for a player layout drawn
+ * outside [NowPlayingScreen]. [hazeState] is the layout's own backdrop. The audio pipeline is
+ * no longer in this sheet (on the phone it moved to the player's ⋯ menu): see [AudioPipelineSheet].
  */
 @Composable
 fun PlayerOutputSheets(
@@ -25,15 +26,17 @@ fun PlayerOutputSheets(
     isPlaying: Boolean,
     onDismiss: () -> Unit,
 ) {
-    var pipeline by remember { mutableStateOf(false) }
     var cast by remember { mutableStateOf(false) }
     AudioOutputSheet(
         hazeState = hazeState,
         accountName = accountName,
         onDismiss = onDismiss,
-        onOpenPipeline = { pipeline = true },
         onOpenCast = { cast = true },
     )
-    if (pipeline) AudioPipelineDialog(hazeState = hazeState, isPlaying = isPlaying, onDismiss = { pipeline = false })
     if (cast) PlayerPlatform.host.CastDialog(hazeState = hazeState, onDismiss = { cast = false })
 }
+
+/** The audio pipeline, for a player layout drawn outside [NowPlayingScreen] to open from its own menu. */
+@Composable
+fun AudioPipelineSheet(hazeState: HazeState, isPlaying: Boolean, onDismiss: () -> Unit) =
+    AudioPipelineDialog(hazeState = hazeState, isPlaying = isPlaying, onDismiss = onDismiss)
