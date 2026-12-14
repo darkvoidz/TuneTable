@@ -232,8 +232,6 @@ class AuthStore(context: Context) {
 
     fun clearTransition() = transitionJournal.clear()
 
-    fun hasPendingTransition(): Boolean = transitionJournal.hasPending()
-
     fun pendingTransition(): AccountTransition? = transitionJournal.pending()
 
     fun signOut() {

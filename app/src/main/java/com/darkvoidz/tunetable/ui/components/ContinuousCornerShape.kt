@@ -60,6 +60,7 @@ class ContinuousCornerShape(
         bottomStart: Float,
         layoutDirection: LayoutDirection,
     ): Outline {
+        if (com.darkvoidz.tunetable.ui.theme.SquareCorners.on) return Outline.Rectangle(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height))
         if (topStart + topEnd + bottomEnd + bottomStart == 0f) return Outline.Rectangle(size.toRect())
         val ltr = layoutDirection == LayoutDirection.Ltr
         val maxRadius = size.minDimension / 2f

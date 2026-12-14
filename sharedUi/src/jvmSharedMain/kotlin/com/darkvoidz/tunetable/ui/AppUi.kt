@@ -23,6 +23,14 @@ interface AppUiHost {
     /** How a Library "Show all" grid is ordered. */
     val librarySort: StateFlow<LibrarySort>
 
+    /** The Library page as rows or as a grid of covers; see [setLibraryViewType]. */
+    val libraryViewType: StateFlow<com.darkvoidz.tunetable.data.settings.LibraryViewType>
+        get() = kotlinx.coroutines.flow.MutableStateFlow(com.darkvoidz.tunetable.data.settings.LibraryViewType.LIST)
+
+    fun setLibraryViewType(value: com.darkvoidz.tunetable.data.settings.LibraryViewType) {}
+
+    fun setLibrarySort(value: LibrarySort) {}
+
     /** Video ids of the tracks already downloaded, for the mark on their rows. */
     @Composable
     fun downloadedIds(): Set<String>

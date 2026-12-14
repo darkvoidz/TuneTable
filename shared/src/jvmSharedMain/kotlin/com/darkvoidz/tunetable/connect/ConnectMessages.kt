@@ -10,7 +10,8 @@ import kotlinx.serialization.json.Json
  * other.
  *
  * Everything the two say to each other is one of these, sent as a line of
- * JSON over a plain TCP connection between them (see [ConnectLink]). No
+ * JSON over a TCP connection between them, encrypted once the two have
+ * proved who they are (see [ConnectLink] and [ConnectCipher]). No
  * server and no account: the two find each other with [ConnectDiscovery]'s
  * beacons, and trust each other once paired with a four-digit code (see
  * [ConnectPairing]).
@@ -35,23 +36,38 @@ data class Hello(
 ) : ConnectMessage
 
 /**
- * A device already paired, proving it: [ConnectPairing.proof] of the pairing's
- * key over both [Hello.nonce]s. The key itself never crosses the network.
+ * A device already paired, coming back: its half of a fresh key exchange
+ * ([share]), and [proof] that it holds the pairing key, made over that and
+ * both [Hello]s. The key itself never crosses the network.
  */
 @Serializable
 @SerialName("auth")
-data class Auth(val proof: String) : ConnectMessage
+data class Auth(val proof: String, val share: String) : ConnectMessage
+
+/** The other side knew the key too: its half of the exchange, and its own proof. */
+@Serializable
+@SerialName("accepted")
+data class Accepted(val share: String, val proof: String) : ConnectMessage
 
 /**
- * A device not paired yet, proving it knows the code shown on the other one:
- * [ConnectPairing.codeProof] over both nonces. The code itself never crosses
- * the network either.
+ * A device not paired yet, starting SPAKE2 with the code it was given: its
+ * share, with the code mixed in. Nothing in it can be tested against a code.
  */
 @Serializable
 @SerialName("pair")
-data class PairRequest(val proof: String) : ConnectMessage
+data class PairRequest(val share: String) : ConnectMessage
 
-/** The other side accepted: both now hold the same key, derived from the code. */
+/** The listener's SPAKE2 share, and its proof of the key it arrived at. */
+@Serializable
+@SerialName("pair-challenge")
+data class PairChallenge(val share: String, val confirm: String) : ConnectMessage
+
+/** The dialer's proof of the key it arrived at: matches only if both used the same code. */
+@Serializable
+@SerialName("pair-confirm")
+data class PairConfirm(val confirm: String) : ConnectMessage
+
+/** Pairing worked: both now hold the same key. Encrypted messages follow. */
 @Serializable
 @SerialName("welcome")
 data object Welcome : ConnectMessage
@@ -147,7 +163,15 @@ data object Ping : ConnectMessage
 data object Pong : ConnectMessage
 
 /** The version both ends must speak. Raised when a message changes in a way the other can't read. */
-const val CONNECT_PROTOCOL = 1
+const val CONNECT_PROTOCOL = 2
+
+/**
+ * The most songs a running order carries, the playing one first. The whole queue travels with
+ * the music up to this many, so the device playing holds the same queue as the one steering it
+ * and each can take the other's order as it stands; past it, only this much of it is shared.
+ * 300 songs come to well under [ConnectLink.MAX_MESSAGE_CHARS].
+ */
+const val CONNECT_QUEUE_WINDOW = 300
 
 /**
  * The most songs a running order carries, the playing one first. The whole queue travels with

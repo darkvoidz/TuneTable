@@ -11,8 +11,6 @@ object AutoMixArtworkTuning {
     // reveal before that work settles shares its frames with it and drops to low fps.
     const val MIN_PREPARE_LEAD_SECONDS = 1.5
     private const val LINEAR_REVEAL_WEIGHT = 0.25f
-    const val OUTGOING_END_SCALE = 1f
-    const val INCOMING_START_SCALE = 1f
     const val BLUR_START_DP = 20f
     const val BLUR_END_PROGRESS = 0.85f
     const val BLUR_RADIUS_STEPS = 64

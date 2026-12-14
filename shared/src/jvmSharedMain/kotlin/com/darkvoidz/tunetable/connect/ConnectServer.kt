@@ -35,7 +35,8 @@ class ConnectServer(
 
     private var code: String? = null
     private var codeUntil = 0L
-    private var wrongGuesses = 0
+    /** Pairing attempts made against the code on show, right or wrong. */
+    private var tries = 0
 
     /** The port actually listened on: [port], or one the system chose if that was 0. */
     val localPort: Int get() = server?.localPort ?: port
@@ -50,7 +51,7 @@ class ConnectServer(
         val fresh = ConnectPairing.newCode()
         code = fresh
         codeUntil = clock() + CODE_LIFETIME_MS
-        wrongGuesses = 0
+        tries = 0
         return fresh
     }
 
@@ -106,46 +107,90 @@ class ConnectServer(
             val reader = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
             val writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8))
             val dialer = reader.readMessage() as? Hello ?: return socket.close()
-            val myNonce = ConnectPairing.newNonce()
-            writer.line(Hello(me.deviceId, me.name, me.kind, nonce = myNonce))
+            val myHello = Hello(me.deviceId, me.name, me.kind, nonce = ConnectPairing.newNonce())
+            writer.line(myHello)
             if (dialer.protocol != CONNECT_PROTOCOL) {
                 writer.line(Refused(RefusalReason.OLD_PROTOCOL))
                 return socket.close()
             }
-            val verdict: RefusalReason? = when (val ask = reader.readMessage()) {
-                is Auth -> {
-                    val key = keys.keyFor(dialer.deviceId)
-                    if (key != null && ConnectPairing.matches(ask.proof, ConnectPairing.proof(key, myNonce, dialer.nonce))) {
-                        null
-                    } else {
-                        RefusalReason.NOT_PAIRED
-                    }
-                }
-                is PairRequest -> checkCode(ask, myNonce, dialer)
-                else -> return socket.close()
-            }
-            if (verdict != null) {
-                writer.line(Refused(verdict))
-                return socket.close()
-            }
-            writer.line(Welcome)
+            val context = ConnectPairing.context(dialer = dialer, listener = myHello)
+            val agreed = when (val ask = reader.readMessage()) {
+                is Auth -> welcomeBack(ask, dialer, context, writer)
+                is PairRequest -> pair(ask, dialer, context, reader, writer)
+                else -> null
+            } ?: return socket.close()
             socket.soTimeout = ConnectLink.IDLE_PING_MS
-            onSession(ConnectSession(socket, reader, writer, dialer, newlyPaired = false))
+            onSession(ConnectSession(socket, reader, writer, dialer, newlyPaired = false, ConnectCipher(agreed.sessionSecret, dialer = false)))
         } catch (_: Exception) {
             runCatching { socket.close() }
         }
     }
 
-    @Synchronized
-    private fun checkCode(ask: PairRequest, myNonce: String, dialer: Hello): RefusalReason? {
-        val shown = codeShown ?: return RefusalReason.NO_CODE_SHOWN
-        if (wrongGuesses >= MAX_WRONG_GUESSES) return RefusalReason.TOO_MANY_TRIES
-        if (!ConnectPairing.matches(ask.proof, ConnectPairing.codeProof(shown, myNonce, dialer.nonce))) {
-            wrongGuesses++
-            return if (wrongGuesses >= MAX_WRONG_GUESSES) RefusalReason.TOO_MANY_TRIES else RefusalReason.WRONG_CODE
+    /** A paired device coming back: checks its proof, and answers with this side's. */
+    private fun welcomeBack(ask: Auth, dialer: Hello, context: ByteArray, writer: BufferedWriter): Agreed? {
+        val key = ConnectPairing.keyIn(keys.keyFor(dialer.deviceId))
+        val theirs = P256.decode(ask.share)
+        if (key == null || theirs == null) {
+            writer.line(Refused(RefusalReason.NOT_PAIRED))
+            return null
         }
-        keys.remember(dialer.deviceId, dialer.name, ConnectPairing.keyFromCode(shown, myNonce, dialer.nonce))
-        // Used: a code pairs one device.
+        val exchange = ReturnHandshake(key, context)
+        if (!ConnectPairing.matches(ask.proof, exchange.dialerProof(theirs))) {
+            writer.line(Refused(RefusalReason.NOT_PAIRED))
+            return null
+        }
+        val agreed = exchange.agree(theirs, exchange.share, theirs) ?: return null
+        writer.line(Accepted(P256.encode(exchange.share), exchange.listenerProof(theirs, exchange.share)))
+        return agreed
+    }
+
+    /** A device pairing with the code on show: SPAKE2 with it, then both sides' proofs. */
+    private fun pair(ask: PairRequest, dialer: Hello, context: ByteArray, reader: BufferedReader, writer: BufferedWriter): Agreed? {
+        val shown = when (val attempt = beginAttempt()) {
+            is Attempt.Refuse -> {
+                writer.line(Refused(attempt.reason))
+                return null
+            }
+            is Attempt.Go -> attempt.code
+        }
+        val theirs = P256.decode(ask.share) ?: return null
+        val spake = Spake2(shown, dialer = false, context = context)
+        val result = spake.finish(theirs) ?: return null
+        writer.line(PairChallenge(P256.encode(spake.share), result.listenerConfirm))
+        val confirm = reader.readMessage() as? PairConfirm ?: return null
+        val verdict = endAttempt(shown, ConnectPairing.matches(confirm.confirm, result.dialerConfirm))
+        if (verdict != null) {
+            writer.line(Refused(verdict))
+            return null
+        }
+        keys.remember(dialer.deviceId, dialer.name, ConnectPairing.stored(result.agreed.pairingKey!!))
+        writer.line(Welcome)
+        return result.agreed
+    }
+
+    private sealed interface Attempt {
+        data class Go(val code: String) : Attempt
+        data class Refuse(val reason: RefusalReason) : Attempt
+    }
+
+    /**
+     * Counts a try against the code on show before anything is computed, so
+     * several attempts at once still get no more than [MAX_WRONG_GUESSES] between them.
+     */
+    @Synchronized
+    private fun beginAttempt(): Attempt {
+        val shown = codeShown ?: return Attempt.Refuse(RefusalReason.NO_CODE_SHOWN)
+        if (tries >= MAX_WRONG_GUESSES) return Attempt.Refuse(RefusalReason.TOO_MANY_TRIES)
+        tries++
+        return Attempt.Go(shown)
+    }
+
+    /** The refusal for a finished attempt, or null if it paired; a code pairs one device. */
+    @Synchronized
+    private fun endAttempt(shown: String, right: Boolean): RefusalReason? {
+        // Taken down or replaced while this attempt ran: it no longer counts.
+        if (codeShown != shown) return RefusalReason.NO_CODE_SHOWN
+        if (!right) return if (tries >= MAX_WRONG_GUESSES) RefusalReason.TOO_MANY_TRIES else RefusalReason.WRONG_CODE
         code = null
         return null
     }

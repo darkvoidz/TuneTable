@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.theme
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +20,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import com.darkvoidz.tunetable.R
 import com.darkvoidz.tunetable.data.settings.AppFont
 
@@ -169,6 +172,47 @@ private val SystemTypography = TuneTableTypography.let { t ->
     )
 }
 
+/**
+ * Outfit, the Panorama layout's face: round and geometric, made for big thin lowercase
+ * words. One variable file draws every weight, each step of the scale a cut or two lighter
+ * than Inter draws it, so the layout reads light the way Panorama should.
+ */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val OutfitFamily: FontFamily = FontFamily(
+    listOf(
+        200 to 200, 300 to 260, 400 to 330, 500 to 400, 600 to 460, 700 to 520, 800 to 600, 900 to 680,
+    ).map { (step, drawn) ->
+        Font(
+            R.font.outfit_variable,
+            FontWeight(step),
+            variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(
+                androidx.compose.ui.text.font.FontVariation.weight(drawn),
+            ),
+        )
+    },
+)
+
+/** The Panorama type scale: the app's sizes in [OutfitFamily], spaced a touch tighter. */
+private val PanoramaShapes = androidx.compose.material3.Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+)
+
+private val PanoramaTypography = Typography(
+    displayLarge = TextStyle(fontWeight = FontWeight.W300, fontSize = 40.sp, letterSpacing = (-0.8).sp),
+    headlineLarge = TextStyle(fontWeight = FontWeight.W300, fontSize = 32.sp, letterSpacing = (-0.6).sp),
+    headlineMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 24.sp, letterSpacing = (-0.3).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.W500, fontSize = 20.sp, letterSpacing = (-0.2).sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.W500, fontSize = 16.sp, letterSpacing = 0.sp),
+    bodyLarge = TextStyle(fontWeight = FontWeight.W400, fontSize = 16.sp, letterSpacing = 0.1.sp),
+    bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp, letterSpacing = 0.15.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.W500, fontSize = 12.sp, letterSpacing = 0.2.sp),
+    labelSmall = TextStyle(fontWeight = FontWeight.W500, fontSize = 11.sp, letterSpacing = 0.25.sp),
+).withFamily(OutfitFamily)
+
 @Composable
 fun TuneTableTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -187,19 +231,51 @@ fun TuneTableTheme(
      * accent (Accent colour → None), where nothing else lifts it off black.
      */
     charcoal: Boolean = false,
+    /** The Panorama layout: Outfit throughout, on a page all but black (or white). */
+    panorama: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    // Accent icons darken on light pages; the frosted bars follow suit.
+    androidx.compose.runtime.SideEffect { Accent.dark = darkTheme }
+    // The font file picked in Settings → Font → Custom, reloaded when a new one is imported.
+    val customFontVersion by com.darkvoidz.tunetable.data.settings.AppSettings.customFontVersion
+        .collectAsState()
+    val customFamily = androidx.compose.runtime.remember(customFontVersion, font) {
+        if (font != AppFont.CUSTOM) {
+            null
+        } else {
+            com.darkvoidz.tunetable.data.settings.AppSettings.customFontFile()?.let {
+                runCatching { FontFamily(androidx.compose.ui.text.font.Font(it)) }.getOrNull()
+            }
+        }
+    }
     val base = when {
         darkTheme && charcoal -> CharcoalColors
         darkTheme -> DarkColors
         else -> LightColors
     }
     MaterialTheme(
-        colorScheme = if (accent == null) base else accentScheme(base, accent, accentEnd ?: accent, style, darkTheme),
-        typography = when (font) {
+        colorScheme = when {
+            accent == null -> base
+            panorama -> accentScheme(base, accent, accentEnd ?: accent, AccentStyle.NEON, darkTheme)
+            else -> accentScheme(base, accent, accentEnd ?: accent, style, darkTheme)
+        },
+        // Panorama: no rounded corners on menus, dialogs, sheets or fields either.
+        shapes = if (panorama) PanoramaShapes else androidx.compose.material3.Shapes(),
+        typography = when {
+            // Panorama keeps its own sizes and thin weights in whichever face is
+            // picked; Outfit is its default (Legacy has no meaning there).
+            panorama -> when (font) {
+                AppFont.DEFAULT, AppFont.LEGACY -> PanoramaTypography
+                AppFont.SYSTEM -> PanoramaTypography.withFamily(FontFamily.Default)
+                AppFont.CUSTOM -> customFamily?.let { PanoramaTypography.withFamily(it) } ?: PanoramaTypography
+            }
+            else -> when (font) {
             AppFont.DEFAULT -> TuneTableTypography
             AppFont.LEGACY -> LegacyTypography
             AppFont.SYSTEM -> SystemTypography
+            AppFont.CUSTOM -> customFamily?.let { TuneTableTypography.withFamily(it) } ?: TuneTableTypography
+            }
         },
         content = content,
     )

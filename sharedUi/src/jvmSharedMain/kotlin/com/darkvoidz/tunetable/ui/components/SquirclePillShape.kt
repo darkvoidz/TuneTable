@@ -48,6 +48,7 @@ class SquirclePillShape(val exponent: Float = SQUIRCLE_PILL_EXPONENT) :
         bottomStart: Float,
         layoutDirection: LayoutDirection,
     ): Outline {
+        if (com.darkvoidz.tunetable.ui.theme.SquareCorners.on) return Outline.Rectangle(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height))
         val r = size.minDimension / 2f
         if (r <= 0f) return Outline.Rectangle(size.toRect())
         val w = size.width

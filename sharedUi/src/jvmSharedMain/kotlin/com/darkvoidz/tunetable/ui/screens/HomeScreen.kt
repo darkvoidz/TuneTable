@@ -1,6 +1,10 @@
 package com.darkvoidz.tunetable.ui.screens
 
 import androidx.compose.runtime.setValue
+import com.darkvoidz.tunetable.ui.theme.panoramaFeather
+import com.darkvoidz.tunetable.ui.theme.panoramaText
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
+import com.darkvoidz.tunetable.ui.theme.panoramaCorners
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.darkvoidz.tunetable.ui.components.trackArtSize
@@ -34,7 +38,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import com.darkvoidz.tunetable.ui.components.ShelfRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -339,8 +343,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
             val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title, asVideo) }
             // Listen again and Quick picks are lists on the web player, as
             // Recents is here: one pager for all three.
-            if (shelf.layout == ShelfLayout.LIST ||
-                (index == 0 && shelf.title.equals(RECENTS_TITLE, ignoreCase = true))
+            // Panorama draws every shelf as big covers, Zune's way, lists included.
+            if (!LocalPanorama.current.on && (shelf.layout == ShelfLayout.LIST ||
+                (index == 0 && shelf.title.equals(RECENTS_TITLE, ignoreCase = true)))
             ) {
                 RecentShelf(
                     shelf = shelf,
@@ -400,14 +405,16 @@ private fun RecentShelf(
 
 @Composable
 private fun RecentSectionHeader(title: String, subtitle: String) {
+    val panorama = LocalPanorama.current.on
     Column(
         modifier = Modifier
+            .panoramaFeather()
             .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
             .fillMaxWidth(),
     ) {
         Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
+            text = panoramaText(title),
+            style = if (panorama) PanoramaSectionStyle else MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -476,8 +483,8 @@ fun CompactTrackRow(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .matchParentSize()
-                    .clip(RoundedCornerShape(7.dp))
-                    .thumbnailBorder(RoundedCornerShape(7.dp))
+                    .clip(panoramaCorners(7.dp))
+                    .thumbnailBorder(panoramaCorners(7.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             )
             if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
@@ -514,25 +521,28 @@ fun CompactTrackRow(
  */
 @Composable
 internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() -> Unit)? = null) {
-    val displayTitle = localizeShelfTitle(title)
+    val panorama = LocalPanorama.current.on
+    val displayTitle = panoramaText(localizeShelfTitle(title))
     val displaySubtitle = localizeShelfSubtitle(subtitle)
     Row(
         modifier = Modifier
-            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
+            .panoramaFeather()
+            .padding(horizontal = PAGE_GUTTER, vertical = if (panorama) 6.dp else 10.dp)
             .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
                 text = displayTitle,
-                style = MaterialTheme.typography.titleMedium,
+                // Panorama: the shelf's name in big thin lowercase, the way Zune named a list.
+                style = if (panorama) PanoramaSectionStyle else MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (displaySubtitle.isNotBlank()) {
                 Text(
-                    text = displaySubtitle,
+                    text = panoramaText(displaySubtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -542,7 +552,7 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
         }
         if (onShowAll != null) {
             Text(
-                text = stringResource(Res.string.show_all),
+                text = panoramaText(stringResource(Res.string.show_all)),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -742,9 +752,12 @@ internal fun Shelf(
     Column(Modifier.padding(bottom = 26.dp)) {
         SectionHeader(shelf.title, shelf.subtitle)
         val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
+        // Panorama: bigger square covers, set closer together.
+        val panorama = LocalPanorama.current.on
+        val cardModifier = Modifier.width(if (panorama) PANORAMA_SHELF_CARD_WIDTH else SHELF_CARD_WIDTH)
         ShelfRow(
             contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (panorama) 10.dp else 14.dp),
         ) {
             leadingCard?.let { card -> item(key = "leading") { card() } }
             items(shelf.items) { item ->
@@ -761,6 +774,7 @@ internal fun Shelf(
                         item = item,
                         onClick = { onItemClick(item) },
                         onLongPress = onItemLongPress?.let { { it(item) } },
+                        modifier = cardModifier,
                         isCurrent = isCurrentItem(item),
                         isPlaying = isCurrentItem(item) && isPlaying,
                     )
@@ -769,6 +783,9 @@ internal fun Shelf(
         }
     }
 }
+
+/** A Panorama shelf's cover: about two and a bit to a phone's width. */
+private val PANORAMA_SHELF_CARD_WIDTH = 168.dp
 
 /**
  * A music video, as the web player lays one out: the thumbnail at its own
@@ -797,8 +814,8 @@ fun VideoShelfCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(VIDEO_ASPECT)
-                .clip(RoundedCornerShape(12.dp))
-                .thumbnailBorder(RoundedCornerShape(12.dp))
+                .clip(panoramaCorners(12.dp))
+                .thumbnailBorder(panoramaCorners(12.dp))
                 .background(placeholderColor),
         ) {
             AsyncImage(
@@ -857,7 +874,7 @@ internal fun NewShelfCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(panoramaCorners(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
@@ -909,7 +926,7 @@ private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp)),
+            .clip(panoramaCorners(12.dp)),
         contentAlignment = Alignment.Center,
     ) {
         MeshGradientBackground(
@@ -951,7 +968,7 @@ internal fun ShelfCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .clip(panoramaCorners(12.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     MeshGradientBackground(
@@ -993,8 +1010,8 @@ internal fun ShelfCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .thumbnailBorder(RoundedCornerShape(12.dp))
+                        .clip(panoramaCorners(12.dp))
+                        .thumbnailBorder(panoramaCorners(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     AsyncImage(
@@ -1040,3 +1057,17 @@ internal fun ShelfCard(
         )
     }
 }
+
+/**
+ * A shelf's name under Panorama: big, thin and lowercase, as Zune named its lists. In the
+ * typeface the theme sets, which a style built from nothing would otherwise drop.
+ */
+internal val PanoramaSectionStyle: androidx.compose.ui.text.TextStyle
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = androidx.compose.ui.text.TextStyle(
+        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+        fontSize = androidx.compose.ui.unit.TextUnit(26f, androidx.compose.ui.unit.TextUnitType.Sp),
+        fontWeight = androidx.compose.ui.text.font.FontWeight.W300,
+        letterSpacing = androidx.compose.ui.unit.TextUnit(-0.4f, androidx.compose.ui.unit.TextUnitType.Sp),
+    )

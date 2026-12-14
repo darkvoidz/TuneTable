@@ -557,6 +557,9 @@ fun rememberPlayerState(controller: MediaController?): PlayerState {
             delay(500)
         }
     }
+    androidx.compose.runtime.SideEffect {
+        com.darkvoidz.tunetable.ui.panorama.PanoramaBackdropSignals.musicPlaying = state.isPlaying
+    }
     return state
 }
 

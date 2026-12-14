@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
+import com.darkvoidz.tunetable.connect.ConnectDeviceKind
 import com.darkvoidz.tunetable.connect.PhoneConnect
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -206,7 +207,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     override val connectDevices: StateFlow<List<ConnectDeviceUi>> by lazy {
         PhoneConnect.peers
-            .map { peers -> peers.map { ConnectDeviceUi(it.deviceId, it.name, paired = it.paired, active = it.active) } }
+            .map { peers -> peers.map { ConnectDeviceUi(it.deviceId, it.name, paired = it.paired, active = it.active, isPhone = it.kind == ConnectDeviceKind.PHONE) } }
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
     }
 
@@ -215,6 +216,16 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
     override fun showConnectAddressCode(): Pair<String, String>? = PhoneConnect.showAddressCode()
 
     override fun hideConnectAddressCode() = PhoneConnect.hideAddressCode()
+
+    override val connectDeviceName: String get() = PhoneConnect.name
+
+    override val connectPlayingFrom: StateFlow<ConnectDeviceUi?> by lazy {
+        PhoneConnect.playingFrom
+            .map { from -> from?.let { ConnectDeviceUi(it.deviceId, it.name, paired = true, active = false, isPhone = it.kind == ConnectDeviceKind.PHONE) } }
+            .stateIn(scope, SharingStarted.Eagerly, null)
+    }
+
+    override fun connectSendBack() = PhoneConnect.sendBack()
 
     override suspend fun playOnConnectDevice(deviceId: String, code: String?): ConnectResult {
         // One speaker at a time: Cast or the watch lets go first, quietly.

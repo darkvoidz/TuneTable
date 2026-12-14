@@ -1,6 +1,7 @@
 package com.darkvoidz.tunetable.ui.screens
 
 import com.darkvoidz.tunetable.sharedui.resources.*
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,7 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,12 +78,13 @@ fun ExploreScreen(
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val columns = moodColumns(maxWidth)
+            val panoramaHeader = LocalPanorama.current.headerShown
             LazyColumn(
                 state = listState,
                 contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                if (showTitle) {
+                if (showTitle && !panoramaHeader) {
                     item {
                         Text(
                             text = stringResource(Res.string.explore),

@@ -48,7 +48,7 @@ import kotlinx.serialization.json.Json
  * one connects. Finding PCs is another matter: beacons out every two seconds,
  * and a Wi-Fi multicast lock so theirs get through the radio's filter, which
  * also lets every other broadcast on the network wake the phone. So that runs
- * only while TuneTable is on screen or a PC is connected, and stops
+ * only while TuneTable is on screen, music plays here, or a device is connected, and stops
  * [DISCOVERY_LINGER_MS] after neither is true.
  */
 object PhoneConnect {
@@ -85,10 +85,21 @@ object PhoneConnect {
     /** TuneTable is on screen. */
     private val onScreen = MutableStateFlow(false)
 
+    /** Music is playing out of this phone, so another device may want to steer it. */
+    private val playingHere = MutableStateFlow(false)
+
+    /** From the playback service's player. */
+    fun setPlayingHere(playing: Boolean) {
+        playingHere.value = playing
+    }
+
     private val sessions = MutableStateFlow<Map<String, ConnectSession>>(emptyMap())
     private val _peers = MutableStateFlow<List<Peer>>(emptyList())
 
-    /** The PCs nearby or paired, for the output sheet. */
+    /** This phone's name, as other devices list it. */
+    val name: String get() = me.name
+
+    /** The phones and PCs nearby or paired, for the output sheet. */
     val peers: StateFlow<List<Peer>> = _peers.asStateFlow()
 
     /** The phone's player, while the playback service has one; and the PC speaker it made. */
@@ -118,8 +129,9 @@ object PhoneConnect {
             launch { discovery.devices.collect { refreshPeers() } }
             launch {
                 // A PC playing this phone's music always has a session open, so
-                // an open session covers the speaker too.
-                combine(onScreen, sessions) { shown, open -> shown || open.isNotEmpty() }
+                // an open session covers the speaker too. Music playing here keeps
+                // the phone findable as well, so a phone or PC can pick it up.
+                combine(onScreen, sessions, playingHere) { shown, open, playing -> shown || open.isNotEmpty() || playing }
                     .distinctUntilChanged()
                     .collectLatest { wanted ->
                         if (wanted) {
@@ -250,12 +262,16 @@ object PhoneConnect {
 
     private suspend fun sessionFor(deviceId: String, code: String?): ConnectSession? {
         sessions.value[deviceId]?.takeIf { it.isOpen }?.let { return it }
-        val device = discovery.devices.value.firstOrNull { it.deviceId == deviceId } ?: return null
-        return runCatching { ConnectLink.dial(device.host, device.port, me, keys, code).also(::adopt) }.getOrNull()
+        val device = discovery.devices.value.firstOrNull { it.deviceId == deviceId }
+        // Not beaconing (a paired phone with TuneTable in the background, say): try where it was last.
+        val host = device?.host ?: keys.lastHost(deviceId) ?: return null
+        val port = device?.port ?: CONNECT_PORT
+        return runCatching { ConnectLink.dial(host, port, me, keys, code).also(::adopt) }.getOrNull()
     }
 
     private fun adopt(session: ConnectSession) {
         val id = session.peer.deviceId
+        runCatching { keys.seen(id, session.peer.name, session.peer.kind, session.remoteHost) }
         sessions.value[id]?.takeIf { it !== session }?.close()
         sessions.value = sessions.value + (id to session)
         refreshPeers()
@@ -265,6 +281,7 @@ object PhoneConnect {
                 main.post { handle(id, message) }
             }
             if (sessions.value[id] === session) sessions.value = sessions.value - id
+            if (_playingFrom.value?.deviceId == id && sessions.value[id] == null) _playingFrom.value = null
             refreshPeers()
         }
     }
@@ -276,7 +293,7 @@ object PhoneConnect {
             // The PC playing our music: its word on what plays and where.
             is NowPlaying -> pc?.onStatus(message)
             // The PC sends its music here (or hands ours back).
-            is TakeOver -> takeOverHere(message)
+            is TakeOver -> takeOverHere(from, message)
             // The PC wants the music back while it plays here.
             HandBack -> if (pc == null) startOn(from)
             // The PC steering this phone's player, while the music is here.
@@ -290,12 +307,15 @@ object PhoneConnect {
     }
 
     private fun startOn(deviceId: String) {
+        _playingFrom.value = null
         val name = sessions.value[deviceId]?.peer?.name ?: return
         speaker?.start(deviceId, name)
         refreshPeers()
     }
 
-    private fun takeOverHere(takeOver: TakeOver) {
+    private fun takeOverHere(from: String, takeOver: TakeOver) {
+        // Our own music coming back from the device it was on: nothing to show.
+        val wasOurs = speaker?.takeIf { it.active }?.deviceId == from
         speaker?.takeIf { it.active }?.stop(resumeHere = false)
         val player = localPlayer() ?: return
         val items = takeOver.queue.map { it.toSong().toMediaItem() }
@@ -303,7 +323,41 @@ object PhoneConnect {
         player.setMediaItems(items, takeOver.index.coerceIn(0, items.lastIndex), takeOver.positionMs.coerceAtLeast(0L))
         player.prepare()
         player.playWhenReady = takeOver.play
+        _playingFrom.value = if (wasOurs) null else sessions.value[from]?.peer?.let { peer ->
+            Peer(from, peer.name, peer.kind, nearby = true, paired = true, active = false)
+        }
         refreshPeers()
+    }
+
+    private val _playingFrom = MutableStateFlow<Peer?>(null)
+
+    /**
+     * The device that sent its music here and still steers it — "Playing from <name>" on this
+     * phone's player, with Send back. Null when the music here is this phone's own.
+     */
+    val playingFrom: StateFlow<Peer?> = _playingFrom.asStateFlow()
+
+    /**
+     * Send back: the music goes back to [playingFrom], where it is now, and stops here. Main
+     * thread. That device's own TakeOver handling plays it on and stops steering this one.
+     */
+    fun sendBack() {
+        val to = _playingFrom.value ?: return
+        val player = localPlayer() ?: return
+        val queue = runningOrder(player).filter { it.isYouTubeId }
+        if (queue.isEmpty()) return
+        val message = TakeOver(
+            queue = queue,
+            index = 0,
+            positionMs = player.currentPosition.coerceAtLeast(0L),
+            play = player.isPlaying || player.playWhenReady,
+        )
+        send(to.deviceId, message) { delivered ->
+            if (delivered) {
+                player.pause()
+                _playingFrom.value = null
+            }
+        }
     }
 
     private fun obey(command: Command) {
@@ -396,8 +450,8 @@ object PhoneConnect {
                 val seen = nearby[id]
                 Peer(
                     deviceId = id,
-                    name = seen?.name ?: open[id]?.peer?.name ?: paired[id] ?: "PC",
-                    kind = seen?.kind ?: open[id]?.peer?.kind ?: ConnectDeviceKind.DESKTOP,
+                    name = seen?.name ?: open[id]?.peer?.name ?: paired[id] ?: "Device",
+                    kind = seen?.kind ?: open[id]?.peer?.kind ?: keys.kindOf(id) ?: ConnectDeviceKind.DESKTOP,
                     // A PC that reached this phone by its address is as good as
                     // heard: the connection it opened is the way to it.
                     nearby = seen != null || id in open,
@@ -424,6 +478,8 @@ object PhoneConnect {
 
     /** Called by [PcSpeaker] when it starts, stops, or hears from the PC. */
     internal fun onSpeakerChanged() {
+        // The music went from here to another device: this phone no longer plays for anyone.
+        if (speaker?.active == true) _playingFrom.value = null
         _pcVolume.value = speaker?.takeIf { it.active }?.let { it.deviceVolume / 100f }
         refreshPeers()
     }
@@ -497,7 +553,13 @@ internal fun ConnectSong.toSong(): Song = Song(
 /** The PCs this phone has paired with, and their keys, in the app's private preferences. */
 private class StoredConnectKeys(context: Context) : ConnectKeys {
     @Serializable
-    private data class Entry(val name: String, val key: String)
+    private data class Entry(
+        val name: String,
+        val key: String,
+        val kind: ConnectDeviceKind? = null,
+        /** Where it was last reached, to dial it when it isn't beaconing. */
+        val host: String? = null,
+    )
 
     private val prefs = context.getSharedPreferences("tunetable_connect", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true }
@@ -512,8 +574,22 @@ private class StoredConnectKeys(context: Context) : ConnectKeys {
 
     @Synchronized override fun keyFor(deviceId: String): ByteArray? = load()[deviceId]?.key?.let(ConnectPairing::decode)
 
-    @Synchronized override fun remember(deviceId: String, name: String, key: ByteArray) =
-        save(load() + (deviceId to Entry(name, ConnectPairing.encode(key))))
+    @Synchronized override fun remember(deviceId: String, name: String, key: ByteArray) {
+        val before = load()[deviceId]
+        save(load() + (deviceId to Entry(name, ConnectPairing.encode(key), before?.kind, before?.host)))
+    }
+
+    fun kindOf(deviceId: String): ConnectDeviceKind? = load()[deviceId]?.kind
+
+    fun lastHost(deviceId: String): String? = load()[deviceId]?.host
+
+    /** A paired device was just reached: note its kind, name and address for next time. */
+    @Synchronized fun seen(deviceId: String, name: String, kind: ConnectDeviceKind, host: String?) {
+        val entries = load()
+        val entry = entries[deviceId] ?: return
+        val updated = entry.copy(name = name, kind = kind, host = host ?: entry.host)
+        if (updated != entry) save(entries + (deviceId to updated))
+    }
 
     @Synchronized override fun forget(deviceId: String) = save(load() - deviceId)
 

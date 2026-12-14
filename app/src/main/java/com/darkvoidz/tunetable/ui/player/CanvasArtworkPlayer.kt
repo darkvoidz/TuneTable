@@ -1097,6 +1097,15 @@ internal fun mimeTypeOf(url: String): String? {
     }
 }
 
+/**
+ * The largest clip side worth decoding: the screen's longest side, so a phone
+ * gets about 1080p-2K and never the 4K renditions it can't show.
+ */
+internal fun canvasMaxSidePx(context: Context): Int {
+    val metrics = context.resources.displayMetrics
+    return maxOf(metrics.widthPixels, metrics.heightPixels).coerceIn(720, 2160)
+}
+
 /** Shared by the displayed clip and the AutoMix standby; silent and no audio focus. */
 internal fun newCanvasDecoder(context: Context): ExoPlayer {
     val player = ExoPlayer.Builder(context)
@@ -1109,6 +1118,13 @@ internal fun newCanvasDecoder(context: Context): ExoPlayer {
         player.repeatMode = Player.REPEAT_MODE_ONE
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+            // Apple's clips are HLS with several sizes. Left adaptive, a loop a
+            // few seconds long never gets past the small first rendition, and
+            // the cache then keeps that one. Take the best the screen can
+            // show instead: the clip is cached after the first loop, so this
+            // is one larger download, not one per loop.
+            .setMaxVideoSize(canvasMaxSidePx(context), canvasMaxSidePx(context))
+            .setForceHighestSupportedBitrate(true)
             .apply { CanvasPlaybackLimits.maxFrameRate?.let(::setMaxVideoFrameRate) }
             .build()
         return player

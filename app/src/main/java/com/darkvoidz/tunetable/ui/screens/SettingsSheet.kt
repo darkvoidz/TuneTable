@@ -10,9 +10,15 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import com.darkvoidz.tunetable.ui.theme.Accent
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
+import com.darkvoidz.tunetable.ui.theme.panoramaCorners
+import com.darkvoidz.tunetable.ui.theme.panoramaFeather
 import com.darkvoidz.tunetable.ui.components.AccentColourDialog
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Dashboard
 import com.darkvoidz.tunetable.ui.icons.SfIcons
 import com.darkvoidz.tunetable.wear.WatchInstaller
 import android.content.Context
@@ -45,7 +51,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.material.icons.Icons
@@ -158,6 +164,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
@@ -190,6 +197,7 @@ import com.darkvoidz.tunetable.data.settings.AudioQuality
 import com.darkvoidz.tunetable.data.settings.DownloadQuality
 import com.darkvoidz.tunetable.data.settings.ThemeMode
 import com.darkvoidz.tunetable.data.settings.AppFont
+import com.darkvoidz.tunetable.data.settings.AppLayout
 import com.darkvoidz.tunetable.data.settings.PlayerTheme
 import com.darkvoidz.tunetable.data.stats.Backup
 import com.darkvoidz.tunetable.playback.AudioCache
@@ -823,9 +831,11 @@ fun SettingsScreen(
             val automixTitle = stringResource(R.string.automix)
             val artTransitionTitle = stringResource(R.string.automix_art_transition)
             val miniArtTransitionTitle = stringResource(R.string.automix_mini_art_transition)
+            val lookAheadTitle = stringResource(R.string.automix_look_ahead_mobile)
             row(
                 automixTitle, "crossfade", "smart fade", "mix",
                 artTransitionTitle.takeIf { smartFade }, miniArtTransitionTitle.takeIf { smartFade },
+                lookAheadTitle.takeIf { smartFade }, "mobile data".takeIf { smartFade },
             ) {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
@@ -857,6 +867,16 @@ fun SettingsScreen(
                             subtitle = stringResource(R.string.automix_mini_art_transition_subtitle),
                             checked = artwork.miniPlayerTransition,
                             onCheckedChange = AppSettings::setAutoMixMiniPlayerTransition,
+                            enabled = !bitPerfectReady,
+                            titleMaxLines = 2,
+                            subtitleEndPadding = 12.dp,
+                        )
+                        val lookAhead by AppSettings.automixLookAheadOnMobileData.collectAsStateWithLifecycle()
+                        SettingsSubRow(
+                            title = lookAheadTitle,
+                            subtitle = stringResource(R.string.automix_look_ahead_mobile_subtitle),
+                            checked = lookAhead,
+                            onCheckedChange = AppSettings::setAutomixLookAheadOnMobileData,
                             enabled = !bitPerfectReady,
                             titleMaxLines = 2,
                             subtitleEndPadding = 12.dp,
@@ -1110,6 +1130,90 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
+            val appLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
+            val panorama = appLayout == AppLayout.PANORAMA
+            val layoutTitle = stringResource(R.string.app_layout)
+            row(layoutTitle, "layout", "panorama", "zune", "metro", "tunetable") {
+                SettingsRow(icon = Icons.Rounded.Dashboard, title = layoutTitle, subtitle = stringResource(R.string.app_layout_subtitle))
+                SegmentedControl(
+                    options = listOf("TuneTable", "Panorama"),
+                    selectedIndex = AppLayout.entries.indexOf(appLayout),
+                    onSelect = { AppSettings.setAppLayout(AppLayout.entries[it]) },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
+            if (panorama) {
+                val aroundTitle = stringResource(R.string.panorama_getting_around)
+                row(aroundTitle, "swipe", "tab bar", "navigation", "panorama") {
+                    val tabBar by AppSettings.panoramaTabBar.collectAsStateWithLifecycle()
+                    SettingsRow(icon = Icons.Rounded.SwapHoriz, title = aroundTitle, subtitle = stringResource(R.string.panorama_getting_around_subtitle))
+                    SegmentedControl(
+                        options = listOf(stringResource(R.string.panorama_swipe_words), stringResource(R.string.panorama_tab_bar)),
+                        selectedIndex = if (tabBar) 1 else 0,
+                        onSelect = { AppSettings.setPanoramaTabBar(it == 1) },
+                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                    )
+                }
+                val coloursTitle = stringResource(R.string.panorama_colours)
+                row(coloursTitle, "colours", "colors", "cover", "panorama") {
+                    val songColours by AppSettings.panoramaSongColours.collectAsStateWithLifecycle()
+                    SettingsRow(icon = Icons.Rounded.Palette, title = coloursTitle, subtitle = stringResource(R.string.panorama_colours_subtitle))
+                    SegmentedControl(
+                        options = listOf(stringResource(R.string.panorama_colours_song), stringResource(R.string.panorama_colours_accent)),
+                        selectedIndex = if (songColours) 0 else 1,
+                        onSelect = { AppSettings.setPanoramaSongColours(it == 0) },
+                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                    )
+                }
+                val coverBehindTitle = stringResource(R.string.panorama_cover_behind)
+                row(coverBehindTitle, "cover", "photo", "background", "panorama") {
+                    val on by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+                    SettingsRow(
+                        icon = Icons.Rounded.Wallpaper,
+                        title = coverBehindTitle,
+                        subtitle = stringResource(R.string.panorama_cover_behind_subtitle),
+                        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setPanoramaCoverBehind) },
+                        onClick = { AppSettings.setPanoramaCoverBehind(!on) },
+                    )
+                }
+                // Part of the row above, and only while there is a clip to play:
+                // it takes its clips from Animated cover art.
+                val coverBehindOn by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+                if (coverBehindOn && animatedCanvas) {
+                    val coverBehindAnimatedTitle = stringResource(R.string.panorama_cover_behind_animated)
+                    row(coverBehindAnimatedTitle, "animated", "canvas", "video", "cover", "panorama", divided = false) {
+                        val on by AppSettings.panoramaCoverBehindAnimated.collectAsStateWithLifecycle()
+                        SettingsSubRow(
+                            title = coverBehindAnimatedTitle,
+                            subtitle = stringResource(R.string.panorama_cover_behind_animated_subtitle),
+                            checked = on,
+                            onCheckedChange = AppSettings::setPanoramaCoverBehindAnimated,
+                        )
+                    }
+                }
+                val driftTitleTitle = stringResource(R.string.panorama_drifting_title)
+                row(driftTitleTitle, "drift", "title", "home", "panorama") {
+                    val on by AppSettings.panoramaDriftingTitle.collectAsStateWithLifecycle()
+                    SettingsRow(
+                        icon = Icons.Rounded.TextFields,
+                        title = driftTitleTitle,
+                        subtitle = stringResource(R.string.panorama_drifting_title_subtitle),
+                        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setPanoramaDriftingTitle) },
+                        onClick = { AppSettings.setPanoramaDriftingTitle(!on) },
+                    )
+                }
+                val idleScreenTitle = stringResource(R.string.panorama_idle_screen)
+                row(idleScreenTitle, "idle", "screen saver", "clock", "panorama") {
+                    val on by AppSettings.panoramaIdleScreen.collectAsStateWithLifecycle()
+                    SettingsRow(
+                        icon = Icons.Rounded.Bedtime,
+                        title = idleScreenTitle,
+                        subtitle = stringResource(R.string.panorama_idle_screen_subtitle),
+                        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setPanoramaIdleScreen) },
+                        onClick = { AppSettings.setPanoramaIdleScreen(!on) },
+                    )
+                }
+            }
             val themeTitle = stringResource(R.string.theme)
             row(themeTitle, "dark mode", "light mode") {
                 SettingsRow(icon = Icons.Rounded.Brightness4, title = themeTitle)
@@ -1141,11 +1245,12 @@ fun SettingsScreen(
                 if (showAccent) AccentColourDialog(onDismiss = { showAccent = false })
             }
             val styleTitle = stringResource(R.string.accent_style)
-            row(styleTitle, "style", "glow", "duotone", "neon", "deep", "subtle", "tint") {
+            if (!panorama) row(styleTitle, "style", "glow", "duotone", "neon", "deep", "subtle", "tint") {
                 val accentStyle by AppSettings.accentStyle.collectAsStateWithLifecycle()
                 val accentMode by AppSettings.accentMode.collectAsStateWithLifecycle()
                 // With no accent there is nothing for a Style to colour.
-                if (accentMode != com.darkvoidz.tunetable.data.settings.AccentMode.NONE) {
+                // Panorama colours itself; the styles are the TuneTable layout's.
+                if (accentMode != com.darkvoidz.tunetable.data.settings.AccentMode.NONE && !panorama) {
                 SettingsRow(
                     icon = Icons.Rounded.AutoAwesome,
                     title = styleTitle,
@@ -1161,17 +1266,17 @@ fun SettingsScreen(
                 }
             }
             val fontTitle = stringResource(R.string.font)
-            row(fontTitle, "typeface", "sf pro", "legacy") {
+            row(fontTitle, "typeface", "sf pro", "legacy", "custom", "ttf", "otf") {
                 SettingsRow(
                     icon = SfIcons.Font,
                     title = fontTitle,
-                    subtitle = appFont.description(),
+                    subtitle = appFont.description(panorama),
                     value = appFont.localizedLabel(),
                     onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
                 )
             }
             val tabLabelsTitle = stringResource(R.string.tab_labels)
-            row(tabLabelsTitle, "tab", "tabs", "labels", "names", "tab bar", "navigation") {
+            if (!panorama) row(tabLabelsTitle, "tab", "tabs", "labels", "names", "tab bar", "navigation") {
                 val tabLabels by AppSettings.tabLabels.collectAsStateWithLifecycle()
                 SettingsRow(
                     icon = Icons.Rounded.TextFields,
@@ -1187,7 +1292,7 @@ fun SettingsScreen(
                 )
             }
             val wideTabBarTitle = stringResource(R.string.wide_tab_bar)
-            row(wideTabBarTitle, "tab", "tabs", "tab bar", "wide", "width", "mini player", "navigation") {
+            if (!panorama) row(wideTabBarTitle, "tab", "tabs", "tab bar", "wide", "width", "mini player", "navigation") {
                 val wideTabBar by AppSettings.wideTabBar.collectAsStateWithLifecycle()
                 SettingsRow(
                     icon = Icons.Rounded.SwapHoriz,
@@ -1203,7 +1308,7 @@ fun SettingsScreen(
                 )
             }
             val reduceBlurTitle = stringResource(R.string.reduce_blur)
-            row(reduceBlurTitle, "blur", "frost", "glass", "transparency", "performance", "battery", "slow") {
+            if (!panorama) row(reduceBlurTitle, "blur", "frost", "glass", "transparency", "performance", "battery", "slow") {
                 val reduceBlur by AppSettings.reduceBlur.collectAsStateWithLifecycle()
                 SettingsRow(
                     icon = Icons.Rounded.BlurOff,
@@ -1234,7 +1339,7 @@ fun SettingsScreen(
                 )
             }
             val disableBlendEffectsTitle = stringResource(R.string.disable_blend_effects)
-            row(disableBlendEffectsTitle, "blend", "blending", "colour", "color", "tint", "player", "menu") {
+            if (!panorama) row(disableBlendEffectsTitle, "blend", "blending", "colour", "color", "tint", "player", "menu") {
                 SettingsRow(
                     icon = SfIcons.Gradient,
                     title = disableBlendEffectsTitle,
@@ -1254,7 +1359,7 @@ fun SettingsScreen(
             // honour it — see [fullBleedArtworkAvailable].
             if (fullBleedArtworkAvailable(windowWidth)) {
                 val fullScreenCoverArtTitle = stringResource(R.string.full_screen_cover_art)
-                row(fullScreenCoverArtTitle, "artwork", "player") {
+                if (!panorama) row(fullScreenCoverArtTitle, "artwork", "player") {
                     SettingsRow(
                         icon = SfIcons.Fullscreen,
                         title = fullScreenCoverArtTitle,
@@ -1269,11 +1374,12 @@ fun SettingsScreen(
                     )
                 }
             }
+            // Not in Panorama, whose release pages have their own header.
             // Listed at every width: the page itself keeps the framed sleeve
             // wherever a square the window's width wouldn't fit — see
             // [ReleaseHeader].
             val fullScreenDetailCoverTitle = stringResource(R.string.full_screen_detail_cover)
-            row(fullScreenDetailCoverTitle, "artwork", "album", "playlist", "cover") {
+            if (!panorama) row(fullScreenDetailCoverTitle, "artwork", "album", "playlist", "cover") {
                 SettingsRow(
                     icon = SfIcons.Fullscreen,
                     title = fullScreenDetailCoverTitle,
@@ -1303,7 +1409,7 @@ fun SettingsScreen(
                 )
             }
             val playerThemeTitle = stringResource(R.string.player_theme)
-            row(playerThemeTitle, "background", "player", "style", "simple", "blur", "glow", "neon", "deep", "duotone") {
+            if (!panorama) row(playerThemeTitle, "background", "player", "style", "simple", "blur", "glow", "neon", "deep", "duotone") {
                 SettingsRow(
                     icon = SfIcons.Gradient,
                     title = playerThemeTitle,
@@ -2308,17 +2414,31 @@ private fun AppFont.localizedLabel(): String = stringResource(
         AppFont.DEFAULT -> R.string.font_default
         AppFont.LEGACY -> R.string.font_legacy
         AppFont.SYSTEM -> R.string.font_system
+        AppFont.CUSTOM -> R.string.font_custom
     },
 )
 
-/** The typeface each [AppFont] sets, named under its label. */
+/** The typeface each [AppFont] sets, named under its label; Panorama's default is Outfit. */
 @Composable
-private fun AppFont.description(): String = stringResource(
-    when (this) {
-        AppFont.DEFAULT -> R.string.font_default_subtitle
-        AppFont.LEGACY -> R.string.font_legacy_subtitle
-        AppFont.SYSTEM -> R.string.font_system_subtitle
-    },
+private fun AppFont.description(panorama: Boolean = false): String {
+    if (this == AppFont.CUSTOM) {
+        val name by AppSettings.customFontName.collectAsStateWithLifecycle()
+        return name?.takeIf { it.isNotBlank() && AppSettings.customFontFile() != null }
+            ?: stringResource(R.string.font_custom_subtitle)
+    }
+    return stringResource(
+        when (this) {
+            AppFont.DEFAULT -> if (panorama) R.string.font_default_panorama_subtitle else R.string.font_default_subtitle
+            AppFont.LEGACY -> R.string.font_legacy_subtitle
+            else -> R.string.font_system_subtitle
+        },
+    )
+}
+
+/** What the font picker offers: font files, and the generic type many file apps give them. */
+private val FONT_MIME_TYPES = arrayOf(
+    "font/*", "application/x-font-ttf", "application/x-font-otf", "application/font-sfnt",
+    "application/vnd.ms-opentype", "application/octet-stream",
 )
 
 @Composable
@@ -2377,7 +2497,7 @@ internal fun AccountCard(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (grouped) {
+                if (grouped || LocalPanorama.current.on) {
                     Modifier
                 } else {
                     Modifier
@@ -2686,9 +2806,18 @@ private inline fun SearchableSettingsGroup(
  */
 @Composable
 internal fun SettingsPageTitle(text: String) {
+    val panorama = LocalPanorama.current.on
+    // Panorama names the page itself, up top, as it names every page.
+    if (panorama) return
     Text(
-        text = text,
-        style = MaterialTheme.typography.displayLarge,
+        text = if (panorama) text.lowercase() else text,
+        style = if (panorama) {
+            MaterialTheme.typography.displayLarge.copy(fontSize = 52.sp, lineHeight = 58.sp, fontWeight = FontWeight.W200)
+        } else {
+            MaterialTheme.typography.displayLarge
+        },
+        maxLines = if (panorama) 1 else Int.MAX_VALUE,
+        softWrap = !panorama,
         color = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
     )
@@ -2706,6 +2835,10 @@ internal fun SettingsGroup(
     topSpacing: Dp = 26.dp,
     content: @Composable () -> Unit,
 ) {
+    if (LocalPanorama.current.on) {
+        PanoramaSettingsGroup(header, footer, topSpacing, content)
+        return
+    }
     if (header != null) {
         // A small dot of the accent's run beside the section's name, in bold.
         Row(
@@ -2762,6 +2895,54 @@ internal fun SettingsGroup(
     }
 }
 
+/**
+ * Panorama's group: no card, the section's name in thin lowercase words over
+ * plain rows, sliding in with the rest of the page.
+ */
+@Composable
+private fun PanoramaSettingsGroup(
+    header: String?,
+    footer: String?,
+    topSpacing: Dp,
+    content: @Composable () -> Unit,
+) {
+    if (header != null) {
+        Text(
+            text = header.lowercase(),
+            fontSize = 26.sp,
+            fontWeight = FontWeight.W300,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET, top = 28.dp, bottom = 2.dp)
+                .panoramaFeather(),
+        )
+    } else {
+        Spacer(Modifier.height(topSpacing))
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = GROUP_INSET - ROW_INSET + 4.dp)
+            .panoramaFeather(),
+    ) {
+        content()
+    }
+    if (footer != null) {
+        Text(
+            text = footer,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET + 4.dp, top = 4.dp),
+        )
+    }
+}
+
+/** A settings row glyph's colour: white on its badge, or the plain ink in Panorama. */
+@Composable
+@ReadOnlyComposable
+internal fun settingsGlyphTint(): Color =
+    if (LocalPanorama.current.on) MaterialTheme.colorScheme.onBackground else Accent.TileGlyph
+
 /** A row's secondary text — subtitles and values — on an accent-washed card. */
 @Composable
 @ReadOnlyComposable
@@ -2776,6 +2957,11 @@ internal val ICON_GLYPH = 21.dp
 /** The round coral-to-purple badge a settings row's icon sits on. */
 @Composable
 internal fun SettingsIconTile(content: @Composable () -> Unit) {
+    if (LocalPanorama.current.on) {
+        // Panorama: the glyph alone, thin and plain, where the badge was.
+        Box(Modifier.size(ICON_TILE), contentAlignment = Alignment.Center) { content() }
+        return
+    }
     Box(
         modifier = Modifier
             .size(ICON_TILE)
@@ -2790,6 +2976,7 @@ internal fun SettingsIconTile(content: @Composable () -> Unit) {
 
 @Composable
 internal fun RowDivider() {
+    if (LocalPanorama.current.on) return
     HorizontalDivider(
         modifier = Modifier.padding(start = TEXT_INSET),
         thickness = 0.5.dp,
@@ -2864,7 +3051,7 @@ internal fun SettingsRow(
                 Icon(
                     painter = iconPainter,
                     contentDescription = null,
-                    tint = Accent.TileGlyph,
+                    tint = settingsGlyphTint(),
                     modifier = Modifier.size(ICON_GLYPH),
                 )
             }
@@ -2873,7 +3060,7 @@ internal fun SettingsRow(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = Accent.TileGlyph,
+                    tint = settingsGlyphTint(),
                     modifier = Modifier.size(ICON_GLYPH),
                 )
             }
@@ -3004,7 +3191,7 @@ internal fun Badge(text: String) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .clip(RoundedCornerShape(5.dp))
+            .clip(panoramaCorners(5.dp))
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
@@ -3044,7 +3231,7 @@ internal fun SliderRow(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = Accent.TileGlyph,
+                    tint = settingsGlyphTint(),
                     modifier = Modifier.size(ICON_GLYPH),
                 )
             }
@@ -3366,15 +3553,40 @@ fun SettingsChoicePage(
 
             SettingsChoiceKind.FONT -> {
                 val selected by AppSettings.appFont.collectAsStateWithLifecycle()
+                val layout by AppSettings.appLayout.collectAsStateWithLifecycle()
+                val context = LocalContext.current
+                val failed = stringResource(R.string.font_custom_failed)
+                // Custom: a .ttf or .otf from the phone, copied into the app. Only
+                // switched to once it has been read as a font.
+                val fontPicker = rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+                ) { uri ->
+                    if (uri == null) return@rememberLauncherForActivityResult
+                    val name = runCatching {
+                        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                    }.getOrNull()
+                    if (AppSettings.importCustomFont(context, uri, name)) {
+                        onChosen()
+                    } else {
+                        android.widget.Toast.makeText(context, failed, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
+                // Legacy is the TuneTable layout's old Inter scale; Panorama has no use for it.
+                val panoramaLayout = layout == AppLayout.PANORAMA
                 ChoiceGroup(
-                    options = AppFont.entries,
-                    selected = selected,
+                    options = AppFont.entries.filter { !(panoramaLayout && it == AppFont.LEGACY) },
+                    selected = if (panoramaLayout && selected == AppFont.LEGACY) AppFont.DEFAULT else selected,
                     label = { it.localizedLabel() },
-                    detail = { it.description() },
-                    footer = stringResource(R.string.font_footer),
+                    detail = { it.description(panoramaLayout) },
+                    footer = stringResource(if (panoramaLayout) R.string.font_footer_panorama else R.string.font_footer),
                 ) { font ->
-                    AppSettings.setAppFont(font)
-                    onChosen()
+                    if (font == AppFont.CUSTOM) {
+                        fontPicker.launch(FONT_MIME_TYPES)
+                    } else {
+                        AppSettings.setAppFont(font)
+                        onChosen()
+                    }
                 }
             }
         }
@@ -3404,7 +3616,7 @@ internal fun <T> ChoiceGroup(
     // [SettingsPageTitle], whose own bottom padding is all the room it needs.
     SettingsGroup(header = header, footer = footer, topSpacing = 0.dp) {
         options.forEachIndexed { index, option ->
-            if (index > 0) {
+            if (index > 0 && !LocalPanorama.current.on) {
                 HorizontalDivider(
                     modifier = Modifier.padding(start = ROW_INSET),
                     thickness = 0.5.dp,

@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.components
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.DisposableEffect
@@ -326,6 +327,9 @@ fun FrostedTopBar(
                 Image(
                     painter = painterResource(R.drawable.ic_logo),
                     contentDescription = stringResource(R.string.app_name),
+                    // The mark is white and pale grey, for dark pages. On a light
+                    // one it's drawn inverted, black and dark grey, so it shows.
+                    colorFilter = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) LOGO_ON_LIGHT else null,
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .padding(start = if (useFloatingChrome) BAR_GUTTER else 16.dp)
@@ -474,12 +478,19 @@ private fun ActionsRow(modifier: Modifier, content: @Composable () -> Unit) {
 @Composable
 private fun AccessoryPill(content: @Composable () -> Unit) {
     val shape = remember { SquirclePillShape() }
+    // Panorama: a plain square box with a thin outline, as its option boxes are.
+    val panorama = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(TOP_CONTROL_SIZE)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .then(
+                if (panorama) {
+                    Modifier.border(1.5.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f))
+                } else {
+                    Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)
+                },
+            ),
     ) {
         CompositionLocalProvider(LocalSearchFieldOnSurface provides true, content = content)
     }
@@ -513,6 +524,8 @@ private fun artworkPageSurface(
     shape: CornerBasedShape,
     hazeState: HazeState?,
 ): Modifier {
+    // Panorama: the bare glyphs over the page, no glass and no ring.
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on) return Modifier.clip(shape)
     val container = MaterialTheme.colorScheme.surface
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useLiquidGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
@@ -581,23 +594,33 @@ fun TopBarAccountButton(
             },
     ) {
         val photo = account?.thumbnailUrl
+        // Panorama: a smaller square with a thin outline, on its own row above the big words.
+        val panorama = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on
+        val shape: androidx.compose.ui.graphics.Shape =
+            if (panorama) androidx.compose.ui.graphics.RectangleShape else CircleShape
+        val size = if (panorama) PANORAMA_AVATAR_SIZE else AVATAR_SIZE
+        val edge = if (panorama) {
+            Modifier.border(1.dp, Color.White.copy(alpha = 0.55f), shape)
+        } else {
+            Modifier.thumbnailBorder(shape)
+        }
         if (photo != null) {
             AsyncImage(
                 model = photo,
                 contentDescription = stringResource(R.string.switch_account),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(AVATAR_SIZE)
-                    .clip(CircleShape)
-                    .thumbnailBorder(CircleShape),
+                    .size(size)
+                    .clip(shape)
+                    .then(edge),
             )
         } else {
             Box(
                 modifier = Modifier
-                    .size(AVATAR_SIZE)
-                    .clip(CircleShape)
+                    .size(size)
+                    .clip(shape)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .thumbnailBorder(CircleShape),
+                    .then(edge),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -610,6 +633,8 @@ fun TopBarAccountButton(
         }
     }
 }
+
+private val PANORAMA_AVATAR_SIZE = 28.dp
 
 /**
  * The refresh indicator: a round puck that slides out from under the bar's
@@ -734,3 +759,15 @@ object TopBarExtras {
         }
     }
 }
+
+/** Inverts the mark's colours, keeping its alpha: white and pale grey become black and dark grey. */
+private val LOGO_ON_LIGHT = androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+    androidx.compose.ui.graphics.ColorMatrix(
+        floatArrayOf(
+            -1f, 0f, 0f, 0f, 255f,
+            0f, -1f, 0f, 0f, 255f,
+            0f, 0f, -1f, 0f, 255f,
+            0f, 0f, 0f, 1f, 0f,
+        ),
+    ),
+)

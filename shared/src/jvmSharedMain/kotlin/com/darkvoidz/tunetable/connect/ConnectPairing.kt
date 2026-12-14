@@ -3,25 +3,21 @@ package com.darkvoidz.tunetable.connect
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
 
 /**
  * How two devices come to trust each other, and prove it after.
  *
  * Pairing: the device being joined (the PC) shows a four-digit code; the one
- * joining (the phone) is typed it. Neither sends the code: the phone sends
- * [codeProof], an HMAC of both connections' nonces keyed by the code, which
- * the PC checks against the code it is showing. Both then derive the same
- * 32-byte key from the code and the nonces with [keyFromCode], and keep it.
+ * joining (the phone) is typed it. Neither sends the code, nor anything that
+ * could be tested against it later: the two run SPAKE2 with it (see
+ * [Spake2]), which leaves both with the same key only if both used the same
+ * code, and gives anyone in the middle one guess per attempt. The PC shows a
+ * code only when asked to, for two minutes, and takes a few tries at most —
+ * see [ConnectServer].
  *
- * After that, every connection is opened with [proof]: an HMAC keyed by that
- * key over the new connection's nonces. The key never crosses the network.
- *
- * Four digits can be guessed, which is why the PC shows a code only when asked
- * to, for two minutes, and stops taking guesses after a few — see
- * [ConnectServer]. It keeps a stranger on the same Wi-Fi from taking over the
- * music; it is not meant to be stronger than the Wi-Fi it runs on.
+ * After that, every connection opens with a fresh key exchange that both
+ * sides prove the pairing key over (see [ReturnHandshake]), and everything
+ * sent on it is encrypted (see [ConnectCipher]).
  */
 object ConnectPairing {
     private val random = SecureRandom()
@@ -35,14 +31,18 @@ object ConnectPairing {
     /** A new device id, kept for good once made. */
     fun newDeviceId(): String = encode(ByteArray(12).also(random::nextBytes))
 
-    fun codeProof(code: String, listenerNonce: String, dialerNonce: String): String =
-        encode(hmac(code.toByteArray(), "pair|$listenerNonce|$dialerNonce"))
+    /**
+     * A pairing key as [ConnectKeys] keeps it: marked with the protocol that
+     * made it, so a key from protocol 1 — derived from the four digits alone,
+     * and so recoverable by anyone who recorded that pairing — is never used.
+     */
+    internal fun stored(key: ByteArray): ByteArray = byteArrayOf(STORED_VERSION) + key
 
-    fun keyFromCode(code: String, listenerNonce: String, dialerNonce: String): ByteArray =
-        hmac(code.toByteArray(), "key|$listenerNonce|$dialerNonce")
+    /** The usable key in [stored], or null if it is missing or from protocol 1. */
+    internal fun keyIn(stored: ByteArray?): ByteArray? =
+        stored?.takeIf { it.size == 33 && it[0] == STORED_VERSION }?.copyOfRange(1, 33)
 
-    fun proof(key: ByteArray, listenerNonce: String, dialerNonce: String): String =
-        encode(hmac(key, "auth|$listenerNonce|$dialerNonce"))
+    private const val STORED_VERSION: Byte = 2
 
     /** Equal, in a time that doesn't say how much of it matched. */
     fun matches(a: String, b: String): Boolean =
@@ -51,11 +51,12 @@ object ConnectPairing {
     fun encode(bytes: ByteArray): String = Base64.getEncoder().withoutPadding().encodeToString(bytes)
     fun decode(text: String): ByteArray? = runCatching { Base64.getDecoder().decode(text) }.getOrNull()
 
-    private fun hmac(key: ByteArray, message: String): ByteArray =
-        Mac.getInstance("HmacSHA256").run {
-            init(SecretKeySpec(key, "HmacSHA256"))
-            doFinal(message.toByteArray())
-        }
+    /** What both sides' proofs are bound to: who is talking, and this connection's nonces. */
+    internal fun context(dialer: Hello, listener: Hello): ByteArray = transcript(
+        "tunetable-connect-2",
+        dialer.deviceId, dialer.kind.name, dialer.nonce,
+        listener.deviceId, listener.kind.name, listener.nonce,
+    )
 }
 
 /** The devices this one has paired with, and their keys. The app keeps them on disk. */

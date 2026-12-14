@@ -10,6 +10,7 @@ import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.darkvoidz.tunetable.data.listentogether.ListenTogether
+import com.darkvoidz.tunetable.data.model.QueueTier
 import com.darkvoidz.tunetable.data.settings.AppSettings
 import com.darkvoidz.tunetable.data.settings.MixBlend
 import com.darkvoidz.tunetable.data.settings.MixDeck
@@ -26,6 +27,7 @@ import com.darkvoidz.tunetable.playback.loopmix.LoopMixSession
 import com.darkvoidz.tunetable.playback.loopmix.LoopRegion
 import com.darkvoidz.tunetable.playback.smart.CrossfadeMode
 import com.darkvoidz.tunetable.playback.smart.LoopMix
+import com.darkvoidz.tunetable.playback.smart.SetOrder
 import com.darkvoidz.tunetable.playback.smart.FILTER_ECHO_AT
 import com.darkvoidz.tunetable.playback.smart.FilterTransitionVariant
 import com.darkvoidz.tunetable.playback.smart.MixWaveform
@@ -155,6 +157,8 @@ class CrossfadeController(
      * them, and this class is the only place that already knows it.
      */
     private val requestAnalysis: (MediaItem, Long) -> Unit = { _, _ -> },
+    /** Loads an item's stored analysis without measuring it: free, so used on mobile data. */
+    private val restoreAnalysis: (MediaItem) -> Unit = {},
     /**
      * The low-pass and high-pass riding each side of a transition. This is what
      * makes a plan's
@@ -1097,6 +1101,7 @@ class CrossfadeController(
         // tempo, structure), so requiring a nonzero [AppSettings.crossfadeSeconds]
         // first would tie an automatic feature to a manual one it doesn't use.
         if (AppSettings.smartFadeEnabled.value) {
+            orderSet(player, duration)
             considerSmartTransition(duration)
             return
         }
@@ -1345,6 +1350,62 @@ class CrossfadeController(
             renderStyle = renderFor(plan, advanced),
             plan = plan,
         )
+    }
+
+    /** The song the set order was last decided for, so each song decides once. */
+    private var setOrderedFor: String? = null
+
+    /**
+     * DJ set order (see [SetOrder]): among the next few songs AutoPlay queued,
+     * or of a shuffled album or playlist, brings the one that mixes best out
+     * of this song to the front.
+     *
+     * Songs move only among their own kind: anything the listener queued keeps
+     * its place, an unshuffled album or playlist keeps its order, and nothing
+     * is added, so the radio's language and mood carry on unchanged. Decided once per song,
+     * [SET_ORDER_LEAD_MS] before its end, which is ahead of the next song's
+     * resolve and of the blend being armed.
+     *
+     * The later candidates are measured ahead of time off mobile data, and on
+     * it only when the listener allowed that in Settings; otherwise only
+     * analyses already on hand are used, so this never spends data the
+     * listener did not expect.
+     */
+    private fun orderSet(player: ExoPlayer, duration: Long) {
+        val currentItem = player.currentMediaItem ?: return
+        if (setOrderedFor == currentItem.mediaId) return
+        if (player.shuffleModeEnabled || currentItem.isVideoOrigin) return
+        val start = player.currentMediaItemIndex + 1
+        if (player.nextMediaItemIndex != start) return
+        // AutoPlay's songs always; a shuffled album or playlist's too, since
+        // its order is random anyway. Each only among its own kind, and never
+        // past a song the listener queued themselves.
+        val tier = player.getMediaItemAt(start).queueTier
+        val movable = tier == QueueTier.AUTOPLAY ||
+            (tier == QueueTier.CONTEXT && QueueShuffle.enabled.value)
+        if (!movable) return
+        val candidates = (start until minOf(player.mediaItemCount, start + SetOrder.LOOKAHEAD))
+            .takeWhile { player.getMediaItemAt(it).let { item -> item.queueTier == tier && !item.isVideoOrigin } }
+        if (candidates.size < 2) return
+        // The next song first, so measuring the others never delays the pair
+        // that is going to be mixed either way.
+        requestAnalysisAround(player, duration)
+        val measure = AppSettings.meteredConnection.value != true ||
+            AppSettings.automixLookAheadOnMobileData.value
+        candidates.drop(1).forEach { index ->
+            val item = player.getMediaItemAt(index)
+            if (measure) requestAnalysis(item, queuedDurationMs(item)) else restoreAnalysis(item)
+        }
+        if (duration - player.currentPosition > SET_ORDER_LEAD_MS) return
+        setOrderedFor = currentItem.mediaId
+        val choice = SetOrder.pick(
+            analysisFor(currentItem),
+            candidates.map { index -> analysisFor(player.getMediaItemAt(index)).takeIf { it.isUsable } },
+        )
+        if (choice <= 0) return
+        val from = candidates[choice]
+        Log.d(TAG, "Set order: ${player.getMediaItemAt(from).mediaId} moves up to play after ${currentItem.mediaId}")
+        player.moveMediaItem(from, start)
     }
 
     private fun renderFor(plan: TransitionPlan, advanced: Boolean) = Render(
@@ -3995,6 +4056,13 @@ class CrossfadeController(
 
         /** How far ahead of a transition its waveforms start decoding. */
         const val MIX_PREFETCH_MS = 30_000L
+
+        /**
+         * How long before a song's end the set order is decided: ahead of the
+         * next song's resolve ([DirectSourceGate.WINDOW_MS] before the blend)
+         * and of the blend being armed.
+         */
+        const val SET_ORDER_LEAD_MS = 90_000L
 
         /** How often a paused track's seek-bar marker is re-planned. */
         const val PAUSED_MARKER_STEP_MS = 1_000L

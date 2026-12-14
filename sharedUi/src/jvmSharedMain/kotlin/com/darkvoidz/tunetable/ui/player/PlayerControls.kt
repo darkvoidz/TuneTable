@@ -79,7 +79,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import com.darkvoidz.tunetable.ui.theme.Accent
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -700,7 +700,7 @@ internal fun TransportRow(
                     if (shuffleEnabled == true) Res.string.shuffle_on else Res.string.shuffle_off,
                 ),
                 active = shuffleEnabled == true,
-                onClick = onToggleShuffle!!,
+                onClick = onToggleShuffle,
                 haptic = if (shuffleEnabled == true) Haptic.ToggleOff else Haptic.ToggleOn,
                 tapWindowMs = SHUFFLE_TAP_WINDOW_MS,
             )
@@ -764,7 +764,7 @@ internal fun TransportRow(
                     else -> stringResource(Res.string.repeat_off)
                 },
                 active = repeatMode != RepeatModes.OFF,
-                onClick = onCycleRepeat!!,
+                onClick = onCycleRepeat,
                 haptic = when (repeatMode) {
                     RepeatModes.OFF -> Haptic.ToggleOn
                     RepeatModes.ONE -> Haptic.ToggleOff
@@ -1715,7 +1715,7 @@ private fun OutputPartyPill(
  * not where anybody is listening.
  */
 @Composable
-private fun rememberOutputGlyph(): OutputGlyph {
+internal fun rememberOutputGlyph(): OutputGlyph {
     val cast by PlayerPlatform.host.castState.collectAsStateWithLifecycle()
     val watch by PlayerPlatform.host.watchOutput.collectAsStateWithLifecycle()
     val connect by PlayerPlatform.host.connectDevices.collectAsStateWithLifecycle()
@@ -1750,7 +1750,7 @@ private fun rememberOutputGlyph(): OutputGlyph {
 }
 
 /** An output glyph and the size that makes it match the others — see [PILL_OUTPUT_SIZE]. */
-private data class OutputGlyph(val icon: ImageVector, val size: Dp = PILL_OUTPUT_SIZE)
+internal data class OutputGlyph(val icon: ImageVector, val size: Dp = PILL_OUTPUT_SIZE)
 
 /**
  * One control inside a [Pill] — [BottomGlyph]'s twin, squared off.

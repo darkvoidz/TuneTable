@@ -5,7 +5,6 @@
     <string name="analysis_refining">analizzato, rifinitura…</string>
     <string name="audio_output">Audio output</string>
     <string name="audio_output_playing">Playing here</string>
-    <string name="audio_pipeline">Audio Pipeline</string>
     <string name="automix_analysis_status">Automix · questo brano: %1$s · successivo: %2$s</string>
     <string name="automix_not_supported_video">Automix non supportato sui video musicali</string>
     <string name="automix_stopped_in_party">Automix: interrotto in “Ascoltare insieme”</string>
@@ -24,14 +23,11 @@
     <string name="choose_lyrics_provider">Scegli la fonte dei testi</string>
     <string name="clear">Cancella</string>
     <string name="close_lyrics">Chiudi testi</string>
-    <string name="data_saver">Data-Saver</string>
     <string name="decrease_lyrics_offset">Decrease lyrics offset</string>
-    <string name="downgraded_from">↓ da %1$s</string>
     <string name="drag_to_reorder">Trascina per riordinare</string>
     <string name="failed">Non riuscito</string>
     <string name="hi_res_lossless">Hi-Res Lossless</string>
     <string name="high_quality">Alta qualità</string>
-    <string name="high_quality_upgrading">Alta qualità, aggiornamento in corso</string>
     <string name="increase_lyrics_offset">Increase lyrics offset</string>
     <string name="instrumental">Strumentale</string>
     <string name="like">Mi piace</string>
@@ -54,7 +50,7 @@
         <item>Il ritmo sta arrivando</item>
         <item>Il brano sta iniziando</item>
         <item>Riscaldamento</item>
-        <item>Si crea l\'atmosfera</item>
+        <item>Si crea l'atmosfera</item>
         <item>Prima il basso, poi le parole</item>
         <item>Aspetta</item>
         <item>Senti la crescita</item>
@@ -93,7 +89,6 @@
     <string name="lyrics_share_pick_limit">La scheda è piena</string>
     <string name="lyrics_translated_to">Tradotto in %1$s</string>
     <string name="lyrics_translation_unavailable">La traduzione non è disponibile al momento</string>
-    <string name="medium_quality">Medium Quality</string>
     <string name="mono">Mono</string>
     <string name="more">Altro</string>
     <string name="next_from">Prossimo da: %1$s</string>
@@ -142,8 +137,6 @@
     <string name="library">Libreria</string>
     <string name="library_sign_in_description">Accedi al tuo account Google per vedere i brani che ti piacciono, le playlist e la cronologia di YouTube Music.</string>
     <string name="new_playlist">Nuova playlist</string>
-    <string name="on_device">Sul dispositivo</string>
-    <string name="personalized_recommendations">Ricevi consigli personalizzati per te</string>
     <string name="pinned">Fissato</string>
     <string name="play_next">Riproduci dopo</string>
     <string name="playlist">playlist</string>
@@ -152,7 +145,6 @@
     <string name="recent_search_edit">Modifica “%1$s”</string>
     <string name="recent_search_remove">Rimuovi “%1$s” dalle ricerche recenti</string>
     <string name="recent_searches">Ricerche recenti</string>
-    <string name="replay_subtitle">I tuoi brani, artisti, album e generi più ascoltati</string>
     <string name="retry">Riprova</string>
     <string name="saved_to_youtube_music">Salvato su YouTube Music</string>
     <string name="search">Cerca</string>
@@ -189,7 +181,6 @@
     <string name="sign_in">Accedi</string>
     <string name="sign_in_youtube_music">Accedi a YouTube Music</string>
     <string name="subscriptions">Iscrizioni</string>
-    <string name="your_replay">Il tuo Replay</string>
     <string name="your_listening_experience">La tua esperienza di ascolto</string>
     <string name="default_replay_holder">Ascoltatore TuneTable</string>
     <string name="member_since">Membro da</string>
@@ -213,14 +204,29 @@
     <string name="connect_pc_ready">TuneTable su questa rete Wi-Fi</string>
     <string name="connect_pc_pair">Tocca per associare</string>
     <string name="connect_pc_playing">In riproduzione</string>
-    <string name="connect_pair_prompt">Digita il codice mostrato su %1$s. Per mostrarlo lì: Riproduci su → Associa un telefono…</string>
+    <string name="connect_pair_prompt">Digita il codice mostrato su %1$s. Per mostrarlo lì: Uscita audio → Associa un dispositivo</string>
     <string name="connect_pair_wrong">Il codice non corrisponde. Riprova.</string>
-    <string name="connect_pair_expired">Il codice è scaduto. Mostrane uno nuovo sul PC.</string>
+    <string name="connect_pair_expired">Il codice è scaduto. Mostrane uno nuovo sull\'altro dispositivo.</string>
     <string name="connect_unreachable">Impossibile raggiungere %1$s. TuneTable è aperto lì?</string>
-    <string name="connect_add_pc">Collega un PC</string>
-    <string name="connect_add_pc_subtitle">Se il tuo PC non è elencato qui</string>
-    <string name="connect_address_prompt">Sul PC: Riproduci su → Aggiungi un telefono tramite indirizzo, e digita questi dati. Il codice vale due minuti.</string>
+    <string name="connect_add_pc">Associa un dispositivo</string>
+    <string name="connect_add_pc_subtitle">Un telefono o PC con TuneTable</string>
+    <string name="connect_address_prompt">Alcune reti nascondono i dispositivi tra loro. Sul PC: Riproduci su → Connetti tramite indirizzo, poi digita questo indirizzo con il codice.</string>
     <string name="connect_address_label">Indirizzo</string>
-    <string name="connect_code_label">Codice</string>
     <string name="connect_no_network">Connettiti prima a una rete Wi-Fi.</string>
+    <string name="connect_kind_pc">PC</string>
+    <string name="connect_send_back">Rimanda</string>
+    <string name="connect_shared_queue">Una coda condivisa · aggiungi brani da entrambi</string>
+    <string name="connect_playing_from">In riproduzione da %1$s</string>
+    <string name="connect_kind_phone">Telefono</string>
+    <string name="connect_done">Fine</string>
+    <string name="connect_new_code">Nuovo codice</string>
+    <string name="connect_not_listed">Non compare sull\'altro dispositivo?</string>
+    <string name="connect_pair_ran_out">Questo codice è scaduto. Tocca Nuovo codice.</string>
+    <string name="connect_pair_waiting">In attesa dell\'altro dispositivo · valido per %1$s</string>
+    <string name="connect_pair_show">Sull\'altro telefono o PC apri Uscita audio, tocca %1$s e digita questo codice.</string>
+    <string name="library_sort_default">Ordine predefinito</string>
+    <string name="library_sort_title_ascending">Alfabetico (A-Z)</string>
+    <string name="library_sort_title_descending">Alfabetico (Z-A)</string>
+    <string name="library_view_grid">Griglia</string>
+    <string name="library_view_list">Elenco</string>
 </resources>

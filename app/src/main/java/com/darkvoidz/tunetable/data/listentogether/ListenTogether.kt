@@ -410,15 +410,6 @@ object ListenTogether {
     private var activePartyServerBase: String? = null
     fun activePartyServerBase(): String? = activePartyServerBase
 
-    /** Whether idle operations are currently falling back to the default server. */
-    val isUsingDefaultFallback: Boolean
-        get() {
-            val configured = _customServer.value
-            return configured.isNotBlank() &&
-                effectiveIdleServerBase() == defaultServer &&
-                configured != defaultServer
-        }
-
     /** Whether a party can be reached at all — a built-in or a custom address. */
     val hasServer: Boolean get() = effectiveIdleServerBase().isNotBlank()
 
@@ -434,7 +425,6 @@ object ListenTogether {
     val serverConnectionState: StateFlow<ServerConnectionState> = _serverConnectionState.asStateFlow()
 
     private val _serverStatus = MutableStateFlow(ServerStatus())
-    val serverStatus: StateFlow<ServerStatus> = _serverStatus.asStateFlow()
 
     fun isEligibleForFallback(error: Throwable): Boolean = when (error) {
         is java.net.UnknownHostException,
@@ -625,9 +615,6 @@ object ListenTogether {
         val elapsed = clock.nowMs() - start
         return ProbeResult(isOnline = isOnline, latencyMs = if (isOnline) elapsed.coerceAtLeast(0L) else 0L)
     }
-
-    private suspend fun probeHealth(baseUrl: String): Boolean =
-        probeHealthWithLatency(baseUrl, HEALTH_TIMEOUT_MS).isOnline
 
     data class HealthResolution(
         val resolvedServer: String,
@@ -1820,5 +1807,4 @@ object ListenTogether {
     // below the poll interval, or the debounce silently stretches the poll.
     private const val HEALTH_MIN_GAP_MS = 5_000L
     private const val REPORT_INTERVAL_MS = 10_000L
-    private const val HEALTH_TIMEOUT_MS = 45_000L
 }

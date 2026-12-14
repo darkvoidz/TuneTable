@@ -158,7 +158,19 @@ enum class ThemeMode(val label: String) {
  * app first set its type, every weight its own and spaced tight; [SYSTEM] is
  * the phone's own font, on the same scale.
  */
-enum class AppFont { DEFAULT, LEGACY, SYSTEM }
+enum class AppFont {
+    DEFAULT, LEGACY, SYSTEM,
+
+    /** A font file the user picked, copied into the app — see [AppSettings.importCustomFont]. */
+    CUSTOM,
+}
+
+/**
+ * How the app is laid out. [TUNETABLE] is the app as it has been; [PANORAMA] is the
+ * desktop's Panorama on the phone: the sections as big thin lowercase words, flat lists,
+ * square tiles, colours from the song playing and the full-art player.
+ */
+enum class AppLayout { TUNETABLE, PANORAMA }
 
 /**
  * Which of the equaliser's two tabs is driving the sound.
@@ -314,6 +326,9 @@ object AppSettings {
      * See [com.darkvoidz.tunetable.playback.smart.TransitionPlanner].
      */
     val smartFadeEnabled = MutableStateFlow(false)
+
+    /** Whether Automix's DJ set order may measure upcoming AutoPlay songs on mobile data. */
+    val automixLookAheadOnMobileData = MutableStateFlow(false)
     private val _autoMixArtwork = MutableStateFlow(AutoMixArtworkPreferences())
     val autoMixArtwork = _autoMixArtwork.asStateFlow()
     /** How the sleep timer ends playback: see [com.darkvoidz.tunetable.playback.SleepTimerEnding]. */
@@ -469,6 +484,27 @@ object AppSettings {
     val themeMode = MutableStateFlow(ThemeMode.DARK)
     val appFont = MutableStateFlow(AppFont.DEFAULT)
 
+    /** How the app is laid out: the TuneTable layout or Panorama. See [AppLayout]. */
+    val appLayout = MutableStateFlow(AppLayout.TUNETABLE)
+
+    /** Panorama only: swipe between the big words at the top, or a text tab bar. */
+    val panoramaTabBar = MutableStateFlow(false)
+
+    /** Panorama only: colour the pages from the song playing, or from the accent. */
+    val panoramaSongColours = MutableStateFlow(true)
+
+    /** Panorama only: the playing song's cover, faint, behind the pages, drifting as they're swiped. */
+    val panoramaCoverBehind = MutableStateFlow(true)
+
+    /** Panorama only: when the song has an animated cover, play it behind the pages instead of the still one. */
+    val panoramaCoverBehindAnimated = MutableStateFlow(true)
+
+    /** Panorama only: the playing song's name, huge and faint, sliding slowly behind Home. */
+    val panoramaDriftingTitle = MutableStateFlow(true)
+
+    /** Panorama only: after a minute untouched while playing, the cover fills the screen. Off unless chosen. */
+    val panoramaIdleScreen = MutableStateFlow(false)
+
     /** Keep playing similar music once the queue runs out. */
     val autoplay = MutableStateFlow(true)
 
@@ -610,14 +646,6 @@ object AppSettings {
      * option, honoured only while [liquidGlass] is on.
      */
     val glassPerformance: StateFlow<Boolean> = MutableStateFlow(false)
-
-    /**
-     * Blurs what scrolls under the status bar and the top controls, easing out
-     * just below them, instead of fading it to the page colour. A Liquid Glass
-     * option, honoured only while [liquidGlass] is on. Off by default: it costs
-     * frames. Reduce dynamic blur overrides it.
-     */
-    val progressiveBlur: StateFlow<Boolean> = MutableStateFlow(false)
 
     /** Blurs unfocused lyric lines, keeping the active line sharp. */
     val lyricsBlur = MutableStateFlow(true)
@@ -830,6 +858,8 @@ object AppSettings {
     val downloadedMusicViewType = MutableStateFlow(LibraryViewType.LIST)
     /** Layout used by the Recents shelf on Play; compact tracks are the default. */
     val librarySort = MutableStateFlow(LibrarySort.DEFAULT)
+    /** The Library page itself: rows (the default) or a grid of covers. */
+    val libraryViewType = MutableStateFlow(LibraryViewType.LIST)
 
     /**
      * Each album/playlist page's track-list order, keyed by browse id —
@@ -1080,6 +1110,7 @@ object AppSettings {
      */
     fun init(context: Context, authStore: AuthStore) {
         prefs = context.getSharedPreferences("tunetable_settings", Context.MODE_PRIVATE)
+        customFontDir = java.io.File(context.filesDir, "fonts")
         this.authStore = authStore
         moveSecretsOutOfSettings()
         com.darkvoidz.tunetable.data.spotify.LocalPlaylistStore.init(context)
@@ -1149,6 +1180,7 @@ object AppSettings {
         downloadLikedSongs.value = prefs.getBoolean(KEY_DOWNLOAD_LIKED_SONGS, false)
         crossfadeSeconds.value = prefs.getInt(KEY_CROSSFADE, 0)
         smartFadeEnabled.value = prefs.getBoolean(KEY_SMART_FADE, false)
+        automixLookAheadOnMobileData.value = prefs.getBoolean(KEY_AUTOMIX_LOOK_AHEAD_MOBILE, false)
         _autoMixArtwork.value = AutoMixArtworkPreferences(
             artTransition = prefs.getBoolean(KEY_AUTOMIX_ART_TRANSITION, false),
             miniPlayerTransition = prefs.getBoolean(KEY_AUTOMIX_MINI_ART_TRANSITION, false),
@@ -1201,9 +1233,21 @@ object AppSettings {
         themeMode.value = runCatching {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "DARK")
         }.getOrDefault(ThemeMode.DARK)
+        customFontName.value = prefs.getString(KEY_CUSTOM_FONT_NAME, null)
         appFont.value = runCatching {
             AppFont.valueOf(prefs.getString(KEY_APP_FONT, null) ?: AppFont.DEFAULT.name)
         }.getOrDefault(AppFont.DEFAULT)
+            // A custom font whose file has gone (cleared storage) falls back to the default.
+            .let { if (it == AppFont.CUSTOM && customFontFile() == null) AppFont.DEFAULT else it }
+        appLayout.value = runCatching {
+            AppLayout.valueOf(prefs.getString(KEY_APP_LAYOUT, null) ?: AppLayout.TUNETABLE.name)
+        }.getOrDefault(AppLayout.TUNETABLE)
+        panoramaTabBar.value = prefs.getBoolean(KEY_PANORAMA_TAB_BAR, false)
+        panoramaSongColours.value = prefs.getBoolean(KEY_PANORAMA_SONG_COLOURS, true)
+        panoramaCoverBehind.value = prefs.getBoolean(KEY_PANORAMA_COVER_BEHIND, true)
+        panoramaCoverBehindAnimated.value = prefs.getBoolean(KEY_PANORAMA_COVER_BEHIND_ANIMATED, true)
+        panoramaDriftingTitle.value = prefs.getBoolean(KEY_PANORAMA_DRIFTING_TITLE, true)
+        panoramaIdleScreen.value = prefs.getBoolean(KEY_PANORAMA_IDLE_SCREEN, false)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
@@ -1310,6 +1354,7 @@ object AppSettings {
         downloadedMusicSort.value = readLocalMusicSort(KEY_DOWNLOADED_MUSIC_SORT)
         localMusicViewType.value = readLibraryViewType(KEY_LOCAL_MUSIC_VIEW_TYPE)
         downloadedMusicViewType.value = readLibraryViewType(KEY_DOWNLOADED_MUSIC_VIEW_TYPE)
+        libraryViewType.value = readLibraryViewType(KEY_LIBRARY_VIEW_TYPE)
         librarySort.value = prefs.getString(KEY_LIBRARY_SORT, null)
             ?.let { saved -> LibrarySort.entries.firstOrNull { it.name == saved } }
             ?: LibrarySort.DEFAULT
@@ -1499,6 +1544,11 @@ object AppSettings {
         prefs.edit().putInt(KEY_CROSSFADE, value).apply()
     }
 
+    fun setAutomixLookAheadOnMobileData(value: Boolean) {
+        automixLookAheadOnMobileData.value = value
+        prefs.edit().putBoolean(KEY_AUTOMIX_LOOK_AHEAD_MOBILE, value).apply()
+    }
+
     fun setSmartFadeEnabled(value: Boolean) {
         if (smartFadeEnabled.value != value) {
             val previous = _autoMixArtwork.value
@@ -1665,6 +1715,85 @@ object AppSettings {
     fun setAppFont(value: AppFont) {
         appFont.value = value
         prefs.edit().putString(KEY_APP_FONT, value.name).apply()
+    }
+
+    private var customFontDir: java.io.File? = null
+
+    /** The picked font's file name, as shown in Settings, or null if none was ever picked. */
+    val customFontName = MutableStateFlow<String?>(null)
+
+    /** Bumped each time a new custom font is imported, so the theme reloads it. */
+    val customFontVersion = MutableStateFlow(0)
+
+    /** The imported custom font, or null if there is none. */
+    fun customFontFile(): java.io.File? =
+        customFontDir?.let { java.io.File(it, CUSTOM_FONT_FILE) }?.takeIf { it.isFile && it.length() > 0 }
+
+    /**
+     * Copies the font at [uri] into the app and switches to it. False, changing
+     * nothing, if it can't be read or isn't a font Android can draw.
+     */
+    fun importCustomFont(context: Context, uri: android.net.Uri, displayName: String?): Boolean {
+        val dir = customFontDir ?: return false
+        val incoming = java.io.File(dir, "$CUSTOM_FONT_FILE.new")
+        val ok = runCatching {
+            dir.mkdirs()
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                incoming.outputStream().use { input.copyTo(it) }
+            } ?: return@runCatching false
+            // A file Android can't parse comes back null here rather than throwing.
+            android.graphics.Typeface.Builder(incoming).build() != null
+        }.getOrDefault(false)
+        if (!ok) {
+            incoming.delete()
+            return false
+        }
+        val target = java.io.File(dir, CUSTOM_FONT_FILE)
+        target.delete()
+        if (!incoming.renameTo(target)) {
+            incoming.delete()
+            return false
+        }
+        customFontName.value = displayName
+        prefs.edit().putString(KEY_CUSTOM_FONT_NAME, displayName).apply()
+        customFontVersion.value++
+        setAppFont(AppFont.CUSTOM)
+        return true
+    }
+
+    fun setAppLayout(value: AppLayout) {
+        appLayout.value = value
+        prefs.edit().putString(KEY_APP_LAYOUT, value.name).apply()
+    }
+
+    fun setPanoramaTabBar(value: Boolean) {
+        panoramaTabBar.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_TAB_BAR, value).apply()
+    }
+
+    fun setPanoramaCoverBehind(value: Boolean) {
+        panoramaCoverBehind.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_COVER_BEHIND, value).apply()
+    }
+
+    fun setPanoramaCoverBehindAnimated(value: Boolean) {
+        panoramaCoverBehindAnimated.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_COVER_BEHIND_ANIMATED, value).apply()
+    }
+
+    fun setPanoramaDriftingTitle(value: Boolean) {
+        panoramaDriftingTitle.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_DRIFTING_TITLE, value).apply()
+    }
+
+    fun setPanoramaIdleScreen(value: Boolean) {
+        panoramaIdleScreen.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_IDLE_SCREEN, value).apply()
+    }
+
+    fun setPanoramaSongColours(value: Boolean) {
+        panoramaSongColours.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_SONG_COLOURS, value).apply()
     }
 
     fun setReduceAnimation(value: Boolean) {
@@ -2019,12 +2148,6 @@ object AppSettings {
         refreshTurntable()
     }
 
-    fun setTurntableShareCard(value: Boolean) {
-        turntableShareCardSetting.value = value
-        prefs.edit().putBoolean(KEY_TURNTABLE_SHARE_CARD, value).apply()
-        refreshTurntable()
-    }
-
     fun setFullBleedArtwork(value: Boolean) {
         fullBleedArtwork.value = value
         prefs.edit().putBoolean(KEY_FULL_BLEED_ARTWORK, value).apply()
@@ -2087,21 +2210,6 @@ object AppSettings {
         // belong to the account that just left and must not be sent under the
         // next one, nor left on disk for it to find.
         if (value.isBlank()) ScrobbleRetry.clearLastFm()
-    }
-
-    fun setLastfmApiKey(value: String) {
-        lastfmApiKey.value = value
-        putSecret(KEY_LASTFM_API_KEY, value)
-    }
-
-    fun setLastfmSecret(value: String) {
-        lastfmSecret.value = value
-        putSecret(KEY_LASTFM_SECRET, value)
-    }
-
-    fun setLastfmEndpoint(value: String) {
-        lastfmEndpoint.value = value
-        prefs.edit().putString(KEY_LASTFM_ENDPOINT, value).apply()
     }
 
     fun setSpotifySpdcToken(value: String) {
@@ -2306,6 +2414,11 @@ object AppSettings {
     fun setDownloadedMusicSort(value: LocalMusicSort) {
         downloadedMusicSort.value = value
         prefs.edit().putString(KEY_DOWNLOADED_MUSIC_SORT, value.name).apply()
+    }
+
+    fun setLibraryViewType(value: LibraryViewType) {
+        libraryViewType.value = value
+        prefs.edit().putString(KEY_LIBRARY_VIEW_TYPE, value.name).apply()
     }
 
     fun setLibrarySort(value: LibrarySort) {
@@ -2596,6 +2709,7 @@ object AppSettings {
     private const val KEY_DOWNLOAD_LIKED_SONGS = "download_liked_songs"
     private const val KEY_CROSSFADE = "crossfade_seconds"
     private const val KEY_SMART_FADE = "smart_fade_enabled"
+    private const val KEY_AUTOMIX_LOOK_AHEAD_MOBILE = "automix_look_ahead_mobile"
     private const val KEY_AUTOMIX_ART_TRANSITION = "automix_art_transition"
     private const val KEY_AUTOMIX_MINI_ART_TRANSITION = "automix_mini_art_transition"
     /** The old on/off switch, read only to carry its choice over to [KEY_SLEEP_TIMER_ENDING]. */
@@ -2624,6 +2738,15 @@ object AppSettings {
     private const val KEY_SPEED = "playback_speed"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_APP_FONT = "app_font"
+    private const val KEY_CUSTOM_FONT_NAME = "custom_font_name"
+    private const val CUSTOM_FONT_FILE = "custom_font"
+    private const val KEY_APP_LAYOUT = "app_layout"
+    private const val KEY_PANORAMA_TAB_BAR = "panorama_tab_bar"
+    private const val KEY_PANORAMA_SONG_COLOURS = "panorama_song_colours"
+    private const val KEY_PANORAMA_COVER_BEHIND = "panorama_cover_behind"
+    private const val KEY_PANORAMA_COVER_BEHIND_ANIMATED = "panorama_cover_behind_animated"
+    private const val KEY_PANORAMA_DRIFTING_TITLE = "panorama_drifting_title"
+    private const val KEY_PANORAMA_IDLE_SCREEN = "panorama_idle_screen"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_REPEAT_MODE = "repeat_mode"
@@ -2694,6 +2817,7 @@ object AppSettings {
     private const val KEY_LOCAL_MUSIC_SORT = "local_music_sort"
     private const val KEY_DOWNLOADED_MUSIC_SORT = "downloaded_music_sort"
     private const val KEY_LIBRARY_SORT = "library_sort"
+    private const val KEY_LIBRARY_VIEW_TYPE = "library_view_type"
     private const val KEY_DETAIL_SONG_SORTS = "detail_song_sorts"
     private const val KEY_LOCAL_MUSIC_VIEW_TYPE = "local_music_view_type"
     private const val KEY_DOWNLOADED_MUSIC_VIEW_TYPE = "downloaded_music_view_type"

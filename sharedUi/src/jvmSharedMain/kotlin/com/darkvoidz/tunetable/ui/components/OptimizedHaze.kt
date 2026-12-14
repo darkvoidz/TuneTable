@@ -105,9 +105,10 @@ val NEON_CHARCOAL = Color(0xFF111113)
 /**
  * Neon's menus, drawers and popups are frosted glass — [NEON_CHARCOAL] at
  * [NEON_FROST_ALPHA] over a blur of what is behind — even with the app's own
- * blur turned off everywhere else.
+ * blur turned off everywhere else. In the light theme they take the light
+ * frost every other style has: charcoal there put dark glyphs on a dark bar.
  */
-val neonFrost: Boolean get() = Accent.style == AccentStyle.NEON && !chromeBlurReduced
+val neonFrost: Boolean get() = Accent.style == AccentStyle.NEON && Accent.dark && !chromeBlurReduced
 
 /**
  * Settings → Appearance → Reduce blur: the tab bar, mini player and menus are solid in every

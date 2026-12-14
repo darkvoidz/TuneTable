@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.darkvoidz.tunetable.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -252,12 +252,18 @@ fun PlayerDrawer(
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.25f)),
             )
+            // Panorama names the drawer as it names a page: big, thin and lowercase.
+            val panorama = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on
             Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
+                text = if (panorama) title.lowercase() else title,
+                style = if (panorama) {
+                    MaterialTheme.typography.titleLarge.copy(fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.W200)
+                } else {
+                    MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
                 color = Color.White,
                 modifier = Modifier
                     .fillMaxWidth()

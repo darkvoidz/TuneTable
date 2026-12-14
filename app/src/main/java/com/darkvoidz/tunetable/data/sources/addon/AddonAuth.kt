@@ -283,6 +283,9 @@ object AddonAuth {
 
     private suspend fun attest(): Session = withContext(Dispatchers.IO) {
         val base = BuildConfig.ADDON_AUTH_URL
+        // No service built in (see ADDON_AUTH_SERVER in app/build.gradle.kts):
+        // say so rather than asking a server that was never there.
+        if (base.isBlank()) throw AttestRefused("This build of TuneTable has no addon verification service, so this addon can't be used")
         val started = System.currentTimeMillis()
         val challenge = json.decodeFromString<ChallengeResponse>(call(Request.Builder().url("$base/v1/challenge").build()))
         // NTP-style midpoint: the proof's timestamp is checked against the addon's
@@ -320,7 +323,7 @@ object AddonAuth {
     /** One call to the auth service. Its refusals are [AttestRefused]; anything else is transient. */
     private fun call(request: Request): String =
         client.newCall(request.newBuilder().header("Accept", "application/json").build()).execute().use { response ->
-            val text = response.body?.string().orEmpty()
+            val text = response.body.string().orEmpty()
             when {
                 response.isSuccessful -> text
                 response.code == 429 || response.code >= 500 -> throw java.io.IOException("auth service HTTP ${response.code}")

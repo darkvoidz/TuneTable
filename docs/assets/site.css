@@ -156,3 +156,72 @@ img { max-width: 100%; display: block; }
   .brand { font-size: 16px; }
   .band { padding: 28px; }
 }
+
+/* ---- 2.0: two layouts, Panorama, what's new ---- */
+.pill { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--grad); color: #fff; }
+.beta { font-size: 11px; padding: 2px 8px; margin-left: 6px; border-radius: 99px; border: 1px solid rgba(255,122,89,.5); color: var(--coral); vertical-align: 2px; }
+.cta.center { justify-content: center; }
+
+/* Two layouts */
+.layouts { padding: 72px 0 0; }
+.layouts h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 8px 0 28px; letter-spacing: -.02em; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.pair-card {
+  display: flex; gap: 22px; align-items: center; text-decoration: none;
+  padding: 22px; border-radius: var(--radius); border: 1px solid var(--line);
+  background: var(--surface); overflow: hidden; position: relative;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.pair-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.2); }
+.pair-card img { width: 120px; border-radius: 16px; flex: none; box-shadow: 0 16px 36px rgba(0,0,0,.5); }
+.pair-card h3 { margin: 0 0 6px; font-size: 26px; }
+.pair-card p { margin: 0; color: var(--muted); }
+.pair-card.tt { background: linear-gradient(135deg, rgba(255,122,89,.16), rgba(123,47,247,.18)), var(--surface); }
+.pair-card.tt img { border-radius: 18px; }
+.pair-card.pano { background: radial-gradient(120% 90% at 0% 0%, rgba(217,70,111,.35), transparent 60%), #0b0a0d; border-radius: 0; }
+.pair-card.pano img { border-radius: 0; }
+.pair-card.pano h3 { font: 200 40px/1 Outfit, Inter, sans-serif; letter-spacing: -1px; }
+.hint { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+/* Panorama */
+.panorama {
+  position: relative; overflow: hidden; margin-top: 96px; padding: 88px 0 96px;
+  background:
+    radial-gradient(60% 50% at 10% 0%, rgba(217,70,111,.30), transparent 70%),
+    radial-gradient(50% 40% at 95% 30%, rgba(90,42,122,.35), transparent 70%),
+    #08070a;
+  font-family: Outfit, Inter, sans-serif;
+}
+.drift { position: absolute; top: 40px; left: 0; white-space: nowrap; pointer-events: none; }
+.drift span { display: inline-block; font: 200 clamp(90px, 14vw, 190px)/1 Outfit, sans-serif; color: rgba(255,255,255,.05); letter-spacing: -4px; animation: drift 60s linear infinite; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .drift span { animation: none; } }
+.pano-head { position: relative; }
+.pano-head .tag { display: inline-block; border: 1px solid rgba(255,255,255,.5); padding: 4px 12px; font-size: 14px; font-weight: 300; }
+.pano-head h2 { font-weight: 200; font-size: clamp(72px, 12vw, 150px); line-height: .9; letter-spacing: -.04em; margin: 18px 0 8px; }
+.pano-head p { font-size: clamp(20px, 2.6vw, 28px); font-weight: 300; color: rgba(255,255,255,.75); margin: 0; }
+.pano-phones { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 28px; margin: 56px 0 8px; }
+.pano-phones figure { margin: 0; text-align: left; }
+.pano-phones figure.mid { margin-top: -28px; }
+.pano-phones figcaption { margin-top: 12px; font-weight: 300; font-size: 18px; color: rgba(255,255,255,.6); }
+.phone.flat { position: static; width: 250px; border-radius: 30px; }
+.pano-grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px 40px; margin-top: 56px; }
+.pano-grid h3 { font-weight: 300; font-size: 26px; letter-spacing: -.5px; margin: 0 0 6px; }
+.pano-grid h3::before { content: ""; display: block; width: 28px; height: 3px; background: #d9466f; margin-bottom: 14px; }
+.pano-grid p { margin: 0; color: rgba(255,255,255,.62); font-family: Inter, sans-serif; font-size: 15px; }
+
+/* App icons row */
+.icons { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 36px; }
+.icons img { width: 56px; height: 56px; }
+.icons p { color: var(--muted); margin: 0 0 0 8px; font-size: 15px; }
+
+@media (max-width: 860px) {
+  .pair { grid-template-columns: 1fr; }
+  .pair-card img { width: 96px; }
+  .pano-phones { gap: 12px; }
+  .phone.flat { width: 31vw; border-width: 3px; border-radius: 16px; }
+  .pano-phones figure.mid { margin-top: -14px; }
+  .pano-phones figcaption { font-size: 14px; }
+  .pano-grid { grid-template-columns: 1fr; gap: 26px; }
+  .nav nav a:nth-child(1), .nav nav a:nth-child(2) { display: none; }
+}

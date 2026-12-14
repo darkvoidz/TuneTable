@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -69,6 +70,10 @@ fun PillSegmentedControl(
     disabled: Set<Int> = emptySet(),
 ) {
     if (options.isEmpty()) return
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.on) {
+        PanoramaOptionBoxes(options, selectedIndex, onSelect, modifier, enabled, disabled)
+        return
+    }
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     val style = MaterialTheme.typography.labelMedium
@@ -223,3 +228,61 @@ private val LABEL_VERTICAL_PADDING = 9.dp
 private val EDGE_FADE = 28.dp
 private const val PILL_DAMPING = 0.8f
 private const val DISABLED_LABEL_ALPHA = 0.3f
+
+
+/**
+ * Panorama's take on the selector: square outlined boxes in a row that scrolls
+ * if it must, the chosen one filled in the page's ink with its label inverted.
+ */
+@Composable
+private fun PanoramaOptionBoxes(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    disabled: Set<Int>,
+) {
+    val haptics = LocalHapticFeedback.current
+    val ink = MaterialTheme.colorScheme.onBackground
+    val page = MaterialTheme.colorScheme.background
+    androidx.compose.foundation.layout.Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEachIndexed { index, label ->
+            val chosen = index == selectedIndex
+            val offered = enabled && index !in disabled
+            val fill by androidx.compose.animation.animateColorAsState(
+                if (chosen) ink else Color.Transparent,
+                label = "panoramaOptionFill",
+            )
+            Box(
+                modifier = Modifier
+                    .background(fill)
+                    .border(
+                        1.5.dp,
+                        if (chosen) ink else ink.copy(alpha = 0.3f),
+                        androidx.compose.ui.graphics.RectangleShape,
+                    )
+                    .clickable(enabled = offered) {
+                        if (!chosen) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(index)
+                        }
+                    }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label.lowercase(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = (if (chosen) page else ink).copy(alpha = if (offered) 1f else 0.4f),
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}

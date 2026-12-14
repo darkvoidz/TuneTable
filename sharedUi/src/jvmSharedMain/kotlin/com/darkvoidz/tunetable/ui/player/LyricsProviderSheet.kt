@@ -52,7 +52,7 @@ import dev.chrisbanes.haze.HazeState
  * entirely local: hits switch immediately and misses cannot be requested twice.
  */
 @Composable
-internal fun LyricsProviderSheet(
+fun LyricsProviderSheet(
     hazeState: HazeState,
     currentSource: LyricsSource?,
     states: Map<LyricsSource, LyricsProviderState>,

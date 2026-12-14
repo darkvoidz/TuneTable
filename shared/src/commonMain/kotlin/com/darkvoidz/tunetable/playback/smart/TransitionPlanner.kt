@@ -350,7 +350,7 @@ private fun keyDistance(left: String, right: String): Int? {
     return pitchDistance + if (leftMode != null && rightMode != null && leftMode != rightMode) 1 else 0
 }
 
-private fun harmonicallyCompatible(left: String, right: String): Boolean {
+internal fun harmonicallyCompatible(left: String, right: String): Boolean {
     val (leftIndex, leftMode) = splitKey(left)
     val (rightIndex, rightMode) = splitKey(right)
     if (leftIndex == null || rightIndex == null) return false
@@ -361,7 +361,7 @@ private fun harmonicallyCompatible(left: String, right: String): Boolean {
 }
 
 /** A key the analyzer was not confident about is no key at all. */
-private fun trustedKey(analysis: TrackAnalysis): String =
+internal fun trustedKey(analysis: TrackAnalysis): String =
     if (analysis.key.isBlank() || analysis.keyConfidence < 0.25) "" else analysis.key
 
 private fun nearestTimedValue(
@@ -703,7 +703,7 @@ const val FILTER_SWEEP = 1.0
 /** The outgoing track must have this much audio before the overlap and the incoming this much after it. */
 private const val MIN_CLEARANCE_SECONDS = 5.0
 
-private fun averageEnergy(curve: List<EnergySample>, from: Double, until: Double): Double? {
+internal fun averageEnergy(curve: List<EnergySample>, from: Double, until: Double): Double? {
     if (until <= from) return null
     var index = curve.binarySearchBy(from) { it.time }.let { if (it >= 0) it else -it - 1 }
     var sum = 0.0
@@ -1217,7 +1217,7 @@ private class PairTraits(analysis: TrackAnalysis, nextAnalysis: TrackAnalysis) {
     val incomingMeanEnergy = meanEnergy(nextAnalysis.energyCurve)
 }
 
-private fun meanEnergy(curve: List<EnergySample>): Double {
+internal fun meanEnergy(curve: List<EnergySample>): Double {
     var sum = 0.0
     var count = 0
     for (point in curve) {

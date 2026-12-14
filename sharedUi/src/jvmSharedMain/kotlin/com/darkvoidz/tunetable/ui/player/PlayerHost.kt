@@ -185,7 +185,7 @@ interface PlayerHost {
      */
     suspend fun playOnConnectDevice(deviceId: String, code: String?): ConnectResult = ConnectResult.UNREACHABLE
 
-    /** Whether this device takes part in TuneTable Connect at all; false hides "Connect a PC". */
+    /** Whether this device takes part in TuneTable Connect at all; false hides "Pair a device". */
     val connectSupported: Boolean get() = false
 
     /**
@@ -195,6 +195,15 @@ interface PlayerHost {
     fun showConnectAddressCode(): Pair<String, String>? = null
 
     fun hideConnectAddressCode() = Unit
+
+    /** The device that sent its music here and still steers it, while it does. */
+    val connectPlayingFrom: StateFlow<ConnectDeviceUi?> get() = NoPlayingFrom
+
+    /** Sends the music back to [connectPlayingFrom] and stops it here. */
+    fun connectSendBack() = Unit
+
+    /** This device's name as other devices list it, for "tap <name> and type this code". */
+    val connectDeviceName: String get() = ""
 
     /** The device picker the output drawer's Cast row opens, in the pipeline dialog's card. */
     @Composable
@@ -605,3 +614,5 @@ internal fun rememberRemoteArtworkUrl(song: Song?): String? =
 @Composable
 internal fun AudioPipelineDialog(hazeState: HazeState, isPlaying: Boolean, onDismiss: () -> Unit) =
     PlayerPlatform.host.AudioPipelineDialog(hazeState, isPlaying, onDismiss)
+
+private val NoPlayingFrom: StateFlow<ConnectDeviceUi?> = kotlinx.coroutines.flow.MutableStateFlow(null)
