@@ -70,6 +70,15 @@ class DesktopEmbeddedLyricsTest {
     }
 
     @Test
+    fun `lyrics tagged under the name before 2_0 are still read`() {
+        val bytes = flac(
+            "LYRICS" to "[00:12.00]plain",
+            "BITCHORD_LYRICS" to "[00:12.00]<00:12.00>old <00:12.50>name",
+        )
+        assertEquals("[00:12.00]<00:12.00>old <00:12.50>name", DesktopEmbeddedLyrics.fromBytes(bytes))
+    }
+
+    @Test
     fun `a FLAC with no lyrics comment yields nothing`() {
         assertNull(DesktopEmbeddedLyrics.fromBytes(flac("TITLE" to "Shayar", "ARTIST" to "Someone")))
     }

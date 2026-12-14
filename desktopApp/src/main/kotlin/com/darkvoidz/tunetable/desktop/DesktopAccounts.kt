@@ -288,6 +288,7 @@ internal object DesktopAccounts {
 
     fun remove(accountId: String) {
         DesktopSecretStore.remove(attributesFor(accountId))
+        DesktopSecretStore.remove(legacyAttributesFor(accountId))
         persistence.saveString(cookieFallbackKey(accountId), "")
         val remaining = accounts().filterNot { it.accountId == accountId }
         write(remaining)
@@ -304,6 +305,10 @@ internal object DesktopAccounts {
     // ---- Where the credential itself lives ---------------------------------
 
     private fun attributesFor(accountId: String) =
+        mapOf("application" to "tunetable", "account" to accountId)
+
+    /** Where versions before 2.0 kept the session, under the app's old name. */
+    private fun legacyAttributesFor(accountId: String) =
         mapOf("application" to "bitchord", "account" to accountId)
 
     /** The keyring first, and a preference only when there is no keyring. */
@@ -323,8 +328,26 @@ internal object DesktopAccounts {
 
     fun cookieOf(accountId: String): String? =
         DesktopSecretStore.lookup(attributesFor(accountId))?.toString(Charsets.UTF_8)?.takeIf { it.isNotBlank() }
+            ?: legacyCookieOf(accountId)
             ?: DesktopPreferenceChunks.read(persistence.preferences, cookieFallbackKey(accountId))
                 ?.takeIf { it.isNotBlank() }
+
+    /**
+     * A session saved under the old name: moved to the new one the first time
+     * it is read, so a sign-in carries over the update. The old entry is
+     * removed only once the new one is saved.
+     */
+    private fun legacyCookieOf(accountId: String): String? {
+        val cookie = DesktopSecretStore.lookup(legacyAttributesFor(accountId))
+            ?.toString(Charsets.UTF_8)?.takeIf { it.isNotBlank() } ?: return null
+        val moved = DesktopSecretStore.store(
+            label = DesktopStrings["d_bitchord_youtube_music_session", "TuneTable — YouTube Music session"],
+            attributes = attributesFor(accountId),
+            secret = cookie.toByteArray(Charsets.UTF_8),
+        )
+        if (moved) DesktopSecretStore.remove(legacyAttributesFor(accountId))
+        return cookie
+    }
 
     private fun cookieFallbackKey(accountId: String) = "google_cookie_$accountId"
 

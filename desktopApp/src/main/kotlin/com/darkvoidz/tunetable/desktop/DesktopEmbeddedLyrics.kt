@@ -13,7 +13,8 @@ import java.nio.file.Path
  *
  * Two fields are read, in this order:
  *
- *  - `BITCHORD_LYRICS`, this app's own, holding the enhanced A2 form with the word timings intact.
+ *  - `TUNETABLE_LYRICS`, this app's own, holding the enhanced A2 form with the word timings intact
+ *    (`BITCHORD_LYRICS` in files tagged before 2.0, still read).
  *  - the container's standard lyrics field, holding plain `[mm:ss.xx]` LRC.
  *
  * The second is what every other player writes, so it is the fallback rather than the exception —
@@ -89,8 +90,8 @@ internal object DesktopEmbeddedLyrics {
         // Exclusive, deliberately: the lyrics are the last item written into `ilst`, so their value
         // ends exactly on `moov`'s own end, and an inclusive bound rejects the one atom sought.
         val end = moov.last + 1
-        return ilstText(bytes, moov.first, end, freeform = true)
-            ?: ilstText(bytes, moov.first, end, freeform = false)
+        return WORD_LYRICS_FIELDS.firstNotNullOfOrNull { ilstText(bytes, moov.first, end, marker = it.toByteArray(StandardCharsets.UTF_8)) }
+            ?: ilstText(bytes, moov.first, end, marker = LYR_ATOM)
     }
 
     private fun topLevelBox(bytes: ByteArray, type: String): IntRange? {
@@ -114,8 +115,7 @@ internal object DesktopEmbeddedLyrics {
         return null
     }
 
-    private fun ilstText(bytes: ByteArray, from: Int, endExclusive: Int, freeform: Boolean): String? {
-        val marker = if (freeform) WORD_LYRICS_FIELD.toByteArray(StandardCharsets.UTF_8) else LYR_ATOM
+    private fun ilstText(bytes: ByteArray, from: Int, endExclusive: Int, marker: ByteArray): String? {
         var at = from
         while (true) {
             val found = bytes.indexOf(marker, at, endExclusive) ?: return null
@@ -180,7 +180,7 @@ internal object DesktopEmbeddedLyrics {
             val value = entry.substringAfter('=', "")
             // This app's own field wins outright; the standard one is held in case it is the only
             // one there.
-            if (name == WORD_LYRICS_FIELD && value.isNotBlank()) return value
+            if (name in WORD_LYRICS_FIELDS && value.isNotBlank()) return value
             if (name == "LYRICS" && plain == null && value.isNotBlank()) plain = value
         }
         return plain
@@ -190,7 +190,7 @@ internal object DesktopEmbeddedLyrics {
 
     private fun matroska(bytes: ByteArray): String? {
         var plain: String? = null
-        for (name in listOf(WORD_LYRICS_FIELD, "LYRICS")) {
+        for (name in WORD_LYRICS_FIELDS + "LYRICS") {
             val needle = name.toByteArray(StandardCharsets.US_ASCII)
             var from = 0
             while (true) {
@@ -206,7 +206,7 @@ internal object DesktopEmbeddedLyrics {
                 if (size.value <= 0 || valueAt + size.value > bytes.size) continue
                 val value = String(bytes, valueAt, size.value.toInt(), StandardCharsets.UTF_8)
                 if (value.isBlank()) continue
-                if (name == WORD_LYRICS_FIELD) return value
+                if (name in WORD_LYRICS_FIELDS) return value
                 if (plain == null) plain = value
             }
         }
@@ -267,7 +267,10 @@ internal object DesktopEmbeddedLyrics {
     }
 
     /** This app's own field, holding the word-timed form other players have no place for. */
-    internal const val WORD_LYRICS_FIELD = "BITCHORD_LYRICS"
+    internal const val WORD_LYRICS_FIELD = "TUNETABLE_LYRICS"
+
+    /** [WORD_LYRICS_FIELD], then the name it had before 2.0, so files tagged then still show. */
+    internal val WORD_LYRICS_FIELDS = listOf(WORD_LYRICS_FIELD, "BITCHORD_LYRICS")
 
     private const val FLAC_VORBIS_COMMENT = 4
     private val FLAC_MAGIC = "fLaC".toByteArray(StandardCharsets.US_ASCII)
