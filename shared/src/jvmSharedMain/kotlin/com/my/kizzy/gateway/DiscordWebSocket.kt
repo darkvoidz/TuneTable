@@ -2,6 +2,8 @@ package com.my.kizzy.gateway
 
 import com.my.kizzy.gateway.entities.Heartbeat
 import com.my.kizzy.gateway.entities.Identify.Companion.toIdentifyPayload
+import com.my.kizzy.gateway.entities.OAuthIdentify
+import com.my.kizzy.gateway.entities.Properties
 import com.my.kizzy.gateway.entities.Payload
 import com.my.kizzy.gateway.entities.Ready
 import com.my.kizzy.gateway.entities.Resume
@@ -81,6 +83,12 @@ open class DiscordWebSocket(
     private val os: String = "Android",
     private val browser: String = "Discord Android",
     private val device: String = "Generic Android Device",
+    /**
+     * Called when Discord closes the connection because it no longer accepts
+     * [token] (close code 4004) — an OAuth key that has run out, typically, which
+     * the caller renews and reconnects with.
+     */
+    private val onAuthFailed: (() -> Unit)? = null,
 ) : CoroutineScope {
     private val logger = Logger.getLogger(DiscordWebSocket::class.java.name)
     private val gatewayUrl = "wss://gateway.discord.gg/?v=9&encoding=json"
@@ -236,6 +244,7 @@ open class DiscordWebSocket(
                 logger.warning(
                     "Gateway closed with code: ${reason?.code}, reason: ${reason?.message}",
                 )
+                if (reason?.code == AUTHENTICATION_FAILED) onAuthFailed?.invoke()
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (e: Exception) {
@@ -397,6 +406,16 @@ open class DiscordWebSocket(
 
     private suspend fun sendIdentify() {
         logger.info("Gateway: Sending $IDENTIFY")
+        if (isOAuth) {
+            send(
+                op = IDENTIFY,
+                d = OAuthIdentify(
+                    token = token,
+                    properties = Properties(os = os, browser = browser, device = device),
+                ),
+            )
+            return
+        }
         send(
             op = IDENTIFY,
             d = token.toIdentifyPayload(
@@ -406,6 +425,9 @@ open class DiscordWebSocket(
             ),
         )
     }
+
+    /** An OAuth key rather than an account's own token; see [OAuthIdentify]. */
+    private val isOAuth: Boolean get() = token.startsWith("Bearer ")
 
     private suspend fun sendResume() {
         logger.info("Gateway: Sending $RESUME")
@@ -573,6 +595,9 @@ open class DiscordWebSocket(
     }
 
     companion object {
+        /** Discord's close code for a token it won't accept. */
+        private const val AUTHENTICATION_FAILED: Short = 4004
+
         private val INITIAL_RECONNECT_DELAY = 1.seconds
         private val MAX_RECONNECT_DELAY = 60.seconds
 

@@ -274,6 +274,27 @@
           swap the home-screen icon by enabling one alias and disabling the others
           (see AppIcon). Exactly one is enabled at a time; Default is the shipped one.
         -->
+        <!--
+          Where Discord's Authorize screen sends the user back after they approve
+          TuneTable (see DiscordOAuth). The scheme is the one Discord uses for
+          mobile apps: "discord-" and the application id, which must match
+          DiscordApplication.ID and the redirect on the application's OAuth2 page.
+        -->
+        <activity
+            android:name=".auth.DiscordAuthActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="discord-1582290230889680960" />
+            </intent-filter>
+        </activity>
+
         <activity-alias
             android:name=".LauncherDefault"
             android:enabled="true"

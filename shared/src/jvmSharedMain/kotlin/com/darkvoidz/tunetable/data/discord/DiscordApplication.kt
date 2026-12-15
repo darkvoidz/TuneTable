@@ -9,10 +9,13 @@ package com.darkvoidz.tunetable.data.discord
  * activity with no `large_image` shows the application's icon. Both come from
  * the developer portal entry, so the name there has to stay "TuneTable".
  *
- * It replaced Metrolist's id, inherited along with the Kizzy port, which made
- * presences read "Listening to Metrolist" wherever Discord preferred the
- * application's name to the activity's.
+ * The phone signs in through this application's OAuth2 page (see DiscordOAuth),
+ * which needs Public Client on, the `discord-<id>:/authorize/callback` redirect
+ * registered and the Social SDK enabled.
+ *
+ * Until 2.0 this was BitChord's application id, carried over with the code
+ * TuneTable started from.
  */
 object DiscordApplication {
-    const val ID = "1543679166967193620"
+    const val ID = "1582290230889680960"
 }

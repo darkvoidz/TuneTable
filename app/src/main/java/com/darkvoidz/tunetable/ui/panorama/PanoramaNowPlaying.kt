@@ -226,8 +226,11 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
                 .drawBehind {
                     drawRect(
                         Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.35f + 0.4f * dim),
-                            0.3f to Color.Black.copy(alpha = 0.05f + 0.7f * dim),
+                            // Darker behind the top bar and the pane words, so they read
+                            // over a bright, busy cover too.
+                            0f to Color.Black.copy(alpha = 0.6f + 0.15f * dim),
+                            0.17f to Color.Black.copy(alpha = 0.42f + 0.33f * dim),
+                            0.32f to Color.Black.copy(alpha = 0.05f + 0.7f * dim),
                             // Darker where the name sits, so it reads over a bright cover.
                             0.46f to Color.Black.copy(alpha = 0.3f + 0.5f * dim),
                             0.62f to Color.Black.copy(alpha = 0.6f + 0.3f * dim),
@@ -290,7 +293,31 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
                     PlayerPane.NEXT -> QueuePane(model)
                 }
             }
+            // Behind the lyrics and the queue the big controls are out of sight, so the
+            // mini player stands in for them; tapping it goes back to now playing.
+            androidx.compose.animation.AnimatedVisibility(
+                visible = pane != PlayerPane.NOW,
+                enter = if (model.motion) fadeIn(tween(240)) + androidx.compose.animation.expandVertically(tween(300, easing = PanoramaEase)) else fadeIn(snap()),
+                exit = if (model.motion) fadeOut(tween(160)) + androidx.compose.animation.shrinkVertically(tween(260, easing = PanoramaEase)) else fadeOut(snap()),
+            ) {
+                PanoramaMiniPlayer(
+                    song = model.song,
+                    isPlaying = model.isPlaying,
+                    isLoading = model.isLoading,
+                    progress = { if (model.durationMs > 0) livePosition.value.toFloat() / model.durationMs else 0f },
+                    onPlayPause = model.onPlayPause,
+                    onNext = model.onNext,
+                    onPrevious = model.onPrevious,
+                    onExpand = { lastPane = pane.ordinal; pane = PlayerPane.NOW },
+                )
+            }
         }
+    }
+    // Back from the lyrics or the queue goes to now playing first, as in the regular
+    // player; only from now playing does it put the player away.
+    com.darkvoidz.tunetable.ui.player.PlayerBackHandler(enabled = pane != PlayerPane.NOW) {
+        lastPane = pane.ordinal
+        pane = PlayerPane.NOW
     }
     output.Overlays(model.isPlaying)
     // The ⋯ menu's "automix overview" asks for this popup through MixViewRequest; the
@@ -327,9 +354,10 @@ private fun PlayerTop(model: PanoramaPlayerModel) {
             fontSize = 13.sp,
             fontWeight = FontWeight.W400,
             letterSpacing = 0.4.sp,
-            color = Color.White.copy(alpha = 0.8f),
+            color = Color.White.copy(alpha = 0.9f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW, fontFamily = MaterialTheme.typography.bodyLarge.fontFamily),
             modifier = Modifier.weight(1f).padding(start = 4.dp),
         )
         Box(
@@ -372,9 +400,10 @@ private fun PaneWords(pane: PlayerPane, motion: Boolean, onSelect: (PlayerPane) 
                 fontSize = 30.sp,
                 fontWeight = FontWeight.W200,
                 letterSpacing = (-0.6).sp,
-                color = Color.White.copy(alpha = if (position == 0) 1f else 0.38f),
+                color = Color.White.copy(alpha = if (position == 0) 1f else 0.5f),
                 maxLines = 1,
                 softWrap = false,
+                style = androidx.compose.ui.text.TextStyle(shadow = TITLE_SHADOW, fontFamily = MaterialTheme.typography.bodyLarge.fontFamily),
                 modifier = Modifier.clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

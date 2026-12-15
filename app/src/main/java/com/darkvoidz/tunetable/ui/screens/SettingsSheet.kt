@@ -458,6 +458,8 @@ fun SettingsScreen(
     val search = SettingsSearch(if (section == null) searchQuery else "", inPage = section != null)
     val searching = section == null && searchQuery.isNotBlank()
     fun shows(category: SettingsCategory) = section == category || searching
+    // Turntable mode stands down in Panorama, so its page and card go with it.
+    val panoramaLayout = AppSettings.appLayout.collectAsStateWithLifecycle().value == AppLayout.PANORAMA
     val watchAvailable = remember { WatchInstaller.available(context) }
 
     // What is left after a keystroke is a different list, and the offset the
@@ -611,7 +613,8 @@ fun SettingsScreen(
             // The categories, each a page of its own — until there is a query,
             // when their rows answer here instead (below).
             if (!searching) {
-                TurntableEntry(onOpen = { onOpenSection(SettingsCategory.TURNTABLE) })
+                // Not in Panorama, whose player has no record: Turntable mode stands down there.
+                if (!panoramaLayout) TurntableEntry(onOpen = { onOpenSection(SettingsCategory.TURNTABLE) })
                 SettingsCategoryList(onOpen = onOpenSection)
                 if (watchAvailable) {
                     SettingsGroup {
@@ -626,7 +629,7 @@ fun SettingsScreen(
         // does this minute cost"; these answer "what am I keeping, and when may
         // it be fetched" — and those two questions only make sense read
         // together, which is what puts them side by side here.
-        if (shows(SettingsCategory.TURNTABLE)) {
+        if (shows(SettingsCategory.TURNTABLE) && !panoramaLayout) {
             TurntableSettings(
                 search = search,
                 onVinylSound = onVinylSound,

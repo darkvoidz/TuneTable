@@ -112,7 +112,10 @@ class AuthStore(context: Context) {
     val isSignedIn: Boolean
         get() = activeSession?.cookie?.let { hasApiSid(it) } == true
 
-    /** The Discord account's bearer token. See DiscordRPC for why a user token. */
+    /**
+     * The Discord account token the pre-2.0 login stored. Only read to drop it:
+     * Discord now signs in through DiscordOAuth, whose keys live in their own store.
+     */
     var discordToken: String?
         get() = prefs.getString(KEY_DISCORD_TOKEN, null)
         set(value) = prefs.edit().putString(KEY_DISCORD_TOKEN, value).apply()

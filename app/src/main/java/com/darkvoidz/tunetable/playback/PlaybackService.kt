@@ -8513,6 +8513,16 @@ class PlaybackService : MediaLibraryService() {
      * the socket every time the user typed a character into a button label.
      */
     private fun observeDiscord() {
+        // The key is renewed ahead of time while the service runs, for sessions
+        // that outlast it. Each new key restarts the wait.
+        scope.launch {
+            AppSettings.discordToken.collectLatest { token ->
+                if (token.isEmpty()) return@collectLatest
+                val wait = com.darkvoidz.tunetable.data.discord.DiscordOAuth.millisUntilRenewal() ?: return@collectLatest
+                delay(wait)
+                com.darkvoidz.tunetable.data.discord.DiscordOAuth.freshAuthorization()
+            }
+        }
         scope.launch {
             combine(
                 AppSettings.discordToken,
@@ -8549,7 +8559,17 @@ class PlaybackService : MediaLibraryService() {
                     discordRpc = null
 
                     if (token == null) return@collectLatest
-                    discordRpc = DiscordRPC(this@PlaybackService, token)
+                    // A key close to running out is renewed before it's used. A
+                    // renewal changes AppSettings.discordToken, which lands back
+                    // here with the new one, so this pass stops.
+                    val fresh = com.darkvoidz.tunetable.data.discord.DiscordOAuth.freshAuthorization()
+                    if (fresh != token) return@collectLatest
+                    discordRpc = DiscordRPC(this@PlaybackService, token) {
+                        // Discord turned the key down: renew it now. The new one
+                        // comes back through this collector and reconnects.
+                        scope.launch { com.darkvoidz.tunetable.data.discord.DiscordOAuth.freshAuthorization(force = true) }
+                    }
+
                     // A presence that only appeared at the next track change
                     // would make turning the switch on look like it had done
                     // nothing for the length of a song.

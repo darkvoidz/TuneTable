@@ -946,6 +946,15 @@ object YtMusicRepository {
 
     private suspend fun libraryItemsPaged(browseId: String): List<ShelfItem> = itemsPaged(browseId, null)
 
+    /**
+     * The albums saved to the library, as YouTube Music lists them: most
+     * recently saved first. Fetched on its own, so Your shelf needn't load the
+     * whole library (Liked Music and every other feed) to show them.
+     */
+    suspend fun savedAlbums(): Result<List<ShelfItem>> = call("savedAlbums") {
+        libraryItemsPaged(SAVED_ALBUMS)
+    }
+
     const val MAX_PAGES = 10
 
     /**
@@ -973,9 +982,11 @@ object YtMusicRepository {
      */
     const val PLAYLISTS_SHELF = "Playlists"
 
+    private const val SAVED_ALBUMS = "FEmusic_liked_albums"
+
     private val LIBRARY_FEEDS = listOf(
         PLAYLISTS_SHELF to LIBRARY_PLAYLISTS,
-        "Albums" to "FEmusic_liked_albums",
+        "Albums" to SAVED_ALBUMS,
         "Artists" to "FEmusic_library_corpus_track_artists",
         "Subscriptions" to "FEmusic_library_corpus_artists",
         "Podcasts" to "FEmusic_library_non_music_audio_list",

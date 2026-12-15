@@ -12,12 +12,11 @@ import java.util.Locale
 /**
  * Publishes what's playing to Discord as a Rich Presence activity.
  *
- * This talks to Discord as a *user*, over the same gateway its own client
- * uses — there is no official API for a third-party app to set a user's
- * presence, so the token in [token] is the account's own bearer token and the
- * socket identifies itself as Discord Android (see [SuperProperties]). That is
- * the only way this feature can exist, and it is why the settings screen warns
- * about it before asking for a login.
+ * It connects to Discord's gateway with [authorization]: "Bearer" and the OAuth
+ * key from [DiscordOAuth], which the user granted on Discord's own Authorize
+ * screen and which can only set what they're listening to — the way Discord's
+ * Social SDK signs in. The account's own login token is never involved, and the
+ * connection says it is TuneTable rather than passing itself off as Discord.
  *
  * The presence Discord renders from one [updateSong] call:
  *
@@ -33,14 +32,16 @@ import java.util.Locale
  */
 class DiscordRPC(
     val context: Context,
-    token: String,
+    authorization: String,
+    onAuthFailed: () -> Unit,
 ) : KizzyRPC(
-    token = token,
+    token = authorization,
     os = "Android",
-    browser = "Discord Android",
+    browser = "TuneTable",
     device = android.os.Build.DEVICE,
-    userAgent = SuperProperties.userAgent,
-    superPropertiesBase64 = SuperProperties.superPropertiesBase64,
+    userAgent = DiscordOAuth.USER_AGENT,
+    superPropertiesBase64 = null,
+    onAuthFailed = onAuthFailed,
 ) {
     /**
      * Pushes [song] to Discord as the current activity.

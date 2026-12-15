@@ -684,9 +684,13 @@ private fun CrateBody(
 // ---- Record shelf ----------------------------------------------------------
 
 /**
- * Your most played albums as record-store bins you flip through sideways: one
- * for all time, one for this month. The record in the middle faces you; tap it
- * to open the album, or a record either side to flip to it.
+ * Your record collection: the albums saved to your library, as record-store
+ * bins you flip through sideways. One holds what you saved most recently, the
+ * other all of them, A to Z. The record in the middle faces you; tap it to
+ * open the album, or a record either side to flip to it.
+ *
+ * Once this was your most played albums, which Replay's Top albums already
+ * shows; your collection is the one thing no other page lays out like this.
  */
 @Composable
 fun RecordShelfPage(
@@ -704,23 +708,35 @@ fun RecordShelfPage(
     /** The release the player is playing from, so its Play shows Pause. */
     playingFrom: String? = null,
 ) {
-    var allTime by remember { mutableStateOf<List<RankedEntry>?>(null) }
-    var month by remember { mutableStateOf<List<RankedEntry>>(emptyList()) }
+    var saved by remember { mutableStateOf<List<RankedEntry>?>(null) }
     LaunchedEffect(Unit) {
-        suspend fun load(period: ReplayPeriod) = runCatching { ListeningStats.summary(period).albums }
+        // Your own plays, to say how often each record has been on.
+        val plays = runCatching { ListeningStats.summary(ReplayPeriod.ALL_TIME).albums }
             .getOrDefault(emptyList())
-            .filter { it.browseId != null }
-            .take(SHELF_MAX)
-        allTime = load(ReplayPeriod.ALL_TIME)
-        month = load(ReplayPeriod.THIS_MONTH)
+            .mapNotNull { album -> album.browseId?.let { it to album.plays } }
+            .toMap()
+        saved = com.darkvoidz.tunetable.data.YtMusicRepository.savedAlbums().getOrNull().orEmpty()
+            .filter { it.browseId != null && it.videoId == null }
+            .map { item ->
+                RankedEntry(
+                    title = item.title,
+                    subtitle = item.subtitle,
+                    artworkUrl = item.thumbnailUrl,
+                    browseId = item.browseId,
+                    ms = 0L,
+                    plays = plays[item.browseId] ?: 0,
+                )
+            }
     }
-    val list = allTime
-    if (list == null) {
+    val all = saved
+    if (all == null) {
         Box(Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
         return
     }
+    val list = all.take(SHELF_RECENT)
+    val alphabetical = remember(all) { all.sortedBy { it.title.lowercase() } }
     if (list.isEmpty() && jumpBackIn == null) {
         Box(Modifier.fillMaxSize().padding(contentPadding).padding(32.dp), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.shelf_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -786,9 +802,9 @@ fun RecordShelfPage(
                         },
                     )
                 }
-                if (list.isNotEmpty()) bin(R.string.all_time, list, big, resumeAt.coerceAtLeast(0))
-                // This month only once there is more than one record to flip through.
-                if (month.size > 1) bin(R.string.this_month, month, big * 0.74f, 0)
+                if (list.isNotEmpty()) bin(R.string.recently_saved, list, big, resumeAt.coerceAtLeast(0))
+                // All of them only once there are more than the recent bin already holds.
+                if (all.size > list.size) bin(R.string.all_saved_albums, alphabetical, big * 0.74f, 0)
             }
         }
     }
@@ -827,7 +843,7 @@ private fun JumpBackInRow(entry: RankedEntry, onOpen: () -> Unit, play: @Composa
 /**
  * One bin of records, flipped through sideways: the one in the middle faces
  * you, the ones either side lean away from it, and what's in the middle is
- * named underneath with its play count and a Play button.
+ * named underneath, with how often you've played it, and a Play button.
  */
 @Composable
 private fun FlipBin(
@@ -904,19 +920,22 @@ private fun FlipBin(
                 current.subtitle?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(
-                    if (current.browseId == jumpBackInId) stringResource(R.string.jump_back_in) else stringResource(R.string.shelf_plays, current.plays),
-                    color = Accent.Icon,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                val note = when {
+                    current.browseId == jumpBackInId -> stringResource(R.string.jump_back_in)
+                    current.plays > 0 -> stringResource(R.string.shelf_plays, current.plays)
+                    else -> null
+                }
+                if (note != null) {
+                    Text(note, color = Accent.Icon, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                }
             }
             play(current, 44.dp)
         }
     }
 }
 
-private const val SHELF_MAX = 40
+/** How many of the most recently saved albums the first bin holds. */
+private const val SHELF_RECENT = 20
 /** How far apart records sit in a bin, as a share of a cover's width. */
 private const val BIN_STEP = 0.5f
 /** How far a sleeve has to be pulled before letting go moves to the next record. */

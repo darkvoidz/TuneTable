@@ -54,17 +54,15 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.darkvoidz.tunetable.R
-import com.darkvoidz.tunetable.auth.clearDiscordWebSession
 import com.darkvoidz.tunetable.data.NerdStats
 import com.darkvoidz.tunetable.data.discord.DiscordRPC
-import com.darkvoidz.tunetable.data.discord.SuperProperties
+import com.darkvoidz.tunetable.data.discord.DiscordOAuth
 import com.darkvoidz.tunetable.data.discord.discordAudioQualityLine
 import com.darkvoidz.tunetable.data.model.CARD_ART_PX
 import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.data.model.artworkAt
 import com.darkvoidz.tunetable.data.settings.AppSettings
 import com.darkvoidz.tunetable.ui.components.ChoiceAlert
-import com.darkvoidz.tunetable.ui.components.DiscordTokenAlert
 import com.darkvoidz.tunetable.ui.components.TextValueAlert
 import com.darkvoidz.tunetable.ui.components.thumbnailBorder
 import com.my.kizzy.rpc.KizzyRPC
@@ -97,7 +95,7 @@ enum class DiscordActivityKind(val value: String, val verb: String, val label: S
  * rendered by the activity, above the tab bar and mini player, rather than
  * inside the scrolling screen where a full-screen scrim would be trapped.
  */
-enum class DiscordDialog { TOKEN, STATUS, ACTIVITY_TYPE, ACTIVITY_NAME, BUTTON_1, BUTTON_2 }
+enum class DiscordDialog { STATUS, ACTIVITY_TYPE, ACTIVITY_NAME, BUTTON_1, BUTTON_2 }
 
 private fun statusOf(value: String) =
     DiscordPresenceStatus.entries.firstOrNull { it.value == value } ?: DiscordPresenceStatus.ONLINE
@@ -180,6 +178,7 @@ fun DiscordScreen(
     val button2Text by AppSettings.discordButton2Text.collectAsStateWithLifecycle()
     val button2Visible by AppSettings.discordButton2Visible.collectAsStateWithLifecycle()
     val infoDismissed by AppSettings.discordInfoDismissed.collectAsStateWithLifecycle()
+    val reauthorize by AppSettings.discordReauthorize.collectAsStateWithLifecycle()
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
 
     val connected = token.isNotEmpty()
@@ -195,11 +194,7 @@ fun DiscordScreen(
             return@LaunchedEffect
         }
         withContext(Dispatchers.IO) {
-            KizzyRPC.getUserInfo(
-                token,
-                SuperProperties.userAgent,
-                SuperProperties.superPropertiesBase64,
-            ).onSuccess {
+            KizzyRPC.getUserInfo(token, DiscordOAuth.USER_AGENT, null).onSuccess {
                 AppSettings.setDiscordAccount(it.username, it.name, it.avatar)
             }
         }
@@ -223,22 +218,32 @@ fun DiscordScreen(
             onConnect = onOpenLogin,
         )
 
-        if (!connected) {
-            SettingsGroup(
-                footer = stringResource(R.string.discord_sign_in_footer),
-            ) {
-                SettingsRow(
-                    icon = SfIcons.Key,
-                    title = stringResource(R.string.enter_token_instead),
-                    subtitle = stringResource(R.string.enter_token_instead_subtitle),
-                    onClick = { onOpenDialog(DiscordDialog.TOKEN) },
-                )
-            }
+        // How the last sign-in ended, when it didn't work.
+        val signIn by DiscordOAuth.status.collectAsStateWithLifecycle()
+        (signIn as? DiscordOAuth.Status.Failed)?.let { failed ->
+            NoticeCard(
+                text = stringResource(
+                    when (failed.reason) {
+                        DiscordOAuth.Reason.DENIED -> R.string.discord_sign_in_denied
+                        DiscordOAuth.Reason.NO_BROWSER -> R.string.discord_sign_in_no_browser
+                        DiscordOAuth.Reason.FAILED -> R.string.discord_sign_in_failed
+                    },
+                ),
+                onDismiss = DiscordOAuth::clearStatus,
+            )
         }
 
-        AnimatedVisibility(visible = !infoDismissed) {
+        // Accounts signed in the old way, before 2.0, are asked to authorize again.
+        AnimatedVisibility(visible = reauthorize && !connected) {
             NoticeCard(
-                text = stringResource(R.string.discord_token_warning),
+                text = stringResource(R.string.discord_reauthorize_notice),
+                onDismiss = AppSettings::dismissDiscordReauthorize,
+            )
+        }
+
+        AnimatedVisibility(visible = !infoDismissed && !(reauthorize && !connected)) {
+            NoticeCard(
+                text = stringResource(R.string.discord_oauth_notice),
                 onDismiss = { AppSettings.setDiscordInfoDismissed(true) },
             )
         }
@@ -390,8 +395,8 @@ fun DiscordScreen(
                 DestructiveRow(
                     label = stringResource(R.string.disconnect),
                     onClick = {
+                        DiscordOAuth.signOut()
                         AppSettings.clearDiscordAccount()
-                        clearDiscordWebSession()
                     },
                 )
             }
@@ -739,48 +744,7 @@ fun DiscordDialogHost(
     hazeState: HazeState,
     onDismiss: () -> Unit,
 ) {
-    val rejectedToken = stringResource(R.string.discord_token_rejected)
     when (which) {
-        DiscordDialog.TOKEN -> {
-            val scope = rememberCoroutineScope()
-            var input by remember { mutableStateOf("") }
-            var error by remember { mutableStateOf<String?>(null) }
-            var checking by remember { mutableStateOf(false) }
-            DiscordTokenAlert(
-                hazeState = hazeState,
-                tokenInput = input,
-                onTokenInputChange = { input = it },
-                error = error,
-                loading = checking,
-                // Verified before it is saved, because a token that doesn't work
-                // fails silently later: the presence simply never appears, with
-                // nothing on this screen to say why.
-                onSave = {
-                    checking = true
-                    error = null
-                    scope.launch {
-                        val trimmed = input.trim()
-                        val info = withContext(Dispatchers.IO) {
-                            KizzyRPC.getUserInfo(
-                                trimmed,
-                                SuperProperties.userAgent,
-                                SuperProperties.superPropertiesBase64,
-                            )
-                        }
-                        info.onSuccess {
-                            AppSettings.setDiscordAccount(it.username, it.name, it.avatar)
-                            AppSettings.setDiscordToken(trimmed)
-                            onDismiss()
-                        }.onFailure {
-                            error = rejectedToken
-                            checking = false
-                        }
-                    }
-                },
-                onDismiss = onDismiss,
-            )
-        }
-
         DiscordDialog.STATUS -> {
             val current by AppSettings.discordStatus.collectAsStateWithLifecycle()
             val copy = localizedStatusCopy()
