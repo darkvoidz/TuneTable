@@ -158,13 +158,6 @@ internal object DesktopBrowserSignIn {
         }
 
     /**
-     * The Discord account token, from a sign-in in [browser]: the same token the phone's Discord
-     * sign-in reads out of the web app's local storage, for rich presence without the Discord app.
-     */
-    suspend fun captureDiscord(browser: Browser): String =
-        session(browser, DISCORD_LOGIN_URL, "Discord") { cdp -> cdp.discordToken() }
-
-    /**
      * The sign-in itself: [startUrl] in an ordinary window of [browser], then, once that window
      * is closed (or Continue pressed), the same profile headless for [read] to find the session
      * in. [what] names the service in the error when no session turns up.
@@ -369,41 +362,6 @@ internal object DesktopBrowserSignIn {
         fun cookieHeader(site: String): String =
             cookies(site).entries.joinToString("; ") { "${it.key}=${it.value}" }
 
-        /** The tab [discordToken] reads from, opened once. */
-        private var discordSession: String? = null
-
-        /**
-         * Discord keeps the signed-in token in `localStorage.token` on discord.com. Its web app
-         * hides `localStorage` from scripts once it boots, so this reads it from a plain file on
-         * the same origin (robots.txt), where nothing of Discord's runs. Null until the page has
-         * loaded or when nobody is signed in.
-         */
-        fun discordToken(): String? {
-            val session = discordSession ?: run {
-                val target = command("Target.createTarget", buildJsonObject { put("url", DISCORD_STORAGE_URL) })["result"]
-                    ?.jsonObject?.get("targetId")?.jsonPrimitive?.content ?: return null
-                command(
-                    "Target.attachToTarget",
-                    buildJsonObject {
-                        put("targetId", target)
-                        put("flatten", true)
-                    },
-                )["result"]?.jsonObject?.get("sessionId")?.jsonPrimitive?.content
-                    ?.also { discordSession = it }
-                    ?: return null
-            }
-            val value = command(
-                "Runtime.evaluate",
-                buildJsonObject {
-                    put("expression", "location.origin === 'https://discord.com' ? (localStorage.getItem('token') || '') : ''")
-                    put("returnByValue", true)
-                },
-                sessionId = session,
-            )["result"]?.jsonObject?.get("result")?.jsonObject?.get("value")?.jsonPrimitive?.content.orEmpty()
-            // Stored as a JSON string, quotes and all.
-            return value.trim().removeSurrounding("\"").takeIf { it.isNotBlank() }
-        }
-
         fun closeBrowser() {
             val request = buildJsonObject {
                 put("id", sequence.incrementAndGet())
@@ -416,8 +374,6 @@ internal object DesktopBrowserSignIn {
 
     private const val MUSIC_URL = "https://music.youtube.com/"
     private const val SPOTIFY_LOGIN_URL = "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F"
-    private const val DISCORD_LOGIN_URL = "https://discord.com/login"
-    private const val DISCORD_STORAGE_URL = "https://discord.com/robots.txt"
     private const val DEVTOOLS_ACTIVE_PORT = "DevToolsActivePort"
     private const val STARTUP_POLLS = 200
     private const val STARTUP_POLL_MS = 100L

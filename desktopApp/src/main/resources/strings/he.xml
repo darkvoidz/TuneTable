@@ -278,10 +278,6 @@
     <string name="discord_buttons_footer">{song_name}, {artist_name} ו-{album_name} מוחלפים בשיר. הכפתור הראשון פותח את השיר ב-YouTube Music והשני פותח פרויקט זה.</string>
     <string name="discord_presence_footer">הכרטיס מתעדכן כאשר הרצועה, המיקום או מצב ההפעלה משתנים. הוא נמחק כאשר ההפעלה נפסקת.</string>
     <string name="discord_sign_in_footer">הכניסה פותחת את עמוד ההתחברות של דיסקורד. שום דבר אינו מוקלד ב-TuneTable.</string>
-    <string name="discord_token">אסימון דיסקורד</string>
-    <string name="discord_token_description">הדבק את אסימון החשבון שלך בדיסקורד. הוא נשאר מוצפן על המכשיר הזה ונשלח רק לדיסקורד.</string>
-    <string name="discord_token_rejected">דיסקורד דחתה את האסימון הזה.</string>
-    <string name="discord_token_warning">דיסקורד אינה מציעה API המאפשר לאפליקציות להגדיר את הנוכחות שלך, ולכן תכונה זו מתחברת לחשבונך ומשתמשת בפרוטוקול של דיסקורד. האסימון שלך נשאר מוצפן במכשיר זה ונשלח רק לדיסקורד. הוא מעניק גישה מלאה לחשבון שלך, ואוטומציה של חשבון מפרה את תנאי דיסקורד. השתמש בו רק אם אתה מקבל את הסיכון.</string>
     <string name="dislike">לא אוהב</string>
     <string name="done">בוצע</string>
     <string name="download">הורד</string>
@@ -289,7 +285,6 @@
     <string name="downloaded">הורד</string>
     <string name="drag_to_reorder">גרור כדי לשנות סדר</string>
     <string name="enabled">מופעל</string>
-    <string name="enter_token_instead">הזן אסימון במקום זאת</string>
     <string name="enter_token_instead_subtitle">השתמש בזה אם עמוד ההתחברות אינו נטען</string>
     <string name="enter_token_to_enable">הזן אסימון כדי להפעיל</string>
     <string name="first_button">כפתור ראשון</string>
@@ -444,7 +439,6 @@
     <string name="tap_to_connect">הקש כדי להתחבר</string>
     <string name="tap_to_sign_in">הקש כדי להיכנס</string>
     <string name="tap_to_sign_in_discord">הקש כדי להיכנס עם דיסקורד</string>
-    <string name="token">אסימון</string>
     <string name="turn_off_timer">כבה טיימר</string>
     <string name="undo_dislike">בטל לא אוהב</string>
     <string name="up_next">הבא בתור</string>

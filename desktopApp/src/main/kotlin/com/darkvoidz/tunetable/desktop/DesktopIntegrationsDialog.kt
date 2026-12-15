@@ -61,7 +61,6 @@ internal fun DesktopIntegrationsDialog(
     song: Song?,
     onOpenLastfm: () -> Unit,
     onOpenListenBrainz: () -> Unit,
-    onOpenDiscordToken: () -> Unit,
     /** The Spotify Canvas page, where the sp_dc cookie can be pasted. */
     onOpenSpotifyToken: () -> Unit,
     /** The browsers a sign-in window can open in; empty off Windows. */
@@ -83,7 +82,7 @@ internal fun DesktopIntegrationsDialog(
                 color = Color.White,
                 modifier = Modifier.padding(start = panelInset(20.dp), end = panelInset(20.dp), top = 18.dp, bottom = 12.dp),
             )
-            DiscordSection(song, onOpenDiscordToken, browsers, signIn, onChoose = { choosing = it }, onEdit = { editing = it })
+            DiscordSection(song, onChoose = { choosing = it }, onEdit = { editing = it })
             SpotifySection(spotifyCookie, onSpotifyCookieChange, onOpenSpotifyToken, browsers, signIn)
             ScrobblingSection(onOpenLastfm, onOpenListenBrainz)
         }
@@ -121,9 +120,6 @@ internal fun DesktopIntegrationsDialog(
 @Composable
 private fun DiscordSection(
     song: Song?,
-    onOpenDiscordToken: () -> Unit,
-    browsers: List<DesktopBrowserSignIn.Browser>,
-    signIn: BrowserSignIn,
     onChoose: (DiscordChoice) -> Unit,
     onEdit: (DiscordField) -> Unit,
 ) {
@@ -283,43 +279,68 @@ private fun DiscordSection(
         )
     }
 
-    // The account route: the alternative to the Discord app, used only while the app is not
-    // answering (see [DesktopDiscordRpc]), but always offered, so it can be set up ahead.
+    // The signed-in route: used only while no Discord app is answering on this computer (see
+    // [DesktopDiscordRpc]), but always offered, so it can be set up ahead.
+    val reauthorize by DesktopDiscordRpc.reauthorize.collectAsState()
+    val scope = rememberCoroutineScope()
+    var signingIn by remember { mutableStateOf<Job?>(null) }
+    var signInError by remember { mutableStateOf<String?>(null) }
     PanelGroup(
         header = DesktopStrings["discord_account", "Discord account"],
-        footer = signIn.error(SERVICE_DISCORD) ?: (
-            (if (local && token.isBlank()) "Not needed while the Discord app is running on this computer. " else "") +
-                "Signing in grants full account access, and account automation is against " +
-                "Discord's terms. Use it only if you accept that risk."
-            ),
+        footer = signInError ?: buildString {
+            if (reauthorize) append("Discord sign-in has changed. Connect again to keep sharing without the Discord app. ")
+            if (local && token.isBlank()) append("Not needed while the Discord app is running on this computer. ")
+            append("TuneTable only gets a key that can show what you're playing, never your account. ")
+            append("You can remove it any time in Discord, under Settings → Authorized Apps.")
+        },
     ) {
         if (token.isNotBlank()) {
             PanelActionRow(
                 title = DesktopStrings["spotify_disconnect", "Disconnect"],
-                subtitle = "Signed in as @$username",
+                subtitle = if (username.isNotBlank()) "Signed in as @$username" else "Signed in",
                 destructive = true,
                 onClick = DesktopDiscordRpc::signOut,
             )
         } else {
-            browsers.firstOrNull()?.let { browser ->
-                BrowserSignInRow(
-                    title = DesktopStrings["sign_in_discord", "Sign in to Discord"],
-                    service = SERVICE_DISCORD,
-                    browser = browser,
-                    signIn = signIn,
-                    capture = { b ->
-                        val found = DesktopBrowserSignIn.captureDiscord(b)
-                        DesktopDiscordRpc.signIn(found).getOrElse { error("Discord rejected that sign-in.") }
-                    },
-                )
-                DesktopCardRule()
+            val busy = signingIn != null
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .desktopRowClickable(onClick = {
+                        if (signingIn != null) return@desktopRowClickable
+                        signInError = null
+                        signingIn = scope.launch {
+                            try {
+                                DesktopDiscordRpc.signIn()
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (failure: Exception) {
+                                signInError = (failure as? DesktopDiscordAuth.SignInFailed)?.message
+                                    ?: "Couldn't finish the sign-in. Try again."
+                            } finally {
+                                signingIn = null
+                            }
+                        }
+                    })
+                    .padding(horizontal = panelInset(14.dp), vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(DesktopStrings["sign_in_discord", "Connect with Discord"], color = Color.White)
+                    Text(
+                        if (busy) "Press Authorize in your browser, then come back here" else "Opens Discord's Authorize page in your browser",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = DesktopSecondary,
+                    )
+                }
+                if (busy) {
+                    CircularProgressIndicator(color = DesktopAccent, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(10.dp))
+                    TextButton(onClick = { signingIn?.cancel() }) {
+                        Text(DesktopStrings["cancel", "Cancel"], color = DesktopAccent)
+                    }
+                }
             }
-            PanelActionRow(
-                title = "Enter a token instead",
-                subtitle = "Paste your Discord account token",
-                destructive = false,
-                onClick = onOpenDiscordToken,
-            )
         }
     }
 }
@@ -443,7 +464,6 @@ private fun BrowserSignInRow(
     }
 }
 
-private const val SERVICE_DISCORD = "discord"
 private const val SERVICE_SPOTIFY = "spotify"
 
 @Composable

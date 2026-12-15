@@ -1,10 +1,11 @@
 package com.darkvoidz.tunetable.desktop
 
+import com.darkvoidz.tunetable.data.discord.DiscordApplication
+import com.darkvoidz.tunetable.data.discord.DiscordOAuthApi
 import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.data.model.artworkAt
 import com.my.kizzy.rpc.KizzyRPC
 import com.my.kizzy.rpc.RpcImage
-import com.my.kizzy.rpc.UserInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,32 +17,21 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.add
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import java.util.Base64
 import java.util.Locale
-import java.util.UUID
 
 /**
  * Publishes what is playing to Discord as a Rich Presence activity.
  *
- * Two routes, and the desktop gets the good one Android cannot have.
- *
  * **The local socket, preferred.** A Discord client running on this machine
  * listens on a named pipe, and an application sets a presence through it with
- * nothing but its own application id — no token, no login, no impersonation.
- * That is Discord's official Rich Presence mechanism and what every desktop
- * application uses. Android has no such client to talk to, which is the whole
- * reason its implementation looks the way it does.
+ * nothing but its own application id: no sign-in at all. That is Discord's
+ * official Rich Presence route for desktop apps.
  *
- * **The account gateway, as a fallback.** Android's route, ported: sign in as
- * the account and speak the client's own protocol, because on a phone there is
- * nothing else. It stays here for the case the socket cannot cover — Discord
- * not running locally, or running somewhere else — and it is offered the way
- * Android offers it, as the alternative rather than the front door, because it
- * hands an app full account access and account automation is against Discord's
- * terms.
+ * **A signed-in connection, when there is no local Discord.** The user
+ * authorizes TuneTable on Discord's own Authorize page ([DesktopDiscordAuth]),
+ * which gives a key that can only show what's playing, the same way the phone
+ * app connects. TuneTable never sees the account's own token.
  */
 internal object DesktopDiscordRpc {
 
@@ -77,26 +67,63 @@ internal object DesktopDiscordRpc {
     private val _enabled = MutableStateFlow(DesktopPersistence().boolean(KEY_ENABLED, false))
     val enabled: StateFlow<Boolean> = _enabled
 
-    private val _token = MutableStateFlow(DesktopPersistence().string(KEY_TOKEN, ""))
+    private val _token = MutableStateFlow("")
+
+    /** The Authorization header value for the signed-in connection, or "" when not signed in. */
     val token: StateFlow<String> = _token
 
-    /** Checks a token by asking Discord who it belongs to, then keeps it. */
-    suspend fun signIn(candidate: String): Result<UserInfo> =
-        KizzyRPC.getUserInfo(candidate, USER_AGENT, superProperties())
-            .onSuccess { user ->
-                DesktopPersistence().saveString(KEY_TOKEN, candidate)
-                DesktopPersistence().saveString(KEY_USERNAME, user.name)
-                _token.value = candidate
-                _username.value = user.name
-                setEnabled(true)
-            }
+    private val _reauthorize = MutableStateFlow(false)
+
+    /** Set when an old account-token sign-in was dropped, so settings can say why. */
+    val reauthorize: StateFlow<Boolean> = _reauthorize
+
+    init {
+        val persistence = DesktopPersistence()
+        // Older versions kept the account's own token here. It is never used
+        // again: drop it and ask the user to connect through Authorize.
+        if (persistence.string(KEY_LEGACY_TOKEN, "").isNotBlank()) {
+            persistence.saveString(KEY_LEGACY_TOKEN, "")
+            persistence.saveString(KEY_USERNAME, "")
+            _username.value = ""
+            _reauthorize.value = true
+        }
+        scope.launch { _token.value = DesktopDiscordAuth.storedAuthorization() }
+    }
+
+    /** Sends the user to Discord's Authorize page and waits for them to come back. */
+    suspend fun signIn() {
+        val authorization = DesktopDiscordAuth.signIn()
+        val user = KizzyRPC.getUserInfo(authorization, DiscordOAuthApi.USER_AGENT).getOrNull()
+        DesktopPersistence().saveString(KEY_USERNAME, user?.name.orEmpty())
+        _username.value = user?.name.orEmpty()
+        _reauthorize.value = false
+        useAuthorization(authorization)
+        setEnabled(true)
+    }
 
     fun signOut() {
         setEnabled(false)
-        DesktopPersistence().saveString(KEY_TOKEN, "")
         DesktopPersistence().saveString(KEY_USERNAME, "")
         _token.value = ""
         _username.value = ""
+        scope.launch { DesktopDiscordAuth.signOut() }
+    }
+
+    fun dismissReauthorize() {
+        _reauthorize.value = false
+    }
+
+    /** Switches to a new key, dropping a connection made with the old one. */
+    private fun useAuthorization(authorization: String) {
+        if (authorization == _token.value) return
+        _token.value = authorization
+        rpc?.closeRPC()
+        rpc = null
+        lastKey = null
+        if (authorization.isBlank()) {
+            _username.value = ""
+            DesktopPersistence().saveString(KEY_USERNAME, "")
+        }
     }
 
     fun setEnabled(value: Boolean) {
@@ -150,14 +177,21 @@ internal object DesktopDiscordRpc {
                 _localClient.value = false
             }
             if (_token.value.isBlank()) return@launch
+            // Renewed shortly before it runs out; a new key means a new connection.
+            useAuthorization(DesktopDiscordAuth.freshAuthorization())
+            val authorization = _token.value
+            if (authorization.isBlank()) return@launch
             runCatching {
                 val client = rpc ?: KizzyRPC(
-                    token = _token.value,
+                    token = authorization,
                     os = if (DesktopPlatform.isWindows) "Windows" else "Linux",
-                    browser = "Discord Client",
-                    device = "desktop",
-                    userAgent = USER_AGENT,
-                    superPropertiesBase64 = superProperties(),
+                    browser = "TuneTable",
+                    device = "TuneTable",
+                    userAgent = DiscordOAuthApi.USER_AGENT,
+                    onAuthFailed = {
+                        // Discord turned the key down: renew it, and publish again on the next change.
+                        scope.launch { useAuthorization(DesktopDiscordAuth.freshAuthorization(force = true)) }
+                    },
                 ).also { rpc = it }
 
                 client.setActivity(
@@ -208,7 +242,7 @@ internal object DesktopDiscordRpc {
      *
      * The same fields the gateway payload carries, in the shape SET_ACTIVITY
      * takes. Artwork goes over as a plain URL: mirroring it onto Discord's CDN
-     * is what needs an account token, and the client resolves an http asset by
+     * needs a signed-in key, and the client resolves an http asset by
      * itself.
      */
     private fun ipcActivity(song: Song, title: String, startMs: Long, endMs: Long): JsonObject = buildJsonObject {
@@ -250,51 +284,15 @@ internal object DesktopDiscordRpc {
         }
     }
 
-    /**
-     * The `X-Super-Properties` header Discord's own client sends.
-     *
-     * The gateway accepts a presence without it, but the endpoint that mirrors
-     * external artwork onto Discord's CDN starts refusing a request with no
-     * client fingerprint — so the cover art quietly stops appearing while
-     * everything else keeps working. Built once, because rotating the ids per
-     * request is what a real client never does.
-     */
-    private val superProperties: String by lazy {
-        val fields = mapOf(
-            "os" to if (DesktopPlatform.isWindows) "Windows" else "Linux",
-            "browser" to "Discord Client",
-            "device" to "",
-            "system_locale" to Locale.getDefault().toString(),
-            "client_version" to CLIENT_VERSION,
-            "release_channel" to "stable",
-            "client_build_number" to CLIENT_BUILD,
-            "device_vendor_id" to UUID.randomUUID().toString(),
-            "client_uuid" to UUID.randomUUID().toString(),
-            "client_launch_id" to UUID.randomUUID().toString(),
-        )
-        val json = JsonObject(
-            fields.mapValues { (key, value) ->
-                if (key == "client_build_number") JsonPrimitive(value.toInt()) else JsonPrimitive(value)
-            },
-        )
-        Base64.getEncoder().encodeToString(Json.encodeToString(JsonObject.serializer(), json).toByteArray())
-    }
-
-    private fun superProperties(): String = superProperties
-
     private fun watchUrl(song: Song) = "https://music.youtube.com/watch?v=${song.videoId}"
 
-    private const val KEY_TOKEN = "discord_token"
+    private const val KEY_LEGACY_TOKEN = "discord_token"
     private const val KEY_USERNAME = "discord_username"
     private const val KEY_ENABLED = "discord_rpc_enabled"
 
-    private const val APPLICATION_ID = "1411019391843172514"
+    private const val APPLICATION_ID = DiscordApplication.ID
     private const val PROJECT_URL = "https://github.com/darkvoidz/TuneTable"
     private const val ART_PX = 480
     private const val FALLBACK_ART_URL =
-        "https://raw.githubusercontent.com/darkvoidz/TuneTable/main/app/src/main/ic_launcher-playstore.png"
-    private const val CLIENT_VERSION = "0.0.83"
-    private const val CLIENT_BUILD = "352675"
-    private const val USER_AGENT =
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) discord/0.0.83 Chrome/120.0.0.0 Electron/28.2.10 Safari/537.36"
+        "https://raw.githubusercontent.com/darkvoidz/TuneTable/main/docs/readme/icon.png"
 }
