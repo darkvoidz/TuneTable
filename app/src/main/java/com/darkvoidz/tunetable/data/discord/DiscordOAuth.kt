@@ -18,12 +18,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
-import java.security.MessageDigest
-import java.security.SecureRandom
 
 /**
  * Signing in to Discord the way Discord intends: its own Authorize screen, and
@@ -32,7 +26,7 @@ import java.security.SecureRandom
  * TuneTable never sees the account's password or its own login token. The user
  * approves TuneTable on discord.com (or in the Discord app), Discord sends them
  * back through [REDIRECT_URI], and the code that comes with them is swapped for
- * an access token limited to [SCOPES]. The key expires and is renewed with the
+ * an access token limited to [DiscordOAuthApi.SCOPES]. The key expires and is renewed with the
  * refresh token; it can be withdrawn at any time in Discord's Settings →
  * Authorized Apps, and signing out here revokes it with Discord.
  *
@@ -50,18 +44,8 @@ object DiscordOAuth {
     /** Where Discord sends the user back; registered on the application's OAuth2 page. */
     val REDIRECT_URI = "discord-${DiscordApplication.ID}:/authorize/callback"
 
-    /**
-     * The presence scope, and `identify` for the name and picture shown on the
-     * Discord page. `openid` comes with the presence scope by Discord's rules.
-     */
-    const val SCOPES = "openid identify sdk.social_layer_presence"
-
     /** Sent with every request, so Discord can see which app is asking. */
-    const val USER_AGENT = "TuneTable (https://github.com/darkvoidz/TuneTable)"
-
-    private const val AUTHORIZE_URL = "https://discord.com/oauth2/authorize"
-    private const val TOKEN_URL = "https://discord.com/api/v10/oauth2/token"
-    private const val REVOKE_URL = "https://discord.com/api/v10/oauth2/token/revoke"
+    const val USER_AGENT = DiscordOAuthApi.USER_AGENT
 
     /** Renewed this long before it runs out, so a long session never meets an expired key. */
     private const val RENEW_EARLY_MS = 10 * 60_000L
@@ -101,7 +85,6 @@ object DiscordOAuth {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val refreshLock = Mutex()
-    private val random = SecureRandom()
 
     /** The encrypted store, or null where the Keystore can't provide one. */
     private var store: SharedPreferences? = null
@@ -125,20 +108,11 @@ object DiscordOAuth {
      * was up.
      */
     fun start(context: Context) {
-        val verifier = randomString(64)
-        val state = randomString(24)
+        val verifier = DiscordOAuthApi.randomString(64)
+        val state = DiscordOAuthApi.randomString(24)
         write(KEY_VERIFIER, verifier)
         write(KEY_STATE, state)
-        val uri = Uri.parse(AUTHORIZE_URL).buildUpon()
-            .appendQueryParameter("client_id", DiscordApplication.ID)
-            .appendQueryParameter("response_type", "code")
-            .appendQueryParameter("redirect_uri", REDIRECT_URI)
-            .appendQueryParameter("scope", SCOPES)
-            .appendQueryParameter("state", state)
-            .appendQueryParameter("code_challenge", challengeOf(verifier))
-            .appendQueryParameter("code_challenge_method", "S256")
-            .appendQueryParameter("prompt", "consent")
-            .build()
+        val uri = Uri.parse(DiscordOAuthApi.authorizeUrl(REDIRECT_URI, state, verifier))
         _status.value = Status.Idle
         // Whatever the pre-2.0 WebView login left behind goes now.
         runCatching { com.darkvoidz.tunetable.auth.clearDiscordWebSession() }
@@ -178,23 +152,14 @@ object DiscordOAuth {
         _status.value = Status.Working
         scope.launch {
             val tokens = runCatching {
-                post(
-                    TOKEN_URL,
-                    mapOf(
-                        "client_id" to DiscordApplication.ID,
-                        "grant_type" to "authorization_code",
-                        "code" to code!!,
-                        "redirect_uri" to REDIRECT_URI,
-                        "code_verifier" to verifier!!,
-                    ),
-                )
+                DiscordOAuthApi.exchange(code!!, verifier!!, REDIRECT_URI)
             }.getOrNull()
             if (tokens == null || !save(tokens)) {
                 _status.value = Status.Failed(Reason.FAILED)
                 return@launch
             }
             TrackLog.d("Discord", "signed in", about = null)
-            AppSettings.setDiscordToken(storedAuthorization())
+            AppSettings.setDiscordAuthorization(storedAuthorization())
             _status.value = Status.Idle
         }
     }
@@ -218,24 +183,15 @@ object DiscordOAuth {
         }
         if (forcing) lastForcedAt = now
         val result = withContext(Dispatchers.IO) {
-            runCatching {
-                post(
-                    TOKEN_URL,
-                    mapOf(
-                        "client_id" to DiscordApplication.ID,
-                        "grant_type" to "refresh_token",
-                        "refresh_token" to refresh,
-                    ),
-                )
-            }
+            runCatching { DiscordOAuthApi.refresh(refresh) }
         }
         val tokens = result.getOrNull()
         if (tokens != null && save(tokens)) {
             val auth = storedAuthorization()
-            AppSettings.setDiscordToken(auth)
+            AppSettings.setDiscordAuthorization(auth)
             return auth
         }
-        if ((result.exceptionOrNull() as? HttpError)?.rejected == true) {
+        if ((result.exceptionOrNull() as? DiscordOAuthApi.HttpError)?.rejected == true) {
             // Withdrawn on Discord's side: nothing to renew any more.
             TrackLog.d("Discord", "refresh rejected; signing out", about = null)
             forget()
@@ -268,16 +224,7 @@ object DiscordOAuth {
             listOfNotNull(refresh to "refresh_token", access to "access_token")
                 .filter { it.first != null }
                 .forEach { (token, hint) ->
-                    runCatching {
-                        post(
-                            REVOKE_URL,
-                            mapOf(
-                                "client_id" to DiscordApplication.ID,
-                                "token" to token!!,
-                                "token_type_hint" to hint,
-                            ),
-                        )
-                    }
+                    runCatching { DiscordOAuthApi.revoke(token!!, hint) }
                 }
         }
     }
@@ -286,43 +233,13 @@ object DiscordOAuth {
         remove(KEY_ACCESS, KEY_REFRESH, KEY_EXPIRES_AT, KEY_VERIFIER, KEY_STATE)
     }
 
-    private fun save(tokens: JSONObject): Boolean {
-        val access = tokens.optString("access_token").takeIf { it.isNotEmpty() } ?: return false
+    private fun save(tokens: DiscordOAuthApi.Tokens): Boolean {
         // Discord sends a new refresh token with each renewal; the old one stops working.
-        val refresh = tokens.optString("refresh_token").takeIf { it.isNotEmpty() } ?: read(KEY_REFRESH) ?: return false
-        val lifetimeS = tokens.optLong("expires_in", 0L).takeIf { it > 0 } ?: 604_800L
-        write(KEY_ACCESS, access)
+        val refresh = tokens.refresh ?: read(KEY_REFRESH) ?: return false
+        write(KEY_ACCESS, tokens.access)
         write(KEY_REFRESH, refresh)
-        write(KEY_EXPIRES_AT, (System.currentTimeMillis() + lifetimeS * 1000).toString())
+        write(KEY_EXPIRES_AT, (System.currentTimeMillis() + tokens.expiresInS * 1000).toString())
         return true
-    }
-
-    private class HttpError(val code: Int) : Exception("HTTP $code") {
-        /** Discord's answer to a refresh token it won't accept any more. */
-        val rejected: Boolean get() = code == 400 || code == 401
-    }
-
-    private fun post(url: String, form: Map<String, String>): JSONObject {
-        val body = form.entries.joinToString("&") { (key, value) ->
-            "${URLEncoder.encode(key, "UTF-8")}=${URLEncoder.encode(value, "UTF-8")}"
-        }.toByteArray()
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            doOutput = true
-            connectTimeout = 15_000
-            readTimeout = 15_000
-            setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-            setRequestProperty("User-Agent", USER_AGENT)
-        }
-        try {
-            connection.outputStream.use { it.write(body) }
-            val code = connection.responseCode
-            if (code !in 200..299) throw HttpError(code)
-            val text = connection.inputStream.bufferedReader().use { it.readText() }
-            return if (text.isBlank()) JSONObject() else JSONObject(text)
-        } finally {
-            connection.disconnect()
-        }
     }
 
     private fun read(key: String): String? =
@@ -341,15 +258,4 @@ object DiscordOAuth {
         store?.edit()?.apply { keys.forEach(::remove) }?.apply()
         synchronized(memory) { keys.forEach(memory::remove) }
     }
-
-    private fun randomString(length: Int): String {
-        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
-        return buildString(length) { repeat(length) { append(alphabet[random.nextInt(alphabet.length)]) } }
-    }
-
-    /** RFC 7636's S256: the verifier's SHA-256, base64url without padding. */
-    internal fun challengeOf(verifier: String): String =
-        java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(
-            MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)),
-        )
 }

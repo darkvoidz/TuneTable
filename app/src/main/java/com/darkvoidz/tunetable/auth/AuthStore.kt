@@ -113,12 +113,15 @@ class AuthStore(context: Context) {
         get() = activeSession?.cookie?.let { hasApiSid(it) } == true
 
     /**
-     * The Discord account token the pre-2.0 login stored. Only read to drop it:
-     * Discord now signs in through DiscordOAuth, whose keys live in their own store.
+     * Deletes the Discord account token the pre-2.0 login stored, and says whether
+     * there was one. Discord now signs in through DiscordOAuth, whose keys live in
+     * their own store.
      */
-    var discordToken: String?
-        get() = prefs.getString(KEY_DISCORD_TOKEN, null)
-        set(value) = prefs.edit().putString(KEY_DISCORD_TOKEN, value).apply()
+    fun dropLegacyDiscordToken(): Boolean {
+        if (!prefs.contains(KEY_DISCORD_TOKEN)) return false
+        prefs.edit().remove(KEY_DISCORD_TOKEN).apply()
+        return true
+    }
 
     /**
      * A credential that belongs to a setting: a scrobbler session key, the

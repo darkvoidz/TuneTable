@@ -162,7 +162,7 @@ fun DiscordScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val token by AppSettings.discordToken.collectAsStateWithLifecycle()
+    val token by AppSettings.discordAuthorization.collectAsStateWithLifecycle()
     val username by AppSettings.discordUsername.collectAsStateWithLifecycle()
     val name by AppSettings.discordName.collectAsStateWithLifecycle()
     val avatar by AppSettings.discordAvatar.collectAsStateWithLifecycle()
@@ -194,7 +194,7 @@ fun DiscordScreen(
             return@LaunchedEffect
         }
         withContext(Dispatchers.IO) {
-            KizzyRPC.getUserInfo(token, DiscordOAuth.USER_AGENT, null).onSuccess {
+            KizzyRPC.getUserInfo(token, DiscordOAuth.USER_AGENT).onSuccess {
                 AppSettings.setDiscordAccount(it.username, it.name, it.avatar)
             }
         }

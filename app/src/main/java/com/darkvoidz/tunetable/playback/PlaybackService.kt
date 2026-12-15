@@ -8516,7 +8516,7 @@ class PlaybackService : MediaLibraryService() {
         // The key is renewed ahead of time while the service runs, for sessions
         // that outlast it. Each new key restarts the wait.
         scope.launch {
-            AppSettings.discordToken.collectLatest { token ->
+            AppSettings.discordAuthorization.collectLatest { token ->
                 if (token.isEmpty()) return@collectLatest
                 val wait = com.darkvoidz.tunetable.data.discord.DiscordOAuth.millisUntilRenewal() ?: return@collectLatest
                 delay(wait)
@@ -8525,7 +8525,7 @@ class PlaybackService : MediaLibraryService() {
         }
         scope.launch {
             combine(
-                AppSettings.discordToken,
+                AppSettings.discordAuthorization,
                 AppSettings.discordRpcEnabled,
             ) { token, enabled -> token.takeIf { enabled && it.isNotBlank() } }
                 .distinctUntilChanged()
@@ -8560,7 +8560,7 @@ class PlaybackService : MediaLibraryService() {
 
                     if (token == null) return@collectLatest
                     // A key close to running out is renewed before it's used. A
-                    // renewal changes AppSettings.discordToken, which lands back
+                    // renewal changes AppSettings.discordAuthorization, which lands back
                     // here with the new one, so this pass stops.
                     val fresh = com.darkvoidz.tunetable.data.discord.DiscordOAuth.freshAuthorization()
                     if (fresh != token) return@collectLatest

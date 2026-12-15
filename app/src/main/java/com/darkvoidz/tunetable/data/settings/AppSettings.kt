@@ -960,7 +960,7 @@ object AppSettings {
      * OAuth key limited to showing presence — or "" when there is none. See
      * DiscordOAuth.
      */
-    val discordToken = MutableStateFlow("")
+    val discordAuthorization = MutableStateFlow("")
 
     /** The old token sign-in was dropped in 2.0, and the user hasn't authorized again yet. */
     val discordReauthorize = MutableStateFlow(false)
@@ -1402,8 +1402,7 @@ object AppSettings {
         // Before 2.0 the app read the account's own login token out of Discord's
         // web page. That token is dropped here, never used again, and the user
         // is asked to authorize TuneTable the proper way instead.
-        if (authStore.discordToken != null) {
-            authStore.discordToken = null
+        if (authStore.dropLegacyDiscordToken()) {
             prefs.edit()
                 .putBoolean(KEY_DISCORD_REAUTHORIZE, true)
                 .remove(KEY_DISCORD_USERNAME)
@@ -1412,7 +1411,7 @@ object AppSettings {
                 .apply()
         }
         discordReauthorize.value = prefs.getBoolean(KEY_DISCORD_REAUTHORIZE, false)
-        discordToken.value = com.darkvoidz.tunetable.data.discord.DiscordOAuth.storedAuthorization()
+        discordAuthorization.value = com.darkvoidz.tunetable.data.discord.DiscordOAuth.storedAuthorization()
         discordUsername.value = prefs.getString(KEY_DISCORD_USERNAME, "").orEmpty()
         discordName.value = prefs.getString(KEY_DISCORD_NAME, "").orEmpty()
         discordAvatar.value = prefs.getString(KEY_DISCORD_AVATAR, "").orEmpty()
@@ -2354,8 +2353,8 @@ object AppSettings {
     }
 
     /** The key DiscordOAuth holds, mirrored for the screens and the service; "" to disconnect. */
-    fun setDiscordToken(value: String) {
-        discordToken.value = value
+    fun setDiscordAuthorization(value: String) {
+        discordAuthorization.value = value
         if (value.isNotEmpty() && discordReauthorize.value) {
             discordReauthorize.value = false
             prefs.edit().remove(KEY_DISCORD_REAUTHORIZE).apply()
@@ -2629,7 +2628,7 @@ object AppSettings {
 
     /** Forgets the account here: key and cached profile. DiscordOAuth.signOut also revokes it. */
     fun clearDiscordAccount() {
-        setDiscordToken("")
+        setDiscordAuthorization("")
         setDiscordAccount("", "", null)
     }
 

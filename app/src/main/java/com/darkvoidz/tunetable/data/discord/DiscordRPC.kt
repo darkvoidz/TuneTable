@@ -40,7 +40,6 @@ class DiscordRPC(
     browser = "TuneTable",
     device = android.os.Build.DEVICE,
     userAgent = DiscordOAuth.USER_AGENT,
-    superPropertiesBase64 = null,
     onAuthFailed = onAuthFailed,
 ) {
     /**

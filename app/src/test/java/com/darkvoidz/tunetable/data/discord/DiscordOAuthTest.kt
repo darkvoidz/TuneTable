@@ -8,7 +8,7 @@ class DiscordOAuthTest {
     fun `PKCE challenge matches RFC 7636's worked example`() {
         assertEquals(
             "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
-            DiscordOAuth.challengeOf("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),
+            DiscordOAuthApi.challengeOf("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),
         )
     }
 

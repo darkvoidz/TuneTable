@@ -12,6 +12,7 @@
 
 package com.my.kizzy.rpc
 
+import com.darkvoidz.tunetable.data.discord.DiscordOAuthApi
 import com.my.kizzy.gateway.DiscordWebSocket
 import com.my.kizzy.gateway.entities.presence.Activity
 import com.my.kizzy.gateway.entities.presence.Assets
@@ -31,20 +32,17 @@ import kotlinx.serialization.json.jsonPrimitive
  * Modified by Zion Huang
  */
 open class KizzyRPC(
+    /** An OAuth key, "Bearer …", from TuneTable's Authorize sign-in. */
     private val token: String,
-    os: String = "Android",
-    browser: String = "Discord Android",
-    device: String = "Generic Android Device",
-    private val userAgent: String = "Discord-Android/314013;RNA",
-    private val superPropertiesBase64: String? = null,
+    os: String,
+    browser: String = "TuneTable",
+    device: String = "TuneTable",
+    private val userAgent: String = DiscordOAuthApi.USER_AGENT,
     /** See [DiscordWebSocket]'s parameter of the same name. */
     onAuthFailed: (() -> Unit)? = null,
 ) {
     private val discordWebSocket = DiscordWebSocket(token, os, browser, device, onAuthFailed)
     private val discordApiClient = HttpClient()
-
-    /** Signed in with an OAuth key ("Bearer …") rather than an account's own token. */
-    private val oauth = token.startsWith("Bearer ")
 
     fun closeRPC() {
         discordWebSocket.close()
@@ -115,7 +113,6 @@ open class KizzyRPC(
                     token = token,
                     imageUrl = image,
                     userAgent = userAgent,
-                    superPropertiesBase64 = superPropertiesBase64,
                 )
             }
         }
@@ -139,14 +136,13 @@ open class KizzyRPC(
                     ),
                     buttons = buttons?.map { it.first },
                     metadata = Metadata(buttonUrls = buttons?.map { it.second }),
-                    // An OAuth key may only set activity for its own application,
-                    // so it always names it; an account token only needs it for buttons.
-                    applicationId = applicationId.takeIf { oauth || !buttons.isNullOrEmpty() },
+                    // The key may only set activity for its own application, so it always names it.
+                    applicationId = applicationId,
                     url = streamUrl,
                 ),
             ),
-            // An OAuth session marked away has its activity left off the profile.
-            afk = !oauth,
+            // A session marked away has its activity left off the profile.
+            afk = false,
             since = since,
             status = status ?: "online",
         )
@@ -170,16 +166,12 @@ open class KizzyRPC(
     companion object {
         suspend fun getUserInfo(
             token: String,
-            userAgent: String = "Discord-Android/314013;RNA",
-            superPropertiesBase64: String? = null,
+            userAgent: String = DiscordOAuthApi.USER_AGENT,
         ): Result<UserInfo> = runCatching {
             val client = HttpClient()
             val response = client.get("https://discord.com/api/v9/users/@me") {
                 header("Authorization", token)
                 header("User-Agent", userAgent)
-                if (superPropertiesBase64 != null) {
-                    header("X-Super-Properties", superPropertiesBase64)
-                }
             }.bodyAsText()
             // kotlinx rather than org.json: this module is shared with the
             // desktop, which has no Android JSON on its classpath.

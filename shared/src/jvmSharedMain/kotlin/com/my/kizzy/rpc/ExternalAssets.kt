@@ -21,16 +21,14 @@ suspend fun fetchExternalAsset(
     applicationId: String,
     token: String,
     imageUrl: String,
-    userAgent: String? = null,
-    superPropertiesBase64: String? = null,
+    userAgent: String,
 ): String? {
     if (imageUrl.startsWith("mp:")) return imageUrl
     val api = "https://discord.com/api/v9/applications/$applicationId/external-assets"
     return runCatching {
         val response = client.post(api) {
             header("Authorization", token)
-            header("User-Agent", userAgent ?: "Discord-Android/314013;RNA")
-            if (superPropertiesBase64 != null) header("X-Super-Properties", superPropertiesBase64)
+            header("User-Agent", userAgent)
             header("Content-Type", "application/json")
             setBody("{\"urls\":[\"$imageUrl\"]}")
         }
