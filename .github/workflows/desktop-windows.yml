@@ -67,6 +67,11 @@ jobs:
             *) v="${INPUT_VERSION:-2.0-beta1}" ;;
           esac
           echo "TT_VERSION=$v" >> "$GITHUB_ENV"
+          # The number Windows shows as the files' version, worked out as desktopApp/build.gradle.kts
+          # does it (major.minor of the version, then the run number + 100). Signing checks it.
+          base="${v%%-*}"; major="${base%%.*}"; rest="${base#*.}"; minor="${rest%%.*}"
+          [ "$rest" = "$base" ] && minor=0
+          echo "TT_PACKAGE_VERSION=$major.$minor.$(( ${{ github.run_number }} + 100 ))" >> "$GITHUB_ENV"
 
       - name: Write local.properties
         shell: bash
@@ -106,7 +111,7 @@ jobs:
 
       - name: Sign (SignPath)
         if: env.SIGNPATH_API_TOKEN != ''
-        uses: signpath/github-action-submit-signing-request@v1
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -115,7 +120,11 @@ jobs:
           artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION || 'windows' }}
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           wait-for-completion: true
+          # Each release is approved by hand on SignPath, so give that time.
+          wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(env.TT_PACKAGE_VERSION) }}
 
       - name: Use the signed files
         if: env.SIGNPATH_API_TOKEN != ''
