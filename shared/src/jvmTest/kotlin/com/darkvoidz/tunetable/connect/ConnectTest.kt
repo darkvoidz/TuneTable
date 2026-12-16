@@ -124,6 +124,24 @@ class ConnectTest {
     }
 
     @Test
+    fun devicesOnAnotherConnectVersionAreListedWithWhoMustUpdate() {
+        val discovery = ConnectDiscovery(phone, clock = { 1_000L })
+        fun beacon(id: String, protocol: Int) = ConnectJson.encodeToString(
+            Beacon.serializer(),
+            Beacon(protocol = protocol, deviceId = id, name = id, kind = ConnectDeviceKind.PHONE, port = 47_700),
+        )
+        discovery.heard(beacon("old", CONNECT_PROTOCOL - 1), "10.0.0.5")
+        discovery.heard(beacon("same", CONNECT_PROTOCOL), "10.0.0.6")
+        discovery.heard(beacon("new", CONNECT_PROTOCOL + 1), "10.0.0.7")
+        discovery.heard(beacon("broken", 0), "10.0.0.8")
+        val byId = discovery.devices.value.associate { it.deviceId to it.update }
+        assertEquals(
+            mapOf("old" to ConnectUpdate.THEIRS, "same" to ConnectUpdate.NONE, "new" to ConnectUpdate.OURS),
+            byId,
+        )
+    }
+
+    @Test
     fun beaconsListOtherDevicesButNotThisOne() {
         var now = 1_000L
         val discovery = ConnectDiscovery(phone, clock = { now })

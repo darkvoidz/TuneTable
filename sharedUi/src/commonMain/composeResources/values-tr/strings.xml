@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">Tek ortak sıra · iki cihazdan da şarkı ekleyin</string>
     <string name="connect_playing_from">%1$s üzerinden çalıyor</string>
     <string name="connect_kind_phone">Telefon</string>
+    <string name="connect_needs_update">Güncelleme gerekiyor</string>
+    <string name="connect_update_here">TuneTable\'ı burada güncelleyin</string>
+    <string name="connect_needs_update_note">%1$s cihazında TuneTable\'ın eski bir sürümü var. Orada TuneTable\'ı güncelleyin, sonra buradan seçebilirsiniz.</string>
+    <string name="connect_update_here_note">%1$s cihazında TuneTable\'ın daha yeni bir sürümü var. Bağlanmak için bu cihazda TuneTable\'ı güncelleyin.</string>
     <string name="connect_done">Bitti</string>
     <string name="connect_new_code">Yeni kod</string>
     <string name="connect_not_listed">Diğer cihazda görünmüyor mu?</string>

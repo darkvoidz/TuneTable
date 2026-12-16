@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">תור משותף אחד · אפשר להוסיף שירים מכל אחד מהמכשירים</string>
     <string name="connect_playing_from">מתנגן מ-%1$s</string>
     <string name="connect_kind_phone">טלפון</string>
+    <string name="connect_needs_update">נדרש עדכון</string>
+    <string name="connect_update_here">יש לעדכן את TuneTable כאן</string>
+    <string name="connect_needs_update_note">ב-%1$s יש גרסה ישנה יותר של TuneTable. עדכנו את TuneTable שם, ואז אפשר יהיה לבחור בו כאן.</string>
+    <string name="connect_update_here_note">ב-%1$s יש גרסה חדשה יותר של TuneTable. עדכנו את TuneTable במכשיר הזה כדי להתחבר.</string>
     <string name="connect_done">סיום</string>
     <string name="connect_new_code">קוד חדש</string>
     <string name="connect_not_listed">לא מופיע במכשיר השני?</string>

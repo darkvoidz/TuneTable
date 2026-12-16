@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">คิวร่วมกัน · เพิ่มเพลงได้จากทั้งสองเครื่อง</string>
     <string name="connect_playing_from">กำลังเล่นจาก %1$s</string>
     <string name="connect_kind_phone">โทรศัพท์</string>
+    <string name="connect_needs_update">ต้องอัปเดต</string>
+    <string name="connect_update_here">อัปเดต TuneTable ในเครื่องนี้</string>
+    <string name="connect_needs_update_note">%1$s ใช้ TuneTable เวอร์ชันเก่า อัปเดต TuneTable ในเครื่องนั้นแล้วจึงเลือกได้ที่นี่</string>
+    <string name="connect_update_here_note">%1$s ใช้ TuneTable เวอร์ชันใหม่กว่า อัปเดต TuneTable ในเครื่องนี้เพื่อเชื่อมต่อ</string>
     <string name="connect_done">เสร็จ</string>
     <string name="connect_new_code">รหัสใหม่</string>
     <string name="connect_not_listed">ไม่เห็นบนอุปกรณ์อีกเครื่องใช่ไหม</string>

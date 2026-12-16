@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">Jedna wspólna kolejka · dodawaj utwory z obu urządzeń</string>
     <string name="connect_playing_from">Odtwarzane z %1$s</string>
     <string name="connect_kind_phone">Telefon</string>
+    <string name="connect_needs_update">Wymaga aktualizacji</string>
+    <string name="connect_update_here">Zaktualizuj TuneTable tutaj</string>
+    <string name="connect_needs_update_note">Na %1$s jest starsza wersja TuneTable. Zaktualizuj tam TuneTable, a potem wybierzesz je tutaj.</string>
+    <string name="connect_update_here_note">Na %1$s jest nowsza wersja TuneTable. Zaktualizuj TuneTable na tym urządzeniu, aby się połączyć.</string>
     <string name="connect_done">Gotowe</string>
     <string name="connect_new_code">Nowy kod</string>
     <string name="connect_not_listed">Nie widać go na drugim urządzeniu?</string>

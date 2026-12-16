@@ -4937,8 +4937,8 @@ private fun TuneTableApp(
                             // Not on a release page, whose pill already carries
                             // three of its own controls — Apple Music leaves the
                             // profile off its album pages too.
-                            // Panorama's main pages keep only their words up top: "you" is in the jump list.
-                            if (!isReleaseDetail && !panoramaRoot) TopBarAccountButton(
+                            // Panorama keeps only its words up top, on every page: "you" is in the jump list.
+                            if (!isReleaseDetail && !panoramaOn) TopBarAccountButton(
                                 account = account,
                                 onClick = {
                                     if (signedIn) {

@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">एक साझा कतार · किसी भी डिवाइस से गाने जोड़ें</string>
     <string name="connect_playing_from">%1$s से चल रहा है</string>
     <string name="connect_kind_phone">फ़ोन</string>
+    <string name="connect_needs_update">अपडेट ज़रूरी है</string>
+    <string name="connect_update_here">यहाँ TuneTable अपडेट करें</string>
+    <string name="connect_needs_update_note">%1$s पर TuneTable का पुराना वर्शन है। वहाँ TuneTable अपडेट करें, फिर उसे यहाँ चुना जा सकेगा।</string>
+    <string name="connect_update_here_note">%1$s पर TuneTable का नया वर्शन है। कनेक्ट करने के लिए इस डिवाइस पर TuneTable अपडेट करें।</string>
     <string name="connect_done">हो गया</string>
     <string name="connect_new_code">नया कोड</string>
     <string name="connect_not_listed">दूसरे डिवाइस पर नहीं दिख रहा?</string>

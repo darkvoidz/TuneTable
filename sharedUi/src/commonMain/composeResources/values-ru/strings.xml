@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">Одна общая очередь · добавляйте песни с любого устройства</string>
     <string name="connect_playing_from">Воспроизводится с %1$s</string>
     <string name="connect_kind_phone">Телефон</string>
+    <string name="connect_needs_update">Нужно обновление</string>
+    <string name="connect_update_here">Обновите TuneTable здесь</string>
+    <string name="connect_needs_update_note">На %1$s старая версия TuneTable. Обновите TuneTable там, и его можно будет выбрать здесь.</string>
+    <string name="connect_update_here_note">На %1$s более новая версия TuneTable. Обновите TuneTable на этом устройстве, чтобы подключиться.</string>
     <string name="connect_done">Готово</string>
     <string name="connect_new_code">Новый код</string>
     <string name="connect_not_listed">Не видно на другом устройстве?</string>

@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">Una coda condivisa · aggiungi brani da entrambi</string>
     <string name="connect_playing_from">In riproduzione da %1$s</string>
     <string name="connect_kind_phone">Telefono</string>
+    <string name="connect_needs_update">Serve un aggiornamento</string>
+    <string name="connect_update_here">Aggiorna TuneTable qui</string>
+    <string name="connect_needs_update_note">%1$s ha una versione precedente di TuneTable. Aggiorna TuneTable su quel dispositivo e potrai sceglierlo qui.</string>
+    <string name="connect_update_here_note">%1$s ha una versione più recente di TuneTable. Aggiorna TuneTable su questo dispositivo per connetterti.</string>
     <string name="connect_done">Fine</string>
     <string name="connect_new_code">Nuovo codice</string>
     <string name="connect_not_listed">Non compare sull\'altro dispositivo?</string>

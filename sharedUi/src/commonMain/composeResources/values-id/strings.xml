@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">Satu antrean bersama · tambahkan lagu dari perangkat mana pun</string>
     <string name="connect_playing_from">Diputar dari %1$s</string>
     <string name="connect_kind_phone">Ponsel</string>
+    <string name="connect_needs_update">Perlu diperbarui</string>
+    <string name="connect_update_here">Perbarui TuneTable di sini</string>
+    <string name="connect_needs_update_note">%1$s memakai TuneTable versi lama. Perbarui TuneTable di sana, lalu perangkat itu bisa dipilih di sini.</string>
+    <string name="connect_update_here_note">%1$s memakai TuneTable versi lebih baru. Perbarui TuneTable di perangkat ini untuk terhubung.</string>
     <string name="connect_done">Selesai</string>
     <string name="connect_new_code">Kode baru</string>
     <string name="connect_not_listed">Tidak muncul di perangkat lain?</string>

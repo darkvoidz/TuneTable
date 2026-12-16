@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">共享队列 · 两台设备都能添加歌曲</string>
     <string name="connect_playing_from">正在从 %1$s 播放</string>
     <string name="connect_kind_phone">手机</string>
+    <string name="connect_needs_update">需要更新</string>
+    <string name="connect_update_here">在此设备上更新 TuneTable</string>
+    <string name="connect_needs_update_note">%1$s 上的 TuneTable 版本较旧。在那台设备上更新 TuneTable 后，即可在这里选择它。</string>
+    <string name="connect_update_here_note">%1$s 上的 TuneTable 版本较新。请在此设备上更新 TuneTable 以进行连接。</string>
     <string name="connect_done">完成</string>
     <string name="connect_new_code">新代码</string>
     <string name="connect_not_listed">另一台设备上没有显示？</string>

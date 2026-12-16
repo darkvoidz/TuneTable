@@ -298,6 +298,10 @@
     <string name="connect_shared_queue">하나의 공유 대기열 · 어느 기기에서나 노래 추가</string>
     <string name="connect_playing_from">%1$s에서 재생 중</string>
     <string name="connect_kind_phone">휴대전화</string>
+    <string name="connect_needs_update">업데이트 필요</string>
+    <string name="connect_update_here">이 기기의 TuneTable 업데이트</string>
+    <string name="connect_needs_update_note">%1$s의 TuneTable이 이전 버전입니다. 그 기기에서 TuneTable을 업데이트하면 여기서 선택할 수 있어요.</string>
+    <string name="connect_update_here_note">%1$s의 TuneTable이 최신 버전입니다. 연결하려면 이 기기에서 TuneTable을 업데이트하세요.</string>
     <string name="connect_done">완료</string>
     <string name="connect_new_code">새 코드</string>
     <string name="connect_not_listed">다른 기기에 보이지 않나요?</string>

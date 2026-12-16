@@ -62,6 +62,8 @@ object PhoneConnect {
         val paired: Boolean,
         /** The music is on it. */
         val active: Boolean,
+        /** Heard, but on another Connect version: which side has to update first. */
+        val update: ConnectUpdate = ConnectUpdate.NONE,
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -189,7 +191,8 @@ object PhoneConnect {
 
     /** Pairs with [deviceId] using the [code] it shows, then moves the music there. */
     suspend fun pair(deviceId: String, code: String): PlayOnResult {
-        val device = discovery.devices.value.firstOrNull { it.deviceId == deviceId } ?: return PlayOnResult.Unreachable
+        val device = discovery.devices.value.firstOrNull { it.deviceId == deviceId && it.update == ConnectUpdate.NONE }
+            ?: return PlayOnResult.Unreachable
         val session = try {
             ConnectLink.dial(device.host, device.port, me, keys, code).also(::adopt)
         } catch (e: ConnectFailure) {
@@ -263,6 +266,7 @@ object PhoneConnect {
     private suspend fun sessionFor(deviceId: String, code: String?): ConnectSession? {
         sessions.value[deviceId]?.takeIf { it.isOpen }?.let { return it }
         val device = discovery.devices.value.firstOrNull { it.deviceId == deviceId }
+        if (device != null && device.update != ConnectUpdate.NONE) return null
         // Not beaconing (a paired phone with TuneTable in the background, say): try where it was last.
         val host = device?.host ?: keys.lastHost(deviceId) ?: return null
         val port = device?.port ?: CONNECT_PORT
@@ -457,11 +461,17 @@ object PhoneConnect {
                     nearby = seen != null || id in open,
                     paired = id in paired,
                     active = id == on,
+                    update = seen?.update ?: ConnectUpdate.NONE,
                 )
             }
             // Only what can be picked now: nearby or connected ones, or the one playing.
             .filter { it.nearby || it.active }
-            .sortedWith(compareByDescending<Peer> { it.active }.thenByDescending { it.paired }.thenBy { it.name })
+            .sortedWith(
+                compareByDescending<Peer> { it.active }
+                    .thenBy { it.update != ConnectUpdate.NONE }
+                    .thenByDescending { it.paired }
+                    .thenBy { it.name },
+            )
     }
 
     private val _pcVolume = MutableStateFlow<Float?>(null)

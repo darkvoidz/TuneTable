@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.player
 
+import com.darkvoidz.tunetable.connect.ConnectUpdate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
@@ -493,6 +494,8 @@ private fun ConnectRows() {
     var pairing by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf<String?>(null) }
     var problem by remember { mutableStateOf<Pair<String, ConnectResult>?>(null) }
+    // A device on another Connect version, whose row was tapped: the line saying what to update.
+    var explained by remember { mutableStateOf<String?>(null) }
 
     fun pick(device: ConnectDeviceUi, code: String?) {
         if (busy != null) return
@@ -513,10 +516,29 @@ private fun ConnectRows() {
         ConnectRow(
             device = device,
             busy = busy == device.deviceId,
-            onClick = { if (!device.active) pick(device, code = null) },
+            onClick = {
+                when {
+                    device.update != ConnectUpdate.NONE ->
+                        explained = device.deviceId.takeIf { it != explained }
+                    !device.active -> pick(device, code = null)
+                }
+            },
         )
         val trouble = problem?.takeIf { it.first == device.deviceId }?.second
-        if (pairing == device.deviceId) {
+        if (device.update != ConnectUpdate.NONE) {
+            if (explained == device.deviceId) {
+                Text(
+                    text = stringResource(
+                        if (device.update == ConnectUpdate.THEIRS) Res.string.connect_needs_update_note
+                        else Res.string.connect_update_here_note,
+                        device.name,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 2.dp),
+                )
+            }
+        } else if (pairing == device.deviceId) {
             ConnectCodeEntry(
                 deviceName = device.name,
                 busy = busy == device.deviceId,
@@ -748,6 +770,9 @@ private fun AddressCodeCell(label: String, value: String, modifier: Modifier) {
 @Composable
 private fun ConnectRow(device: ConnectDeviceUi, busy: Boolean, onClick: () -> Unit) {
     val haptics = rememberHaptics()
+    // On another Connect version: listed so it isn't a mystery, but dimmed, as it can't be picked.
+    val outdated = device.update != ConnectUpdate.NONE
+    val dim = if (outdated) 0.55f else 1f
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -766,6 +791,7 @@ private fun ConnectRow(device: ConnectDeviceUi, busy: Boolean, onClick: () -> Un
     ) {
         Box(
             modifier = Modifier
+                .graphicsLayer { alpha = dim }
                 .size(40.dp)
                 .clip(CircleShape)
                 .accentTile(),
@@ -779,7 +805,7 @@ private fun ConnectRow(device: ConnectDeviceUi, busy: Boolean, onClick: () -> Un
             )
         }
         Spacer(Modifier.width(13.dp))
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).graphicsLayer { alpha = dim }) {
             Text(
                 text = device.name,
                 style = MaterialTheme.typography.bodyLarge.copy(
@@ -794,6 +820,8 @@ private fun ConnectRow(device: ConnectDeviceUi, busy: Boolean, onClick: () -> Un
                 text = stringResource(if (device.isPhone) Res.string.connect_kind_phone else Res.string.connect_kind_pc) +
                     " · " + stringResource(
                         when {
+                            device.update == ConnectUpdate.THEIRS -> Res.string.connect_needs_update
+                            device.update == ConnectUpdate.OURS -> Res.string.connect_update_here
                             device.active -> Res.string.connect_pc_playing
                             device.paired -> Res.string.connect_pc_ready
                             else -> Res.string.connect_pc_pair

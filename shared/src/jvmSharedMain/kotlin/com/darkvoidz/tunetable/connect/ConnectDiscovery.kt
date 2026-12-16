@@ -25,7 +25,25 @@ data class ConnectDevice(
     val host: String,
     val port: Int,
     val lastSeenMs: Long,
-)
+    /** The Connect version its beacon gave. Only the same one as this device's can be connected to. */
+    val protocol: Int = CONNECT_PROTOCOL,
+) {
+    /** Whether this device or that one needs a newer TuneTable before the two can connect. */
+    val update: ConnectUpdate get() = when {
+        protocol < CONNECT_PROTOCOL -> ConnectUpdate.THEIRS
+        protocol > CONNECT_PROTOCOL -> ConnectUpdate.OURS
+        else -> ConnectUpdate.NONE
+    }
+}
+
+/** Which side, if either, has to update TuneTable before two devices can connect. */
+enum class ConnectUpdate {
+    NONE,
+    /** The other device has an older TuneTable. */
+    THEIRS,
+    /** This device has the older TuneTable. */
+    OURS,
+}
 
 /** What a beacon carries. */
 @Serializable
@@ -114,11 +132,13 @@ class ConnectDiscovery(
     /** A beacon arrived from [host]. Public for tests. */
     fun heard(text: String, host: String) {
         val beacon = runCatching { ConnectJson.decodeFromString(Beacon.serializer(), text) }.getOrNull() ?: return
-        if (beacon.app != BEACON_APP || beacon.protocol != CONNECT_PROTOCOL || beacon.deviceId == me.deviceId) return
-        val seen = ConnectDevice(beacon.deviceId, beacon.name, beacon.kind, host, beacon.port, clock())
+        if (beacon.app != BEACON_APP || beacon.protocol < 1 || beacon.deviceId == me.deviceId) return
+        // Kept even from another Connect version, so the list can say which side needs
+        // an update rather than leave the device out; nothing dials it until they match.
+        val seen = ConnectDevice(beacon.deviceId, beacon.name, beacon.kind, host, beacon.port, clock(), beacon.protocol)
         _devices.value = (listOf(seen) + _devices.value.filter { it.deviceId != beacon.deviceId })
             .filter { clock() - it.lastSeenMs < FORGET_AFTER_MS }
-        answer(beacon.deviceId, host)
+        if (seen.update == ConnectUpdate.NONE) answer(beacon.deviceId, host)
     }
 
     /**

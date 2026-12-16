@@ -207,7 +207,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     override val connectDevices: StateFlow<List<ConnectDeviceUi>> by lazy {
         PhoneConnect.peers
-            .map { peers -> peers.map { ConnectDeviceUi(it.deviceId, it.name, paired = it.paired, active = it.active, isPhone = it.kind == ConnectDeviceKind.PHONE) } }
+            .map { peers -> peers.map { ConnectDeviceUi(it.deviceId, it.name, paired = it.paired, active = it.active, isPhone = it.kind == ConnectDeviceKind.PHONE, update = it.update) } }
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
     }
 

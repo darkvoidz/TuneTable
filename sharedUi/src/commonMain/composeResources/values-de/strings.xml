@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">Eine gemeinsame Warteschlange · Songs von beiden Geräten hinzufügen</string>
     <string name="connect_playing_from">Wird von %1$s abgespielt</string>
     <string name="connect_kind_phone">Telefon</string>
+    <string name="connect_needs_update">Update nötig</string>
+    <string name="connect_update_here">TuneTable hier aktualisieren</string>
+    <string name="connect_needs_update_note">Auf %1$s läuft ein älteres TuneTable. Aktualisiere TuneTable dort, dann kannst du es hier auswählen.</string>
+    <string name="connect_update_here_note">Auf %1$s läuft ein neueres TuneTable. Aktualisiere TuneTable auf diesem Gerät, um dich zu verbinden.</string>
     <string name="connect_done">Fertig</string>
     <string name="connect_new_code">Neuer Code</string>
     <string name="connect_not_listed">Auf dem anderen Gerät nicht zu sehen?</string>

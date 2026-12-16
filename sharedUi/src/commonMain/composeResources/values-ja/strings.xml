@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">共有キュー · どちらのデバイスからも曲を追加できます</string>
     <string name="connect_playing_from">%1$s から再生中</string>
     <string name="connect_kind_phone">スマホ</string>
+    <string name="connect_needs_update">アップデートが必要</string>
+    <string name="connect_update_here">このデバイスのTuneTableをアップデート</string>
+    <string name="connect_needs_update_note">%1$s のTuneTableは古いバージョンです。そちらのTuneTableをアップデートすると、ここで選べるようになります。</string>
+    <string name="connect_update_here_note">%1$s のTuneTableは新しいバージョンです。接続するには、このデバイスのTuneTableをアップデートしてください。</string>
     <string name="connect_done">完了</string>
     <string name="connect_new_code">新しいコード</string>
     <string name="connect_not_listed">もう一方のデバイスに表示されませんか？</string>

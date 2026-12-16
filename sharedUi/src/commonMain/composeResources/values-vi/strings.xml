@@ -218,6 +218,10 @@
     <string name="connect_shared_queue">Một hàng đợi chung · thêm bài từ thiết bị nào cũng được</string>
     <string name="connect_playing_from">Đang phát từ %1$s</string>
     <string name="connect_kind_phone">Điện thoại</string>
+    <string name="connect_needs_update">Cần cập nhật</string>
+    <string name="connect_update_here">Cập nhật TuneTable tại đây</string>
+    <string name="connect_needs_update_note">%1$s đang dùng TuneTable phiên bản cũ. Hãy cập nhật TuneTable trên thiết bị đó để chọn nó tại đây.</string>
+    <string name="connect_update_here_note">%1$s đang dùng TuneTable phiên bản mới hơn. Hãy cập nhật TuneTable trên thiết bị này để kết nối.</string>
     <string name="connect_done">Xong</string>
     <string name="connect_new_code">Mã mới</string>
     <string name="connect_not_listed">Không thấy trên thiết bị kia?</string>

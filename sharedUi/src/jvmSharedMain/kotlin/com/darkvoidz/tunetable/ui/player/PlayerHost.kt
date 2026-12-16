@@ -285,6 +285,8 @@ data class ConnectDeviceUi(
     val active: Boolean,
     /** A phone rather than a PC, for its icon. */
     val isPhone: Boolean = false,
+    /** Heard on another Connect version: which side needs a newer TuneTable first. */
+    val update: com.darkvoidz.tunetable.connect.ConnectUpdate = com.darkvoidz.tunetable.connect.ConnectUpdate.NONE,
 )
 
 /** How moving the music to a [ConnectDeviceUi] went. */

@@ -311,6 +311,10 @@
     <string name="connect_shared_queue">One shared queue · add songs from either device</string>
     <string name="connect_playing_from">Playing from %1$s</string>
     <string name="connect_kind_phone">Phone</string>
+    <string name="connect_needs_update">Needs an update</string>
+    <string name="connect_update_here">Update TuneTable here</string>
+    <string name="connect_needs_update_note">%1$s has an older TuneTable. Update TuneTable on it, then it can be picked here.</string>
+    <string name="connect_update_here_note">%1$s has a newer TuneTable. Update TuneTable on this device to connect.</string>
     <string name="connect_done">Done</string>
     <string name="connect_new_code">New code</string>
     <string name="connect_not_listed">Not listed on the other device?</string>

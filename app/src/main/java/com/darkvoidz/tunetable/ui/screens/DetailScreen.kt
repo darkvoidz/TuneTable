@@ -583,10 +583,13 @@ fun DetailScreen(
                 Modifier
                     .fillMaxSize()
                     .background(pageColor)
-                    // Glow's light across the top, as on every other page.
-                    .accentGlow(dark = pageColor.luminance() < 0.5f)
-                    // Panorama: the cover's colour washing in from the top corner, as on its other pages.
-                    .then(if (LocalPanorama.current.on) Modifier.panoramaWash { palette.accent } else Modifier),
+                    // Glow's light across the top, as on every other page. Not behind an
+                    // artist's photo: the photo hides it, and it shows again in a line
+                    // where the photo has faded into the page colour.
+                    .then(if (isArtist) Modifier else Modifier.accentGlow(dark = pageColor.luminance() < 0.5f))
+                    // Panorama: the cover's colour washing in from the top corner, as on its
+                    // other pages; an artist's photo is that colour already, for the same reason.
+                    .then(if (LocalPanorama.current.on && !isArtist) Modifier.panoramaWash { palette.accent } else Modifier),
             ) {
                 // Measured rather than read off the window. The player runs
                 // full-screen at every window size, so this page's own width in
