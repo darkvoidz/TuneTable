@@ -3829,7 +3829,10 @@ fun TuneTableDesktopApp() {
                         )
                     }
                 },
-            ) { contentPadding ->
+            ) { scaffoldPadding ->
+                // Panorama grows with the window: on a tall screen the whole page is drawn larger,
+                // so its sections fill the height rather than sitting in the top half.
+                DesktopPanoramaScale(enabled = DesktopLook.panorama, padding = scaffoldPadding) { contentPadding ->
                 // Desktop pages start at the same top edge as Library. Only preserve space for the
                 // floating player/navigation bar at the bottom in compact windows.
                 val sharedPagePadding = PaddingValues(bottom = contentPadding.calculateBottomPadding())
@@ -4509,6 +4512,7 @@ fun TuneTableDesktopApp() {
             }
         }
         }
+            }
     }
 
 }
