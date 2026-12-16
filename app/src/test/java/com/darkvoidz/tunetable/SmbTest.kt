@@ -29,6 +29,9 @@ class SmbTest {
         assertEquals("h" to 1445, SmbConfig.splitHostPort("smb://h:1445/x"))
         assertEquals("::1" to 1445, SmbConfig.splitHostPort("[::1]:1445"))
         assertEquals("::1" to 445, SmbConfig.splitHostPort("[::1]"))
+        // Unbracketed IPv6 is all address: its last group is not a port.
+        assertEquals("fe80::1" to 445, SmbConfig.splitHostPort("fe80::1"))
+        assertEquals("fd00::10:1" to 445, SmbConfig.splitHostPort("FD00::10:1"))
         assertEquals("nas" to 445, SmbConfig.splitHostPort("nas:99999"))
         assertEquals("nas" to 445, SmbConfig.splitHostPort("nas:abc"))
     }
@@ -79,6 +82,32 @@ class SmbTest {
         assertEquals("", user.domain)
         assertFalse(user.isGuest)
         assertFalse(user.isAnonymous)
+    }
+
+    @Test
+    fun domainAccountsSplitOnTheBackslashOnly() {
+        val domain = SmbConnection.authFor("OFFICE\\anna", "pw")
+        assertEquals("anna", domain.username)
+        assertEquals("OFFICE", domain.domain)
+        // A Microsoft account is a whole user name, not a domain.
+        val upn = SmbConnection.authFor("anna@outlook.com", "pw")
+        assertEquals("anna@outlook.com", upn.username)
+        assertEquals("", upn.domain)
+    }
+
+    @Test
+    fun testingAServerLeavesTheLiveConfigurationAlone() {
+        SmbAuth.update("nas", "Music", "", "", "")
+        try {
+            val result = kotlinx.coroutines.runBlocking {
+                com.darkvoidz.tunetable.data.smb.SmbClient.testConnection("127.0.0.1:1", "Other", "", "", "")
+            }
+            assertTrue(result.isFailure)
+            assertEquals("nas", SmbAuth.host)
+            assertEquals("Music", SmbAuth.share)
+        } finally {
+            SmbAuth.update("", "", "", "", "")
+        }
     }
 
     @Test

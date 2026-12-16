@@ -36,9 +36,14 @@ object SmbClient {
     ): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             require(SmbConfig.isConfigured(host, share)) { "Enter a server and a share" }
-            SmbAuth.update(host, share, basePath, username, password)
-            SmbConnection.withShare { diskShare ->
-                diskShare.list(smbPath(SmbAuth.basePath))
+            // A session of its own: the live one, and the library on it, are
+            // left alone until the settings are actually saved.
+            val (name, port) = SmbConfig.splitHostPort(host)
+            val (client, session) = SmbConnection.session(name, port, username.trim(), password)
+            client.use {
+                val disk = session.connectShare(share.trim().trim('/')) as? DiskShare
+                    ?: throw SmbConnection.SmbException("\"$share\" is not a file share")
+                disk.use { it.list(smbPath(basePath.trim().replace('\\', '/'))) }
             }
         }.map { }
     }
@@ -126,7 +131,7 @@ object SmbClient {
     fun smbPath(displayPath: String): String =
         displayPath.replace('/', '\\').trim('\\').ifBlank { "" }
 
-    private fun listDir(diskShare: DiskShare, dir: String): List<Entry> {
+    internal fun listDir(diskShare: DiskShare, dir: String): List<Entry> {
         return diskShare.list(smbPath(dir)).mapNotNull { info ->
             val name = info.fileName
             if (name == "." || name == "..") return@mapNotNull null
