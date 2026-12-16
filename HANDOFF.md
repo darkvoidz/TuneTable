@@ -34,20 +34,15 @@ Real releases are signed by the Release workflow from the GitHub secrets `KEYSTO
 - `darkvoidz/TuneTable`, a fork of BitChord. Package `com.darkvoidz.tunetable`.
   KMP: app, shared, sharedUi, tv, wearos, and (on `desktop`) desktopApp.
 - Branches:
-  - `main` — **1.0.10** (code 11), released 3 Dec (v1.0.10, latest). A security hotfix: the
-    WebDAV login goes only to the saved server's exact origin (scheme + host + port; it used to
-    match the host name alone). 1.0.9 (released) has: colour code in the accent picker,
-    "Receive beta updates" switch (Settings → Miscellaneous), the Cast popup badge ring, a
-    clean-up, Node 24 workflows. (The user said "1.9.1" for the hotfix; a BitChord tag v1.9.1
-    already exists, so 1.0.10 was picked with the user.)
-  - `release-1.0.9` — same as main (1.0.10). Fixes for a 1.0.11 would go here.
-  - `turntable-2.0` — the 2.0 work; has everything from main and release-1.0.9. Version codes
-    20+ (2.0-beta), above every 1.0.x, so 2.0 builds install over them (not the other way round).
-    **2.0 beta 2** (version name `2.0-beta2`, code 21) released 3 Dec as a pre-release
-    (v2.0-beta2, Release run 47084993742, published with both APKs). Beta 1 (v2.0-beta1, code
-    20) came out earlier the same day; the user may delete it (they were told how: release, then
-    the tag — this session can't). Nothing from 2.0 is on main. Next beta: `2.0-beta3` code 22.
-    Latest test APK: test44 (= beta 2).
+  - `main` — **2.0** (code 30), released 16 Dec as v2.0 (latest; Release run 49818729308). main
+    was merged with `-s ours` into the 2.0 line (merge 351307e6): its 1.0.x fixes were already
+    copied into 2.0. Fixes for a 2.0.1 go on main (or a `release-2.0` branch); next code 31.
+  - `turntable-2.0` — same code as main before the merge (a608dbbc); no longer needed for new work.
+  - `release-1.0.9` — 1.0.10, frozen.
+  - `desktop` — **TuneTable Desktop 2.0**, released 16 Dec as desktop-v2.0 (not "latest": the
+    workflow passes --latest=false, and the phone's update check only reads phone releases).
+    Windows files are unsigned: SignPath Foundation turned TuneTable down, and the user chose
+    not to do a Microsoft Store release.
   - `test-shelf-crate` — where test builds 41–44 were made before the user approved them; all of
     it is now on turntable-2.0 (same tree as b8c283dd's parent). Can be deleted.
   - `desktop` — the Windows app (from 2.0): `desktopApp/`. Every push builds the Windows
