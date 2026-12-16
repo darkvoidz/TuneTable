@@ -2,6 +2,8 @@ package com.darkvoidz.tunetable.ui.panorama
 
 import androidx.compose.foundation.basicMarquee
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.Crossfade
@@ -81,6 +83,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.darkvoidz.tunetable.R
+import com.darkvoidz.tunetable.sharedui.resources.connect_playing_from
+import com.darkvoidz.tunetable.sharedui.resources.connect_send_back
+import com.darkvoidz.tunetable.sharedui.resources.connect_shared_queue
 import com.darkvoidz.tunetable.sharedui.resources.Res as SharedRes
 import com.darkvoidz.tunetable.sharedui.resources.open_lyrics
 import com.darkvoidz.tunetable.sharedui.resources.up_next
@@ -267,11 +272,6 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
                 },
         ) {
             PlayerTop(model)
-            com.darkvoidz.tunetable.ui.player.ConnectPlayingFromBar(
-                modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 6.dp),
-                shape = androidx.compose.ui.graphics.RectangleShape,
-                square = true,
-            )
             PaneWords(pane, model.motion) { lastPane = pane.ordinal; pane = it }
             AnimatedContent(
                 targetState = pane,
@@ -563,7 +563,10 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
             )
         }
         // Where it's playing, in the same plain words: the glyph and the output's
-        // name, opening the same picker as the regular player's output button.
+        // name, opening the same picker as the regular player's output button. While
+        // another device has sent its music here, the same line says where it came
+        // from, with "send back" beside it.
+        val playingFrom by com.darkvoidz.tunetable.ui.player.PlayerPlatform.host.connectPlayingFrom.collectAsStateWithLifecycle()
         Row(
             Modifier
                 .align(Alignment.CenterHorizontally)
@@ -574,22 +577,46 @@ private fun NowPane(model: PanoramaPlayerModel, livePosition: State<Long>, outpu
         ) {
             PanoramaRoundButton(size = 38.dp, onClick = output.open, tint = Color.White) {
                 Icon(
-                    output.icon,
+                    when {
+                        playingFrom == null -> output.icon
+                        playingFrom!!.isPhone -> Icons.Rounded.PhoneAndroid
+                        else -> Icons.Rounded.Computer
+                    },
                     contentDescription = stringResource(SharedRes.string.audio_output),
                     tint = Color.White,
                     modifier = Modifier.size(18.dp),
                 )
             }
             Spacer(Modifier.width(10.dp))
+            val from = playingFrom
             Text(
-                output.name.lowercase(),
+                if (from == null) output.name.lowercase()
+                else stringResource(SharedRes.string.connect_playing_from, from.name).lowercase(),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.W300,
                 letterSpacing = 0.3.sp,
                 color = Color.White.copy(alpha = 0.8f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
+            if (from != null) {
+                Text(
+                    "  ·  ",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.W300,
+                    color = Color.White.copy(alpha = 0.5f),
+                )
+                Text(
+                    stringResource(SharedRes.string.connect_send_back).lowercase(),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                    maxLines = 1,
+                    modifier = Modifier.clickable { com.darkvoidz.tunetable.ui.player.PlayerPlatform.host.connectSendBack() },
+                )
+            }
         }
         Spacer(Modifier.height(6.dp))
     }
@@ -807,13 +834,17 @@ private fun QueuePane(model: PanoramaPlayerModel) {
         return
     }
     // Opened on the current song, with what was played above it to scroll back to.
-    val firstShown = if (played.isNotEmpty()) played.size + 1 else 0
+    val sharedQueue = com.darkvoidz.tunetable.ui.player.PlayerPlatform.host.connectPlayingFrom
+        .collectAsStateWithLifecycle().value != null
+    val firstShown = if (played.isNotEmpty()) played.size + 1 + (if (sharedQueue) 1 else 0) else 0
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = firstShown)
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
+        // Music sent here from another device: one queue, shared with it.
+        if (sharedQueue) item(key = "shared") { QueueHeading(stringResource(SharedRes.string.connect_shared_queue)) }
         if (played.isNotEmpty()) {
             item(key = "played") { QueueHeading(stringResource(SharedRes.string.previously_played)) }
             items(played, key = { "h${it.index}:${it.value.videoId}" }) { entry ->
