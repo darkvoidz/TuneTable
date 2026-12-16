@@ -53,10 +53,7 @@ object AppUpdateChecker {
 
     private const val CACHE_SUBDIR = "updates"
 
-    private const val LATEST_RELEASE_URL =
-        "https://api.github.com/repos/darkvoidz/TuneTable/releases/latest"
-
-    /** Every release, betas included, for "Receive beta updates". */
+    /** Every release, phone and desktop, betas included: the newest phone one is picked from it. */
     private const val ALL_RELEASES_URL =
         "https://api.github.com/repos/darkvoidz/TuneTable/releases?per_page=30"
 
@@ -83,12 +80,13 @@ object AppUpdateChecker {
     suspend fun check() = withContext(Dispatchers.IO) {
         runCatching {
             val betas = com.darkvoidz.tunetable.data.settings.AppSettings.betaUpdates.value
-            val request = Request.Builder().url(if (betas) ALL_RELEASES_URL else LATEST_RELEASE_URL).build()
+            // The release list either way: GitHub's "latest" can be a desktop release, which has no APK.
+            val request = Request.Builder().url(ALL_RELEASES_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) null else response.body.string()
             } ?: return@runCatching
             val parsed = json.parseToJsonElement(body)
-            val release = (if (betas) newestPhoneRelease(parsed.jsonArray.mapNotNull { it as? JsonObject }) else parsed as? JsonObject)
+            val release = newestPhoneRelease(parsed.jsonArray.mapNotNull { it as? JsonObject }, betas = betas)
                 ?: return@runCatching
             val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
             val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
@@ -115,9 +113,10 @@ object AppUpdateChecker {
      * The newest phone release, betas included. The repo also holds the desktop app's releases
      * (tags `desktop-v…`), so only tags starting with "v" and carrying an APK count.
      */
-    private fun newestPhoneRelease(releases: List<JsonObject>): JsonObject? =
+    private fun newestPhoneRelease(releases: List<JsonObject>, betas: Boolean): JsonObject? =
         releases
             .filter { it["draft"]?.jsonPrimitive?.contentOrNull != "true" }
+            .filter { betas || it["prerelease"]?.jsonPrimitive?.contentOrNull != "true" }
             .filter { it["tag_name"]?.jsonPrimitive?.contentOrNull.orEmpty().startsWith("v") }
             .filter { release ->
                 release["assets"]?.jsonArray.orEmpty().any {
