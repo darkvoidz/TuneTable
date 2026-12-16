@@ -344,15 +344,10 @@ Decisions (the user's words in brackets):
      (MediaRoute2ProviderService). The user's phone is a OnePlus (OxygenOS panel), which may
      ignore app-provided routes — try it in a test build and keep it only if it shows up.
 - **Code signing (Windows):** Smart App Control blocks the unsigned installer on the user's PC
-  (no "Run anyway" there, unlike SmartScreen; the portable zip is blocked too).
-  Prepared on desktop: `docs/code-signing.md` (policy page), `.signpath/artifact-configuration.xml`,
-  and the workflow step (runs only when secret `SIGNPATH_API_TOKEN` and variables
-  `SIGNPATH_ORGANIZATION_ID` / `SIGNPATH_PROJECT_SLUG` exist). Still to do: the policy page on
-  main (user's OK), GitHub 2FA, apply to SignPath Foundation (application text was given in
-  chat), then add the token/IDs. 3 Dec: the user is turning on GitHub 2FA (sent to
-  github.com/settings/security; the GitHub phone app has no such setting). They haven't
-  answered yet whether code-signing.md may go on main. SignPath's site is blocked
-  from this sandbox, so the action inputs are from memory — check them against their docs.
+  (no "Run anyway" there, unlike SmartScreen; the portable zip is blocked too). SignPath
+  Foundation turned down the application (16 Dec), so its workflow steps, `.signpath/` and the
+  policy page were removed; the Windows files go out unsigned, with SHA256SUMS.txt and GitHub's
+  build attestation. Another way to sign (a paid certificate, Azure Trusted Signing) is for later.
 - Desktop sign-in (on desktop, Windows build 46933985114, untested by the user): browsers listed
   with Windows' default first, a Continue button, waits on the profile lockfile. The user is
   signed in on the PC with a cookie pasted from Brave for now.

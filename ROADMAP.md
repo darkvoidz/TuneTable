@@ -17,7 +17,8 @@
 - **Rethink the Record shelf** — today it shows your most played albums, which Replay's Top
   albums already does. One idea: make it your collection (saved/liked albums) instead.
   Mockups first.
-- **Code-sign the Windows app** (SignPath Foundation), so Smart App Control stops blocking it.
+- **Code-sign the Windows app**, so Smart App Control stops blocking it. SignPath Foundation
+  turned TuneTable down; the options left are paid (a certificate, or Azure Trusted Signing).
 
 Ideas for after the current 2.0 features are finished. Each gets a detailed
 mockup before it is built.

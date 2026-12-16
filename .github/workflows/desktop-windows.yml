@@ -36,8 +36,6 @@ jobs:
       # For the build attestation: GitHub's signed record that these files were built here.
       id-token: write
       attestations: write
-    env:
-      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
     steps:
       - uses: actions/checkout@v6
 
@@ -97,44 +95,7 @@ jobs:
             "desktopApp/build/compose/binaries/main/app/TuneTable/*" | Out-Null
           Get-ChildItem dist | Format-Table Name, Length
 
-      # Signing (SignPath Foundation, free for open source): runs only once the
-      # SIGNPATH_API_TOKEN secret and the SIGNPATH_ORGANIZATION_ID / SIGNPATH_PROJECT_SLUG
-      # variables are set (Settings → Secrets and variables → Actions). Until then the files
-      # go out unsigned, as before. See docs/code-signing.md.
-      - name: Upload for signing
-        id: unsigned
-        if: env.SIGNPATH_API_TOKEN != ''
-        uses: actions/upload-artifact@v6
-        with:
-          name: TuneTable-Windows-unsigned
-          path: dist/*
-
-      - name: Sign (SignPath)
-        if: env.SIGNPATH_API_TOKEN != ''
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY || 'release-signing' }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION || 'windows' }}
-          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
-          wait-for-completion: true
-          # Each release is approved by hand on SignPath, so give that time.
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed
-          parameters: |
-            version: ${{ toJSON(env.TT_PACKAGE_VERSION) }}
-
-      - name: Use the signed files
-        if: env.SIGNPATH_API_TOKEN != ''
-        shell: pwsh
-        run: |
-          Remove-Item dist/* -Force
-          Copy-Item signed/* dist/
-          Get-ChildItem dist | Format-Table Name, Length
-
-      # Proof of where the files came from, for as long as they aren't code-signed (and after):
+      # Proof of where the files came from, as the files aren't code-signed:
       # a SHA-256 list to check a download against, and GitHub's build attestation, which anyone
       # can verify with `gh attestation verify <file> -R darkvoidz/TuneTable`.
       - name: Checksums
