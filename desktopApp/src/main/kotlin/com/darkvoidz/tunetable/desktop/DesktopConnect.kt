@@ -74,6 +74,8 @@ internal object DesktopConnect {
         val nearby: Boolean,
         val paired: Boolean,
         val connected: Boolean,
+        /** Heard, but on another Connect version: which side has to update first. */
+        val update: com.darkvoidz.tunetable.connect.ConnectUpdate = com.darkvoidz.tunetable.connect.ConnectUpdate.NONE,
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -242,6 +244,10 @@ internal object DesktopConnect {
     private suspend fun sessionFor(deviceId: String): ConnectSession? {
         sessions.value[deviceId]?.takeIf { it.isOpen }?.let { return it }
         val device = discovery.devices.value.firstOrNull { it.deviceId == deviceId }
+        if (device != null && device.update != com.darkvoidz.tunetable.connect.ConnectUpdate.NONE) {
+            _error.value = "Update TuneTable on both devices to the same version first."
+            return null
+        }
         val host = device?.host ?: addresses.all()[deviceId]
         if (host == null) {
             _error.value = "That device isn't on this Wi-Fi right now."
@@ -315,6 +321,7 @@ internal object DesktopConnect {
                 nearby = seen != null || id in open,
                 paired = id in paired,
                 connected = sessions.value[id]?.isOpen == true,
+                update = seen?.update ?: com.darkvoidz.tunetable.connect.ConnectUpdate.NONE,
             )
         }.sortedWith(compareByDescending<Peer> { it.connected }.thenByDescending { it.nearby }.thenBy { it.name })
     }

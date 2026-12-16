@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.darkvoidz.tunetable.connect.ConnectDeviceKind
+import com.darkvoidz.tunetable.connect.ConnectUpdate
 import com.darkvoidz.tunetable.ui.icons.TuneTableIcons
 
 /** Connect's orange, as the phone's "playing elsewhere" accent. */
@@ -108,6 +109,10 @@ internal fun DesktopConnectDialog(onDismiss: () -> Unit) {
             }
             peers.forEach { peer ->
                 val detail = when {
+                    peer.update == ConnectUpdate.THEIRS ->
+                        DesktopStrings["d_connect_needs_update", "Needs an update — it has an older TuneTable"]
+                    peer.update == ConnectUpdate.OURS ->
+                        DesktopStrings["d_connect_update_here", "Update TuneTable on this PC to connect"]
                     peer.deviceId == remote -> DesktopStrings["d_connect_playing", "Playing"]
                     !peer.nearby -> DesktopStrings["d_connect_away", "Not on this Wi-Fi"]
                     !peer.paired -> DesktopStrings["d_connect_not_paired", "Not paired — pair it from the phone"]
@@ -118,7 +123,7 @@ internal fun DesktopConnectDialog(onDismiss: () -> Unit) {
                     name = peer.name,
                     detail = detail,
                     chosen = peer.deviceId == remote,
-                    enabled = peer.nearby && peer.paired,
+                    enabled = peer.nearby && peer.paired && peer.update == ConnectUpdate.NONE,
                 ) {
                     DesktopConnect.playOn(peer.deviceId)
                     onDismiss()

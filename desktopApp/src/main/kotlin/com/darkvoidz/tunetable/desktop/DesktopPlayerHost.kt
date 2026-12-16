@@ -133,6 +133,7 @@ internal object DesktopPlayerHost : PlayerHost {
                     paired = it.paired,
                     active = it.deviceId == remote,
                     isPhone = it.kind == com.darkvoidz.tunetable.connect.ConnectDeviceKind.PHONE,
+                    update = it.update,
                 )
             }
         }.stateIn(CoroutineScope(SupervisorJob() + Dispatchers.Default), SharingStarted.Eagerly, emptyList())
