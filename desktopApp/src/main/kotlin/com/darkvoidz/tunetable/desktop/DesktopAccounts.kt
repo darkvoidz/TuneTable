@@ -331,6 +331,8 @@ internal object DesktopAccounts {
             ?: legacyCookieOf(accountId)
             ?: DesktopPreferenceChunks.read(persistence.preferences, cookieFallbackKey(accountId))
                 ?.takeIf { it.isNotBlank() }
+                // Kept in plain preferences before Windows had a secret store: sealed now, where it can be.
+                ?.also { writeCookie(accountId, it) }
 
     /**
      * A session saved under the old name: moved to the new one the first time

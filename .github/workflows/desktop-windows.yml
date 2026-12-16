@@ -142,4 +142,5 @@ jobs:
           notes="$RUNNER_TEMP/full-notes.md"
           pre=""
           case "$TT_VERSION" in *-*) pre="--prerelease" ;; esac
-          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "TuneTable Desktop $TT_VERSION" --notes-file "$notes" $pre
+          # Never GitHub's "latest": that spot, and the README's download badge, belong to the phone app.
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "TuneTable Desktop $TT_VERSION" --notes-file "$notes" $pre --latest=false
