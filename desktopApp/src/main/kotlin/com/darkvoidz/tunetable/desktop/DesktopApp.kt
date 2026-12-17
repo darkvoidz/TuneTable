@@ -7094,7 +7094,7 @@ private fun DesktopSettingsScreen(
                     SettingsRow(
                         Icons.Rounded.Share,
                         DesktopStrings["account_integrations", "Account & integrations"],
-                        if (DesktopFeatures.LASTFM) DesktopStrings["d_discord_rich_presence_last_fm_and_listenbrainz", "Discord rich presence, Last.fm and ListenBrainz"] else "Discord rich presence and ListenBrainz",
+                        if (DesktopFeatures.LASTFM) DesktopStrings["d_discord_rich_presence_last_fm_and_listenbrainz", "Discord rich presence, Last.fm and ListenBrainz"] else "Discord, Spotify and ListenBrainz",
                         onOpenIntegrations,
                     )
                 }

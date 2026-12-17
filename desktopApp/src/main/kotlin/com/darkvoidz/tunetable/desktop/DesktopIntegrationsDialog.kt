@@ -345,7 +345,7 @@ private fun DiscordSection(
     }
 }
 
-/** Spotify: the sp_dc cookie Spotify Canvas reads with, by signing in or by pasting it. */
+/** Spotify: the sp_dc cookie your playlists and Spotify Canvas load with, by signing in or by pasting it. */
 @Composable
 private fun SpotifySection(
     cookie: String,
@@ -357,7 +357,7 @@ private fun SpotifySection(
     PanelGroup(
         header = DesktopStrings["spotify", "Spotify"],
         footer = signIn.error(SERVICE_SPOTIFY)
-            ?: "For Spotify Canvas, the short looping videos behind the player. Playback stays on YouTube Music.",
+            ?: DesktopStrings["spotify_connect_subtitle", "Sign in to load your playlists. Playback uses YouTube Music."],
     ) {
         if (cookie.isNotBlank()) {
             PanelActionRow(
