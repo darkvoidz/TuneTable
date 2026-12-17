@@ -1,6 +1,28 @@
 package com.darkvoidz.tunetable.desktop
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.focusable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.fillMaxHeight
+import com.darkvoidz.tunetable.ui.player.PlayerBackHandler
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -74,6 +96,7 @@ import com.darkvoidz.tunetable.ui.icons.TuneTableIcons
  * at the left, the controls small at the bottom right and, if it's on, a faint visualizer
  * along the bottom edge.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun BoxScope.DesktopFullArtPlayer(
     song: Song,
@@ -94,19 +117,61 @@ internal fun BoxScope.DesktopFullArtPlayer(
     accountName: String?,
     windowWidth: Dp,
     windowHeight: Dp,
+    /** The lyrics page's content, laid in [Modifier]'s place. */
+    lyricsPage: @Composable (Modifier) -> Unit = {},
+    /** The up next page's content: the whole queue. */
+    queuePage: @Composable (Modifier) -> Unit = {},
 ) {
+    // Now playing, lyrics and up next side by side under one row of words, as on the phone.
+    var page by remember { mutableIntStateOf(0) }
+    PlayerBackHandler(enabled = page != 0) { page = 0 }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    // A sideways wheel or touchpad swipe, added up until it is clearly one step.
+    var sideways by remember { mutableFloatStateOf(0f) }
+    val blur by animateDpAsState(if (page == 0) 0.dp else 48.dp, tween(380), label = "pageBlur")
+    val scrim by animateFloatAsState(if (page == 0) 0f else 0.55f, tween(380), label = "pageScrim")
     val palette = rememberDesktopArtworkPalette(song.thumbnailUrl)
     val accent = lerp(palette.primary, Color.White, 0.35f)
     val visualizer by DesktopAppearanceSettings.visualizer.collectAsState()
     val haze = remember { HazeState() }
     var outputOpen by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .focusRequester(focus)
+            .focusable()
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown || event.isAltPressed || event.isCtrlPressed) {
+                    return@onPreviewKeyEvent false
+                }
+                when (event.key) {
+                    Key.DirectionRight -> { page = (page + 1).coerceAtMost(PLAYER_PAGES - 1); true }
+                    Key.DirectionLeft -> { page = (page - 1).coerceAtLeast(0); true }
+                    else -> false
+                }
+            }
+            .onPointerEvent(PointerEventType.Scroll) { event ->
+                val change = event.changes.firstOrNull() ?: return@onPointerEvent
+                // Only sideways: the ordinary wheel scrolls the lyrics and the queue.
+                val dx = change.scrollDelta.x
+                if (dx == 0f) return@onPointerEvent
+                sideways += dx
+                if (sideways > SIDEWAYS_STEP) {
+                    page = (page + 1).coerceAtMost(PLAYER_PAGES - 1); sideways = 0f
+                } else if (sideways < -SIDEWAYS_STEP) {
+                    page = (page - 1).coerceAtLeast(0); sideways = 0f
+                }
+                change.consume()
+            },
+    ) {
       Box(Modifier.fillMaxSize().hazeSource(haze)) {
         Crossfade(song.thumbnailUrl, animationSpec = tween(600), label = "fullArt") { url ->
             DesktopArtwork(
                 url = url,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().blur(blur),
                 contentScale = ContentScale.Crop,
                 px = FULL_ART_PX,
             )
@@ -133,7 +198,16 @@ internal fun BoxScope.DesktopFullArtPlayer(
             ),
         )
 
-        if (visualizer) {
+        // The lyrics and the queue sit on the cover blurred and darkened.
+        if (scrim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = scrim)))
+        // A soft shade at the top so the words there read over any cover.
+        Box(
+            Modifier.fillMaxWidth().height(150.dp).background(
+                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.5f), 1f to Color.Transparent),
+            ),
+        )
+
+        if (visualizer && page == 0) {
             DesktopVisualizerBars(
                 color = accent,
                 modifier = Modifier
@@ -155,6 +229,41 @@ internal fun BoxScope.DesktopFullArtPlayer(
 
         val side = (windowWidth * 0.06f).coerceIn(28.dp, 72.dp)
         val titleSize = (windowWidth.value * 0.07f).coerceIn(40f, 112f)
+
+        PlayerPageWords(
+            page = page,
+            fontSize = (windowWidth.value * 0.026f).coerceIn(28f, 48f),
+            onPage = { page = it },
+            modifier = Modifier.align(Alignment.TopStart).padding(start = side, top = 24.dp),
+        )
+        if (page != 0) {
+            val pageModifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = side - 12.dp, end = side, top = 104.dp, bottom = 92.dp)
+                .widthIn(max = 880.dp)
+                .fillMaxSize()
+            if (page == 1) lyricsPage(pageModifier) else queuePage(pageModifier)
+            PlayerMiniBar(
+                song = song,
+                isPlaying = isPlaying,
+                isLoading = isLoading,
+                position = position,
+                durationMs = durationMs,
+                accent = accent,
+                hasPrevious = hasPrevious,
+                hasNext = hasNext,
+                onPlayPause = onPlayPause,
+                onNext = onNext,
+                onPrevious = onPrevious,
+                onSeekFraction = onSeekFraction,
+                onOpen = { page = 0 },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(start = side, end = side, bottom = 14.dp),
+            )
+        }
+        if (page == 0) {
         // A small cover beside the words, as the Zune HD showed it, so the album's own art is
         // seen whole even where the full-window copy is cropped.
         val coverSize = (titleSize * 1.25f).coerceIn(72f, 132f).dp
@@ -300,6 +409,7 @@ internal fun BoxScope.DesktopFullArtPlayer(
                 )
             }
         }
+        }
       }
     }
     if (outputOpen) {
@@ -309,6 +419,103 @@ internal fun BoxScope.DesktopFullArtPlayer(
             isPlaying = isPlaying,
             onDismiss = { outputOpen = false },
         )
+    }
+}
+
+/** The three pages, as the phone's player has them. */
+private const val PLAYER_PAGES = 3
+private val PLAYER_PAGE_WORDS = listOf("now playing", "lyrics", "up next")
+/** How far a sideways scroll goes before it turns the page. */
+private const val SIDEWAYS_STEP = 3f
+
+/**
+ * "now playing  lyrics  up next", the open page's word bright and at the left edge, the row
+ * sliding along as the page changes. A word is clicked to go to its page.
+ */
+@Composable
+private fun PlayerPageWords(page: Int, fontSize: Float, onPage: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val widths = remember { mutableStateListOf(0, 0, 0) }
+    val gap = with(LocalDensity.current) { (fontSize * 0.6f).dp.toPx() }
+    val target = (0 until page).sumOf { widths[it].toDouble() }.toFloat() + gap * page
+    val shift by animateFloatAsState(-target, tween(420), label = "pageWords")
+    Row(
+        modifier.graphicsLayer { translationX = shift },
+        horizontalArrangement = Arrangement.spacedBy((fontSize * 0.6f).dp),
+    ) {
+        PLAYER_PAGE_WORDS.forEachIndexed { index, word ->
+            val alpha by animateFloatAsState(if (index == page) 1f else 0.4f, tween(300), label = "word$index")
+            Text(
+                text = word,
+                color = Color.White.copy(alpha = alpha),
+                fontSize = fontSize.sp,
+                fontWeight = FontWeight.Light,
+                letterSpacing = (-fontSize * 0.02f).sp,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .onSizeChanged { widths[index] = it.width }
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onPage(index) },
+            )
+        }
+    }
+}
+
+/** The song, a thin progress line and play/pause and skip, under the lyrics and the queue. */
+@Composable
+private fun PlayerMiniBar(
+    song: Song,
+    isPlaying: Boolean,
+    isLoading: Boolean,
+    position: PlaybackPosition,
+    durationMs: Long,
+    accent: Color,
+    hasPrevious: Boolean,
+    hasNext: Boolean,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onSeekFraction: (Float) -> Unit,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        FullArtProgress(position, isPlaying, durationMs, accent, onSeekFraction, showTimes = false)
+        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(onClick = onOpen).padding(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DesktopArtwork(
+                    url = song.thumbnailUrl,
+                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)),
+                    contentScale = ContentScale.Crop,
+                    px = 120,
+                )
+                Column(Modifier.padding(start = 12.dp)) {
+                    Text(song.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(song.artist, color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            RoundButton(Icons.Rounded.SkipPrevious, Color.White, "Previous", enabled = hasPrevious, onClick = onPrevious)
+            Box(
+                Modifier.padding(horizontal = 4.dp).size(44.dp).clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.18f)).clickable(onClick = onPlayPause),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                } else {
+                    Icon(
+                        if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription = if (isPlaying) "Pause" else "Play",
+                        tint = Color.White,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+            RoundButton(Icons.Rounded.SkipNext, Color.White, "Next", enabled = hasNext, onClick = onNext)
+        }
     }
 }
 
@@ -344,6 +551,7 @@ private fun FullArtProgress(
     durationMs: Long,
     accent: Color,
     onSeekFraction: (Float) -> Unit,
+    showTimes: Boolean = true,
 ) {
     var now by remember { mutableLongStateOf(System.nanoTime()) }
     LaunchedEffect(isPlaying) {
@@ -376,7 +584,7 @@ private fun FullArtProgress(
                 Modifier.fillMaxWidth(fraction).height(4.dp).clip(CircleShape).background(accent),
             )
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        if (showTimes) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(formatTime(positionMs), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
             Text(formatTime(durationMs), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
         }

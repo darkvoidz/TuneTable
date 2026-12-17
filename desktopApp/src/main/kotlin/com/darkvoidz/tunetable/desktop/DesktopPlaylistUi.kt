@@ -277,7 +277,7 @@ private fun NewPlaylistForm(
         DialogAction(
             TuneTableIcons.Download,
             DesktopStrings["spotify_import_title", "Add a playlist from a link"],
-            subtitle = "Paste a Spotify playlist or album link",
+            subtitle = "Paste a Spotify or YouTube Music playlist or album link",
             enabled = !busy,
             onClick = it,
         )
@@ -286,8 +286,8 @@ private fun NewPlaylistForm(
 }
 
 /**
- * A Spotify playlist or album link, its songs matched to YouTube Music and kept as a playlist,
- * as the phone's "Add a playlist from a link" does.
+ * A Spotify playlist or album link, its songs matched to YouTube Music and kept as a playlist, or a
+ * YouTube Music one, opened, as the phone's "Add a playlist from a link" does.
  */
 @Composable
 private fun ImportFromLinkForm(
@@ -319,8 +319,8 @@ private fun ImportFromLinkForm(
                 color = Color.White,
             )
             Text(
-                if (signedIn) "Songs are matched on YouTube Music and saved to your account"
-                else "Songs are matched on YouTube Music and saved on this computer",
+                if (signedIn) "Spotify songs are matched on YouTube Music and saved to your account; a YouTube Music link opens its page"
+                else "Spotify songs are matched on YouTube Music and saved on this computer; a YouTube Music link opens its page",
                 style = MaterialTheme.typography.bodySmall,
                 color = DesktopSecondary,
             )
@@ -339,7 +339,7 @@ private fun ImportFromLinkForm(
     ) {
         Box(Modifier.weight(1f)) {
             if (link.isEmpty()) {
-                Text("open.spotify.com/playlist/…", style = MaterialTheme.typography.bodyLarge, color = DesktopSecondary)
+                Text("Spotify or YouTube Music link", style = MaterialTheme.typography.bodyLarge, color = DesktopSecondary)
             }
             BasicTextField(
                 value = link,

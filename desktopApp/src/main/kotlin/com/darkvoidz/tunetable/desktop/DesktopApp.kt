@@ -1455,7 +1455,15 @@ fun TuneTableDesktopApp() {
         val albumId = SpotifyImporter.extractAlbumId(link)
         val id = SpotifyImporter.extractPlaylistId(link) ?: albumId
         if (id == null) {
-            playlistError = "That is not a Spotify playlist or album link"
+            // A YouTube Music or YouTube playlist or album needs no matching: its page opens,
+            // where it can be played or saved, as the phone does with such a link.
+            val browseId = youTubeReleaseId(link)
+            if (browseId == null) {
+                playlistError = "That is not a Spotify or YouTube Music playlist or album link"
+                return
+            }
+            closePlaylistDialogs()
+            openCollection(browseId)
             return
         }
         playlistBusy = true
@@ -3593,6 +3601,32 @@ fun TuneTableDesktopApp() {
                             accountName = activeAccount?.name?.takeIf(String::isNotBlank),
                             windowWidth = windowWidth,
                             windowHeight = windowHeight,
+                            lyricsPage = { pageModifier ->
+                                LyricsSidePanel(
+                                    song = playerSong,
+                                    isPlaying = playback.isPlaying,
+                                    position = playerPosition,
+                                    lyrics = sharedLyrics,
+                                    lyricsSource = sharedLyricsSource,
+                                    lyricsProviderStates = providerStates,
+                                    onSelectLyricsProvider = { source -> lyricsOnly = source.label },
+                                    lyricsUnavailable = sharedLyricsUnavailable,
+                                    onSeek = ::seekPlayer,
+                                    modifier = pageModifier,
+                                )
+                            },
+                            queuePage = { pageModifier ->
+                                QueueSidePanel(
+                                    queue = liveQueue.songs,
+                                    queueIndex = liveQueue.index,
+                                    autoplayEnabled = DesktopAutoplay.enabled(partyState, autoplay),
+                                    onJumpTo = ::playQueueIndex,
+                                    onRemove = ::removeFromQueue,
+                                    onMove = ::moveInQueue,
+                                    onClear = ::clearQueue,
+                                    modifier = pageModifier,
+                                )
+                            },
                         ) else NowPlayingScreen(
                             song = playerSong,
                             isPlaying = playback.isPlaying,
