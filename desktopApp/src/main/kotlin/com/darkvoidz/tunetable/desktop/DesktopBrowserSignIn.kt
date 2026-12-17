@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.put
 import java.net.URI
 import java.net.http.HttpClient
@@ -156,6 +157,167 @@ internal object DesktopBrowserSignIn {
         session(browser, SPOTIFY_LOGIN_URL, "Spotify") { cdp ->
             cdp.cookies("spotify.com")["sp_dc"]?.takeIf(String::isNotBlank)
         }
+
+    /**
+     * A Spotify access token minted by Spotify's web player itself, read from a hidden browser
+     * with [spDc] applied: the raw `/api/token` answer, or null when there is no browser to use
+     * or nothing turned up in time.
+     *
+     * Spotify turns away tokens a client mints on its own (a forged one gets a 200, then a 429
+     * from every API it is shown to), so, like the phone's hidden WebView, this lets the real
+     * page mint one and reads it off the page's own request.
+     */
+    suspend fun spotifyToken(spDc: String): String? {
+        val browser = preferred() ?: return null
+        val profile = environmentPath("LOCALAPPDATA", "AppData/Local")
+            .resolve("TuneTable")
+            .resolve("Spotify Player")
+            .resolve(browser.name)
+        return harvestSpotifyToken(browser.executable, profile, spDc)
+    }
+
+    /** [spotifyToken] with [executable] and [profile] given, so it can be tried on any Chromium. */
+    internal suspend fun harvestSpotifyToken(
+        executable: Path,
+        profile: Path,
+        spDc: String,
+        acceptAnonymous: Boolean = false,
+    ): String? = withContext(kotlinx.coroutines.Dispatchers.IO) {
+        Files.createDirectories(profile)
+        val portFile = profile.resolve(DEVTOOLS_ACTIVE_PORT)
+        Files.deleteIfExists(portFile)
+        val process = ProcessBuilder(
+            executable.toString(),
+            "--user-data-dir=${profile.toAbsolutePath()}",
+            "--headless=new",
+            "--disable-background-mode",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--mute-audio",
+            "--remote-debugging-port=0",
+            "--remote-debugging-address=127.0.0.1",
+            "about:blank",
+        )
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectError(ProcessBuilder.Redirect.DISCARD)
+            .start()
+        var cdp: DevTools? = null
+        try {
+            cdp = DevTools(waitForEndpoint(portFile, process))
+            // The player keeps a live token in its storage and skips asking for a new one, which
+            // would leave the hook nothing to see: clear Spotify's storage first.
+            SPOTIFY_ORIGINS.forEach { origin ->
+                runCatching {
+                    cdp.command("Storage.clearDataForOrigin", buildJsonObject {
+                        put("origin", origin)
+                        put("storageTypes", "local_storage,indexeddb,cache_storage,service_workers")
+                    })
+                }
+            }
+            cdp.command("Storage.setCookies", buildJsonObject {
+                put("cookies", kotlinx.serialization.json.buildJsonArray {
+                    add(buildJsonObject {
+                        put("name", "sp_dc")
+                        put("value", spDc)
+                        put("domain", ".spotify.com")
+                        put("path", "/")
+                        put("secure", true)
+                        put("httpOnly", true)
+                    })
+                })
+            })
+            val target = cdp.command("Target.createTarget", buildJsonObject { put("url", "about:blank") })
+                .result("targetId") ?: return@withContext null
+            val session = cdp.command("Target.attachToTarget", buildJsonObject {
+                put("targetId", target)
+                put("flatten", true)
+            }).result("sessionId") ?: return@withContext null
+            // A headless browser names itself in its user agent; the player is shown an ordinary one.
+            cdp.command("Browser.getVersion").result("userAgent")
+                ?.replace("HeadlessChrome", "Chrome")
+                ?.let { agent ->
+                    runCatching {
+                        cdp.command("Network.setUserAgentOverride", buildJsonObject { put("userAgent", agent) }, session)
+                    }
+                }
+            cdp.command("Page.enable", sessionId = session)
+            cdp.command("Page.addScriptToEvaluateOnNewDocument", buildJsonObject {
+                put("source", spotifyTokenHook(acceptAnonymous))
+            }, session)
+            cdp.command("Page.navigate", buildJsonObject { put("url", SPOTIFY_PLAYER_URL) }, session)
+            repeat(TOKEN_POLLS) {
+                delay(TOKEN_POLL_MS)
+                val found = runCatching {
+                    cdp.command("Runtime.evaluate", buildJsonObject {
+                        put("expression", "(location.hostname === 'open.spotify.com' && window.__tunetableToken) || ''")
+                        put("returnByValue", true)
+                    }, session)["result"]?.jsonObject?.get("result")?.jsonObject?.get("value")?.jsonPrimitive?.content
+                }.getOrNull()
+                if (!found.isNullOrBlank()) return@withContext found
+            }
+            null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            DesktopTrackLog.log("spotify: the hidden player gave no token: ${failure.message}")
+            null
+        } finally {
+            cdp?.closeBrowser()
+            process.stop()
+        }
+    }
+
+    /** The `/api/token` answer the page gets, kept on the page for [harvestSpotifyToken] to read. */
+    private fun spotifyTokenHook(acceptAnonymous: Boolean): String = """
+        (function () {
+          if (window.__tunetableTokenHook) return;
+          window.__tunetableTokenHook = true;
+          var keep = function (body) {
+            try {
+              var answer = JSON.parse(body);
+              if (!answer || !answer.accessToken) return;
+              if (answer.isAnonymous && !$acceptAnonymous) return;
+              window.__tunetableToken = body;
+            } catch (e) {}
+          };
+          var isToken = function (u) {
+            try { return String(u).indexOf('/api/token') !== -1; } catch (e) { return false; }
+          };
+          var origFetch = window.fetch;
+          if (origFetch) {
+            window.fetch = function (input, init) {
+              var url = (input && input.url) ? input.url : input;
+              var result = origFetch.apply(this, arguments);
+              if (isToken(url)) {
+                try {
+                  result.then(function (res) {
+                    res.clone().text().then(keep).catch(function () {});
+                  }).catch(function () {});
+                } catch (e) {}
+              }
+              return result;
+            };
+          }
+          var origOpen = XMLHttpRequest.prototype.open;
+          XMLHttpRequest.prototype.open = function (method, url) {
+            this.__tunetableUrl = url;
+            return origOpen.apply(this, arguments);
+          };
+          var origSend = XMLHttpRequest.prototype.send;
+          XMLHttpRequest.prototype.send = function () {
+            var xhr = this;
+            try {
+              xhr.addEventListener('load', function () {
+                if (isToken(xhr.__tunetableUrl)) { try { keep(xhr.responseText); } catch (e) {} }
+              });
+            } catch (e) {}
+            return origSend.apply(this, arguments);
+          };
+        })();
+    """.trimIndent()
+
+    private fun JsonObject.result(name: String): String? =
+        this["result"]?.jsonObject?.get(name)?.jsonPrimitive?.content
 
     /**
      * The sign-in itself: [startUrl] in an ordinary window of [browser], then, once that window
@@ -375,6 +537,10 @@ internal object DesktopBrowserSignIn {
     private const val MUSIC_URL = "https://music.youtube.com/"
     private const val SPOTIFY_LOGIN_URL = "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F"
     private const val DEVTOOLS_ACTIVE_PORT = "DevToolsActivePort"
+    private const val SPOTIFY_PLAYER_URL = "https://open.spotify.com/"
+    private val SPOTIFY_ORIGINS = listOf("https://open.spotify.com", "https://accounts.spotify.com")
+    private const val TOKEN_POLLS = 50
+    private const val TOKEN_POLL_MS = 500L
     private const val STARTUP_POLLS = 200
     private const val STARTUP_POLL_MS = 100L
     private const val BROWSER_CLOSE_POLL_MS = 250L

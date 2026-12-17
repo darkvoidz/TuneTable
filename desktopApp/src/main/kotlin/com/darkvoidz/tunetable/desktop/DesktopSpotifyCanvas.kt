@@ -357,6 +357,17 @@ internal object DesktopSpotifyToken {
         cachedAccessToken?.let { if (now < accessTokenExpiresAtMs - 30_000) return it }
         if (now < retryAfterMs) return null
 
+        // Spotify turns away tokens minted outside its web player, so the player in a hidden
+        // browser mints it first; the old request is only the fallback when no browser is there.
+        val harvested = runCatching {
+            kotlinx.coroutines.runBlocking {
+                kotlinx.coroutines.withTimeoutOrNull(HARVEST_TIMEOUT_MS) {
+                    DesktopBrowserSignIn.spotifyToken(cookie)
+                }
+            }
+        }.getOrNull()
+        remember(harvested, now)?.let { return it }
+
         val secret = TOTP_SECRETS.maxByOrNull { it.key }
         val code = secret?.let { totp(it.value, now / 1000) }
         val query = buildList {
@@ -377,8 +388,7 @@ internal object DesktopSpotifyToken {
                 "App-Platform" to "WebPlayer",
             ),
         )
-        val root = body?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
-        val token = root?.get("accessToken")?.jsonPrimitive?.contentOrNull
+        val token = remember(body, now)
         if (token.isNullOrBlank()) {
             // Backed off rather than retried per track: if Spotify has changed the shape, asking on
             // every skip fixes nothing and makes every canvas lookup pay for the round trip.
@@ -386,6 +396,13 @@ internal object DesktopSpotifyToken {
             DesktopTrackLog.log("canvas: Spotify would not mint an access token")
             return null
         }
+        return token
+    }
+
+    /** Keeps the token in an `/api/token` answer [body] and returns it, or null when it has none. */
+    private fun remember(body: String?, now: Long): String? {
+        val root = body?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() } ?: return null
+        val token = root["accessToken"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return null
         cachedAccessToken = token
         accessTokenExpiresAtMs = root["accessTokenExpirationTimestampMs"]
             ?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: (now + 3_600_000)
@@ -489,6 +506,7 @@ internal object DesktopSpotifyToken {
         12 to intArrayOf(107, 81, 49, 57, 67, 93, 87, 81, 69, 67, 40, 93, 48, 50, 46, 91, 94, 113, 41, 47),
     )
 
+    private const val HARVEST_TIMEOUT_MS = 40_000L
     private const val RETRY_MS = 30L * 60 * 1000
 
     internal const val KEY_SPDC = "spotify_spdc_token"

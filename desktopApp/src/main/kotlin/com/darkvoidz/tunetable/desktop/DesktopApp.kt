@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.desktop
 
+import com.darkvoidz.tunetable.data.spotify.SpotifyImporter
 import com.darkvoidz.tunetable.ui.theme.accentTile
 import com.darkvoidz.tunetable.connect.Command
 import com.darkvoidz.tunetable.connect.ConnectSong
@@ -673,6 +674,7 @@ fun TuneTableDesktopApp() {
     // because each is driven by a dialog that is modal.
     var playlistBusy by remember { mutableStateOf(false) }
     var playlistError by remember { mutableStateOf<String?>(null) }
+    var importStatus by remember { mutableStateOf<String?>(null) }
     // The album and artist pages the playing track belongs to, looked up while
     // the player is open. Whatever started a track knew its title and artwork
     // but rarely its ids — a home-feed tile carries neither — so without this
@@ -1442,6 +1444,81 @@ fun TuneTableDesktopApp() {
         overlays.delete = false
         playlistError = null
         playlistBusy = false
+        importStatus = null
+    }
+
+    /**
+     * A Spotify playlist or album [link], its songs matched to YouTube Music, kept as a new
+     * playlist: on the account when signed in, otherwise here. Opens it when done.
+     */
+    fun importFromLink(link: String, privacy: PlaylistPrivacy) {
+        val albumId = SpotifyImporter.extractAlbumId(link)
+        val id = SpotifyImporter.extractPlaylistId(link) ?: albumId
+        if (id == null) {
+            playlistError = "That is not a Spotify playlist or album link"
+            return
+        }
+        playlistBusy = true
+        playlistError = null
+        importStatus = "Reading the playlist…"
+        scope.launch {
+            try {
+                val (name, tracks) = SpotifyImporter.fetchPlaylistTracks(id, if (id == albumId) "album" else "playlist")
+                val (songs, missed) = SpotifyImporter.resolveToSongs(tracks) { done, total ->
+                    importStatus = "Matching songs $done of $total…"
+                }
+                if (songs.isEmpty()) error("None of its songs were found on YouTube Music")
+                val title = name.ifBlank { "Spotify playlist" }
+                val note = if (missed.isEmpty()) "" else " · ${missed.size} not found"
+                if (DesktopYouTubeAuth.isSignedIn) {
+                    importStatus = "Saving…"
+                    val playlistId = DesktopSearchClient.createPlaylist(title, privacy, songs.map { it.videoId }).getOrThrow()
+                    closePlaylistDialogs()
+                    editPlaylistShelf { items ->
+                        val card = ShelfItem(
+                            title = title,
+                            subtitle = "${songs.size} songs$note",
+                            thumbnailUrl = songs.firstOrNull()?.thumbnailUrl,
+                            videoId = null,
+                            browseId = "VL$playlistId",
+                        )
+                        listOf(card) + items.filterNot { it.browseId == card.browseId }
+                    }
+                    libraryStale = true
+                    showCollection(
+                        DesktopCollection(
+                            browseId = "VL$playlistId",
+                            title = title,
+                            subtitle = "Playlist • ${songs.size} songs$note",
+                            thumbnailUrl = songs.firstOrNull()?.thumbnailUrl,
+                            type = BrowseType.PLAYLIST,
+                            songs = songs,
+                        ),
+                    )
+                } else {
+                    val playlist = DesktopPlaylist(title = title, songs = songs)
+                    playlists = playlists + playlist
+                    persistence.savePlaylists(playlists)
+                    closePlaylistDialogs()
+                    showCollection(
+                        DesktopCollection(
+                            browseId = playlist.id,
+                            title = playlist.title,
+                            subtitle = "Playlist • ${playlist.songs.size} songs$note",
+                            thumbnailUrl = playlist.songs.firstOrNull()?.thumbnailUrl,
+                            type = BrowseType.PLAYLIST,
+                            songs = playlist.songs,
+                        ),
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                playlistBusy = false
+                importStatus = null
+                playlistError = failure.message ?: "Could not add that playlist"
+            }
+        }
     }
 
     /** Creates a playlist — on the account when there is one, otherwise here. */
@@ -3776,6 +3853,8 @@ fun TuneTableDesktopApp() {
                             onPickLocal = ::addToPlaylist,
                             onCreate = ::createPlaylist,
                             onDismiss = ::closePlaylistDialogs,
+                            onImport = ::importFromLink,
+                            importStatus = importStatus,
                         )
                     }
                     if (overlays.rename) {

@@ -72,10 +72,26 @@ internal fun DesktopPlaylistDialog(
     onPickLocal: (DesktopPlaylist) -> Unit,
     onCreate: (String, PlaylistPrivacy) -> Unit,
     onDismiss: () -> Unit,
+    /** A Spotify playlist or album link, matched to YouTube Music and kept as a playlist. */
+    onImport: (link: String, privacy: PlaylistPrivacy) -> Unit = { _, _ -> },
+    /** How far [onImport] has got, while it runs. */
+    importStatus: String? = null,
 ) {
     var creating by remember { mutableStateOf(song == null) }
+    var importing by remember { mutableStateOf(false) }
 
-    DesktopDialogFrame(onDismiss = onDismiss) {
+    DesktopDialogFrame(onDismiss = { if (!busy) onDismiss() }) {
+        if (importing) {
+            ImportFromLinkForm(
+                onBack = { importing = false },
+                signedIn = signedIn,
+                busy = busy,
+                status = importStatus,
+                error = error,
+                onImport = onImport,
+            )
+            return@DesktopDialogFrame
+        }
         if (creating) {
             NewPlaylistForm(
                 // Nowhere to go back to when the dialog opened onto the form; its own dismiss is
@@ -85,6 +101,7 @@ internal fun DesktopPlaylistDialog(
                 busy = busy,
                 error = error,
                 onCreate = onCreate,
+                onFromLink = if (song == null) ({ importing = true }) else null,
             )
             return@DesktopDialogFrame
         }
@@ -160,6 +177,8 @@ private fun NewPlaylistForm(
     busy: Boolean,
     error: String?,
     onCreate: (String, PlaylistPrivacy) -> Unit,
+    /** Opens the link form; null where a song is waiting to go in the new playlist. */
+    onFromLink: (() -> Unit)? = null,
 ) {
     var name by remember { mutableStateOf("") }
     var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
@@ -252,6 +271,116 @@ private fun NewPlaylistForm(
         }
         TextButton(onClick = submit, enabled = name.isNotBlank() && !busy) {
             Text(DesktopStrings["create_playlist", "Create playlist"], color = if (name.isBlank() || busy) DesktopSecondary else DesktopAccent)
+        }
+    }
+    onFromLink?.let {
+        DialogAction(
+            TuneTableIcons.Download,
+            DesktopStrings["spotify_import_title", "Add a playlist from a link"],
+            subtitle = "Paste a Spotify playlist or album link",
+            enabled = !busy,
+            onClick = it,
+        )
+        Spacer(Modifier.height(6.dp))
+    }
+}
+
+/**
+ * A Spotify playlist or album link, its songs matched to YouTube Music and kept as a playlist,
+ * as the phone's "Add a playlist from a link" does.
+ */
+@Composable
+private fun ImportFromLinkForm(
+    onBack: () -> Unit,
+    signedIn: Boolean,
+    busy: Boolean,
+    status: String?,
+    error: String?,
+    onImport: (String, PlaylistPrivacy) -> Unit,
+) {
+    var link by remember { mutableStateOf("") }
+    var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val submit = { if (link.isNotBlank() && !busy) onImport(link.trim(), privacy) }
+
+    Row(
+        Modifier.fillMaxWidth().padding(start = 8.dp, end = 22.dp, top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onBack, enabled = !busy) {
+            Icon(Icons.Rounded.ArrowBack, DesktopStrings["back", "Back"], tint = Color.White)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                DesktopStrings["spotify_import_title", "Add a playlist from a link"],
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
+            )
+            Text(
+                if (signedIn) "Songs are matched on YouTube Music and saved to your account"
+                else "Songs are matched on YouTube Music and saved on this computer",
+                style = MaterialTheme.typography.bodySmall,
+                color = DesktopSecondary,
+            )
+        }
+    }
+    error?.let { DialogError(it) }
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 22.dp, vertical = 16.dp)
+            .clip(RoundedCornerShape(11.dp))
+            .background(Color.White.copy(alpha = 0.08f))
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f)) {
+            if (link.isEmpty()) {
+                Text("open.spotify.com/playlist/…", style = MaterialTheme.typography.bodyLarge, color = DesktopSecondary)
+            }
+            BasicTextField(
+                value = link,
+                onValueChange = { link = it },
+                singleLine = true,
+                enabled = !busy,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+                cursorBrush = SolidColor(DesktopAccent),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+            )
+        }
+    }
+
+    if (signedIn) {
+        DialogSectionHeading("Who can see it")
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 22.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PlaylistPrivacy.entries.forEach { option ->
+                PrivacyPill(option.icon, option.label, option == privacy) { if (!busy) privacy = option }
+            }
+        }
+    }
+
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (busy) {
+            CircularProgressIndicator(color = DesktopAccent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(10.dp))
+            status?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = DesktopSecondary, modifier = Modifier.weight(1f))
+            }
+        }
+        TextButton(onClick = submit, enabled = link.isNotBlank() && !busy) {
+            Text(DesktopStrings["d_add", "Add"], color = if (link.isBlank() || busy) DesktopSecondary else DesktopAccent)
         }
     }
 }
