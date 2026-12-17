@@ -1648,6 +1648,7 @@
     <string name="replay_playlist_saved">«%1$s» сохранён в ваших плейлистах</string>
     <string name="app_layout">Макет</string>
     <string name="app_layout_subtitle">Как устроено приложение</string>
+    <string name="minimal_music">Музыка</string>
     <string name="panorama_getting_around">Навигация</string>
     <string name="panorama_getting_around_subtitle">Листайте между крупными словами сверху или нажимайте на панель вкладок</string>
     <string name="panorama_swipe_words">Листать слова</string>

@@ -1583,6 +1583,7 @@
     <string name="replay_playlist_saved">“%1$s” disimpan ke playlist kamu</string>
     <string name="app_layout">Tata letak</string>
     <string name="app_layout_subtitle">Cara aplikasi disusun</string>
+    <string name="minimal_music">Musik</string>
     <string name="panorama_getting_around">Navigasi</string>
     <string name="panorama_getting_around_subtitle">Geser di antara kata besar di atas, atau ketuk bilah tab</string>
     <string name="panorama_swipe_words">Geser kata</string>

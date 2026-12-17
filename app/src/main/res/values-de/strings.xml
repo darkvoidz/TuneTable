@@ -1609,6 +1609,7 @@
     <string name="replay_playlist_saved">„%1$s“ in deinen Playlists gespeichert</string>
     <string name="app_layout">Layout</string>
     <string name="app_layout_subtitle">Wie die App aufgebaut ist</string>
+    <string name="minimal_music">Musik</string>
     <string name="panorama_getting_around">Navigation</string>
     <string name="panorama_getting_around_subtitle">Zwischen den großen Wörtern oben wischen oder eine Tableiste antippen</string>
     <string name="panorama_swipe_words">Wörter wischen</string>

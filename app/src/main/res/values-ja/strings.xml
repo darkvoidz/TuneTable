@@ -1584,6 +1584,7 @@
     <string name="replay_playlist_saved">「%1$s」をプレイリストに保存しました</string>
     <string name="app_layout">レイアウト</string>
     <string name="app_layout_subtitle">アプリの画面構成</string>
+    <string name="minimal_music">音楽</string>
     <string name="panorama_getting_around">移動方法</string>
     <string name="panorama_getting_around_subtitle">上部の大きな文字の間をスワイプ、またはタブバーをタップ</string>
     <string name="panorama_swipe_words">文字をスワイプ</string>

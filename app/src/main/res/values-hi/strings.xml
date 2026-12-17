@@ -1609,6 +1609,7 @@
     <string name="replay_playlist_saved">“%1$s” आपकी प्लेलिस्ट में सेव हो गई</string>
     <string name="app_layout">लेआउट</string>
     <string name="app_layout_subtitle">ऐप कैसे व्यवस्थित है</string>
+    <string name="minimal_music">संगीत</string>
     <string name="panorama_getting_around">नेविगेशन</string>
     <string name="panorama_getting_around_subtitle">ऊपर के बड़े शब्दों के बीच स्वाइप करें, या टैब बार पर टैप करें</string>
     <string name="panorama_swipe_words">शब्द स्वाइप करें</string>

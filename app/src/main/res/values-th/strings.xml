@@ -1589,6 +1589,7 @@
     <string name="replay_playlist_saved">บันทึก “%1$s” ในเพลย์ลิสต์ของคุณแล้ว</string>
     <string name="app_layout">เลย์เอาต์</string>
     <string name="app_layout_subtitle">การจัดวางของแอป</string>
+    <string name="minimal_music">เพลง</string>
     <string name="panorama_getting_around">การนำทาง</string>
     <string name="panorama_getting_around_subtitle">ปัดระหว่างคำขนาดใหญ่ด้านบน หรือแตะแถบแท็บ</string>
     <string name="panorama_swipe_words">ปัดคำ</string>

@@ -1619,6 +1619,7 @@
     <string name="replay_playlist_saved">‏„%1$s” נשמר בפלייליסטים שלך</string>
     <string name="app_layout">פריסה</string>
     <string name="app_layout_subtitle">איך האפליקציה מסודרת</string>
+    <string name="minimal_music">מוזיקה</string>
     <string name="panorama_getting_around">ניווט</string>
     <string name="panorama_getting_around_subtitle">החלקה בין המילים הגדולות למעלה, או הקשה על סרגל לשוניות</string>
     <string name="panorama_swipe_words">החלקת מילים</string>

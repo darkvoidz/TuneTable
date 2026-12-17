@@ -1659,6 +1659,7 @@
     <string name="replay_playlist_saved">Zapisano „%1$s” w twoich playlistach</string>
     <string name="app_layout">Układ</string>
     <string name="app_layout_subtitle">Jak ułożona jest aplikacja</string>
+    <string name="minimal_music">Muzyka</string>
     <string name="panorama_getting_around">Nawigacja</string>
     <string name="panorama_getting_around_subtitle">Przesuwaj między dużymi słowami u góry lub dotknij paska kart</string>
     <string name="panorama_swipe_words">Przesuwanie słów</string>

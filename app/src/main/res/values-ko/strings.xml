@@ -1444,6 +1444,7 @@
     <string name="replay_playlist_saved">‘%1$s’을(를) 플레이리스트에 저장했어요</string>
     <string name="app_layout">레이아웃</string>
     <string name="app_layout_subtitle">앱의 화면 구성</string>
+    <string name="minimal_music">음악</string>
     <string name="panorama_getting_around">이동 방식</string>
     <string name="panorama_getting_around_subtitle">위쪽의 큰 단어 사이를 스와이프하거나 탭 바를 탭하세요</string>
     <string name="panorama_swipe_words">단어 스와이프</string>

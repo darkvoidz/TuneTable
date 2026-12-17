@@ -1566,6 +1566,7 @@
     <string name="replay_playlist_saved">“%1$s” çalma listelerine kaydedildi</string>
     <string name="app_layout">Düzen</string>
     <string name="app_layout_subtitle">Uygulamanın nasıl düzenlendiği</string>
+    <string name="minimal_music">Müzik</string>
     <string name="panorama_getting_around">Gezinme</string>
     <string name="panorama_getting_around_subtitle">Üstteki büyük kelimeler arasında kaydırın veya bir sekme çubuğuna dokunun</string>
     <string name="panorama_swipe_words">Kelimeleri kaydır</string>

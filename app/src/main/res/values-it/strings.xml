@@ -1553,6 +1553,7 @@
     <string name="replay_playlist_saved">“%1$s” salvata nelle tue playlist</string>
     <string name="app_layout">Layout</string>
     <string name="app_layout_subtitle">Come è organizzata l’app</string>
+    <string name="minimal_music">Musica</string>
     <string name="panorama_getting_around">Navigazione</string>
     <string name="panorama_getting_around_subtitle">Scorri tra le parole grandi in alto, o tocca una barra delle schede</string>
     <string name="panorama_swipe_words">Scorri le parole</string>

@@ -1615,6 +1615,7 @@
     <string name="replay_playlist_saved">« %1$s » enregistrée dans vos playlists</string>
     <string name="app_layout">Disposition</string>
     <string name="app_layout_subtitle">Comment l’app est organisée</string>
+    <string name="minimal_music">Musique</string>
     <string name="panorama_getting_around">Navigation</string>
     <string name="panorama_getting_around_subtitle">Balayez entre les grands mots en haut, ou touchez une barre d’onglets</string>
     <string name="panorama_swipe_words">Balayer les mots</string>

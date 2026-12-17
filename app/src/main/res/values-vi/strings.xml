@@ -1523,6 +1523,7 @@
     <string name="replay_playlist_saved">Đã lưu “%1$s” vào danh sách phát của bạn</string>
     <string name="app_layout">Bố cục</string>
     <string name="app_layout_subtitle">Cách sắp xếp ứng dụng</string>
+    <string name="minimal_music">Nhạc</string>
     <string name="panorama_getting_around">Điều hướng</string>
     <string name="panorama_getting_around_subtitle">Vuốt giữa các chữ lớn ở trên cùng, hoặc chạm vào thanh thẻ</string>
     <string name="panorama_swipe_words">Vuốt chữ</string>
