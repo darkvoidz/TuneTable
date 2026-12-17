@@ -121,12 +121,11 @@ internal fun DesktopPanoramaLibrary(
         add(StartTile(DesktopStrings["new_playlist", "New playlist"], Icons.Rounded.Add, 0.64f, onNewPlaylist))
     }
 
-    BoxWithConstraints(
+    PanoramaStripFrame(
         modifier = modifier
             .fillMaxSize()
             .padding(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding())
             .panoramaWheel(listState),
-        contentAlignment = Alignment.CenterStart,
     ) {
         LazyRow(
             state = listState,

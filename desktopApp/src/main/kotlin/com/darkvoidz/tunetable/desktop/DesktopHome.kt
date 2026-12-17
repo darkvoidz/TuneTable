@@ -375,12 +375,11 @@ private fun PanoramaHome(
         }
     }
     PanoramaTurnstileStrip()
-    Box(
+    PanoramaStripFrame(
         Modifier
             .fillMaxSize()
             .padding(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding())
             .panoramaWheel(listState),
-        contentAlignment = Alignment.CenterStart,
     ) {
         LazyRow(
             state = listState,
