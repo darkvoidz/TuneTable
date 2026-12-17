@@ -170,7 +170,16 @@ enum class AppFont {
  * desktop's Panorama on the phone: the sections as big thin lowercase words, flat lists,
  * square tiles, colours from the song playing and the full-art player.
  */
-enum class AppLayout { TUNETABLE, PANORAMA }
+/**
+ * How the app is laid out. Minimal is built on Panorama's look (square corners,
+ * lowercase words, no turntable) with its own start screen and text lists on top.
+ */
+enum class AppLayout {
+    TUNETABLE, PANORAMA, MINIMAL;
+
+    /** Panorama and Minimal share Panorama's look underneath. */
+    val panoramaLook: Boolean get() = this != TUNETABLE
+}
 
 /**
  * Which of the equaliser's two tabs is driving the sound.
@@ -768,7 +777,7 @@ object AppSettings {
 
     /** Works the features' on/off out again from Turntable mode and their own switches. */
     private fun refreshTurntable() {
-        val on = turntableOnSetting.value && appLayout.value != AppLayout.PANORAMA
+        val on = turntableOnSetting.value && !appLayout.value.panoramaLook
         turntableOn.value = on
         turntableMode.value = on && turntableRecordSetting.value
         lofiButtonShown.value = on && turntableLofiButtonSetting.value

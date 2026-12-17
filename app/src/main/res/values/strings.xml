@@ -1462,6 +1462,7 @@
     <string name="replay_playlist_saved">Saved “%1$s” to your playlists</string>
     <string name="app_layout">Layout</string>
     <string name="app_layout_subtitle">How the app is laid out</string>
+    <string name="minimal_music">Music</string>
     <string name="panorama_getting_around">Getting around</string>
     <string name="panorama_getting_around_subtitle">Swipe between the big words at the top, or tap a tab bar</string>
     <string name="panorama_swipe_words">Swipe the words</string>

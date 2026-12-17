@@ -459,7 +459,7 @@ fun SettingsScreen(
     val searching = section == null && searchQuery.isNotBlank()
     fun shows(category: SettingsCategory) = section == category || searching
     // Turntable mode stands down in Panorama, so its page and card go with it.
-    val panoramaLayout = AppSettings.appLayout.collectAsStateWithLifecycle().value == AppLayout.PANORAMA
+    val panoramaLayout = AppSettings.appLayout.collectAsStateWithLifecycle().value.panoramaLook
     val watchAvailable = remember { WatchInstaller.available(context) }
 
     // What is left after a keystroke is a different list, and the offset the
@@ -1134,12 +1134,12 @@ fun SettingsScreen(
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
             val appLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
-            val panorama = appLayout == AppLayout.PANORAMA
+            val panorama = appLayout.panoramaLook
             val layoutTitle = stringResource(R.string.app_layout)
-            row(layoutTitle, "layout", "panorama", "zune", "metro", "tunetable") {
+            row(layoutTitle, "layout", "panorama", "zune", "metro", "tunetable", "minimal") {
                 SettingsRow(icon = Icons.Rounded.Dashboard, title = layoutTitle, subtitle = stringResource(R.string.app_layout_subtitle))
                 SegmentedControl(
-                    options = listOf("TuneTable", "Panorama"),
+                    options = listOf("TuneTable", "Panorama", "Minimal"),
                     selectedIndex = AppLayout.entries.indexOf(appLayout),
                     onSelect = { AppSettings.setAppLayout(AppLayout.entries[it]) },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
@@ -3576,7 +3576,7 @@ fun SettingsChoicePage(
                     }
                 }
                 // Legacy is the TuneTable layout's old Inter scale; Panorama has no use for it.
-                val panoramaLayout = layout == AppLayout.PANORAMA
+                val panoramaLayout = layout.panoramaLook
                 ChoiceGroup(
                     options = AppFont.entries.filter { !(panoramaLayout && it == AppFont.LEGACY) },
                     selected = if (panoramaLayout && selected == AppFont.LEGACY) AppFont.DEFAULT else selected,

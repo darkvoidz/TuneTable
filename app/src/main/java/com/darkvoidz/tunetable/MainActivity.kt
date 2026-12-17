@@ -522,7 +522,7 @@ class MainActivity : AppCompatActivity() {
             // Panorama colours itself: its pages near black (see TuneTableTheme), with
             // none of the other layout's Styles — no outlines, glows or tints.
             val appLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
-            val panorama = appLayout == AppLayout.PANORAMA
+            val panorama = appLayout.panoramaLook
             val reduceAnimationApp by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
             val accentStyle = when {
                 noAccent -> AccentStyle.SUBTLE
@@ -5222,6 +5222,44 @@ private fun TuneTableApp(
                 }
             }
 
+        }
+
+        // The Minimal layout's own pages, over the page area and under the player.
+        Isolated {
+            val minimalOn = AppSettings.appLayout.collectAsStateWithLifecycle().value == AppLayout.MINIMAL
+            if (minimalOn) com.darkvoidz.tunetable.ui.minimal.MinimalLayer(
+                covered = visibleEntry != null || detail != null,
+                homeState = panoramaHomeState,
+                libraryState = libraryState,
+                signedIn = signedIn,
+                song = player.song,
+                isPlaying = player.isPlaying,
+                onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                onRetryHome = viewModel::loadHome,
+                onHomeItem = { item, shelfTitle ->
+                    val song = shelfSong(item)
+                    val browseId = item.browseId
+                    when {
+                        song != null -> playRadioAs(playRadio, song, QueueSource(shelfTitle, PlaybackSourceType.HOME), false)
+                        browseId != null -> viewModel.openDetail(browseId = browseId, title = item.title, subtitle = item.subtitle, thumbnailUrl = item.thumbnailUrl)
+                    }
+                },
+                onLibraryItem = onLibraryItemClick,
+                onItemLongPress = onShelfLongPress,
+                onOpenPlayer = { showNowPlaying = true },
+                onJump = { jump ->
+                    when (jump) {
+                        com.darkvoidz.tunetable.ui.minimal.MinimalJump.RADIO -> selectedTab = TAB_EXPLORE
+                        com.darkvoidz.tunetable.ui.minimal.MinimalJump.SEARCH -> selectedTab = TAB_SEARCH
+                        com.darkvoidz.tunetable.ui.minimal.MinimalJump.REPLAY -> navigator.push(AppRoute.Replay)
+                        com.darkvoidz.tunetable.ui.minimal.MinimalJump.SETTINGS -> navigator.push(AppRoute.Settings)
+                        com.darkvoidz.tunetable.ui.minimal.MinimalJump.HISTORY -> {
+                            navigator.push(AppRoute.History)
+                            viewModel.loadHistory()
+                        }
+                    }
+                },
+            )
         }
 
         val playerRaised = showNowPlaying && playerSong != null

@@ -65,7 +65,7 @@ internal object MediaWidgetStyle {
                 ?.let(AccentColors::single)
                 ?: AccentColors.Icon
         }
-        if (AppSettings.appLayout.value == com.darkvoidz.tunetable.data.settings.AppLayout.PANORAMA) {
+        if (AppSettings.appLayout.value.panoramaLook) {
             return panorama(accent.start.toArgb(), accent.end.toArgb())
         }
         return palette(AppSettings.accentStyle.value, accent.start.toArgb(), accent.end.toArgb())
