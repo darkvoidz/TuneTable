@@ -1,6 +1,13 @@
 package com.darkvoidz.tunetable.desktop
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.focusable
@@ -236,13 +243,31 @@ internal fun BoxScope.DesktopFullArtPlayer(
             onPage = { page = it },
             modifier = Modifier.align(Alignment.TopStart).padding(start = side, top = 24.dp),
         )
-        if (page != 0) {
+        // The pages slide sideways as the words do, the next one coming in from the side it
+        // lies on, as the Zune's panoramas moved.
+        AnimatedContent(
+            targetState = page,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                val forward = targetState > initialState
+                (slideInHorizontally(tween(420)) { width -> if (forward) width / 3 else -width / 3 } +
+                    fadeIn(tween(320, delayMillis = 60)))
+                    .togetherWith(
+                        slideOutHorizontally(tween(380)) { width -> if (forward) -width / 4 else width / 4 } +
+                            fadeOut(tween(200)),
+                    )
+                    .using(SizeTransform(clip = false))
+            },
+            label = "playerPage",
+        ) { shown ->
+        Box(Modifier.fillMaxSize()) {
+        if (shown != 0) {
             val pageModifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(start = side - 12.dp, end = side, top = 104.dp, bottom = 92.dp)
                 .widthIn(max = 880.dp)
                 .fillMaxSize()
-            if (page == 1) lyricsPage(pageModifier) else queuePage(pageModifier)
+            if (shown == 1) lyricsPage(pageModifier) else queuePage(pageModifier)
             PlayerMiniBar(
                 song = song,
                 isPlaying = isPlaying,
@@ -263,7 +288,7 @@ internal fun BoxScope.DesktopFullArtPlayer(
                     .padding(start = side, end = side, bottom = 14.dp),
             )
         }
-        if (page == 0) {
+        if (shown == 0) {
         // A small cover beside the words, as the Zune HD showed it, so the album's own art is
         // seen whole even where the full-window copy is cropped.
         val coverSize = (titleSize * 1.25f).coerceIn(72f, 132f).dp
@@ -408,6 +433,8 @@ internal fun BoxScope.DesktopFullArtPlayer(
                     modifier = Modifier.widthIn(max = 260.dp),
                 )
             }
+        }
+        }
         }
         }
       }

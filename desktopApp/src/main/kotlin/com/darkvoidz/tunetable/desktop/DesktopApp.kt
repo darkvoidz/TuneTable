@@ -1131,16 +1131,23 @@ fun TuneTableDesktopApp() {
 
     // Keyed on the id, so a second page opened before the first answered cancels the first rather
     // than racing it; and a loading page restored by Back fetches again.
+    // A Spotify page is matched song by song after it first shows. Showing it ends its loading,
+    // which restarts the effect below, so the matching runs outside the effect, or that restart
+    // would cancel it and leave the page empty.
+    var spotifyLoad by remember { mutableStateOf<Job?>(null) }
     LaunchedEffect(openedCollection?.browseId, openedCollection?.loading, collectionReloads) {
         val pending = openedCollection?.takeIf { it.loading } ?: return@LaunchedEffect
         collectionError = null
         if (DesktopSpotifyLibrary.isSpotifyPage(pending.browseId)) {
-            DesktopSpotifyLibrary.load(
-                pending = pending,
-                isOpen = { openedCollection?.browseId == pending.browseId },
-                publish = { page -> openedCollection = page },
-                fail = { collectionError = it },
-            )
+            spotifyLoad?.cancel()
+            spotifyLoad = scope.launch {
+                DesktopSpotifyLibrary.load(
+                    pending = pending,
+                    isOpen = { openedCollection?.browseId == pending.browseId },
+                    publish = { page -> openedCollection = page },
+                    fail = { collectionError = it },
+                )
+            }
             return@LaunchedEffect
         }
         DesktopSearchClient.browse(
