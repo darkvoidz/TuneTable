@@ -81,9 +81,25 @@ class VisualiserLockTrigger(
     }
 
     private fun maybeShow() {
-        if (!AppSettings.visualiserLockScreen.value || !isPlaying()) return
+        if (!AppSettings.visualiserLockScreen.value) return
+        if (!isPlaying()) {
+            note("woke, but nothing was playing")
+            return
+        }
         val keyguard = context.getSystemService(KeyguardManager::class.java) ?: return
-        if (!keyguard.isKeyguardLocked) return
+        if (!keyguard.isKeyguardLocked) {
+            note("woke, but the phone wasn't locked")
+            return
+        }
+        val overlay = android.provider.Settings.canDrawOverlays(context)
+        val fsi = allowed(context)
+        val notifications = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+        note("woke locked · over other apps ${if (overlay) "allowed" else "off"} · full-screen ${if (fsi) "allowed" else "off"} · notifications ${if (notifications) "on" else "off"}")
+        val asked = System.currentTimeMillis()
+        lastAsked = asked
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            if (lastOpened < asked) note(lastNote.value.substringAfter(' ') + " → Android didn't open it")
+        }, 3_000)
         // With "Display over other apps" allowed, Android lets the app open the
         // page itself; that works on phones whose lock screen won't open a
         // full-screen notification for a music app.
@@ -94,7 +110,10 @@ class VisualiserLockTrigger(
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
                 )
             }.isSuccess
-            if (opened) return
+            if (opened) {
+                note(lastNote.value.substringAfter(' ') + " · asked directly")
+                return
+            }
         }
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         runCatching {
@@ -134,10 +153,26 @@ class VisualiserLockTrigger(
                 .setFullScreenIntent(open, true)
                 .build()
             manager.notify(NOTIFICATION_ID, notification)
+            note(lastNote.value.substringAfter(' ') + " · asked by notification")
         }
     }
 
     companion object {
+        /** What happened the last time a locked phone woke mid-song, shown under the setting. */
+        val lastNote = kotlinx.coroutines.flow.MutableStateFlow("")
+        @Volatile internal var lastAsked = 0L
+        @Volatile internal var lastOpened = 0L
+
+        private fun note(text: String) {
+            val time = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+            lastNote.value = "$time $text"
+        }
+
+        internal fun opened() {
+            lastOpened = System.currentTimeMillis()
+            if (lastAsked > 0L) note(lastNote.value.substringAfter(' ').substringBefore(" →") + " → opened")
+        }
+
         /** The first channel; gone, since a channel's settings can't be changed once made. */
         private const val CHANNEL_ID = "visualiser_lock_screen"
         private const val CHANNEL_ID_V2 = "visualiser_lock_screen_v2"
@@ -173,6 +208,7 @@ class VisualiserLockActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         VisualiserLockTrigger.cancel(this)
+        VisualiserLockTrigger.opened()
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
         } else {

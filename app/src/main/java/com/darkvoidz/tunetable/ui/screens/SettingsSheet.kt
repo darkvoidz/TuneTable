@@ -1738,6 +1738,16 @@ fun SettingsScreen(
                         trailing = { IosSwitch(checked = on, onCheckedChange = setLock) },
                         onClick = { setLock(!on) },
                     )
+                    // While it's being tried out: what happened the last time a locked phone woke.
+                    val last by com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.lastNote.collectAsStateWithLifecycle()
+                    if (on && last.isNotEmpty()) {
+                        Text(
+                            last,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                            modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp),
+                        )
+                    }
                 }
                 val idleTitle = stringResource(R.string.visualiser_idle)
                 row(idleTitle, "visualiser", "idle", "screen saver", "minute") {
