@@ -1135,6 +1135,8 @@ fun SettingsScreen(
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
             val appLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
             val panorama = appLayout.panoramaLook
+            // Minimal has no swiping between pages and no Home behind them.
+            val minimal = appLayout == AppLayout.MINIMAL
             val layoutTitle = stringResource(R.string.app_layout)
             row(layoutTitle, "layout", "panorama", "zune", "metro", "tunetable", "minimal") {
                 SettingsRow(icon = Icons.Rounded.Dashboard, title = layoutTitle, subtitle = stringResource(R.string.app_layout_subtitle))
@@ -1147,7 +1149,7 @@ fun SettingsScreen(
             }
             if (panorama) {
                 val aroundTitle = stringResource(R.string.panorama_getting_around)
-                row(aroundTitle, "swipe", "tab bar", "navigation", "panorama") {
+                if (!minimal) row(aroundTitle, "swipe", "tab bar", "navigation", "panorama") {
                     val tabBar by AppSettings.panoramaTabBar.collectAsStateWithLifecycle()
                     SettingsRow(icon = Icons.Rounded.SwapHoriz, title = aroundTitle, subtitle = stringResource(R.string.panorama_getting_around_subtitle))
                     SegmentedControl(
@@ -1167,6 +1169,18 @@ fun SettingsScreen(
                         onSelect = { AppSettings.setPanoramaSongColours(it == 0) },
                         modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                     )
+                }
+                if (minimal) {
+                    val glowTitle = stringResource(R.string.accent_style_glow)
+                    row(glowTitle, "glow", "colour", "color", "minimal") {
+                        val on by AppSettings.minimalGlow.collectAsStateWithLifecycle()
+                        SettingsRow(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = glowTitle,
+                            trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setMinimalGlow) },
+                            onClick = { AppSettings.setMinimalGlow(!on) },
+                        )
+                    }
                 }
                 val coverBehindTitle = stringResource(R.string.panorama_cover_behind)
                 row(coverBehindTitle, "cover", "photo", "background", "panorama") {
@@ -1195,7 +1209,7 @@ fun SettingsScreen(
                     }
                 }
                 val driftTitleTitle = stringResource(R.string.panorama_drifting_title)
-                row(driftTitleTitle, "drift", "title", "home", "panorama") {
+                if (!minimal) row(driftTitleTitle, "drift", "title", "home", "panorama") {
                     val on by AppSettings.panoramaDriftingTitle.collectAsStateWithLifecycle()
                     SettingsRow(
                         icon = Icons.Rounded.TextFields,

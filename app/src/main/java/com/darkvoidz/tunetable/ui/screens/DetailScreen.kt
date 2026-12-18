@@ -598,7 +598,16 @@ fun DetailScreen(
             // bars at either end of the screen are already fading into.
             val minimalPage = LocalPanorama.current.minimal
             // Minimal: a release sits on the plain page, with no cover colour behind it.
-            val pageColor = if (isArtist) palette.wash else if (minimalPage) MaterialTheme.colorScheme.background else palette.background
+            // Minimal paints its own background, unless the cover or the glow is behind the pages.
+            val coverBehindOn by com.darkvoidz.tunetable.data.settings.AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+            val minimalGlowOn by com.darkvoidz.tunetable.data.settings.AppSettings.minimalGlow.collectAsStateWithLifecycle()
+            val minimalBehind = minimalPage && (coverBehindOn || minimalGlowOn)
+            val pageColor = when {
+                isArtist -> palette.wash
+                minimalBehind -> Color.Transparent
+                minimalPage -> MaterialTheme.colorScheme.background
+                else -> palette.background
+            }
             val panoramaPage = LocalPanorama.current.on
             BoxWithConstraints(
                 Modifier

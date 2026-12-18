@@ -129,6 +129,8 @@ fun MinimalLayer(
     onItemLongPress: (ShelfItem) -> Unit,
     onOpenPlayer: () -> Unit,
     onJump: (MinimalJump) -> Unit,
+    /** Drawn behind every page: the cover behind pages and the glow, when they're on. */
+    backdrop: @Composable () -> Unit = {},
 ) {
     var page by rememberSaveable { mutableStateOf(MinimalPage.START) }
     // Back walks to the start screen, from any of Minimal's pages and from a
@@ -152,6 +154,7 @@ fun MinimalLayer(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
+        backdrop()
         AnimatedContent(
             targetState = page,
             transitionSpec = {

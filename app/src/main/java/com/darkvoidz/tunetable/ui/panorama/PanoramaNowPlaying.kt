@@ -196,7 +196,7 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
         Modifier
             .fillMaxSize()
             .hazeSource(haze)
-            .background(Color(0xFF060606)),
+            .background(MaterialTheme.colorScheme.background),
     ) {
         // The cover over the whole screen; dimmed, and blurred, behind the lyrics and the queue.
         val dim by animateFloatAsState(
@@ -669,6 +669,7 @@ private fun androidx.compose.foundation.layout.RowScope.ActionWord(word: String,
 /** The way through the song: a thin line you can tap or drag, the times under it. */
 @Composable
 private fun Scrubber(model: PanoramaPlayerModel, livePosition: State<Long>, modifier: Modifier) {
+    val ink = LocalPlayerInk.current
     var dragging by remember { mutableStateOf<Float?>(null) }
     val seek by rememberUpdatedState(model.onSeekFraction)
     Column(modifier.fillMaxWidth()) {
@@ -693,21 +694,22 @@ private fun Scrubber(model: PanoramaPlayerModel, livePosition: State<Long>, modi
                     val f = dragging ?: if (duration > 0) livePosition.value.toFloat() / duration else 0f
                     val y = size.height / 2
                     val stroke = (if (dragging != null) 5.dp else 3.dp).toPx()
-                    drawLine(Color.White.copy(alpha = 0.25f), Offset(0f, y), Offset(size.width, y), stroke, StrokeCap.Butt)
-                    drawLine(Color.White, Offset(0f, y), Offset(size.width * f.coerceIn(0f, 1f), y), stroke, StrokeCap.Butt)
+                    drawLine(ink.copy(alpha = 0.25f), Offset(0f, y), Offset(size.width, y), stroke, StrokeCap.Butt)
+                    drawLine(ink, Offset(0f, y), Offset(size.width * f.coerceIn(0f, 1f), y), stroke, StrokeCap.Butt)
                 },
         )
         Row(Modifier.fillMaxWidth()) {
             val shownMs = dragging?.let { (it * model.durationMs).toLong() } ?: livePosition.value
-            Text(clock(shownMs), fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
+            Text(clock(shownMs), fontSize = 12.sp, color = ink.copy(alpha = 0.65f))
             Spacer(Modifier.weight(1f))
-            Text(clock(model.durationMs), fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
+            Text(clock(model.durationMs), fontSize = 12.sp, color = ink.copy(alpha = 0.65f))
         }
     }
 }
 
 @Composable
 private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>, onChooseProvider: () -> Unit) {
+    val ink = LocalPlayerInk.current
     val lines = model.lyrics.orEmpty().filter { !it.isGap }
     val canChoose = model.onSelectLyricsProvider != null
     if (lines.isEmpty()) {
@@ -716,7 +718,7 @@ private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>, on
                 if (model.lyricsUnavailable) stringResource(SharedRes.string.no_lyrics_for_track).lowercase() else "…",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.W300,
-                color = Color.White.copy(alpha = 0.7f),
+                color = ink.copy(alpha = 0.7f),
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 24.dp),
             )
             // Nothing found where it looked first: another provider may have it.
@@ -781,7 +783,7 @@ private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>, on
                 fontSize = size.sp,
                 lineHeight = (size * 1.12f).sp,
                 fontWeight = if (distance == 0 && current >= 0) FontWeight.W400 else FontWeight.W300,
-                color = Color.White.copy(alpha = alpha),
+                color = ink.copy(alpha = alpha),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(enabled = synced) { model.onSeek((line.timeMs + offsetMs).coerceAtLeast(0L)) },
@@ -827,6 +829,7 @@ private fun ProviderLine(
 
 @Composable
 private fun QueuePane(model: PanoramaPlayerModel) {
+    val ink = LocalPlayerInk.current
     val showHistory by com.darkvoidz.tunetable.data.settings.AppSettings.showQueueHistory.collectAsStateWithLifecycle()
     val played = if (showHistory) {
         model.queue.withIndex().take(model.queueIndex.coerceAtLeast(0)).toList().takeLast(MAX_HISTORY)
@@ -840,7 +843,7 @@ private fun QueuePane(model: PanoramaPlayerModel) {
             "—",
             fontSize = 22.sp,
             fontWeight = FontWeight.W300,
-            color = Color.White.copy(alpha = 0.7f),
+            color = ink.copy(alpha = 0.7f),
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 24.dp),
         )
         return
@@ -879,11 +882,12 @@ private fun QueuePane(model: PanoramaPlayerModel) {
 
 @Composable
 private fun QueueHeading(text: String) {
+    val ink = LocalPlayerInk.current
     Text(
         text.lowercase(),
         fontSize = 13.sp,
         fontWeight = FontWeight.W300,
-        color = Color.White.copy(alpha = 0.55f),
+        color = ink.copy(alpha = 0.55f),
         modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 2.dp),
     )
 }
@@ -1065,6 +1069,9 @@ private const val TITLE_MARQUEE_DELAY_MS = 1_800
 
 // ---- Minimal ----
 
+/** The colour of the player's words and lines: white over a cover, the theme's own in Minimal. */
+private val LocalPlayerInk = androidx.compose.runtime.staticCompositionLocalOf { Color.White }
+
 private enum class MinimalView { COVER, LYRICS, QUEUE }
 
 /**
@@ -1077,6 +1084,7 @@ private enum class MinimalView { COVER, LYRICS, QUEUE }
  */
 @Composable
 private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
+    val ink = MaterialTheme.colorScheme.onBackground
     androidx.compose.runtime.DisposableEffect(Unit) {
         PanoramaBackdropSignals.playersOpen++
         onDispose { PanoramaBackdropSignals.playersOpen-- }
@@ -1089,12 +1097,13 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
     val accent = MaterialTheme.colorScheme.primary
     val font = MaterialTheme.typography.bodyLarge.fontFamily
     val dismiss by rememberUpdatedState(model.onDismiss)
+    androidx.compose.runtime.CompositionLocalProvider(LocalPlayerInk provides MaterialTheme.colorScheme.onBackground) {
     Box(Modifier.fillMaxSize()) {
         Box(
             Modifier
                 .fillMaxSize()
                 .hazeSource(haze)
-                .background(Color(0xFF060606))
+                .background(MaterialTheme.colorScheme.background)
                 .statusBarsPadding()
                 .navigationBarsPadding(),
         ) {
@@ -1105,7 +1114,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                         fontSize = 34.sp,
                         fontWeight = FontWeight.W300,
                         fontFamily = font,
-                        color = Color.White,
+                        color = ink,
                         modifier = Modifier
                             .clickable { view = MinimalView.COVER }
                             .padding(start = 24.dp, top = 20.dp, bottom = 8.dp, end = 24.dp),
@@ -1141,7 +1150,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                         lineHeight = 34.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = font,
-                        color = Color.White,
+                        color = ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.clickable(onClick = model.onOpenArtist),
@@ -1153,7 +1162,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                             fontSize = 19.sp,
                             fontWeight = FontWeight.W300,
                             fontFamily = font,
-                            color = Color.White.copy(alpha = 0.6f),
+                            color = ink.copy(alpha = 0.6f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -1165,7 +1174,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                             Box(
                                 Modifier
                                     .size(coverSize)
-                                    .background(Color.White.copy(alpha = 0.06f))
+                                    .background(ink.copy(alpha = 0.06f))
                                     .clickable {
                                         view = if (view == MinimalView.LYRICS) MinimalView.COVER else MinimalView.LYRICS
                                     },
@@ -1209,7 +1218,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                         fontSize = 21.sp,
                         lineHeight = 25.sp,
                         fontFamily = font,
-                        color = Color.White,
+                        color = ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1225,7 +1234,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                                 song.title,
                                 fontSize = 14.sp,
                                 fontFamily = font,
-                                color = Color.White.copy(alpha = 0.45f),
+                                color = ink.copy(alpha = 0.45f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -1234,28 +1243,28 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                     Spacer(Modifier.height(16.dp))
                     // Lined up with the cover's left edge; ··· on the far right.
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        PanoramaRoundButton(size = 56.dp, onClick = model.onPrevious, tint = Color.White) {
-                            Icon(Icons.Rounded.SkipPrevious, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                        PanoramaRoundButton(size = 56.dp, onClick = model.onPrevious, tint = ink) {
+                            Icon(Icons.Rounded.SkipPrevious, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp))
                         }
                         Spacer(Modifier.width(14.dp))
-                        PanoramaRoundButton(size = 56.dp, onClick = model.onPlayPause, tint = Color.White) {
+                        PanoramaRoundButton(size = 56.dp, onClick = model.onPlayPause, tint = ink) {
                             if (model.isLoading) {
-                                CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                                CircularProgressIndicator(color = ink, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
                             } else {
                                 Icon(
                                     if (model.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = ink,
                                     modifier = Modifier.size(28.dp),
                                 )
                             }
                         }
                         Spacer(Modifier.width(14.dp))
-                        PanoramaRoundButton(size = 56.dp, onClick = model.onNext, enabled = model.hasNext, tint = Color.White) {
+                        PanoramaRoundButton(size = 56.dp, onClick = model.onNext, enabled = model.hasNext, tint = ink) {
                             Icon(
                                 Icons.Rounded.SkipNext,
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = if (model.hasNext) 1f else 0.35f),
+                                tint = ink.copy(alpha = if (model.hasNext) 1f else 0.35f),
                                 modifier = Modifier.size(24.dp),
                             )
                         }
@@ -1263,7 +1272,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                         Text(
                             "···",
                             fontSize = 26.sp,
-                            color = Color.White,
+                            color = ink,
                             modifier = Modifier
                                 .clickable(onClick = model.onOpenMenu)
                                 .padding(horizontal = 6.dp, vertical = 8.dp),
@@ -1276,13 +1285,13 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(output.icon, contentDescription = null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(16.dp))
+                        Icon(output.icon, contentDescription = null, tint = ink.copy(alpha = 0.6f), modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             output.name.lowercase(),
                             fontSize = 13.sp,
                             fontFamily = font,
-                            color = Color.White.copy(alpha = 0.6f),
+                            color = ink.copy(alpha = 0.6f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -1291,6 +1300,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                 }
             }
         }
+    }
     }
     // Back from the lyrics or the queue comes to the cover first.
     com.darkvoidz.tunetable.ui.player.PlayerBackHandler(enabled = view != MinimalView.COVER) { view = MinimalView.COVER }
@@ -1310,10 +1320,11 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
 
 @Composable
 private fun MinimalToggle(icon: androidx.compose.ui.graphics.vector.ImageVector, on: Boolean, accent: Color, onClick: () -> Unit) {
+    val ink = LocalPlayerInk.current
     Icon(
         icon,
         contentDescription = null,
-        tint = if (on) accent else Color.White.copy(alpha = 0.55f),
+        tint = if (on) accent else ink.copy(alpha = 0.55f),
         modifier = Modifier
             .clickable(onClick = onClick)
             .padding(6.dp)

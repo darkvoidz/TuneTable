@@ -511,6 +511,9 @@ object AppSettings {
     /** Panorama only: the playing song's name, huge and faint, sliding slowly behind Home. */
     val panoramaDriftingTitle = MutableStateFlow(true)
 
+    /** Minimal: a soft glow of the song's or the accent's colour behind its pages. */
+    val minimalGlow = MutableStateFlow(false)
+
     /** Panorama only: after a minute untouched while playing, the cover fills the screen. Off unless chosen. */
     val panoramaIdleScreen = MutableStateFlow(false)
 
@@ -1274,6 +1277,7 @@ object AppSettings {
         panoramaCoverBehind.value = prefs.getBoolean(KEY_PANORAMA_COVER_BEHIND, true)
         panoramaCoverBehindAnimated.value = prefs.getBoolean(KEY_PANORAMA_COVER_BEHIND_ANIMATED, true)
         panoramaDriftingTitle.value = prefs.getBoolean(KEY_PANORAMA_DRIFTING_TITLE, true)
+        minimalGlow.value = prefs.getBoolean(KEY_MINIMAL_GLOW, false)
         panoramaIdleScreen.value = prefs.getBoolean(KEY_PANORAMA_IDLE_SCREEN, false)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
@@ -1821,6 +1825,11 @@ object AppSettings {
     fun setPanoramaCoverBehindAnimated(value: Boolean) {
         panoramaCoverBehindAnimated.value = value
         prefs.edit().putBoolean(KEY_PANORAMA_COVER_BEHIND_ANIMATED, value).apply()
+    }
+
+    fun setMinimalGlow(value: Boolean) {
+        minimalGlow.value = value
+        prefs.edit().putBoolean(KEY_MINIMAL_GLOW, value).apply()
     }
 
     fun setPanoramaDriftingTitle(value: Boolean) {
@@ -2796,6 +2805,7 @@ object AppSettings {
     private const val KEY_PANORAMA_COVER_BEHIND = "panorama_cover_behind"
     private const val KEY_PANORAMA_COVER_BEHIND_ANIMATED = "panorama_cover_behind_animated"
     private const val KEY_PANORAMA_DRIFTING_TITLE = "panorama_drifting_title"
+    private const val KEY_MINIMAL_GLOW = "minimal_glow"
     private const val KEY_PANORAMA_IDLE_SCREEN = "panorama_idle_screen"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"

@@ -2664,6 +2664,7 @@ private fun TuneTableApp(
     // Panorama's main pages have the big words up top: see [PanoramaHeader].
     val panoramaRoot = panoramaOn && route == null && detail == null && selectedMoodGenre == null
     val minimalLayout = LocalPanorama.current.minimal
+    val minimalGlow by AppSettings.minimalGlow.collectAsStateWithLifecycle()
     // On Search the field keeps the bar's row, and the words go under it; elsewhere they
     // take the bar's row themselves. History and the picture are off the top in Panorama:
     // they're in the jump list, under the big word.
@@ -3470,7 +3471,7 @@ private fun TuneTableApp(
                         // of black. Pages paint no background of their own.
                         .accentGlow(dark = MaterialTheme.colorScheme.background.luminance() < 0.5f)
                         // Panorama's colour, from the song or the accent, behind its pages.
-                        .then(if (panoramaOn) Modifier.panoramaWash { panoramaColour } else Modifier)
+                        .then(if (panoramaOn && (!minimalLayout || minimalGlow)) Modifier.panoramaWash { panoramaColour } else Modifier)
                         // Panorama, getting around by swiping: a sideways swipe on a main
                         // page goes to the next one or the one before.
                         .panoramaSwipe(panoramaRoot && !panoramaTabBar && !minimalLayout, panoramaDrag, panoramaStep)
@@ -5335,6 +5336,21 @@ private fun TuneTableApp(
                             viewModel.loadHistory()
                         }
                     }
+                },
+                backdrop = {
+                    val coverBehind by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+                    val glow by AppSettings.minimalGlow.collectAsStateWithLifecycle()
+                    if (coverBehind) {
+                        val still = remember { com.darkvoidz.tunetable.ui.panorama.PanoramaDragState() }
+                        com.darkvoidz.tunetable.ui.panorama.PanoramaCoverBackdrop(
+                            song = player.song,
+                            page = 0,
+                            pages = 1,
+                            drag = still,
+                            motion = !reducePlayerMotion,
+                        )
+                    }
+                    if (glow) Box(Modifier.fillMaxSize().panoramaWash { panoramaColour })
                 },
             )
         }
