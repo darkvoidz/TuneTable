@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import com.darkvoidz.tunetable.ui.minimal.minimalEntrance
+import com.darkvoidz.tunetable.ui.theme.minimalEntrance
 import androidx.compose.material.icons.rounded.Adjust
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Inventory2

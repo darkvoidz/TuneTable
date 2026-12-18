@@ -139,6 +139,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import com.darkvoidz.tunetable.ui.theme.minimalEntrance
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -2667,6 +2669,9 @@ private fun TuneTableApp(
     val minimalGlow by AppSettings.minimalGlow.collectAsStateWithLifecycle()
     // Minimal draws Settings and the pages under it in its own look: the name
     // running off the top, back on the line under it, no big word of the bar's.
+    // Minimal's search: its own title, field and tabs on the page, no bar over them.
+    val minimalSearch = minimalLayout && selectedTab == TAB_SEARCH && route == null && detail == null &&
+        selectedMoodGenre == null
     val minimalSettings = minimalLayout && detail == null && when (route) {
         AppRoute.Settings, is AppRoute.SettingsSection, is AppRoute.SettingsChoice,
         AppRoute.AccountScrobbling, AppRoute.ListenTogether, AppRoute.Equalizer,
@@ -4310,15 +4315,48 @@ private fun TuneTableApp(
                                 // accessory), so what comes next is the field's own
                                 // suggestions and filters, and a gap reads as a break.
                                 // Panorama: below the field, which sits under the big "search" word.
-                                topPadding = if (panoramaRoot) {
+                                topPadding = if (minimalSearch) {
+                                    0.dp
+                                } else if (panoramaRoot) {
                                     panoramaHeaderTop + PANORAMA_HEADER_HEIGHT + 10.dp
                                 } else {
                                     topBarHeight() + 4.dp
                                 },
-                                showField = false,
+                                showField = minimalSearch,
+                                header = if (minimalSearch) {
+                                    {
+                                        com.darkvoidz.tunetable.ui.minimal.MinimalPageTitle(
+                                            stringResource(R.string.search),
+                                            Modifier.minimalEntrance(0, everyTime = true),
+                                            topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                                        )
+                                        IconButton(onClick = goBack, modifier = Modifier.padding(start = 8.dp)) {
+                                            Icon(
+                                                Icons.AutoMirrored.Rounded.ArrowBack,
+                                                contentDescription = stringResource(R.string.back),
+                                                tint = MaterialTheme.colorScheme.onBackground,
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
                                 // The settings page's own two-state selector, so the
                                 // app has one look for "pick one of these".
-                                sourceSwitcher = {
+                                sourceSwitcher = if (minimalSearch) {
+                                    {
+                                        com.darkvoidz.tunetable.ui.screens.MinimalWordTabs(
+                                            labels = listOf(
+                                                stringResource(R.string.search_source_youtube),
+                                                stringResource(R.string.library),
+                                                stringResource(R.string.search_source_addons),
+                                            ),
+                                            selected = searchSource.ordinal,
+                                            onSelect = { index -> onSearchSourceChange(SearchSource.entries[index]) },
+                                        )
+                                    }
+                                } else {
+                                    {
                                     SegmentedControl(
                                         options = listOf(
                                             stringResource(R.string.search_source_youtube),
@@ -4328,6 +4366,7 @@ private fun TuneTableApp(
                                         selectedIndex = searchSource.ordinal,
                                         onSelect = { index -> onSearchSourceChange(SearchSource.entries[index]) },
                                     )
+                                    }
                                 },
                                 searchingLibrary = searchSource == SearchSource.LIBRARY,
                                 libraryResults = libraryResults,
@@ -4592,7 +4631,7 @@ private fun TuneTableApp(
 
                 // Panorama: the page's name huge at the top, and with swiping, the others
                 // after it. It rides up and fades as the page scrolls, giving the page back.
-                if (panoramaRoot) {
+                if (panoramaRoot && !minimalSearch) {
                     val headerPx = with(LocalDensity.current) { PANORAMA_HEADER_HEIGHT.toPx() }
                     // Search's switcher sits at a fixed height under the word, so
                     // there the word stays put rather than leaving a gap.
@@ -4665,7 +4704,7 @@ private fun TuneTableApp(
 
                 // Minimal's settings and release pages run their own title off the
                 // top of the screen: no bar, and none of its blur, over it.
-                if (!minimalSettings && !(minimalLayout && isReleaseDetail && route == null)) FrostedTopBar(
+                if (!minimalSettings && !minimalSearch && !(minimalLayout && isReleaseDetail && route == null)) FrostedTopBar(
                     leadingMark = homeHeadingVisible && !panoramaOn,
                     title = barTitle,
                     // Every page, in either material, uses separated floating

@@ -1,5 +1,11 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onPlaced
+import com.darkvoidz.tunetable.ui.theme.minimalEntrance
 import com.darkvoidz.tunetable.ui.components.AccentPress
 import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import com.darkvoidz.tunetable.ui.theme.panoramaText
@@ -175,7 +181,10 @@ fun SearchScreen(
      * about the results, and the switcher would just push them down.
      */
     sourceSwitcher: (@Composable () -> Unit)? = null,
+    /** Drawn above everything else: Minimal's title running off the top of the screen. */
+    header: (@Composable () -> Unit)? = null,
 ) {
+    val minimal = LocalPanorama.current.minimal
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -221,7 +230,22 @@ fun SearchScreen(
         // clear it fully — status bar inset + bar height + breathing gap — so
         // the search field sits cleanly below the bar instead of overlapping it.
         Column(modifier = Modifier.padding(top = topPadding)) {
-            if (showField) {
+            header?.invoke()
+            if (showField && minimal) {
+                MinimalSearchLine(
+                    query = query,
+                    onQueryChange = onQueryChange,
+                    onSubmit = onSubmit,
+                    focusRequester = focusRequester,
+                    placeholder = if (searchingLibrary) {
+                        stringResource(Res.string.search_library_hint)
+                    } else if (searchingAddons) {
+                        stringResource(Res.string.search_addons_hint)
+                    } else {
+                        stringResource(Res.string.search_hint)
+                    },
+                )
+            } else if (showField) {
                 SearchField(
                     query = query,
                     onQueryChange = onQueryChange,
@@ -254,7 +278,13 @@ fun SearchScreen(
             // They are YouTube's categories, so the Library source has none.
             // The same selector as the sources above it and a folder's tabs, so
             // the app has one look for "pick one of these".
-            if (results != null && !suggesting && !searchingLibrary && !searchingAddons) {
+            if (results != null && !suggesting && !searchingLibrary && !searchingAddons && minimal) {
+                MinimalWordTabs(
+                    labels = SearchFilter.entries.map { it.label },
+                    selected = filter.ordinal,
+                    onSelect = { onFilterChange(SearchFilter.entries[it]) },
+                )
+            } else if (results != null && !suggesting && !searchingLibrary && !searchingAddons) {
                 PillSegmentedControl(
                     options = SearchFilter.entries.map { it.label },
                     selectedIndex = filter.ordinal,
@@ -264,6 +294,11 @@ fun SearchScreen(
             }
         }
 
+        // Minimal: each new set of results slides in again, row after row.
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.darkvoidz.tunetable.ui.theme.LocalMinimalVisit provides
+                com.darkvoidz.tunetable.ui.theme.rememberMinimalVisit(results, filter, suggesting),
+        ) {
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -355,7 +390,14 @@ fun SearchScreen(
                         section.title?.let { title ->
                             item(key = "search-section:$title") {
                                 val panorama = LocalPanorama.current.on
-                                Text(
+                                if (minimal) Text(
+                                    text = title.uppercase(),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.6.sp,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 6.dp),
+                                ) else Text(
                                     text = panoramaText(title),
                                     modifier = Modifier.panoramaFeather().padding(
                                         start = PAGE_GUTTER,
@@ -381,6 +423,7 @@ fun SearchScreen(
                             when (row) {
                                 is SearchResult.TopTrack -> Unit
                                 is SearchResult.Track -> SongRow(
+                                    modifier = Modifier.minimalEntrance(index),
                                     song = row.song,
                                     onClick = {
                                         onSongClick(tracks, tracks.indexOf(row.song).coerceAtLeast(0))
@@ -392,6 +435,7 @@ fun SearchScreen(
                                     searchPlayingStyle = true,
                                 )
                                 is SearchResult.Browse -> BrowseRow(
+                                    modifier = Modifier.minimalEntrance(index),
                                     item = row.item,
                                     onClick = { onBrowseClick(row.item) },
                                     onLongPress = onBrowseLongPress?.let { { it(row.item) } },
@@ -416,6 +460,99 @@ fun SearchScreen(
                 }
             }
         }
+        }
+    }
+}
+
+/**
+ * Minimal's search line: the words typed in light type over a thin rule, no
+ * box around them, as the old players had it.
+ */
+@Composable
+private fun MinimalSearchLine(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    focusRequester: FocusRequester,
+    placeholder: String,
+) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    androidx.compose.foundation.text.BasicTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        textStyle = androidx.compose.ui.text.TextStyle(
+            fontSize = 26.sp,
+            fontWeight = FontWeight.W300,
+            fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+            color = ink,
+        ),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { onSubmit() }),
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(focusRequester)
+            .minimalEntrance(1, everyTime = true)
+            .padding(horizontal = 24.dp, vertical = 6.dp),
+        decorationBox = { inner ->
+            Column {
+                Box {
+                    if (query.isEmpty()) {
+                        Text(
+                            placeholder.lowercase(),
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.W300,
+                            color = ink.copy(alpha = 0.35f),
+                            maxLines = 1,
+                        )
+                    }
+                    inner()
+                }
+                Spacer(Modifier.height(8.dp))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(ink.copy(alpha = 0.25f)))
+            }
+        },
+    )
+}
+
+/**
+ * Minimal's row of choices: small bold capitals, the chosen one in full ink.
+ * Slides along so the chosen one sits at its start.
+ */
+@Composable
+fun MinimalWordTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    val starts = remember { androidx.compose.runtime.mutableStateMapOf<Int, Int>() }
+    val motion = LocalPanorama.current.motion
+    LaunchedEffect(selected, starts[selected]) {
+        val x = starts[selected] ?: return@LaunchedEffect
+        if (motion) kotlinx.coroutines.withContext(com.darkvoidz.tunetable.ui.theme.MinimalFullSpeed) { scroll.animateScrollTo(x, androidx.compose.animation.core.tween(380)) } else scroll.scrollTo(x)
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .minimalEntrance(2, everyTime = true)
+            .horizontalScroll(scroll)
+            .padding(horizontal = 24.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        labels.forEachIndexed { at, label ->
+            Text(
+                label.uppercase(),
+                fontSize = 15.sp,
+                letterSpacing = 0.5.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                maxLines = 1,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = if (at == selected) 1f else 0.36f),
+                modifier = Modifier
+                    .onPlaced { starts[at] = it.positionInParent().x.toInt() }
+                    .clickable { onSelect(at) }
+                    .padding(vertical = 4.dp),
+            )
+        }
+        Spacer(Modifier.width(300.dp))
     }
 }
 
@@ -983,11 +1120,16 @@ private fun RecentSearchEntityRow(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() -> Unit)? = null) {
+private fun BrowseRow(
+    item: BrowseItem,
+    onClick: () -> Unit,
+    onLongPress: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
     // Minimal: a small cover and the name in light type, as its own lists are.
     val minimal = LocalPanorama.current.minimal
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .longPressMenuClickable(
                 onClick = onClick,

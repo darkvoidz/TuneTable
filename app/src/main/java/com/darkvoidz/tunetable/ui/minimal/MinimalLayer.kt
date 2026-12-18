@@ -1,5 +1,8 @@
 package com.darkvoidz.tunetable.ui.minimal
 
+import com.darkvoidz.tunetable.ui.theme.rememberMinimalVisit
+import com.darkvoidz.tunetable.ui.theme.LocalMinimalVisit
+import com.darkvoidz.tunetable.ui.theme.minimalEntrance
 import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.layout.positionInParent
@@ -442,7 +445,7 @@ private fun MinimalTabRow(
     val motion = LocalPanorama.current.motion
     androidx.compose.runtime.LaunchedEffect(selected, starts[selected]) {
         val x = starts[selected] ?: return@LaunchedEffect
-        if (motion) scroll.animateScrollTo(x, tween(380, easing = FastOutSlowInEasing)) else scroll.scrollTo(x)
+        if (motion) kotlinx.coroutines.withContext(com.darkvoidz.tunetable.ui.theme.MinimalFullSpeed) { scroll.animateScrollTo(x, tween(380, easing = FastOutSlowInEasing)) } else scroll.scrollTo(x)
     }
     Row(
         Modifier
@@ -531,7 +534,7 @@ private fun MinimalRadio(
                             onOpen = { onOpen(mix.item) },
                             onPlay = { onPlay(mix.item) },
                             onLongPress = { onLongPress(mix.item) },
-                            modifier = Modifier.minimalEntrance(at),
+                            modifier = Modifier.minimalEntrance(at).minimalTabShift(shift),
                         )
                     }
                 }
@@ -546,7 +549,7 @@ private fun MinimalRadio(
                         subtitle = "",
                         onClick = { onMood(mood) },
                         onLongPress = {},
-                        modifier = Modifier.minimalEntrance(at),
+                        modifier = Modifier.minimalEntrance(at).minimalTabShift(shift),
                     )
                 }
                 explore is UiState.Error -> item { Quiet(explore.message) }
@@ -969,46 +972,6 @@ private val MINIMAL_TITLE_SHOWN = 50.dp
 /** Room under the title's baseline, so letters sit just above the strip's foot. */
 private val MINIMAL_TITLE_BASELINE_GAP = 6.dp
 
-/**
- * Minimal's way in, the old players' way: a row slides in from the right and
- * fades up, each a beat after the one above. Plays once per row, kept across
- * scrolling; rows far down the list (past the first screenful) just appear.
- * Off with Reduce animations.
- */
-@Composable
-fun Modifier.minimalEntrance(index: Int, everyTime: Boolean = false): Modifier {
-    if (!com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.motion) return this
-    // Played once per visit to the page: a row scrolled away and back keeps
-    // still, but coming back to the page plays the slide again. [everyTime]
-    // is for pages that aren't lists, which play it whenever they're shown.
-    val visit = LocalMinimalVisit.current
-    var played by if (everyTime) {
-        androidx.compose.runtime.remember { mutableStateOf(index >= MINIMAL_ENTRANCE_ROWS) }
-    } else {
-        rememberSaveable(visit) { mutableStateOf(index >= MINIMAL_ENTRANCE_ROWS) }
-    }
-    val shown = androidx.compose.runtime.remember(visit) { androidx.compose.animation.core.Animatable(if (played) 1f else 0f) }
-    androidx.compose.runtime.LaunchedEffect(visit) {
-        if (played) return@LaunchedEffect
-        kotlinx.coroutines.delay(index * 35L)
-        shown.animateTo(1f, tween(360, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-        played = true
-    }
-    val slide = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
-    return graphicsLayer {
-        alpha = shown.value
-        translationX = (1f - shown.value) * slide
-    }
-}
-
-/** Which visit to a page this is; see [minimalEntrance]. */
-val LocalMinimalVisit = androidx.compose.runtime.compositionLocalOf { 0 }
-
-private var minimalVisits = 0
-
-/** A new visit number each time [keys] change, or each time the caller comes back into view. */
-@Composable
-fun rememberMinimalVisit(vararg keys: Any?): Int = androidx.compose.runtime.remember(*keys) { ++minimalVisits }
 
 /**
  * How far a page's rows sit to one side while a new tab slides in: from the
@@ -1024,7 +987,7 @@ private fun rememberMinimalTabShift(selected: Int): androidx.compose.runtime.Sta
         androidx.compose.animation.core.Animatable(from)
     }
     androidx.compose.runtime.LaunchedEffect(shift) {
-        shift.animateTo(0f, tween(360, easing = FastOutSlowInEasing))
+        kotlinx.coroutines.withContext(com.darkvoidz.tunetable.ui.theme.MinimalFullSpeed) { shift.animateTo(0f, tween(360, easing = FastOutSlowInEasing)) }
     }
     return shift.asState()
 }
@@ -1054,5 +1017,3 @@ private fun Modifier.minimalTabSwipe(count: Int, index: Int, onSelect: (Int) -> 
         )
     }
 
-/** How many rows from the top get [minimalEntrance]'s slide. */
-private const val MINIMAL_ENTRANCE_ROWS = 14

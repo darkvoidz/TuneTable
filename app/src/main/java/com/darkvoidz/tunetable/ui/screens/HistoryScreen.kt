@@ -1,6 +1,6 @@
 package com.darkvoidz.tunetable.ui.screens
 
-import com.darkvoidz.tunetable.ui.minimal.minimalEntrance
+import com.darkvoidz.tunetable.ui.theme.minimalEntrance
 import com.darkvoidz.tunetable.R
 
 import androidx.compose.foundation.layout.PaddingValues

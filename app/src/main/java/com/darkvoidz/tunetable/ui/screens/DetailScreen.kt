@@ -28,7 +28,7 @@ import com.darkvoidz.tunetable.R
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
-import com.darkvoidz.tunetable.ui.minimal.minimalEntrance
+import com.darkvoidz.tunetable.ui.theme.minimalEntrance
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
@@ -421,7 +421,7 @@ fun DetailScreen(
             onMenu = onOpenMenu,
             onBack = onBack,
         ),
-        com.darkvoidz.tunetable.ui.minimal.LocalMinimalVisit provides com.darkvoidz.tunetable.ui.minimal.rememberMinimalVisit(),
+        com.darkvoidz.tunetable.ui.theme.LocalMinimalVisit provides com.darkvoidz.tunetable.ui.theme.rememberMinimalVisit(),
     ) {
     val rawSongs = (page.songs as? UiState.Success)?.data.orEmpty()
     // A folder keeps its own sort — the one its top bar menu sets — rather
