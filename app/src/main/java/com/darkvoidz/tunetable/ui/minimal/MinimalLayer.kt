@@ -47,6 +47,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -143,7 +145,7 @@ fun MinimalLayer(
             modifier = Modifier.fillMaxSize(),
         ) { shown ->
             when (shown) {
-                MinimalPage.MUSIC -> MinimalMusic(homeState, signedIn, onSignIn, onRetryHome, onLoadMoreHome, refreshingHome, onRefreshHome, onHomeItem, onItemLongPress)
+                MinimalPage.MUSIC -> MinimalMusic(homeState, signedIn, onSignIn, onRetryHome, onLoadMoreHome, refreshingHome, onRefreshHome, onHomeItem, onPlayItem, onItemLongPress)
                 MinimalPage.LIBRARY -> MinimalLibrary(libraryState, signedIn, onSignIn, onLibraryItem, onPlayItem, onItemLongPress) {
                     page = MinimalPage.AWAY
                     onJump(it)
@@ -270,6 +272,7 @@ private fun MinimalMusic(
     refreshing: Boolean,
     onRefresh: () -> Unit,
     onItem: (ShelfItem, String) -> Unit,
+    onPlay: (ShelfItem) -> Unit,
     onLongPress: (ShelfItem) -> Unit,
 ) {
     // Pull down to reload: no spinner, just a thin line in the accent colour
@@ -292,7 +295,7 @@ private fun MinimalMusic(
             }
         },
     ) {
-        MinimalMusicList(state, signedIn, onSignIn, onRetry, onLoadMore, onItem, onLongPress)
+        MinimalMusicList(state, signedIn, onSignIn, onRetry, onLoadMore, onItem, onPlay, onLongPress)
     }
 }
 
@@ -304,69 +307,100 @@ private fun MinimalMusicList(
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onItem: (ShelfItem, String) -> Unit,
+    onPlay: (ShelfItem) -> Unit,
     onLongPress: (ShelfItem) -> Unit,
 ) {
-    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    // Home arrives a page of shelves at a time, as on the regular Home: near the
-    // end of what is here, ask for the next page. Also asks straight away when
-    // the first page doesn't fill the screen.
+    val shelves = (state as? UiState.Success)?.data.orEmpty().filter { it.items.isNotEmpty() }
+    // The tab on, kept by its shelf's name: a pull to refresh can reorder the
+    // shelves or drop one, and the tab should stay put when its shelf is still there.
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    val index = shelves.indexOfFirst { it.title == chosen }.takeIf { it >= 0 } ?: 0
+    val shelf = shelves.getOrNull(index)
     val more by androidx.compose.runtime.rememberUpdatedState(onLoadMore)
-    androidx.compose.runtime.LaunchedEffect(listState) {
-        androidx.compose.runtime.snapshotFlow {
-            val layout = listState.layoutInfo
-            (layout.visibleItemsInfo.lastOrNull()?.index ?: 0) to layout.totalItemsCount
-        }.collect { (last, total) ->
-            // Checked again whenever the list grows, so a page that adds only a
-            // shelf or two, leaving the end still in view, asks for the next.
-            if (total > 0 && last >= total - 6) more()
-        }
+    // Home arrives a page of shelves at a time. Each shelf is a tab, so the
+    // next page is asked for while the last few tabs are on, or scrolled to.
+    androidx.compose.runtime.LaunchedEffect(index, shelves.size) {
+        if (shelves.isNotEmpty() && index >= shelves.size - 3) more()
     }
+    val tabsScroll = rememberScrollState()
+    androidx.compose.runtime.LaunchedEffect(tabsScroll) {
+        androidx.compose.runtime.snapshotFlow { tabsScroll.maxValue > 0 && tabsScroll.value >= tabsScroll.maxValue - 120 }
+            .collect { atEnd -> if (atEnd) more() }
+    }
+    val density = androidx.compose.ui.platform.LocalDensity.current
     LazyColumn(
-        Modifier.fillMaxSize(),
-        state = listState,
+        Modifier
+            .fillMaxSize()
+            // Swipe sideways for the next or previous shelf.
+            .pointerInput(shelves.size, index) {
+                var travel = 0f
+                val needed = with(density) { 72.dp.toPx() }
+                detectHorizontalDragGestures(
+                    onDragStart = { travel = 0f },
+                    onHorizontalDrag = { _, amount -> travel += amount },
+                    onDragEnd = {
+                        val next = when {
+                            travel < -needed -> index + 1
+                            travel > needed -> index - 1
+                            else -> index
+                        }
+                        shelves.getOrNull(next)?.let { chosen = it.title }
+                    },
+                )
+            },
         contentPadding = PaddingValues(bottom = 120.dp),
     ) {
         item { PageTitle(stringResource(R.string.minimal_music)) }
         if (!signedIn) item { TextAction(stringResource(R.string.sign_in_youtube_music), onSignIn) }
-        when (state) {
-            is UiState.Loading -> item { Quiet("…") }
-            is UiState.Error -> item {
+        when {
+            state is UiState.Error -> item {
                 Quiet(state.message)
                 TextAction(stringResource(R.string.retry), onRetry)
             }
-            is UiState.Success -> {
-                val shelves = state.data.filter { it.items.isNotEmpty() }
-                shelves.firstOrNull()?.let { first ->
-                    item { SectionLabel(first.title) }
-                    item {
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = INSET),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            items(first.items.take(12)) { item ->
-                                Cover(
-                                    url = item.thumbnailUrl,
-                                    size = 72.dp,
-                                    modifier = Modifier.itemClicks({ onItem(item, first.title) }, { onLongPress(item) }),
-                                )
-                            }
+            shelf == null -> item { Quiet("…") }
+            else -> {
+                item {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(tabsScroll)
+                            .padding(horizontal = INSET, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        shelves.forEachIndexed { at, each ->
+                            TabWord(each.title, on = at == index) { chosen = each.title }
                         }
                     }
                 }
-                shelves.drop(1).forEach { shelf ->
-                    item { SectionLabel(shelf.title) }
-                    items(shelf.items.take(6)) { item ->
-                        TextRow(
-                            title = item.title,
-                            subtitle = item.subtitle,
-                            onClick = { onItem(item, shelf.title) },
-                            onLongPress = { onLongPress(item) },
-                        )
-                    }
+                item { Spacer(Modifier.height(10.dp)) }
+                items(shelf.items) { item ->
+                    PlayRow(
+                        item,
+                        onOpen = { onItem(item, shelf.title) },
+                        // A song plays from its own row; a mix, album, playlist or
+                        // artist plays straight away from the circle.
+                        onPlay = if (item.videoId != null) ({ onItem(item, shelf.title) }) else ({ onPlay(item) }),
+                        onLongPress = { onLongPress(item) },
+                    )
                 }
             }
         }
     }
+}
+
+/** A tab in small bold capitals: white when on, grey when not. */
+@Composable
+private fun TabWord(label: String, on: Boolean, onClick: () -> Unit) {
+    Text(
+        label.uppercase(),
+        fontSize = 15.sp,
+        letterSpacing = 0.5.sp,
+        fontWeight = FontWeight.Bold,
+        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+        maxLines = 1,
+        color = if (on) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.36f),
+        modifier = Modifier.clickable(onClick = onClick).padding(vertical = 4.dp),
+    )
 }
 
 // ---- Library ----
@@ -417,16 +451,7 @@ private fun MinimalLibrary(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 labels.forEachIndexed { index, label ->
-                    val on = index == word
-                    Text(
-                        label.uppercase(),
-                        fontSize = 15.sp,
-                        letterSpacing = 0.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                        color = if (on) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.36f),
-                        modifier = Modifier.clickable { word = index }.padding(vertical = 4.dp),
-                    )
+                    TabWord(label, on = index == word) { word = index }
                 }
             }
         }
