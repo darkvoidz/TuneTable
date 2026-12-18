@@ -1629,8 +1629,6 @@
     <string name="panorama_cover_behind_subtitle">La pochette du titre en cours, estompée, derrière chaque page. Elle glisse quand vous balayez.</string>
     <string name="panorama_drifting_title">Nom du titre sur l\'accueil</string>
     <string name="panorama_drifting_title_subtitle">Le nom du titre en cours, immense et estompé, défile lentement derrière l\'accueil.</string>
-    <string name="panorama_idle_screen">Écran de veille</string>
-    <string name="panorama_idle_screen_subtitle">Après une minute sans toucher pendant la lecture, la pochette remplit l\'écran avec l\'heure. Touchez pour revenir.</string>
     <string name="panorama_go_to">aller à</string>
     <string name="panorama_you">vous</string>
     <string name="panorama_account">compte</string>
@@ -1646,8 +1644,6 @@
     <string name="visualiser_style">Lequel s’affiche</string>
     <string name="visualiser_lock_screen">Sur l’écran de verrouillage</string>
     <string name="visualiser_lock_screen_subtitle">L’afficher quand vous réveillez le téléphone verrouillé pendant la lecture</string>
-    <string name="visualiser_idle">Après une minute sans toucher</string>
-    <string name="visualiser_idle_subtitle">Remplit l’écran pendant la lecture</string>
     <string name="visualiser_hint">Balayez pour en changer · touchez deux fois pour la liste</string>
     <string name="visualiser_neon_floor">sol néon</string>
     <string name="visualiser_neon_floor_desc">une grille qui roule vers vous, éclairée par les basses</string>
@@ -1691,4 +1687,9 @@
     <string name="visualiser_strobe_grid_desc">des carrés qui clignotent un motif au rythme</string>
     <string name="visualiser_lyric_pulse">paroles pulsées</string>
     <string name="visualiser_lyric_pulse_desc">la ligne chantée, battant avec le kick</string>
+    <string name="pin_to_start">Épingler à l\'accueil</string>
+    <string name="unpin_from_start">Retirer de l\'accueil</string>
+    <string name="minimal_pins">épinglés</string>
+    <string name="minimal_recents">récents</string>
+    <string name="minimal_new">nouveau</string>
 </resources>

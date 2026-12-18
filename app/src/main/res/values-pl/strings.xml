@@ -1673,8 +1673,6 @@
     <string name="panorama_cover_behind_subtitle">Okładka odtwarzanego utworu, blada, za każdą stroną. Przesuwa się przy przewijaniu.</string>
     <string name="panorama_drifting_title">Nazwa utworu na Głównej</string>
     <string name="panorama_drifting_title_subtitle">Nazwa odtwarzanego utworu, ogromna i blada, powoli przesuwa się za stroną Główną.</string>
-    <string name="panorama_idle_screen">Ekran spoczynku</string>
-    <string name="panorama_idle_screen_subtitle">Po minucie bez dotyku podczas odtwarzania okładka z godziną wypełnia ekran. Dotknij, aby wrócić.</string>
     <string name="panorama_go_to">przejdź do</string>
     <string name="panorama_you">ty</string>
     <string name="panorama_account">konto</string>
@@ -1690,8 +1688,6 @@
     <string name="visualiser_style">Która gra</string>
     <string name="visualiser_lock_screen">Na ekranie blokady</string>
     <string name="visualiser_lock_screen_subtitle">Pokaż po wybudzeniu zablokowanego telefonu, gdy gra muzyka</string>
-    <string name="visualiser_idle">Po minucie bez dotyku</string>
-    <string name="visualiser_idle_subtitle">Wypełnia ekran podczas odtwarzania</string>
     <string name="visualiser_hint">Przesuń po inną · stuknij dwa razy po listę</string>
     <string name="visualiser_neon_floor">neonowa podłoga</string>
     <string name="visualiser_neon_floor_desc">siatka tocząca się ku tobie, oświetlona basem</string>
@@ -1735,4 +1731,9 @@
     <string name="visualiser_strobe_grid_desc">kwadraty błyskające wzorem w rytm</string>
     <string name="visualiser_lyric_pulse">puls tekstu</string>
     <string name="visualiser_lyric_pulse_desc">śpiewana linia, pulsująca ze stopą</string>
+    <string name="pin_to_start">Przypnij do startu</string>
+    <string name="unpin_from_start">Odepnij od startu</string>
+    <string name="minimal_pins">przypięte</string>
+    <string name="minimal_recents">ostatnie</string>
+    <string name="minimal_new">nowe</string>
 </resources>

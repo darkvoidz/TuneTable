@@ -518,12 +518,8 @@ object AppSettings {
     val minimalPlayerCover = MutableStateFlow(true)
     val minimalPlayerGlow = MutableStateFlow(true)
 
-    /**
-     * Panorama and Minimal: after a minute untouched while playing, the
-     * visualiser fills the screen. Off unless chosen. (Once the idle screen,
-     * hence the key; the choice carries over.)
-     */
-    val panoramaIdleScreen = MutableStateFlow(false)
+    /** Albums, playlists and artists pinned to Minimal's start screen, newest first. */
+    val startPins = MutableStateFlow<List<StartPin>>(emptyList())
 
     /** Which visualiser plays: a [com.darkvoidz.tunetable.visualiser.VisualiserStyle] id. */
     val visualiserStyle = MutableStateFlow("neon_floor")
@@ -1308,10 +1304,10 @@ object AppSettings {
         minimalGlow.value = prefs.getBoolean(KEY_MINIMAL_GLOW, false)
         minimalPlayerCover.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_COVER, true)
         minimalPlayerGlow.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_GLOW, true)
-        panoramaIdleScreen.value = prefs.getBoolean(KEY_PANORAMA_IDLE_SCREEN, false)
         visualiserStyle.value = prefs.getString(KEY_VISUALISER_STYLE, null) ?: "neon_floor"
         lockClock.value = prefs.getString(KEY_LOCK_CLOCK, null).orEmpty()
         tabOrder.value = parseTabOrder(prefs.getString(KEY_TAB_ORDER, null))
+        startPins.value = parseStartPins(prefs.getString(KEY_START_PINS, null))
         hiddenTabs.value = prefs.getString(KEY_HIDDEN_TABS, null).orEmpty().split(',')
             .mapNotNull { it.toIntOrNull() }.filter { it in 1..4 }.toSet()
         visualiserLockScreen.value = prefs.getBoolean(KEY_VISUALISER_LOCK_SCREEN, false)
@@ -1882,11 +1878,6 @@ object AppSettings {
     fun setPanoramaDriftingTitle(value: Boolean) {
         panoramaDriftingTitle.value = value
         prefs.edit().putBoolean(KEY_PANORAMA_DRIFTING_TITLE, value).apply()
-    }
-
-    fun setPanoramaIdleScreen(value: Boolean) {
-        panoramaIdleScreen.value = value
-        prefs.edit().putBoolean(KEY_PANORAMA_IDLE_SCREEN, value).apply()
     }
 
     fun setTabOrder(order: List<Int>) {
@@ -2702,6 +2693,39 @@ object AppSettings {
      * disappears from the row without them ever having touched it, the moment
      * they pin a sixth. Unpinning always succeeds.
      */
+    /** Pins [pin] to Minimal's start screen, or unpins it. Returns whether it is pinned now. */
+    fun toggleStartPin(pin: StartPin): Boolean {
+        val now = startPins.value
+        val pinned = now.none { it.browseId == pin.browseId }
+        val next = if (pinned) listOf(pin) + now else now.filterNot { it.browseId == pin.browseId }
+        startPins.value = next.take(MAX_START_PINS)
+        prefs.edit().putString(KEY_START_PINS, startPinsJson(startPins.value)).apply()
+        return pinned
+    }
+
+    internal fun startPinsJson(pins: List<StartPin>): String = org.json.JSONArray().apply {
+        pins.forEach { p ->
+            put(
+                org.json.JSONObject()
+                    .put("id", p.browseId)
+                    .put("title", p.title)
+                    .put("subtitle", p.subtitle)
+                    .put("art", p.thumbnailUrl ?: ""),
+            )
+        }
+    }.toString()
+
+    internal fun parseStartPins(raw: String?): List<StartPin> = runCatching {
+        val arr = org.json.JSONArray(raw ?: return emptyList())
+        (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            StartPin(id, o.optString("title"), o.optString("subtitle"), o.optString("art").takeIf { it.isNotBlank() })
+        }
+    }.getOrDefault(emptyList())
+
+    const val MAX_START_PINS = 12
+
     fun togglePinnedPlaylist(browseId: String): Boolean {
         val current = pinnedPlaylists.value
         val updated = when {
@@ -2894,10 +2918,10 @@ object AppSettings {
     private const val KEY_MINIMAL_GLOW = "minimal_glow"
     private const val KEY_MINIMAL_PLAYER_COVER = "minimal_player_cover"
     private const val KEY_MINIMAL_PLAYER_GLOW = "minimal_player_glow"
-    private const val KEY_PANORAMA_IDLE_SCREEN = "panorama_idle_screen"
     private const val KEY_VISUALISER_STYLE = "visualiser_style"
     private const val KEY_LOCK_CLOCK = "lock_clock"
     private const val KEY_TAB_ORDER = "tab_order"
+    private const val KEY_START_PINS = "start_pins"
     private const val KEY_HIDDEN_TABS = "hidden_tabs"
     // A getter: the flows above are made before this line runs.
     val DEFAULT_TAB_ORDER: List<Int> get() = listOf(0, 1, 2, 3, 4)
@@ -3022,5 +3046,5 @@ object AppSettings {
     private const val KEY_LAST_VERSION_CODE = "last_version_code"
 }
 
-
-
+/** Something pinned to Minimal's start screen: enough to draw it and open it. */
+data class StartPin(val browseId: String, val title: String, val subtitle: String, val thumbnailUrl: String?)

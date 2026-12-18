@@ -1633,8 +1633,6 @@
     <string name="panorama_cover_behind_subtitle">עטיפת השיר המתנגן, חיוורת, מאחורי כל דף. היא זזה כשמחליקים.</string>
     <string name="panorama_drifting_title">שם השיר בבית</string>
     <string name="panorama_drifting_title_subtitle">שם השיר המתנגן, ענק וחיוור, גולש לאט מאחורי דף הבית.</string>
-    <string name="panorama_idle_screen">מסך מנוחה</string>
-    <string name="panorama_idle_screen_subtitle">אחרי דקה בלי מגע בזמן ניגון, העטיפה ממלאת את המסך עם השעה. הקישו כדי לחזור.</string>
     <string name="panorama_go_to">מעבר אל</string>
     <string name="panorama_you">אתה</string>
     <string name="panorama_account">חשבון</string>
@@ -1650,8 +1648,6 @@
     <string name="visualiser_style">איזה מוצג</string>
     <string name="visualiser_lock_screen">במסך הנעילה</string>
     <string name="visualiser_lock_screen_subtitle">להציג כשמעירים טלפון נעול בזמן שמתנגנת מוזיקה</string>
-    <string name="visualiser_idle">אחרי דקה בלי מגע</string>
-    <string name="visualiser_idle_subtitle">ממלא את המסך בזמן שמתנגנת מוזיקה</string>
     <string name="visualiser_hint">החלקה לאחר · הקשה כפולה לרשימה</string>
     <string name="visualiser_neon_floor">רצפת ניאון</string>
     <string name="visualiser_neon_floor_desc">רשת שמתגלגלת לעברך, מוארת מהבס</string>
@@ -1695,4 +1691,9 @@
     <string name="visualiser_strobe_grid_desc">ריבועים שמהבהבים דפוס בקצב</string>
     <string name="visualiser_lyric_pulse">פעימת מילים</string>
     <string name="visualiser_lyric_pulse_desc">השורה המושרת, פועמת עם המכה</string>
+    <string name="pin_to_start">הצמד למסך הפתיחה</string>
+    <string name="unpin_from_start">בטל הצמדה ממסך הפתיחה</string>
+    <string name="minimal_pins">מוצמדים</string>
+    <string name="minimal_recents">אחרונים</string>
+    <string name="minimal_new">חדש</string>
 </resources>

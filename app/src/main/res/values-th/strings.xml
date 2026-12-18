@@ -1603,8 +1603,6 @@
     <string name="panorama_cover_behind_subtitle">ปกเพลงที่กำลังเล่นแบบจางๆ อยู่หลังทุกหน้า และเลื่อนตามเมื่อปัด</string>
     <string name="panorama_drifting_title">ชื่อเพลงบนหน้าหลัก</string>
     <string name="panorama_drifting_title_subtitle">ชื่อเพลงที่กำลังเล่นตัวใหญ่และจาง เลื่อนช้าๆ อยู่หลังหน้าหลัก</string>
-    <string name="panorama_idle_screen">หน้าจอพัก</string>
-    <string name="panorama_idle_screen_subtitle">เมื่อไม่ได้แตะหนึ่งนาทีขณะเล่นเพลง ปกพร้อมเวลาจะเต็มหน้าจอ แตะเพื่อกลับ</string>
     <string name="panorama_go_to">ไปที่</string>
     <string name="panorama_you">คุณ</string>
     <string name="panorama_account">บัญชี</string>
@@ -1620,8 +1618,6 @@
     <string name="visualiser_style">อันที่เล่น</string>
     <string name="visualiser_lock_screen">บนหน้าจอล็อก</string>
     <string name="visualiser_lock_screen_subtitle">แสดงเมื่อปลุกโทรศัพท์ที่ล็อกขณะเล่นเพลง</string>
-    <string name="visualiser_idle">หลังไม่ได้แตะหนึ่งนาที</string>
-    <string name="visualiser_idle_subtitle">เต็มหน้าจอขณะเล่นเพลง</string>
     <string name="visualiser_hint">ปัดเพื่อเปลี่ยน · แตะสองครั้งเพื่อดูรายการ</string>
     <string name="visualiser_neon_floor">พื้นนีออน</string>
     <string name="visualiser_neon_floor_desc">ตารางที่เลื่อนเข้าหาคุณ สว่างตามเสียงเบส</string>
@@ -1665,4 +1661,9 @@
     <string name="visualiser_strobe_grid_desc">ช่องที่กะพริบเป็นลวดลายตามจังหวะ</string>
     <string name="visualiser_lyric_pulse">เนื้อเพลงตามจังหวะ</string>
     <string name="visualiser_lyric_pulse_desc">บรรทัดที่กำลังร้อง เต้นตามจังหวะกลอง</string>
+    <string name="pin_to_start">ปักหมุดที่หน้าเริ่ม</string>
+    <string name="unpin_from_start">เลิกปักหมุดจากหน้าเริ่ม</string>
+    <string name="minimal_pins">ปักหมุด</string>
+    <string name="minimal_recents">ล่าสุด</string>
+    <string name="minimal_new">ใหม่</string>
 </resources>

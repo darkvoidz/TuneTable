@@ -128,6 +128,9 @@ fun BrowseActionsMenu(
      */
     isPinned: Boolean = false,
     onTogglePin: (() -> Unit)? = null,
+    /** Minimal only: pins the album, playlist or artist to the start screen, or unpins it. */
+    isPinnedToStart: Boolean = false,
+    onTogglePinToStart: (() -> Unit)? = null,
     onRename: ((String) -> Unit)? = null,
     /**
      * Opens the reorder page for one of the account's own playlists — set
@@ -260,6 +263,13 @@ fun BrowseActionsMenu(
                 ActionRow(
                     SfIcons.Pin,
                     stringResource(if (isPinned) R.string.unpin else R.string.pin),
+                    onClick = it,
+                )
+            }
+            onTogglePinToStart?.let {
+                ActionRow(
+                    SfIcons.Pin,
+                    stringResource(if (isPinnedToStart) R.string.unpin_from_start else R.string.pin_to_start),
                     onClick = it,
                 )
             }

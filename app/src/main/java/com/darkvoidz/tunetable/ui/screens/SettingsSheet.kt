@@ -25,7 +25,6 @@ import com.darkvoidz.tunetable.ui.theme.panoramaFeather
 import com.darkvoidz.tunetable.ui.components.AccentColourDialog
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Dashboard
@@ -1808,17 +1807,6 @@ fun SettingsScreen(
                             }
                         }
                     }
-                }
-                val idleTitle = stringResource(R.string.visualiser_idle)
-                row(idleTitle, "visualiser", "idle", "screen saver", "minute") {
-                    val on by AppSettings.panoramaIdleScreen.collectAsStateWithLifecycle()
-                    SettingsRow(
-                        icon = Icons.Rounded.Bedtime,
-                        title = idleTitle,
-                        subtitle = stringResource(R.string.visualiser_idle_subtitle),
-                        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setPanoramaIdleScreen) },
-                        onClick = { AppSettings.setPanoramaIdleScreen(!on) },
-                    )
                 }
                 val vizColoursTitle = stringResource(R.string.panorama_colours)
                 row(vizColoursTitle, "visualiser", "colours", "colors") {

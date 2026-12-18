@@ -1580,8 +1580,6 @@
     <string name="panorama_cover_behind_subtitle">Çalan şarkının kapağı, soluk, her sayfanın arkasında. Kaydırdıkça kayar.</string>
     <string name="panorama_drifting_title">Ana sayfada şarkı adı</string>
     <string name="panorama_drifting_title_subtitle">Çalan şarkının adı, kocaman ve soluk, ana sayfanın arkasında yavaşça kayar.</string>
-    <string name="panorama_idle_screen">Bekleme ekranı</string>
-    <string name="panorama_idle_screen_subtitle">Müzik çalarken bir dakika dokunulmazsa kapak saatle birlikte ekranı doldurur. Dönmek için dokunun.</string>
     <string name="panorama_go_to">git</string>
     <string name="panorama_you">sen</string>
     <string name="panorama_account">hesap</string>
@@ -1597,8 +1595,6 @@
     <string name="visualiser_style">Hangisi oynasın</string>
     <string name="visualiser_lock_screen">Kilit ekranında</string>
     <string name="visualiser_lock_screen_subtitle">Müzik çalarken kilitli telefonu uyandırınca göster</string>
-    <string name="visualiser_idle">Bir dakika dokunulmazsa</string>
-    <string name="visualiser_idle_subtitle">Müzik çalarken ekranı doldurur</string>
     <string name="visualiser_hint">Başkası için kaydır · liste için iki kez dokun</string>
     <string name="visualiser_neon_floor">neon zemin</string>
     <string name="visualiser_neon_floor_desc">basla aydınlanan, sana doğru kayan bir ızgara</string>
@@ -1642,4 +1638,9 @@
     <string name="visualiser_strobe_grid_desc">ritimde desen yakan kareler</string>
     <string name="visualiser_lyric_pulse">söz nabzı</string>
     <string name="visualiser_lyric_pulse_desc">söylenen satır, vuruşla atar</string>
+    <string name="pin_to_start">Başlangıca sabitle</string>
+    <string name="unpin_from_start">Başlangıçtan kaldır</string>
+    <string name="minimal_pins">sabitler</string>
+    <string name="minimal_recents">son çalınanlar</string>
+    <string name="minimal_new">yeni</string>
 </resources>

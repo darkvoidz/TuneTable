@@ -1623,8 +1623,6 @@
     <string name="panorama_cover_behind_subtitle">चल रहे गाने का कवर, हल्का, हर पेज के पीछे। स्वाइप करने पर यह खिसकता है।</string>
     <string name="panorama_drifting_title">होम पर गाने का नाम</string>
     <string name="panorama_drifting_title_subtitle">चल रहे गाने का नाम, बड़ा और हल्का, होम के पीछे धीरे-धीरे खिसकता है।</string>
-    <string name="panorama_idle_screen">आइडल स्क्रीन</string>
-    <string name="panorama_idle_screen_subtitle">संगीत चलते समय एक मिनट तक न छूने पर, कवर समय के साथ स्क्रीन भर देता है। वापस आने के लिए टैप करें।</string>
     <string name="panorama_go_to">यहाँ जाएँ</string>
     <string name="panorama_you">आप</string>
     <string name="panorama_account">खाता</string>
@@ -1640,8 +1638,6 @@
     <string name="visualiser_style">कौन-सा चले</string>
     <string name="visualiser_lock_screen">लॉक स्क्रीन पर</string>
     <string name="visualiser_lock_screen_subtitle">संगीत चलते समय लॉक फ़ोन जगाने पर इसे दिखाएँ</string>
-    <string name="visualiser_idle">एक मिनट बिना छुए</string>
-    <string name="visualiser_idle_subtitle">संगीत चलते समय स्क्रीन भर दे</string>
     <string name="visualiser_hint">दूसरे के लिए स्वाइप करें · सूची के लिए दो बार टैप करें</string>
     <string name="visualiser_neon_floor">नियॉन फ़र्श</string>
     <string name="visualiser_neon_floor_desc">आपकी ओर बढ़ता ग्रिड, बेस से रोशन</string>
@@ -1685,4 +1681,9 @@
     <string name="visualiser_strobe_grid_desc">बीट पर पैटर्न चमकाते वर्ग</string>
     <string name="visualiser_lyric_pulse">लिरिक पल्स</string>
     <string name="visualiser_lyric_pulse_desc">गाई जा रही पंक्ति, किक के साथ धड़कती</string>
+    <string name="pin_to_start">शुरुआत में पिन करें</string>
+    <string name="unpin_from_start">शुरुआत से हटाएँ</string>
+    <string name="minimal_pins">पिन</string>
+    <string name="minimal_recents">हाल के</string>
+    <string name="minimal_new">नया</string>
 </resources>

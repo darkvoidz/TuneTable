@@ -1597,8 +1597,6 @@
     <string name="panorama_cover_behind_subtitle">Sampul lagu yang diputar, samar, di belakang setiap halaman. Bergeser saat Anda menggeser.</string>
     <string name="panorama_drifting_title">Nama lagu di Beranda</string>
     <string name="panorama_drifting_title_subtitle">Nama lagu yang diputar, besar dan samar, bergeser pelan di belakang Beranda.</string>
-    <string name="panorama_idle_screen">Layar diam</string>
-    <string name="panorama_idle_screen_subtitle">Setelah satu menit tanpa sentuhan saat musik diputar, sampul memenuhi layar dengan jam. Ketuk untuk kembali.</string>
     <string name="panorama_go_to">buka</string>
     <string name="panorama_you">kamu</string>
     <string name="panorama_account">akun</string>
@@ -1614,8 +1612,6 @@
     <string name="visualiser_style">Yang diputar</string>
     <string name="visualiser_lock_screen">Di layar kunci</string>
     <string name="visualiser_lock_screen_subtitle">Tampilkan saat membangunkan ponsel terkunci ketika musik diputar</string>
-    <string name="visualiser_idle">Setelah semenit tak disentuh</string>
-    <string name="visualiser_idle_subtitle">Memenuhi layar saat musik diputar</string>
     <string name="visualiser_hint">Geser untuk yang lain · ketuk dua kali untuk daftar</string>
     <string name="visualiser_neon_floor">lantai neon</string>
     <string name="visualiser_neon_floor_desc">kisi yang bergulir ke arahmu, diterangi bass</string>
@@ -1659,4 +1655,9 @@
     <string name="visualiser_strobe_grid_desc">kotak yang berkedip pola mengikuti ketukan</string>
     <string name="visualiser_lyric_pulse">lirik berdenyut</string>
     <string name="visualiser_lyric_pulse_desc">baris yang dinyanyikan, berdenyut dengan ketukan</string>
+    <string name="pin_to_start">Sematkan ke awal</string>
+    <string name="unpin_from_start">Lepas dari awal</string>
+    <string name="minimal_pins">disematkan</string>
+    <string name="minimal_recents">terbaru</string>
+    <string name="minimal_new">baru</string>
 </resources>

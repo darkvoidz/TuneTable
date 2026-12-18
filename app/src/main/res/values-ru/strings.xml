@@ -1662,8 +1662,6 @@
     <string name="panorama_cover_behind_subtitle">Обложка играющего трека, бледная, за каждой страницей. Сдвигается при пролистывании.</string>
     <string name="panorama_drifting_title">Название трека на главной</string>
     <string name="panorama_drifting_title_subtitle">Название играющего трека, огромное и бледное, медленно плывёт за главной.</string>
-    <string name="panorama_idle_screen">Экран ожидания</string>
-    <string name="panorama_idle_screen_subtitle">Через минуту без касаний во время воспроизведения обложка со временем заполняет экран. Коснитесь, чтобы вернуться.</string>
     <string name="panorama_go_to">перейти</string>
     <string name="panorama_you">вы</string>
     <string name="panorama_account">аккаунт</string>
@@ -1679,8 +1677,6 @@
     <string name="visualiser_style">Какой показывать</string>
     <string name="visualiser_lock_screen">На экране блокировки</string>
     <string name="visualiser_lock_screen_subtitle">Показывать при пробуждении заблокированного телефона во время музыки</string>
-    <string name="visualiser_idle">Через минуту без касаний</string>
-    <string name="visualiser_idle_subtitle">Заполняет экран во время воспроизведения</string>
     <string name="visualiser_hint">Смахните для другого · двойное касание — список</string>
     <string name="visualiser_neon_floor">неоновый пол</string>
     <string name="visualiser_neon_floor_desc">сетка, бегущая к вам, подсвеченная басом</string>
@@ -1724,4 +1720,9 @@
     <string name="visualiser_strobe_grid_desc">квадраты, вспыхивающие узором в ритм</string>
     <string name="visualiser_lyric_pulse">пульс текста</string>
     <string name="visualiser_lyric_pulse_desc">поющаяся строка, пульсирующая с ударом</string>
+    <string name="pin_to_start">Закрепить на старте</string>
+    <string name="unpin_from_start">Открепить со старта</string>
+    <string name="minimal_pins">закреплённое</string>
+    <string name="minimal_recents">недавнее</string>
+    <string name="minimal_new">новое</string>
 </resources>

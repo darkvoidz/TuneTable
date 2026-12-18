@@ -2714,17 +2714,8 @@ private fun TuneTableApp(
     val panoramaDrag = remember { PanoramaDragState() }
     // Panorama: the page names to jump between.
     var panoramaJumpOpen by remember { mutableStateOf(false) }
-    // The visualiser, full screen: opened by hand, or after a minute untouched.
+    // The visualiser, full screen: opened from the start words or the jump list.
     var visualiserOpen by remember { mutableStateOf(false) }
-    val panoramaIdleEnabled by AppSettings.panoramaIdleScreen.collectAsStateWithLifecycle()
-    var panoramaLastTouch by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(panoramaOn, panoramaIdleEnabled, player.isPlaying, panoramaLastTouch, visualiserOpen) {
-        if (!panoramaOn || !panoramaIdleEnabled || !player.isPlaying || visualiserOpen) return@LaunchedEffect
-        val waited = System.currentTimeMillis() - panoramaLastTouch
-        kotlinx.coroutines.delay((com.darkvoidz.tunetable.ui.panorama.PANORAMA_IDLE_MS - waited).coerceAtLeast(0L))
-        // A minute untouched: the visualiser takes over, as if opened by hand.
-        visualiserOpen = true
-    }
     val panoramaStep: (Int) -> Unit = { dir ->
         selectedTab = shownTabs[(tabPos + dir + shownTabs.size) % shownTabs.size]
         navBarScroll.expand()
@@ -3316,22 +3307,6 @@ private fun TuneTableApp(
             .drawWithContent {
                 if (!coveredByPlayer) drawContent()
             }
-            // The visualiser's minute: every touch anywhere, seen before anything
-            // takes it and never consumed, resets it.
-            .then(
-                if (panoramaOn && panoramaIdleEnabled) {
-                    Modifier.pointerInput(Unit) {
-                        awaitPointerEventScope {
-                            while (true) {
-                                awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                                panoramaLastTouch = System.currentTimeMillis()
-                            }
-                        }
-                    }
-                } else {
-                    Modifier
-                },
-            ),
     ) {
         // A pushed page replaces the tab content but leaves the tab bar and
         // mini player in place.
@@ -6393,6 +6368,7 @@ private fun TuneTableApp(
             val downloadable = remote ||
                 target.browseId?.startsWith("local:playlist:sp_local_") == true
             val pinnedPlaylists by AppSettings.pinnedPlaylists.collectAsStateWithLifecycle()
+            val startPins by AppSettings.startPins.collectAsStateWithLifecycle()
             // Device playlists and directories have nowhere on the Library
             // page to be pinned to that would still mean anything off-device.
             val pinnableId = target.browseId?.takeIf {
@@ -6510,6 +6486,17 @@ private fun TuneTableApp(
                         }
                     },
                 isPinned = pinnableId != null && pinnableId in pinnedPlaylists,
+                isPinnedToStart = startPins.any { it.browseId == target.browseId },
+                onTogglePinToStart = target.browseId
+                    ?.takeIf { minimalLayout && !it.startsWith(LocalGroups.PREFIX) }
+                    ?.let { id ->
+                        {
+                            AppSettings.toggleStartPin(
+                                com.darkvoidz.tunetable.data.settings.StartPin(id, target.title, target.subtitle, target.thumbnailUrl),
+                            )
+                            browseActions = null
+                        }
+                    },
                 onTogglePin = pinnableId?.let { id ->
                     {
                         val nowPinned = AppSettings.togglePinnedPlaylist(id)
@@ -7354,10 +7341,7 @@ private fun TuneTableApp(
                 onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },
                 onNext = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToNextMediaItem() },
                 onPrevious = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToPrevious() },
-                onClose = {
-                    visualiserOpen = false
-                    panoramaLastTouch = System.currentTimeMillis()
-                },
+                onClose = { visualiserOpen = false },
             )
         }
         }

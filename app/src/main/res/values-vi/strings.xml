@@ -1537,8 +1537,6 @@
     <string name="panorama_cover_behind_subtitle">Ảnh bìa bài đang phát, mờ, phía sau mọi trang. Nó trôi theo khi bạn vuốt.</string>
     <string name="panorama_drifting_title">Tên bài trên Trang chủ</string>
     <string name="panorama_drifting_title_subtitle">Tên bài đang phát, rất lớn và mờ, trôi chậm phía sau Trang chủ.</string>
-    <string name="panorama_idle_screen">Màn hình chờ</string>
-    <string name="panorama_idle_screen_subtitle">Sau một phút không chạm khi đang phát nhạc, ảnh bìa cùng giờ sẽ phủ kín màn hình. Chạm để quay lại.</string>
     <string name="panorama_go_to">đi tới</string>
     <string name="panorama_you">bạn</string>
     <string name="panorama_account">tài khoản</string>
@@ -1554,8 +1552,6 @@
     <string name="visualiser_style">Hiển thị kiểu nào</string>
     <string name="visualiser_lock_screen">Trên màn hình khóa</string>
     <string name="visualiser_lock_screen_subtitle">Hiện khi đánh thức điện thoại đang khóa lúc nhạc phát</string>
-    <string name="visualiser_idle">Sau một phút không chạm</string>
-    <string name="visualiser_idle_subtitle">Phủ kín màn hình khi nhạc phát</string>
     <string name="visualiser_hint">Vuốt để đổi · chạm hai lần để xem danh sách</string>
     <string name="visualiser_neon_floor">sàn neon</string>
     <string name="visualiser_neon_floor_desc">lưới lăn về phía bạn, sáng theo tiếng bass</string>
@@ -1599,4 +1595,9 @@
     <string name="visualiser_strobe_grid_desc">các ô vuông nháy theo nhịp</string>
     <string name="visualiser_lyric_pulse">lời nhịp</string>
     <string name="visualiser_lyric_pulse_desc">dòng đang hát, đập theo tiếng trống</string>
+    <string name="pin_to_start">Ghim vào màn hình đầu</string>
+    <string name="unpin_from_start">Bỏ ghim khỏi màn hình đầu</string>
+    <string name="minimal_pins">đã ghim</string>
+    <string name="minimal_recents">gần đây</string>
+    <string name="minimal_new">mới</string>
 </resources>

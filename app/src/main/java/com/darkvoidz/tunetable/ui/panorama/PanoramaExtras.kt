@@ -420,9 +420,6 @@ private const val JUMP_STAGGER_MS = 40L
 private const val JUMP_SWING_OUT_MS = 180
 private const val JUMP_STAGGER_OUT_MS = 18L
 
-/** How long without a touch, while playing, before the visualiser comes up (if chosen). */
-const val PANORAMA_IDLE_MS = 60_000L
-
 /**
  * Home's shelves with Panorama's "top artists" row put in second: the artists
  * you play most, from the play counts kept on this phone, since YouTube's feed

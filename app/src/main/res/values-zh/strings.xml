@@ -1597,8 +1597,6 @@
     <string name="panorama_cover_behind_subtitle">正在播放歌曲的封面淡淡地显示在每个页面背后，滑动时随之移动。</string>
     <string name="panorama_drifting_title">主页上的歌名</string>
     <string name="panorama_drifting_title_subtitle">正在播放的歌名以巨大的淡色字体在主页背后缓缓滑过。</string>
-    <string name="panorama_idle_screen">待机画面</string>
-    <string name="panorama_idle_screen_subtitle">播放音乐时一分钟未触摸，封面和时间将铺满屏幕。轻触即可返回。</string>
     <string name="panorama_go_to">前往</string>
     <string name="panorama_you">你</string>
     <string name="panorama_account">账号</string>
@@ -1614,8 +1612,6 @@
     <string name="visualiser_style">播放哪个</string>
     <string name="visualiser_lock_screen">在锁屏上</string>
     <string name="visualiser_lock_screen_subtitle">音乐播放时唤醒锁定的手机即显示</string>
-    <string name="visualiser_idle">一分钟未触碰后</string>
-    <string name="visualiser_idle_subtitle">音乐播放时铺满屏幕</string>
     <string name="visualiser_hint">滑动切换 · 双击查看列表</string>
     <string name="visualiser_neon_floor">霓虹地面</string>
     <string name="visualiser_neon_floor_desc">随低音发光、向你滚来的网格</string>
@@ -1659,4 +1655,9 @@
     <string name="visualiser_strobe_grid_desc">随节拍闪烁图案的方格</string>
     <string name="visualiser_lyric_pulse">歌词脉动</string>
     <string name="visualiser_lyric_pulse_desc">正在唱的歌词随鼓点跳动</string>
+    <string name="pin_to_start">固定到开始</string>
+    <string name="unpin_from_start">从开始取消固定</string>
+    <string name="minimal_pins">已固定</string>
+    <string name="minimal_recents">最近</string>
+    <string name="minimal_new">新发行</string>
 </resources>

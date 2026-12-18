@@ -1458,8 +1458,6 @@
     <string name="panorama_cover_behind_subtitle">재생 중인 곡의 커버가 모든 페이지 뒤에 흐릿하게 보입니다. 스와이프하면 함께 움직입니다.</string>
     <string name="panorama_drifting_title">홈에 곡 이름</string>
     <string name="panorama_drifting_title_subtitle">재생 중인 곡 이름이 크고 흐릿하게 홈 뒤로 천천히 흐릅니다.</string>
-    <string name="panorama_idle_screen">대기 화면</string>
-    <string name="panorama_idle_screen_subtitle">재생 중 1분 동안 터치하지 않으면 커버와 시간이 화면을 채웁니다. 탭하면 돌아옵니다.</string>
     <string name="panorama_go_to">이동</string>
     <string name="panorama_you">나</string>
     <string name="panorama_account">계정</string>
@@ -1475,8 +1473,6 @@
     <string name="visualiser_style">재생할 것</string>
     <string name="visualiser_lock_screen">잠금 화면에서</string>
     <string name="visualiser_lock_screen_subtitle">음악 재생 중 잠긴 휴대폰을 깨우면 표시</string>
-    <string name="visualiser_idle">1분 동안 손대지 않으면</string>
-    <string name="visualiser_idle_subtitle">재생 중 화면을 가득 채움</string>
     <string name="visualiser_hint">스와이프로 다른 것 · 두 번 탭하여 목록</string>
     <string name="visualiser_neon_floor">네온 바닥</string>
     <string name="visualiser_neon_floor_desc">베이스로 빛나며 다가오는 격자</string>
@@ -1520,4 +1516,9 @@
     <string name="visualiser_strobe_grid_desc">비트에 맞춰 무늬로 번쩍이는 칸</string>
     <string name="visualiser_lyric_pulse">가사 펄스</string>
     <string name="visualiser_lyric_pulse_desc">부르는 줄이 킥에 맞춰 뛰는</string>
+    <string name="pin_to_start">시작에 고정</string>
+    <string name="unpin_from_start">시작에서 고정 해제</string>
+    <string name="minimal_pins">고정</string>
+    <string name="minimal_recents">최근</string>
+    <string name="minimal_new">새 음악</string>
 </resources>

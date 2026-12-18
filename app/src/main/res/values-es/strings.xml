@@ -1600,8 +1600,6 @@
     <string name="panorama_cover_behind_subtitle">La portada de la canción que suena, tenue, detrás de cada página. Se desplaza al deslizar.</string>
     <string name="panorama_drifting_title">Nombre de la canción en Inicio</string>
     <string name="panorama_drifting_title_subtitle">El nombre de la canción que suena, enorme y tenue, se desliza despacio detrás de Inicio.</string>
-    <string name="panorama_idle_screen">Pantalla en reposo</string>
-    <string name="panorama_idle_screen_subtitle">Tras un minuto sin tocar mientras suena música, la portada llena la pantalla con la hora. Toca para volver.</string>
     <string name="panorama_go_to">ir a</string>
     <string name="panorama_you">tú</string>
     <string name="panorama_account">cuenta</string>
@@ -1617,8 +1615,6 @@
     <string name="visualiser_style">Cuál se muestra</string>
     <string name="visualiser_lock_screen">En la pantalla de bloqueo</string>
     <string name="visualiser_lock_screen_subtitle">Mostrarlo al activar el teléfono bloqueado mientras suena música</string>
-    <string name="visualiser_idle">Tras un minuto sin tocar</string>
-    <string name="visualiser_idle_subtitle">Llena la pantalla mientras suena música</string>
     <string name="visualiser_hint">Desliza para otro · toca dos veces para la lista</string>
     <string name="visualiser_neon_floor">suelo neón</string>
     <string name="visualiser_neon_floor_desc">una cuadrícula que avanza hacia ti, iluminada por los graves</string>
@@ -1662,4 +1658,9 @@
     <string name="visualiser_strobe_grid_desc">cuadros que destellan un patrón al ritmo</string>
     <string name="visualiser_lyric_pulse">letra al pulso</string>
     <string name="visualiser_lyric_pulse_desc">la línea que se canta, latiendo con el bombo</string>
+    <string name="pin_to_start">Fijar en inicio</string>
+    <string name="unpin_from_start">Quitar de inicio</string>
+    <string name="minimal_pins">fijados</string>
+    <string name="minimal_recents">recientes</string>
+    <string name="minimal_new">nuevo</string>
 </resources>

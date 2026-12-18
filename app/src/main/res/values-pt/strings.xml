@@ -1633,8 +1633,6 @@
     <string name="panorama_cover_behind_subtitle">A capa da música tocando, suave, atrás de cada página. Ela se move quando você desliza.</string>
     <string name="panorama_drifting_title">Nome da música no Início</string>
     <string name="panorama_drifting_title_subtitle">O nome da música tocando, enorme e suave, desliza devagar atrás do Início.</string>
-    <string name="panorama_idle_screen">Tela de repouso</string>
-    <string name="panorama_idle_screen_subtitle">Após um minuto sem toque enquanto a música toca, a capa preenche a tela com a hora. Toque para voltar.</string>
     <string name="panorama_go_to">ir para</string>
     <string name="panorama_you">você</string>
     <string name="panorama_account">conta</string>
@@ -1650,8 +1648,6 @@
     <string name="visualiser_style">Qual aparece</string>
     <string name="visualiser_lock_screen">Na tela de bloqueio</string>
     <string name="visualiser_lock_screen_subtitle">Mostrar ao acordar o telefone bloqueado enquanto toca música</string>
-    <string name="visualiser_idle">Após um minuto sem toque</string>
-    <string name="visualiser_idle_subtitle">Preenche a tela enquanto toca música</string>
     <string name="visualiser_hint">Deslize para outro · toque duas vezes para a lista</string>
     <string name="visualiser_neon_floor">chão neon</string>
     <string name="visualiser_neon_floor_desc">uma grade que rola até você, acesa pelo grave</string>
@@ -1695,4 +1691,9 @@
     <string name="visualiser_strobe_grid_desc">quadrados que piscam um padrão no ritmo</string>
     <string name="visualiser_lyric_pulse">letra pulsante</string>
     <string name="visualiser_lyric_pulse_desc">a linha cantada, pulsando com o bumbo</string>
+    <string name="pin_to_start">Fixar no início</string>
+    <string name="unpin_from_start">Desafixar do início</string>
+    <string name="minimal_pins">fixados</string>
+    <string name="minimal_recents">recentes</string>
+    <string name="minimal_new">novo</string>
 </resources>

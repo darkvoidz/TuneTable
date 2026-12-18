@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.material.icons.rounded.Pause
 import androidx.activity.compose.BackHandler
+import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.asPaddingValues
@@ -174,6 +175,23 @@ fun MinimalLayer(
             }.getOrDefault(emptyList())
         }
     }
+    val startPins by com.darkvoidz.tunetable.data.settings.AppSettings.startPins.collectAsStateWithLifecycle()
+    // New albums and singles, those by artists you play first. Fetched once a visit.
+    val newReleases by androidx.compose.runtime.produceState(emptyList<ShelfItem>(), signedIn) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val all = com.darkvoidz.tunetable.data.YtMusicRepository.homeSupplement("FEmusic_new_releases")
+                    .getOrNull().orEmpty().flatMap { it.items }
+                    .filter { it.thumbnailUrl != null && it.browseId != null }
+                    .distinctBy { it.browseId }
+                val played = com.darkvoidz.tunetable.data.stats.ListeningStats
+                    .summary(com.darkvoidz.tunetable.data.stats.ReplayPeriod.ALL_TIME)
+                    .artists.map { it.title.lowercase() }.toSet()
+                val yours = all.filter { item -> played.any { it.isNotBlank() && item.subtitle.lowercase().contains(it) } }
+                (yours + all).distinctBy { it.browseId }.take(6)
+            }.getOrDefault(emptyList())
+        }
+    }
     BackHandler(enabled = !covered && page != MinimalPage.START) { page = MinimalPage.START }
     // A regular page opened off the start screen (radio, search, replay,
     // settings, history) leaves Minimal's pages aside. Once it's closed, or
@@ -199,16 +217,22 @@ fun MinimalLayer(
             .background(MaterialTheme.colorScheme.background),
     ) {
         backdrop()
+        androidx.compose.animation.SharedTransitionLayout(Modifier.fillMaxSize()) {
+        val sharedScope = this
         AnimatedContent(
             targetState = page,
             transitionSpec = {
-                val forward = targetState != MinimalPage.START
-                (slideInHorizontally(tween(320)) { if (forward) it / 4 else -it / 4 } + fadeIn(tween(260, 60)))
-                    .togetherWith(slideOutHorizontally(tween(220)) { if (forward) -it / 5 else it / 5 } + fadeOut(tween(180)))
+                // The other words fade while the tapped one grows into the
+                // page's title; the page's own rows then come in under it.
+                fadeIn(tween(260, 140)).togetherWith(fadeOut(tween(160)))
             },
             label = "minimal page",
             modifier = Modifier.fillMaxSize(),
         ) { shown ->
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalMinimalShared provides sharedScope,
+                LocalMinimalPageScope provides this,
+            ) {
             when (shown) {
                 MinimalPage.MUSIC -> MinimalMusic(homeState, signedIn, onSignIn, onRetryHome, onLoadMoreHome, refreshingHome, onRefreshHome, onHomeItem, onPlayItem, onItemLongPress)
                 MinimalPage.LIBRARY -> MinimalLibrary(libraryState, signedIn, onSignIn, onLibraryItem, onPlayItem, onItemLongPress) {
@@ -247,8 +271,13 @@ fun MinimalLayer(
                             }
                         }
                     },
+                    pins = startPins.map { ShelfItem(title = it.title, subtitle = it.subtitle, thumbnailUrl = it.thumbnailUrl, videoId = null, browseId = it.browseId) },
+                    newItems = newReleases,
+                    onItemLongPress = onItemLongPress,
                 )
             }
+            }
+        }
         }
         MinimalNowPlayingLine(
             song = song,
@@ -276,16 +305,19 @@ private fun MinimalStart(
     onMusic: () -> Unit,
     onLibrary: () -> Unit,
     onJump: (MinimalJump) -> Unit,
+    pins: List<ShelfItem> = emptyList(),
+    newItems: List<ShelfItem> = emptyList(),
+    onItemLongPress: (ShelfItem) -> Unit = {},
 ) {
-    // Swipe sideways on the start screen: what you played last, as a wall of covers.
+    // Swipe sideways on the start screen: pins, what you played last, and what's new.
     var recentOpen by remember { mutableStateOf(false) }
     BackHandler(enabled = recentOpen) { recentOpen = false }
     val swipe = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
     Box(
         Modifier
             .fillMaxSize()
-            .pointerInput(recent.isNotEmpty()) {
-                if (recent.isEmpty()) return@pointerInput
+            .pointerInput(recent.isNotEmpty() || pins.isNotEmpty()) {
+                if (recent.isEmpty() && pins.isEmpty()) return@pointerInput
                 var dragged = 0f
                 detectHorizontalDragGestures(
                     onDragStart = { dragged = 0f },
@@ -304,7 +336,7 @@ private fun MinimalStart(
                 .minimalEntrance(0),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            recent.take(9).forEach { item ->
+            (pins + recent).distinctBy { it.browseId ?: it.videoId ?: it.thumbnailUrl }.take(9).forEach { item ->
                 Box(Modifier.clickable { recentOpen = true }) { Cover(item.thumbnailUrl, 46.dp) }
             }
         }
@@ -322,15 +354,17 @@ private fun MinimalStart(
             stringResource(R.string.minimal_music),
             modifier = Modifier.minimalEntrance(0),
             mark = { if (playing) PlayCircle(22.dp, onClick = onOpenPlayer) },
+            shared = true,
             onClick = onMusic,
         )
         StartWord(
             stringResource(R.string.library),
             modifier = Modifier.minimalEntrance(1),
             mark = { if (libraryCover != null) Cover(libraryCover, 22.dp) },
+            shared = true,
             onClick = onLibrary,
         )
-        StartWord(stringResource(R.string.radio), modifier = Modifier.minimalEntrance(2), onClick = { onJump(MinimalJump.RADIO) })
+        StartWord(stringResource(R.string.radio), modifier = Modifier.minimalEntrance(2), shared = true, onClick = { onJump(MinimalJump.RADIO) })
         StartWord(stringResource(R.string.search), modifier = Modifier.minimalEntrance(3), onClick = { onJump(MinimalJump.SEARCH) })
         StartWord(stringResource(R.string.visualiser), modifier = Modifier.minimalEntrance(4), onClick = { onJump(MinimalJump.VISUALISER) })
         Spacer(Modifier.height(18.dp))
@@ -343,9 +377,11 @@ private fun MinimalStart(
         exit = androidx.compose.animation.slideOutHorizontally(tween(260)) { -it } + fadeOut(tween(200)),
     ) {
         MinimalRecentWall(
-            title = recentTitle ?: stringResource(R.string.history),
-            items = recent,
+            pins = pins,
+            recent = recent,
+            newItems = newItems,
             onOpen = onRecentItem,
+            onLongPress = onItemLongPress,
             onClose = { recentOpen = false },
         )
     }
@@ -353,25 +389,26 @@ private fun MinimalStart(
 }
 
 /**
- * What you played last, slid in from the left of the start screen: songs,
- * albums and artists each under their own name, two covers across with the
- * third column left empty. A song plays; an album or artist opens.
+ * Slid in from the left of the start screen, as on the old players: what you
+ * pinned, what you played last, and what's new, each under its big light
+ * heading, two covers across with the third column left empty. A song plays;
+ * an album, playlist or artist opens; a long press brings up its menu (pin
+ * or unpin there).
  */
 @Composable
 private fun MinimalRecentWall(
-    title: String,
-    items: List<ShelfItem>,
+    pins: List<ShelfItem>,
+    recent: List<ShelfItem>,
+    newItems: List<ShelfItem>,
     onOpen: (ShelfItem) -> Unit,
+    onLongPress: (ShelfItem) -> Unit,
     onClose: () -> Unit,
 ) {
     val swipe = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
-    val artists = items.filter { it.browseId?.startsWith("UC") == true }
-    val songs = items.filter { it.videoId != null && it.browseId == null }
-    val albums = items.filter { it !in artists && it !in songs }
     val sections = listOf(
-        stringResource(R.string.songs) to songs,
-        stringResource(R.string.albums) to albums,
-        stringResource(R.string.artists) to artists,
+        stringResource(R.string.minimal_pins) to pins,
+        stringResource(R.string.minimal_recents) to recent,
+        stringResource(R.string.minimal_new) to newItems,
     ).filter { it.second.isNotEmpty() }
     Box(
         Modifier
@@ -387,21 +424,19 @@ private fun MinimalRecentWall(
     ) {
         androidx.compose.foundation.lazy.LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 130.dp),
+            contentPadding = PaddingValues(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp, bottom = 130.dp),
         ) {
-            item { PageTitle(title) }
-            var step = 1
+            var step = 0
             sections.forEach { (name, list) ->
                 val labelStep = step++
                 item(key = "label:$name") {
                     Text(
-                        name.uppercase(),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp,
+                        name.lowercase(),
+                        fontSize = 40.sp,
+                        fontWeight = FontWeight.Light,
                         fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.padding(start = INSET, top = 18.dp, bottom = 10.dp).minimalEntrance(labelStep),
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(start = INSET - 2.dp, top = 14.dp, bottom = 10.dp).minimalEntrance(labelStep),
                     )
                 }
                 list.chunked(2).forEachIndexed { row, pair ->
@@ -416,7 +451,7 @@ private fun MinimalRecentWall(
                                 Column(
                                     Modifier
                                         .weight(1f)
-                                        .clickable { onOpen(item) },
+                                        .itemClicks(onClick = { onOpen(item) }, onLongPress = { onLongPress(item) }),
                                 ) {
                                     AsyncImage(
                                         model = item.thumbnailUrl?.artworkAt(360),
@@ -452,11 +487,39 @@ private fun StartWord(
     size: TextUnit = 54.sp,
     mark: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
+    /** The word grows into its page's title when tapped (music, library, radio). */
+    shared: Boolean = false,
     onClick: () -> Unit,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(36.dp), contentAlignment = Alignment.CenterStart) { mark() }
-        BigWord(text, dim, size, onClick)
+        BigWord(text, dim, size, shared, onClick)
+    }
+}
+
+@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+private val LocalMinimalShared = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.animation.SharedTransitionScope?> { null }
+private val LocalMinimalPageScope = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.animation.AnimatedVisibilityScope?> { null }
+
+/**
+ * Ties a start word to its page's title: tapped, the word grows and flies up
+ * into the title running off the top, and shrinks back down on the way back.
+ * Does nothing outside Minimal's own pages.
+ */
+@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+@Composable
+internal fun Modifier.minimalSharedWord(word: String): Modifier {
+    val shared = LocalMinimalShared.current ?: return this
+    val scope = LocalMinimalPageScope.current ?: return this
+    return with(shared) {
+        this@minimalSharedWord.sharedBounds(
+            rememberSharedContentState("minimal-word:${word.lowercase()}"),
+            scope,
+            enter = fadeIn(tween(200)),
+            exit = fadeOut(tween(200)),
+            boundsTransform = { _, _ -> tween(420, easing = FastOutSlowInEasing) },
+            resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.scaleToBounds(),
+        )
     }
 }
 
@@ -480,7 +543,7 @@ private fun PlayCircle(
 }
 
 @Composable
-private fun BigWord(text: String, dim: Boolean = false, size: TextUnit = 54.sp, onClick: () -> Unit) {
+private fun BigWord(text: String, dim: Boolean = false, size: TextUnit = 54.sp, shared: Boolean = false, onClick: () -> Unit) {
     Text(
         text = text.lowercase(),
         style = TextStyle(
@@ -493,7 +556,8 @@ private fun BigWord(text: String, dim: Boolean = false, size: TextUnit = 54.sp, 
         maxLines = 1,
         modifier = Modifier
             .clickable(onClick = onClick)
-            .padding(end = 32.dp, top = 2.dp, bottom = 2.dp),
+            .padding(end = 32.dp, top = 2.dp, bottom = 2.dp)
+            .then(if (shared) Modifier.minimalSharedWord(text) else Modifier),
     )
 }
 
@@ -750,11 +814,29 @@ private fun MinimalLibrary(
     val folders = com.darkvoidz.tunetable.ui.screens.libraryLinks().map { it.item }
     val page = (state as? UiState.Success)?.data
     val likedTitle = stringResource(R.string.auto_liked)
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var jumpOpen by remember { mutableStateOf(false) }
+    BackHandler(enabled = jumpOpen) { jumpOpen = false }
+    // Albums and artists run a to z, grouped under a small letter square;
+    // where the groups start in the list, for the letter grid to jump to.
+    val currentWord = LibraryWord.entries[word]
+    val lettered = currentWord == LibraryWord.ALBUMS || currentWord == LibraryWord.ARTISTS
+    val rawList = page?.shelves?.firstOrNull { it.title.equals(shelfTitleFor(currentWord), ignoreCase = true) }?.items.orEmpty()
+    val groups = if (lettered && rawList.size >= MIN_LETTERED) letterGroups(rawList) else emptyList()
+    // Rows above the list: title, folders, history, the gap, the tab words.
+    val listStart = 4 + folders.size
+    val letterIndex = remember(groups, listStart) {
+        var at = listStart
+        groups.associate { (letter, items) -> letter to at.also { at += 1 + items.size } }
+    }
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         Modifier
             .fillMaxSize()
             // Swipe sideways for the next or previous tab, as on music and radio.
             .then(if (signedIn) Modifier.minimalTabSwipe(LibraryWord.entries.size, word) { word = it } else Modifier),
+        state = listState,
         contentPadding = PaddingValues(bottom = 120.dp),
     ) {
         item { PageTitle(stringResource(R.string.library)) }
@@ -788,10 +870,29 @@ private fun MinimalLibrary(
                     PlayRow(liked, modifier = Modifier.minimalEntrance(0).minimalTabShift(shift), onOpen = { onItem(liked) }, onPlay = { onPlay(liked) }, onLongPress = {})
                 }
             }
+            groups.isNotEmpty() -> {
+                var entrance = 0
+                groups.forEach { (letter, items) ->
+                    val tileStep = entrance++
+                    item(key = "$word:letter:$letter") {
+                        LetterTile(letter, Modifier.minimalEntrance(tileStep).minimalTabShift(shift)) { jumpOpen = true }
+                    }
+                    items.forEachIndexed { at, item ->
+                        val step = entrance++
+                        item(key = "$word:$letter:$at") {
+                            PlayRow(
+                                item,
+                                modifier = Modifier.minimalEntrance(step).minimalTabShift(shift),
+                                onOpen = { onItem(item) },
+                                onPlay = { onPlay(item) },
+                                onLongPress = { onLongPress(item) },
+                            )
+                        }
+                    }
+                }
+            }
             else -> {
-                val wanted = shelfTitleFor(LibraryWord.entries[word])
-                val shelf = page.shelves.firstOrNull { it.title.equals(wanted, ignoreCase = true) }
-                val list = shelf?.items.orEmpty()
+                val list = rawList
                 if (list.isEmpty()) item { Quiet("—") }
                 itemsIndexed(list, key = { at, _ -> "$word:$at" }) { at, item ->
                     PlayRow(
@@ -801,6 +902,101 @@ private fun MinimalLibrary(
                         onPlay = { onPlay(item) },
                         onLongPress = { onLongPress(item) },
                     )
+                }
+            }
+        }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = jumpOpen,
+        enter = fadeIn(tween(180)) + androidx.compose.animation.scaleIn(tween(240), initialScale = 1.08f),
+        exit = fadeOut(tween(160)) + androidx.compose.animation.scaleOut(tween(200), targetScale = 1.08f),
+    ) {
+        LetterGrid(
+            available = letterIndex.keys,
+            onPick = { letter ->
+                jumpOpen = false
+                letterIndex[letter]?.let { scope.launch { listState.scrollToItem(it) } }
+            },
+            onClose = { jumpOpen = false },
+        )
+    }
+    }
+}
+
+/** Below this many, a list is short enough to scroll; no letters. */
+private const val MIN_LETTERED = 12
+
+private const val LETTERS = "#abcdefghijklmnopqrstuvwxyz"
+
+/** Sorts [items] a to z by title and groups them by first letter; anything else goes under #. */
+internal fun letterGroups(items: List<ShelfItem>): List<Pair<Char, List<ShelfItem>>> {
+    fun key(item: ShelfItem): Char {
+        val c = item.title.trim().removePrefix("The ").removePrefix("the ").firstOrNull()?.lowercaseChar() ?: '#'
+        return if (c in 'a'..'z') c else '#'
+    }
+    return items.sortedBy { it.title.trim().removePrefix("The ").removePrefix("the ").lowercase() }
+        .groupBy(::key)
+        .toList()
+        .sortedBy { LETTERS.indexOf(it.first) }
+}
+
+/** The small letter square that starts a group; tap it for every letter. */
+@Composable
+private fun LetterTile(letter: Char, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    Box(
+        modifier
+            .padding(start = INSET, top = 14.dp, bottom = 6.dp)
+            .size(44.dp)
+            .border(2.dp, ink, androidx.compose.ui.graphics.RectangleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.BottomStart,
+    ) {
+        Text(
+            letter.toString(),
+            fontSize = 20.sp,
+            fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+            color = ink,
+            modifier = Modifier.padding(start = 6.dp, bottom = 1.dp),
+        )
+    }
+}
+
+/** Every letter as a square; those with nothing under them dimmed. */
+@Composable
+private fun LetterGrid(available: Set<Char>, onPick: (Char) -> Unit, onClose: () -> Unit) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.94f))
+            .clickable(interactionSource = null, indication = null, onClick = onClose),
+    ) {
+        Column(
+            Modifier.statusBarsPadding().padding(start = INSET, top = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            LETTERS.chunked(4).forEachIndexed { row, chunk ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    chunk.forEachIndexed { col, letter ->
+                        val on = letter in available
+                        Box(
+                            Modifier
+                                .minimalEntrance(row + col)
+                                .size(64.dp)
+                                .border(2.dp, if (on) ink else ink.copy(alpha = 0.18f), androidx.compose.ui.graphics.RectangleShape)
+                                .then(if (on) Modifier.clickable { onPick(letter) } else Modifier),
+                            contentAlignment = Alignment.BottomStart,
+                        ) {
+                            Text(
+                                letter.toString(),
+                                fontSize = 26.sp,
+                                fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                                color = if (on) ink else ink.copy(alpha = 0.25f),
+                                modifier = Modifier.padding(start = 8.dp, bottom = 2.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -1146,7 +1342,8 @@ fun MinimalPageTitle(
                             )
                         },
                     )
-                    .padding(start = 14.dp),
+                    .padding(start = 14.dp)
+                    .minimalSharedWord(text),
             )
         },
         modifier = modifier

@@ -1598,8 +1598,6 @@
     <string name="panorama_cover_behind_subtitle">再生中の曲のジャケットを各ページの背後に薄く表示します。スワイプに合わせて動きます。</string>
     <string name="panorama_drifting_title">ホームに曲名</string>
     <string name="panorama_drifting_title_subtitle">再生中の曲名が、大きく薄く、ホームの背後をゆっくり流れます。</string>
-    <string name="panorama_idle_screen">アイドル画面</string>
-    <string name="panorama_idle_screen_subtitle">再生中に1分間操作しないと、ジャケットと時刻が画面いっぱいに表示されます。タップで戻ります。</string>
     <string name="panorama_go_to">移動</string>
     <string name="panorama_you">あなた</string>
     <string name="panorama_account">アカウント</string>
@@ -1615,8 +1613,6 @@
     <string name="visualiser_style">表示するもの</string>
     <string name="visualiser_lock_screen">ロック画面</string>
     <string name="visualiser_lock_screen_subtitle">音楽再生中にロックされた端末を起動したときに表示</string>
-    <string name="visualiser_idle">1分間操作しないとき</string>
-    <string name="visualiser_idle_subtitle">再生中に画面いっぱいに表示</string>
     <string name="visualiser_hint">スワイプで切替 · ダブルタップで一覧</string>
     <string name="visualiser_neon_floor">ネオンフロア</string>
     <string name="visualiser_neon_floor_desc">ベースで光る、手前に流れるグリッド</string>
@@ -1660,4 +1656,9 @@
     <string name="visualiser_strobe_grid_desc">拍に合わせて模様が光るマス</string>
     <string name="visualiser_lyric_pulse">歌詞パルス</string>
     <string name="visualiser_lyric_pulse_desc">歌われている行がキックで脈打つ</string>
+    <string name="pin_to_start">スタートにピン留め</string>
+    <string name="unpin_from_start">スタートから外す</string>
+    <string name="minimal_pins">ピン留め</string>
+    <string name="minimal_recents">最近</string>
+    <string name="minimal_new">新着</string>
 </resources>
