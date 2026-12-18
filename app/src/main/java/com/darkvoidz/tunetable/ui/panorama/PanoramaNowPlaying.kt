@@ -21,6 +21,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -1124,7 +1125,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                             .weight(1f)
                             .pointerInput(Unit) {
                                 var pulled = 0f
-                                androidx.compose.foundation.gestures.detectVerticalDragGestures(
+                                detectVerticalDragGestures(
                                     onDragStart = { pulled = 0f },
                                     onDragEnd = { if (pulled > 120f) dismiss() },
                                 ) { change, amount ->
