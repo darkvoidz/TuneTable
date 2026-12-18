@@ -449,7 +449,7 @@ private fun MinimalLibrary(
                     PlayRow(
                         item,
                         onOpen = { onItem(item) },
-                        onPlay = if (LibraryWord.entries[word] == LibraryWord.ARTISTS) null else ({ onPlay(item) }),
+                        onPlay = { onPlay(item) },
                         onLongPress = { onLongPress(item) },
                     )
                 }
