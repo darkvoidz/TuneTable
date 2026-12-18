@@ -1,5 +1,10 @@
 package com.darkvoidz.tunetable.ui.minimal
 
+import com.darkvoidz.tunetable.ui.theme.LocalPanorama
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.material.icons.rounded.Pause
 import androidx.activity.compose.BackHandler
@@ -408,17 +413,7 @@ private fun MinimalMusicList(
             shelf == null -> item { Quiet("…") }
             else -> {
                 item {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(tabsScroll)
-                            .padding(horizontal = INSET, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        shelves.forEachIndexed { at, each ->
-                            TabWord(each.title, on = at == index) { chosen = each.title }
-                        }
-                    }
+                    MinimalTabRow(shelves.map { it.title }, index, tabsScroll) { chosen = shelves[it].title }
                 }
                 item { Spacer(Modifier.height(10.dp)) }
                 itemsIndexed(shelf.items, key = { at, _ -> "${shelf.title}:$at" }) { at, item ->
@@ -434,6 +429,40 @@ private fun MinimalMusicList(
                 }
             }
         }
+    }
+}
+
+/**
+ * A page's row of tabs. When the tab changes, by a tap or a swipe on the list,
+ * the row slides along so the chosen tab sits at its start, as the Zune's did.
+ */
+@Composable
+private fun MinimalTabRow(
+    labels: List<String>,
+    selected: Int,
+    scroll: androidx.compose.foundation.ScrollState = rememberScrollState(),
+    onSelect: (Int) -> Unit,
+) {
+    val starts = remember { mutableStateMapOf<Int, Int>() }
+    val motion = LocalPanorama.current.motion
+    androidx.compose.runtime.LaunchedEffect(selected, starts[selected]) {
+        val x = starts[selected] ?: return@LaunchedEffect
+        if (motion) scroll.animateScrollTo(x, tween(380, easing = FastOutSlowInEasing)) else scroll.scrollTo(x)
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(scroll)
+            .padding(horizontal = INSET, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        labels.forEachIndexed { at, label ->
+            Box(Modifier.onPlaced { starts[at] = it.positionInParent().x.toInt() }) {
+                TabWord(label, on = at == selected) { onSelect(at) }
+            }
+        }
+        // Room after the last tab, so even it can slide to the start.
+        Spacer(Modifier.width(300.dp))
     }
 }
 
@@ -507,15 +536,7 @@ private fun MinimalRadio(
         item { PageTitle(stringResource(R.string.radio)) }
         if (!signedIn) item { TextAction(stringResource(R.string.sign_in_youtube_music), onSignIn) }
         if (tabs.size > 1) item {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = INSET, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                tabs.forEachIndexed { at, label -> TabWord(label, on = at == index) { chosen = label } }
-            }
+            MinimalTabRow(tabs, index) { chosen = tabs[it] }
         }
         item { Spacer(Modifier.height(10.dp)) }
         if (signedIn && tab == mixesTitle) {
@@ -597,17 +618,7 @@ private fun MinimalLibrary(
                 stringResource(R.string.artists),
                 stringResource(R.string.panorama_liked),
             )
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = INSET, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                labels.forEachIndexed { index, label ->
-                    TabWord(label, on = index == word) { word = index }
-                }
-            }
+            MinimalTabRow(labels, word) { word = it }
         }
         when {
             page == null && state is UiState.Error -> item { Quiet(state.message) }

@@ -514,6 +514,10 @@ object AppSettings {
     /** Minimal: a soft glow of the song's or the accent's colour behind its pages. */
     val minimalGlow = MutableStateFlow(false)
 
+    /** Minimal: the cover behind pages, and the glow, behind the player too. */
+    val minimalPlayerCover = MutableStateFlow(true)
+    val minimalPlayerGlow = MutableStateFlow(true)
+
     /** Panorama only: after a minute untouched while playing, the cover fills the screen. Off unless chosen. */
     val panoramaIdleScreen = MutableStateFlow(false)
 
@@ -1278,6 +1282,8 @@ object AppSettings {
         panoramaCoverBehindAnimated.value = prefs.getBoolean(KEY_PANORAMA_COVER_BEHIND_ANIMATED, true)
         panoramaDriftingTitle.value = prefs.getBoolean(KEY_PANORAMA_DRIFTING_TITLE, true)
         minimalGlow.value = prefs.getBoolean(KEY_MINIMAL_GLOW, false)
+        minimalPlayerCover.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_COVER, true)
+        minimalPlayerGlow.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_GLOW, true)
         panoramaIdleScreen.value = prefs.getBoolean(KEY_PANORAMA_IDLE_SCREEN, false)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
@@ -1825,6 +1831,16 @@ object AppSettings {
     fun setPanoramaCoverBehindAnimated(value: Boolean) {
         panoramaCoverBehindAnimated.value = value
         prefs.edit().putBoolean(KEY_PANORAMA_COVER_BEHIND_ANIMATED, value).apply()
+    }
+
+    fun setMinimalPlayerCover(value: Boolean) {
+        minimalPlayerCover.value = value
+        prefs.edit().putBoolean(KEY_MINIMAL_PLAYER_COVER, value).apply()
+    }
+
+    fun setMinimalPlayerGlow(value: Boolean) {
+        minimalPlayerGlow.value = value
+        prefs.edit().putBoolean(KEY_MINIMAL_PLAYER_GLOW, value).apply()
     }
 
     fun setMinimalGlow(value: Boolean) {
@@ -2806,6 +2822,8 @@ object AppSettings {
     private const val KEY_PANORAMA_COVER_BEHIND_ANIMATED = "panorama_cover_behind_animated"
     private const val KEY_PANORAMA_DRIFTING_TITLE = "panorama_drifting_title"
     private const val KEY_MINIMAL_GLOW = "minimal_glow"
+    private const val KEY_MINIMAL_PLAYER_COVER = "minimal_player_cover"
+    private const val KEY_MINIMAL_PLAYER_GLOW = "minimal_player_glow"
     private const val KEY_PANORAMA_IDLE_SCREEN = "panorama_idle_screen"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"

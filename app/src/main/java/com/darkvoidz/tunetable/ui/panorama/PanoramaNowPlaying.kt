@@ -2,6 +2,7 @@ package com.darkvoidz.tunetable.ui.panorama
 
 import androidx.compose.foundation.basicMarquee
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.darkvoidz.tunetable.data.settings.AppSettings
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.animation.AnimatedContent
@@ -156,6 +157,8 @@ class PanoramaPlayerModel(
     val lyricsProviderStates: Map<com.darkvoidz.tunetable.data.lyrics.LyricsSource, com.darkvoidz.tunetable.ui.LyricsProviderState> = emptyMap(),
     /** Null hides the provider line: nothing to switch to. */
     val onSelectLyricsProvider: ((com.darkvoidz.tunetable.data.lyrics.LyricsSource) -> Unit)? = null,
+    /** Minimal's glow colour: the song's or the accent's, as Settings → Colours says. */
+    val glowColour: () -> Color = { Color.Transparent },
 )
 
 private enum class PlayerPane { NOW, LYRICS, NEXT }
@@ -1104,10 +1107,30 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
             Modifier
                 .fillMaxSize()
                 .hazeSource(haze)
-                .background(MaterialTheme.colorScheme.background)
-                .statusBarsPadding()
-                .navigationBarsPadding(),
+                .background(MaterialTheme.colorScheme.background),
         ) {
+            // Settings → Cover behind pages → Now playing, and Glow → Now playing.
+            val coverBehind by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+            val playerCover by AppSettings.minimalPlayerCover.collectAsStateWithLifecycle()
+            val glow by AppSettings.minimalGlow.collectAsStateWithLifecycle()
+            val playerGlow by AppSettings.minimalPlayerGlow.collectAsStateWithLifecycle()
+            if (coverBehind && playerCover) {
+                val still = remember { PanoramaDragState() }
+                PanoramaCoverBackdrop(
+                    song = model.song,
+                    page = 0,
+                    pages = 1,
+                    drag = still,
+                    motion = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.motion,
+                )
+            }
+            if (glow && playerGlow) Box(Modifier.fillMaxSize().panoramaWash(model.glowColour))
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+            ) {
             // The queue slides in over the player and back out again.
             AnimatedContent(
                 targetState = view == MinimalView.QUEUE,
@@ -1315,6 +1338,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                     }
                     Spacer(Modifier.height(14.dp))
                 }
+            }
             }
             }
         }

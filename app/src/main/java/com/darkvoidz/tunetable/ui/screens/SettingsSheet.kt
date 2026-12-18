@@ -1188,6 +1188,15 @@ fun SettingsScreen(
                             onClick = { AppSettings.setMinimalGlow(!on) },
                         )
                     }
+                    // The glow behind the player as well.
+                    val glowOn by AppSettings.minimalGlow.collectAsStateWithLifecycle()
+                    if (glowOn) {
+                        val playerTitle = stringResource(R.string.now_playing)
+                        row(playerTitle, "glow", "player", "now playing", "minimal", divided = false) {
+                            val on by AppSettings.minimalPlayerGlow.collectAsStateWithLifecycle()
+                            SettingsSubRow(title = playerTitle, checked = on, onCheckedChange = AppSettings::setMinimalPlayerGlow)
+                        }
+                    }
                 }
                 val coverBehindTitle = stringResource(R.string.panorama_cover_behind)
                 row(coverBehindTitle, "cover", "photo", "background", "panorama") {
@@ -1203,6 +1212,14 @@ fun SettingsScreen(
                 // Part of the row above, and only while there is a clip to play:
                 // it takes its clips from Animated cover art.
                 val coverBehindOn by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+                // Minimal: the cover behind the player as well.
+                if (coverBehindOn && minimal) {
+                    val playerTitle = stringResource(R.string.now_playing)
+                    row(playerTitle, "cover", "player", "now playing", "minimal", divided = false) {
+                        val on by AppSettings.minimalPlayerCover.collectAsStateWithLifecycle()
+                        SettingsSubRow(title = playerTitle, checked = on, onCheckedChange = AppSettings::setMinimalPlayerCover)
+                    }
+                }
                 if (coverBehindOn && animatedCanvas) {
                     val coverBehindAnimatedTitle = stringResource(R.string.panorama_cover_behind_animated)
                     row(coverBehindAnimatedTitle, "animated", "canvas", "video", "cover", "panorama", divided = false) {

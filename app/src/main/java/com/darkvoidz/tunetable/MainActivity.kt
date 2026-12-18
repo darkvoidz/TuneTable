@@ -2852,6 +2852,7 @@ private fun TuneTableApp(
             // Panorama's own player: the cover filling the screen, the name huge over it.
             PanoramaNowPlaying(
                 PanoramaPlayerModel(
+                    glowColour = { panoramaColour },
                     song = displayedSong,
                     isPlaying = player.isPlaying,
                     isLoading = playPauseBusy,
