@@ -40,6 +40,11 @@ data class PanoramaLook(
     val headerShown: Boolean = false,
     /** Whether rows feather in and words slide; off under Reduce animation. */
     val motion: Boolean = true,
+    /**
+     * The Minimal layout: Panorama's look, quieter still. Song rows are text
+     * only and release pages put one small cover beside their words.
+     */
+    val minimal: Boolean = false,
 )
 
 val LocalPanorama = staticCompositionLocalOf { PanoramaLook() }

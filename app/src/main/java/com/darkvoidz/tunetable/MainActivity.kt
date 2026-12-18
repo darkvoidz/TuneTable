@@ -592,7 +592,7 @@ class MainActivity : AppCompatActivity() {
                     LocalOverscrollFactory provides iosOverscrollFactory,
                     LocalLiquidGlassEnabled provides (liquidGlassEnabled && !panorama),
                     LocalAppBackdrop provides appBackdrop,
-                    LocalPanorama provides PanoramaLook(on = panorama, headerShown = panorama, motion = !reduceAnimationApp),
+                    LocalPanorama provides PanoramaLook(on = panorama, headerShown = panorama, motion = !reduceAnimationApp, minimal = appLayout == AppLayout.MINIMAL),
                 ) {
                 // The window's width, measured rather than asked for.
                 //

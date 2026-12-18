@@ -577,7 +577,9 @@ fun DetailScreen(
             // release's sleeve sits framed on one flat colour with nothing to
             // dissolve, so it takes the same [ArtworkPalette.background] the
             // bars at either end of the screen are already fading into.
-            val pageColor = if (isArtist) palette.wash else palette.background
+            val minimalPage = LocalPanorama.current.minimal
+            // Minimal: a release sits on the plain page, with no cover colour behind it.
+            val pageColor = if (isArtist) palette.wash else if (minimalPage) MaterialTheme.colorScheme.background else palette.background
             val panoramaPage = LocalPanorama.current.on
             BoxWithConstraints(
                 Modifier
@@ -586,10 +588,10 @@ fun DetailScreen(
                     // Glow's light across the top, as on every other page. Not behind an
                     // artist's photo: the photo hides it, and it shows again in a line
                     // where the photo has faded into the page colour.
-                    .then(if (isArtist) Modifier else Modifier.accentGlow(dark = pageColor.luminance() < 0.5f))
+                    .then(if (isArtist || minimalPage) Modifier else Modifier.accentGlow(dark = pageColor.luminance() < 0.5f))
                     // Panorama: the cover's colour washing in from the top corner, as on its
                     // other pages; an artist's photo is that colour already, for the same reason.
-                    .then(if (LocalPanorama.current.on && !isArtist) Modifier.panoramaWash { palette.accent } else Modifier),
+                    .then(if (LocalPanorama.current.on && !isArtist && !minimalPage) Modifier.panoramaWash { palette.accent } else Modifier),
             ) {
                 // Measured rather than read off the window. The player runs
                 // full-screen at every window size, so this page's own width in
@@ -1106,6 +1108,21 @@ private fun ReleaseHeader(
     sideways: Boolean = false,
 ) {
     val (credit, meta) = page.headerLines(songs.size, songs.playtime())
+    if (LocalPanorama.current.minimal && !sideways) {
+        MinimalReleaseHeader(
+            page = page,
+            credit = credit,
+            meta = meta,
+            hasSongs = songs.isNotEmpty(),
+            playingHere = playingHere,
+            isPlaying = isPlaying,
+            onPlay = if (playingHere) onTogglePause else onPlay,
+            onShuffle = onShuffle,
+            onArtist = songs.firstOrNull()?.let { first -> first.artistId?.let { id -> onArtistClick?.let { open -> { open(id, first.artist) } } } },
+            onToggleLibrary = onToggleLibrary,
+        )
+        return
+    }
     // Every row on a release carries the same credit — see [pageCredit] — so
     // the first one speaks for the whole page, the same source the rows'
     // own long-press "Open artist" already reads from.
@@ -1314,6 +1331,113 @@ private fun ReleaseHeader(
         }
     }
 }
+}
+
+/**
+ * A release as the Minimal layout heads it: the artist small above the title in
+ * big light type, then one small cover with the year and count beside it and
+ * play, shuffle and save as words.
+ */
+@Composable
+private fun MinimalReleaseHeader(
+    page: DetailPage,
+    credit: String,
+    meta: String,
+    hasSongs: Boolean,
+    playingHere: Boolean,
+    isPlaying: Boolean,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    onArtist: (() -> Unit)?,
+    onToggleLibrary: (() -> Unit)?,
+) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    val grey = ink.copy(alpha = 0.5f)
+    val accent = MaterialTheme.colorScheme.primary
+    val font = MaterialTheme.typography.bodyLarge.fontFamily
+    var artFailed by remember(page.thumbnailUrl) { mutableStateOf(false) }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = topBarContentPadding(), bottom = 14.dp)
+            .padding(horizontal = 24.dp),
+    ) {
+        if (credit.isNotBlank()) {
+            Text(
+                text = credit.uppercase(),
+                fontSize = 12.sp,
+                letterSpacing = 1.2.sp,
+                fontFamily = font,
+                color = grey,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (onArtist != null) Modifier.clickable(onClick = onArtist) else Modifier,
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+        Text(
+            text = page.title.lowercase(),
+            fontSize = 40.sp,
+            lineHeight = 44.sp,
+            fontWeight = FontWeight.Light,
+            fontFamily = font,
+            color = ink,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(18.dp))
+        Row(verticalAlignment = Alignment.Top) {
+            Box(Modifier.size(120.dp).background(ink.copy(alpha = 0.08f))) {
+                if (page.thumbnailUrl == null || artFailed) {
+                    Icon(page.placeholderIcon(), null, tint = grey, modifier = Modifier.align(Alignment.Center).size(36.dp))
+                }
+                AsyncImage(
+                    model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    onState = { artFailed = it is AsyncImagePainter.State.Error },
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
+            Spacer(Modifier.width(18.dp))
+            Column {
+                if (meta.isNotBlank()) {
+                    Text(meta.lowercase(), fontSize = 13.sp, fontFamily = font, color = grey, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(10.dp))
+                }
+                if (hasSongs) {
+                    MinimalWord(
+                        stringResource(if (playingHere && isPlaying) R.string.pause else R.string.play),
+                        accent,
+                        onPlay,
+                    )
+                    MinimalWord(stringResource(R.string.shuffle), ink, onShuffle)
+                }
+                val library = page.library?.takeIf { onToggleLibrary != null && !page.browseId.startsWith("local:") }
+                if (library != null) {
+                    MinimalWord(
+                        stringResource(if (library.saved) R.string.remove_from_library else R.string.add_to_library),
+                        grey,
+                    ) { onToggleLibrary?.invoke() }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MinimalWord(text: String, color: Color, onClick: () -> Unit) {
+    Text(
+        text = text.lowercase(),
+        fontSize = 19.sp,
+        fontWeight = FontWeight.Light,
+        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+        color = color,
+        maxLines = 1,
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(vertical = 3.dp),
+    )
 }
 
 /**
@@ -2348,20 +2472,23 @@ private fun CompactSongRow(
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.trackArtSize(48.dp, song.isVideo)) {
-            AsyncImage(
-                model = song.artworkAt(ROW_ART_PX),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .matchParentSize()
-                    .clip(RoundedCornerShape(7.dp))
-                    .thumbnailBorder(RoundedCornerShape(7.dp))
-                    .background(palette.elevated),
-            )
-            if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
+        // Minimal: the artist's top songs as words, without their covers.
+        if (!LocalPanorama.current.minimal) {
+            Box(Modifier.trackArtSize(48.dp, song.isVideo)) {
+                AsyncImage(
+                    model = song.artworkAt(ROW_ART_PX),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(RoundedCornerShape(7.dp))
+                        .thumbnailBorder(RoundedCornerShape(7.dp))
+                        .background(palette.elevated),
+                )
+                if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
+            }
+            Spacer(Modifier.width(12.dp))
         }
-        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             ExplicitSongTitle(
                 song = song,

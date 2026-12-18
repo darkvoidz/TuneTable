@@ -13,6 +13,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -342,6 +343,18 @@ fun SongRow(
         onSwipeToQueue = onSwipeToQueue,
         modifier = modifier.panoramaFeather(),
     ) {
+        if (LocalPanorama.current.minimal && trailing == null && !selected) {
+            MinimalSongRowContent(
+                song = song,
+                onClick = onClick,
+                onLongPress = onLongPress,
+                modifier = if (onSwipeToQueue != null) Modifier.background(rowBackground) else Modifier,
+                isCurrent = isCurrent,
+                activeTint = activeTint,
+                subtitleColor = subtitleColor,
+            )
+            return@SwipeToQueueBox
+        }
         SongRowContent(
             song = song,
             onClick = onClick,
@@ -1012,3 +1025,57 @@ fun PillTextField(
         )
     }
 }
+
+
+/**
+ * A song as the Minimal layout lists it: the title in light type and, under
+ * it, the artist and length in grey. No cover, no number, no ⋮ — holding the
+ * row opens its menu. The song that is playing takes the accent colour.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun MinimalSongRowContent(
+    song: Song,
+    onClick: () -> Unit,
+    onLongPress: (() -> Unit)?,
+    modifier: Modifier,
+    isCurrent: Boolean,
+    activeTint: Color,
+    subtitleColor: Color,
+) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    val font = MaterialTheme.typography.bodyLarge.fontFamily
+    androidx.compose.foundation.layout.Column(
+        modifier
+            .fillMaxWidth()
+            .minimalClicks(onClick, onLongPress)
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = song.title,
+            fontSize = 19.sp,
+            lineHeight = 23.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Light,
+            fontFamily = font,
+            color = if (isCurrent) activeTint else ink,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+        val line = listOfNotNull(song.artist.takeIf { it.isNotBlank() }, song.durationText?.takeIf { it.isNotBlank() }).joinToString(" · ")
+        if (line.isNotEmpty()) {
+            Text(
+                text = line,
+                fontSize = 13.sp,
+                lineHeight = 16.sp,
+                fontFamily = font,
+                color = subtitleColor,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun Modifier.minimalClicks(onClick: () -> Unit, onLongPress: (() -> Unit)?): Modifier =
+    combinedClickable(onClick = onClick, onLongClick = onLongPress)
