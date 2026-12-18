@@ -154,6 +154,26 @@ fun MinimalLayer(
     // it always has. A release page or route on top handles its own back.
     // The page a regular page was opened from, to come back to when it closes.
     var returnTo by rememberSaveable { mutableStateOf(MinimalPage.START) }
+    // YouTube's recently-played shelf is nearly all songs, so the albums and
+    // artists in the recent wall come from TuneTable's own play history:
+    // this month's, or all time when the month has none yet. Refreshed when
+    // the song changes, so a newly played album shows up.
+    val localRecent by androidx.compose.runtime.produceState(emptyList<ShelfItem>(), song?.videoId) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val stats = com.darkvoidz.tunetable.data.stats.ListeningStats
+                var summary = stats.summary(com.darkvoidz.tunetable.data.stats.ReplayPeriod.THIS_MONTH)
+                if (summary.albums.isEmpty() && summary.artists.isEmpty()) {
+                    summary = stats.summary(com.darkvoidz.tunetable.data.stats.ReplayPeriod.ALL_TIME)
+                }
+                fun List<com.darkvoidz.tunetable.data.stats.RankedEntry>.items() =
+                    filter { it.browseId != null && it.artworkUrl != null }.take(12).map {
+                        ShelfItem(title = it.title, subtitle = it.subtitle.orEmpty(), thumbnailUrl = it.artworkUrl, videoId = null, browseId = it.browseId)
+                    }
+                summary.albums.items() + summary.artists.items()
+            }.getOrDefault(emptyList())
+        }
+    }
     BackHandler(enabled = !covered && page != MinimalPage.START) { page = MinimalPage.START }
     // A regular page opened off the start screen (radio, search, replay,
     // settings, history) leaves Minimal's pages aside. Once it's closed, or
@@ -208,8 +228,8 @@ fun MinimalLayer(
                     playing = song != null,
                     libraryCover = (libraryState as? UiState.Success)?.data?.shelves?.firstOrNull()?.items?.firstOrNull()?.thumbnailUrl,
                     recentTitle = (homeState as? UiState.Success)?.data?.firstOrNull()?.title,
-                    recent = (homeState as? UiState.Success)?.data?.firstOrNull()?.items
-                        ?.filter { it.thumbnailUrl != null }?.distinctBy { it.thumbnailUrl }.orEmpty(),
+                    recent = ((homeState as? UiState.Success)?.data?.firstOrNull()?.items.orEmpty() + localRecent)
+                        .filter { it.thumbnailUrl != null }.distinctBy { it.browseId ?: it.videoId ?: it.thumbnailUrl },
                     onRecentItem = { item -> onHomeItem(item, (homeState as? UiState.Success)?.data?.firstOrNull()?.title.orEmpty()) },
                     onOpenPlayer = onOpenPlayer,
                     onMusic = { page = MinimalPage.MUSIC },
