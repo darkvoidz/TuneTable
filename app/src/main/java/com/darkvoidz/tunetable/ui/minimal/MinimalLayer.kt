@@ -98,6 +98,10 @@ fun MinimalLayer(
     onRetryHome: () -> Unit,
     /** Asks for Home's next shelves; YouTube sends the feed a page at a time. */
     onLoadMoreHome: () -> Unit,
+    /** Whether a pull on music is reloading Home. */
+    refreshingHome: Boolean,
+    /** A pull on music: asks YouTube for the whole feed again. */
+    onRefreshHome: () -> Unit,
     onHomeItem: (ShelfItem, String) -> Unit,
     onLibraryItem: (ShelfItem) -> Unit,
     /** Plays a playlist or album straight away, from its row's play circle. */
@@ -129,7 +133,7 @@ fun MinimalLayer(
             modifier = Modifier.fillMaxSize(),
         ) { shown ->
             when (shown) {
-                MinimalPage.MUSIC -> MinimalMusic(homeState, signedIn, onSignIn, onRetryHome, onLoadMoreHome, onHomeItem, onItemLongPress)
+                MinimalPage.MUSIC -> MinimalMusic(homeState, signedIn, onSignIn, onRetryHome, onLoadMoreHome, refreshingHome, onRefreshHome, onHomeItem, onItemLongPress)
                 MinimalPage.LIBRARY -> MinimalLibrary(libraryState, signedIn, onSignIn, onLibraryItem, onPlayItem, onItemLongPress) {
                     page = MinimalPage.AWAY
                     onJump(it)
@@ -245,8 +249,45 @@ private fun BigWord(text: String, dim: Boolean = false, size: TextUnit = 54.sp, 
 
 // ---- Music ----
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun MinimalMusic(
+    state: UiState<List<HomeShelf>>,
+    signedIn: Boolean,
+    onSignIn: () -> Unit,
+    onRetry: () -> Unit,
+    onLoadMore: () -> Unit,
+    refreshing: Boolean,
+    onRefresh: () -> Unit,
+    onItem: (ShelfItem, String) -> Unit,
+    onLongPress: (ShelfItem) -> Unit,
+) {
+    // Pull down to reload: no spinner, just a thin line in the accent colour
+    // along the top while the new feed comes in, then the shelves swap at once.
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize(),
+        indicator = {
+            if (refreshing) {
+                androidx.compose.material3.LinearProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .height(2.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = androidx.compose.ui.graphics.Color.Transparent,
+                )
+            }
+        },
+    ) {
+        MinimalMusicList(state, signedIn, onSignIn, onRetry, onLoadMore, onItem, onLongPress)
+    }
+}
+
+@Composable
+private fun MinimalMusicList(
     state: UiState<List<HomeShelf>>,
     signedIn: Boolean,
     onSignIn: () -> Unit,
@@ -263,9 +304,12 @@ private fun MinimalMusic(
     androidx.compose.runtime.LaunchedEffect(listState) {
         androidx.compose.runtime.snapshotFlow {
             val layout = listState.layoutInfo
-            val last = layout.visibleItemsInfo.lastOrNull()?.index ?: 0
-            layout.totalItemsCount > 0 && last >= layout.totalItemsCount - 6
-        }.collect { nearEnd -> if (nearEnd) more() }
+            (layout.visibleItemsInfo.lastOrNull()?.index ?: 0) to layout.totalItemsCount
+        }.collect { (last, total) ->
+            // Checked again whenever the list grows, so a page that adds only a
+            // shelf or two, leaving the end still in view, asks for the next.
+            if (total > 0 && last >= total - 6) more()
+        }
     }
     LazyColumn(
         Modifier.fillMaxSize(),

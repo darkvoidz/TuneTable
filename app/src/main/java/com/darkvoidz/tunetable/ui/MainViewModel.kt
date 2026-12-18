@@ -2042,23 +2042,47 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (added.isNotEmpty()) _home.value = UiState.Success(existing + added)
     }
 
-    /** Refreshes the core feed without blanking the current Play page first. */
+    /**
+     * A pull on Home: asks YouTube for the whole feed again, the way its own
+     * app does, so shelves that follow your listening come back changed. The
+     * core feed, the supplements and Recently played are fetched together and
+     * swapped in as one list, so the page never blanks and nothing that was
+     * there before a pull goes missing after it. Paging starts over from the
+     * new feed's first page.
+     */
     private suspend fun refreshHome(identity: String?) = coroutineScope {
+        val generation = homeLoadGeneration.get()
         val recent = if (_signedIn.value) async { YtMusicRepository.homeRecentlyPlayed() } else null
+        val supplements = YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS.map { browseId ->
+            async { YtMusicRepository.homeSupplement(browseId).getOrNull().orEmpty() }
+        }
         // Top Picks keeps to its hour; a pull refreshes the feed, not the
         // picks, unless the hour has already turned over.
         if (topPicksJob?.isActive != true) loadTopPicks(identity, rebuild = false)
-        YtMusicRepository.home().onSuccess { feed ->
-            if (identity != listenerKey()) return@onSuccess
-            homeContinuation = feed.continuation
-            homeSeenTitles.clear()
-            val shelves = feed.shelves.withoutRepeatsOf(emptyList())
-                .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
-            if (shelves.isNotEmpty()) _home.value = UiState.Success(shelves)
-        }
-        recent?.await()?.onSuccess { shelf ->
-            if (identity == listenerKey()) shelf?.let { publishHomeShelves(listOf(it), prepend = true) }
-        }
+        val core = YtMusicRepository.home()
+        val recentShelf = recent?.await()?.getOrNull()
+        val extra = supplements.flatMap { it.await() }
+        if (!isCurrentHomeLoad(identity, generation)) return@coroutineScope
+        val feed = core.getOrNull()
+        // Nothing came back at all: keep what's on screen rather than blank it.
+        if (feed == null && recentShelf == null && extra.isEmpty()) return@coroutineScope
+        homeSeenTitles.clear()
+        val lead = listOfNotNull(recentShelf)
+        lead.forEach { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
+        val rest = (feed?.shelves.orEmpty() + extra).withoutRepeatsOf(lead)
+            .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
+        val shelves = lead + rest
+        if (shelves.isEmpty()) return@coroutineScope
+        // From here the old feed's pages are stale: a scroll that was loading
+        // more of it drops what it gets.
+        homeLoadGeneration.incrementAndGet()
+        // A failed core feed keeps the old token: the shelves after it are
+        // still the ones the old page would have led to.
+        if (feed != null) homeContinuation = feed.continuation
+        _homeLoadingMore.value = false
+        _homePendingShelves.value = 0
+        _homeRecentlyPlayedLoading.value = false
+        _home.value = UiState.Success(shelves)
     }
 
     /**
@@ -2071,20 +2095,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_homeLoadingMore.value) return
         val identity = listenerKey()
         _homeLoadingMore.value = true
+        val generation = homeLoadGeneration.get()
         viewModelScope.launch {
-            YtMusicRepository.moreHome(token).onSuccess { feed ->
-                if (identity == listenerKey()) {
-                    val existing = (_home.value as? UiState.Success)?.data ?: emptyList()
-                    val added = feed.shelves.withoutRepeatsOf(existing)
-                        .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
-                    // A page with nothing new signals the feed has looped back on
-                    // itself rather than run dry with a token still attached —
-                    // treat it the same as exhausted so scrolling can't spin here.
-                    homeContinuation = feed.continuation.takeIf { added.isNotEmpty() }
-                    if (added.isNotEmpty()) _home.value = UiState.Success(existing + added)
+            var next: String? = token
+            // A page can be all repeats of shelves already shown, such as a New
+            // releases the supplement brought in first. Look a couple of pages
+            // further before calling the feed finished, so the personal shelves
+            // after it (mood mixes, daily discover, the community's picks)
+            // still arrive. Three empty pages in a row mean it has looped back
+            // on itself, which ends it so scrolling can't spin here.
+            var emptyPages = 0
+            while (next != null) {
+                val feed = YtMusicRepository.moreHome(next).getOrNull() ?: break
+                if (!isCurrentHomeLoad(identity, generation)) return@launch
+                val existing = (_home.value as? UiState.Success)?.data ?: emptyList()
+                val added = feed.shelves.withoutRepeatsOf(existing)
+                    .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
+                if (added.isNotEmpty()) {
+                    homeContinuation = feed.continuation
+                    _home.value = UiState.Success(existing + added)
+                    break
                 }
+                emptyPages++
+                next = feed.continuation.takeIf { emptyPages < HOME_EMPTY_PAGES_TO_END }
+                homeContinuation = next
             }
-            if (identity == listenerKey()) _homeLoadingMore.value = false
+            if (isCurrentHomeLoad(identity, generation)) _homeLoadingMore.value = false
         }
     }
 
@@ -2735,6 +2771,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        /** Pages of nothing but repeats in a row before Home's feed counts as finished. */
+        private const val HOME_EMPTY_PAGES_TO_END = 3
+
         /** Today's Top Picks row, kept so the next launch paints it before any request. */
         private const val TOP_PICKS_FILE = "top_picks_v4.json"
 
