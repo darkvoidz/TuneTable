@@ -18,6 +18,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -1107,7 +1108,16 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                 .statusBarsPadding()
                 .navigationBarsPadding(),
         ) {
-            if (view == MinimalView.QUEUE) {
+            // The queue slides in over the player and back out again.
+            AnimatedContent(
+                targetState = view == MinimalView.QUEUE,
+                transitionSpec = {
+                    (slideInVertically(tween(320)) { it / 6 } + fadeIn(tween(260)))
+                        .togetherWith(fadeOut(tween(180)))
+                },
+                label = "minimal queue",
+            ) { queueShown ->
+            if (queueShown) {
                 Column(Modifier.fillMaxSize()) {
                     Text(
                         stringResource(SharedRes.string.up_next).lowercase(),
@@ -1179,7 +1189,13 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                                         view = if (view == MinimalView.LYRICS) MinimalView.COVER else MinimalView.LYRICS
                                     },
                             ) {
-                                if (view == MinimalView.LYRICS) {
+                                // The lyrics fade in where the cover was.
+                                androidx.compose.animation.Crossfade(
+                                    targetState = view == MinimalView.LYRICS,
+                                    animationSpec = tween(300),
+                                    label = "minimal lyrics",
+                                ) { lyricsShown ->
+                                if (lyricsShown) {
                                     Box(Modifier.fillMaxSize().padding(top = 4.dp)) {
                                         LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true })
                                     }
@@ -1190,6 +1206,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize(),
                                     )
+                                }
                                 }
                             }
                             Spacer(Modifier.width(14.dp))
@@ -1298,6 +1315,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                     }
                     Spacer(Modifier.height(14.dp))
                 }
+            }
             }
         }
     }

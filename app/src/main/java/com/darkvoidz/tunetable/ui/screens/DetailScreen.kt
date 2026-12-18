@@ -957,6 +957,8 @@ fun DetailScreen(
                         val isCurrent = isCurrentRow(song)
                         Column(
                             Modifier
+                                // Minimal: the songs slide in after the title, one after another.
+                                .then(if (LocalPanorama.current.minimal) Modifier.minimalEntrance(position + 3) else Modifier)
                                 .padding(horizontal = if (panoramaPage) 0.dp else PAGE_CARD_INSET)
                                 .pageCardSegment(first = position == 0, last = position == matches.lastIndex)
                                 // A swiped row, and the panel it reveals, stay

@@ -2957,9 +2957,13 @@ private fun PanoramaSettingsGroup(
     } else {
         Spacer(Modifier.height(topSpacing))
     }
+    // Minimal: each group slides in after the one above it.
+    val minimal = LocalPanorama.current.minimal
+    val order = remember { MinimalSettingsOrder.next++ }
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (minimal) Modifier.minimalEntrance(order) else Modifier)
             .padding(horizontal = GROUP_INSET - ROW_INSET + 4.dp)
             .panoramaFeather(),
     ) {
@@ -3857,9 +3861,11 @@ private fun TurntableSettings(
  */
 @Composable
 private fun MinimalSettingsTitle(text: String) {
+    // A page starts its groups' slide-in order over, after the title.
+    remember { MinimalSettingsOrder.next = 1 }
     com.darkvoidz.tunetable.ui.minimal.MinimalPageTitle(
         text,
-        Modifier.offset(x = (-8).dp),
+        Modifier.offset(x = (-8).dp).minimalEntrance(0),
         topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
     )
     // The top bar has no arrow in Minimal; this one takes the same step back as the gesture.
@@ -3875,4 +3881,9 @@ private fun MinimalSettingsTitle(text: String) {
     } else {
         Spacer(Modifier.height(12.dp))
     }
+}
+
+/** The order a Minimal settings page's groups slide in, counted from its title. */
+private object MinimalSettingsOrder {
+    var next = 1
 }

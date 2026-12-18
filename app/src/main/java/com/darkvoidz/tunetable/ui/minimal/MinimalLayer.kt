@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.minimal
 
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.rounded.Pause
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -128,6 +130,7 @@ fun MinimalLayer(
     onPlayItem: (ShelfItem) -> Unit,
     onItemLongPress: (ShelfItem) -> Unit,
     onOpenPlayer: () -> Unit,
+    onPlayPause: () -> Unit,
     onJump: (MinimalJump) -> Unit,
     /** Drawn behind every page: the cover behind pages and the glow, when they're on. */
     backdrop: @Composable () -> Unit = {},
@@ -202,14 +205,13 @@ fun MinimalLayer(
                 )
             }
         }
-        if (song != null) {
-            MinimalNowPlayingLine(
-                song = song,
-                isPlaying = isPlaying,
-                onClick = onOpenPlayer,
-                modifier = Modifier.align(Alignment.BottomStart),
-            )
-        }
+        MinimalNowPlayingLine(
+            song = song,
+            isPlaying = isPlaying,
+            onClick = onOpenPlayer,
+            onPlayPause = onPlayPause,
+            modifier = Modifier.align(Alignment.BottomStart),
+        )
     }
 }
 
@@ -270,7 +272,11 @@ private fun StartWord(
 
 /** The Zune's play circle: a thin ring with a small play mark in it. */
 @Composable
-private fun PlayCircle(size: Dp, onClick: (() -> Unit)? = null) {
+private fun PlayCircle(
+    size: Dp,
+    onClick: (() -> Unit)? = null,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.PlayArrow,
+) {
     val ink = MaterialTheme.colorScheme.onBackground
     Box(
         Modifier
@@ -279,7 +285,7 @@ private fun PlayCircle(size: Dp, onClick: (() -> Unit)? = null) {
             .border(1.6.dp, ink, androidx.compose.foundation.shape.CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Rounded.PlayArrow, null, tint = ink, modifier = Modifier.size(size * 0.62f))
+        Icon(icon, null, tint = ink, modifier = Modifier.size(size * 0.62f))
     }
 }
 
@@ -831,15 +837,41 @@ private fun Modifier.itemClicks(onClick: () -> Unit, onLongPress: () -> Unit): M
 
 // ---- Now playing line ----
 
+/**
+ * Minimal's mini player: the cover, "now playing" and the song, with a play
+ * and pause circle at the end. It slides up when a song starts and away when
+ * the queue ends. Shared by Minimal's own pages and the regular pages under it.
+ */
 @Composable
-private fun MinimalNowPlayingLine(
+fun MinimalNowPlayingLine(
+    song: Song?,
+    isPlaying: Boolean,
+    onClick: () -> Unit,
+    onPlayPause: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Keeps the last song while the line slides away.
+    var shown by remember { mutableStateOf(song) }
+    if (song != null) shown = song
+    androidx.compose.animation.AnimatedVisibility(
+        visible = song != null,
+        enter = androidx.compose.animation.slideInVertically(tween(320)) { it } + fadeIn(tween(260)),
+        exit = androidx.compose.animation.slideOutVertically(tween(240)) { it } + fadeOut(tween(200)),
+        modifier = modifier,
+    ) {
+        shown?.let { MinimalNowPlayingRow(it, isPlaying, onClick, onPlayPause) }
+    }
+}
+
+@Composable
+private fun MinimalNowPlayingRow(
     song: Song,
     isPlaying: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    onPlayPause: () -> Unit,
 ) {
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
             .clickable(onClick = onClick)
@@ -864,15 +896,28 @@ private fun MinimalNowPlayingLine(
                 fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
                 modifier = Modifier.alpha(if (isPlaying) 1f else 0.6f),
             )
-            Text(
-                "${song.title} · ${song.artist}",
-                fontSize = 15.sp,
-                fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // The song crossfades when it changes.
+            AnimatedContent(
+                targetState = "${song.title} · ${song.artist}",
+                transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(180)) },
+                label = "minimal now playing",
+            ) { line ->
+                Text(
+                    line,
+                    fontSize = 15.sp,
+                    fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
+        Spacer(Modifier.width(12.dp))
+        PlayCircle(
+            34.dp,
+            onClick = onPlayPause,
+            icon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+        )
     }
 }
 

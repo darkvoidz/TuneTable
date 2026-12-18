@@ -4662,7 +4662,9 @@ private fun TuneTableApp(
                     )
                 }
 
-                FrostedTopBar(
+                // Minimal's settings and release pages run their own title off the
+                // top of the screen: no bar, and none of its blur, over it.
+                if (!minimalSettings && !(minimalLayout && isReleaseDetail && route == null)) FrostedTopBar(
                     leadingMark = homeHeadingVisible && !panoramaOn,
                     title = barTitle,
                     // Every page, in either material, uses separated floating
@@ -5068,7 +5070,15 @@ private fun TuneTableApp(
                     // Panorama: a flat mini player the width of the screen, and the text
                     // tab bar under it when getting around by tapping.
                     QueueActionNoticeHost(queueNotice)
-                    player.song?.let { song ->
+                    // Minimal: its own mini player on every page, the same as on its start screen.
+                    if (minimalLayout) {
+                        com.darkvoidz.tunetable.ui.minimal.MinimalNowPlayingLine(
+                            song = player.song,
+                            isPlaying = player.isPlaying,
+                            onClick = { showNowPlaying = true },
+                            onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },
+                        )
+                    } else player.song?.let { song ->
                         PanoramaMiniPlayer(
                             song = song,
                             isPlaying = player.isPlaying,
@@ -5336,6 +5346,7 @@ private fun TuneTableApp(
                 },
                 onItemLongPress = onShelfLongPress,
                 onOpenPlayer = { showNowPlaying = true },
+                onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },
                 onJump = { jump ->
                     when (jump) {
                         com.darkvoidz.tunetable.ui.minimal.MinimalJump.RADIO -> selectedTab = TAB_EXPLORE
