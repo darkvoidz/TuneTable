@@ -66,12 +66,21 @@ class VisualiserState {
     var beats = 0
         private set
 
+    /** The music's tempo once the beats settle, else 0. */
+    var bpm = 0f
+        private set
+
+    /** 0 on a beat, rising to 1 by the next one (needs [bpm]; else follows [beat]). */
+    var beatPhase = 0f
+        private set
+    private var sinceBeat = 0f
+
     /** Seconds since the visualiser opened, sped up a little by loud music. */
     var time = 0f
         private set
 
     private val raw = VisualiserFeed.Frame()
-    private var lastBeatDue = 0L
+    private var lastBeatCount = -1L
     private var lastNanos = 0L
     private var silentSince = 0L
     private var synthBeat = 0f
@@ -83,7 +92,7 @@ class VisualiserState {
         val live = age in 0L..300_000_000L
         if (live) silentSince = 0L else if (silentSince == 0L) silentSince = nanos
         val synth = !live && playing && nanos - silentSince > 900_000_000L
-        val fall = exp(-dt * 16f)
+        val fall = exp(-dt * 22f)
         when {
             live -> {
                 for (i in bands.indices) {
@@ -91,12 +100,15 @@ class VisualiserState {
                     bands[i] = if (t > bands[i]) t else bands[i] * fall + t * (1 - fall)
                 }
                 System.arraycopy(raw.wave, 0, wave, 0, wave.size)
-                level = if (raw.level > level) raw.level else level * 0.7f + raw.level * 0.3f
-                if (raw.beat && raw.dueNanos != lastBeatDue) {
-                    lastBeatDue = raw.dueNanos
-                    beat = 1f
+                level = if (raw.level > level) raw.level else level * 0.6f + raw.level * 0.4f
+                // Counted, not flagged: frames between two drawn ones still bring their beat.
+                if (lastBeatCount >= 0 && raw.beatCount > lastBeatCount) {
+                    beat = max(beat, raw.beatStrength.coerceAtLeast(0.5f))
                     beats++
+                    sinceBeat = 0f
                 }
+                lastBeatCount = raw.beatCount
+                bpm = raw.bpm
             }
             synth -> {
                 // About 118 beats a minute, the bass leading.
@@ -105,7 +117,9 @@ class VisualiserState {
                 if (phase.toInt() != synthBeat.toInt()) {
                     beat = 1f
                     beats++
+                    sinceBeat = 0f
                 }
+                bpm = 118f
                 synthBeat = phase
                 for (i in bands.indices) {
                     val shape = 0.55f - i / (bands.size * 2.4f)
@@ -126,7 +140,9 @@ class VisualiserState {
         var b = 0f
         for (i in 0 until 6) b += bands[i]
         bass = b / 6f
-        beat *= exp(-dt * 8f)
+        beat *= exp(-dt * 10f)
+        sinceBeat += dt
+        beatPhase = if (bpm > 0f) (sinceBeat * bpm / 60f).coerceIn(0f, 1f) else 1f - beat
         time += dt * (0.7f + level * 0.9f)
     }
 

@@ -2,6 +2,7 @@ package com.darkvoidz.tunetable.visualiser
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.ln
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
@@ -28,8 +29,8 @@ object VisualiserFeed {
     const val BANDS = 48
     const val WAVE = 256
     private const val N = 1024
-    private const val HOP = 512
-    private const val RING = 48
+    private const val HOP = 256
+    private const val RING = 96
     private const val MAX_LEAD_US = 1_500_000L
     private const val DISPLAY_LAG_US = 50_000L
 
@@ -46,6 +47,12 @@ object VisualiserFeed {
         val wave = FloatArray(WAVE)
         var level = 0f
         var beat = false
+        /** Counts every beat so far; a reader that skips frames still sees each one. */
+        var beatCount = 0L
+        /** How hard the newest beat hit, 0..1 (a predicted beat is softer). */
+        var beatStrength = 0f
+        /** The tempo the beats settled into, or 0 while unsure. */
+        var bpm = 0f
         var dueNanos = 0L
     }
 
@@ -61,8 +68,27 @@ object VisualiserFeed {
     private val hann = FloatArray(N) { (0.5 - 0.5 * cos(2 * PI * it / (N - 1))).toFloat() }
     private var bandEdges = IntArray(BANDS + 1)
     private var edgesRate = 0
-    private var bassAverage = 0f
     private var lastBeatNanos = 0L
+
+    // Onset detection: how much the low end (and, less, everything) grew since
+    // the last window, against a threshold that follows the last second.
+    private val prevMag = FloatArray(N / 2)
+    private var havePrev = false
+    private const val FLUX_HISTORY = 180
+    private val flux = FloatArray(FLUX_HISTORY)
+    private var fluxCount = 0
+    private var armed = true
+    private var beatCount = 0L
+    private var predictedRun = 0
+
+    // Tempo: the gaps between recent real beats, folded into 60..180 a minute.
+    private val beatTimes = LongArray(16)
+    private var beatTimesCount = 0
+    private var periodNanos = 0L
+    private var tempoSure = false
+
+    /** For tests: told of every beat as (when it plays, predicted). */
+    internal var onBeat: ((Long, Boolean) -> Unit)? = null
 
     /**
      * Called on the audio thread with interleaved Float32 [samples] of the deck
@@ -83,7 +109,7 @@ object VisualiserFeed {
             if (filled == N) {
                 val offsetUs = (f.toLong() * 1_000_000L) / sampleRate
                 analyse(now + (lead + offsetUs) * 1_000L)
-                // Half the window again: a fresh picture every ~11 ms, not every ~21.
+                // A quarter window on: a fresh picture about every 5 ms.
                 System.arraycopy(window, HOP, window, 0, N - HOP)
                 filled = N - HOP
             }
@@ -94,6 +120,14 @@ object VisualiserFeed {
     /** Called when playback stops or the stream is reset; drops half-filled windows. */
     fun clear() {
         filled = 0
+        havePrev = false
+        fluxCount = 0
+        beatTimesCount = 0
+        periodNanos = 0L
+        tempoSure = false
+        lastBeatNanos = 0L
+        armed = true
+        predictedRun = 0
     }
 
     private fun buildEdges(rate: Int) {
@@ -127,6 +161,27 @@ object VisualiserFeed {
         frame.level = min(1f, sqrt(sum / N) * 2.2f)
         fft(re, im)
         val edges = bandEdges
+        // Spectral flux on log-squashed magnitudes: the low end (kick) counts
+        // most, the rest (snare, hats) a little.
+        val binHz = edgesRate.toFloat() / N
+        val lowTop = max(2, (220f / binHz).toInt())
+        val highTop = min(N / 2 - 1, (8000f / binHz).toInt())
+        var low = 0f
+        var all = 0f
+        for (k in 1..highTop) {
+            val m = sqrt(re[k] * re[k] + im[k] * im[k]) / (N / 4f)
+            val c = ln(1f + 200f * m)
+            if (havePrev) {
+                val d = c - prevMag[k]
+                if (d > 0f) {
+                    if (k <= lowTop) low += d
+                    all += d
+                }
+            }
+            prevMag[k] = c
+        }
+        val onset = if (havePrev) low / lowTop + 0.35f * all / highTop else 0f
+        havePrev = true
         var bass = 0f
         for (b in 0 until BANDS) {
             var peak = 0f
@@ -141,12 +196,86 @@ object VisualiserFeed {
             if (b < 6) bass += v
         }
         bass /= 6f
-        bassAverage = if (bassAverage == 0f) bass else bassAverage * 0.92f + bass * 0.08f
-        val beat = bass > 0.25f && bass > bassAverage * 1.18f && dueNanos - lastBeatNanos > 230_000_000L
-        if (beat) lastBeatNanos = dueNanos
+        // Threshold from the last second of flux: its mean plus 1.6 spreads.
+        var mean = 0f
+        var spread = 0f
+        val n = min(fluxCount, FLUX_HISTORY)
+        if (n > 0) {
+            for (i in 0 until n) mean += flux[i]
+            mean /= n
+            for (i in 0 until n) spread += (flux[i] - mean) * (flux[i] - mean)
+            spread = sqrt(spread / n)
+        }
+        flux[fluxCount % FLUX_HISTORY] = onset
+        fluxCount++
+        val threshold = mean + 1.6f * spread
+        val gap = dueNanos - lastBeatNanos
+        var beat = false
+        var strength = 0f
+        if (onset < mean + 0.4f * spread) armed = true
+        if (n >= 20 && armed && frame.level > 0.02f && onset > threshold && onset > 0.004f && gap > 170_000_000L) {
+            beat = true
+            armed = false
+            strength = ((onset - mean) / (3.5f * spread + 1e-6f)).coerceIn(0.55f, 1f)
+            noteBeat(dueNanos)
+            predictedRun = 0
+        } else if (tempoSure && periodNanos > 0 && frame.level > 0.04f && predictedRun < 4 &&
+            gap >= periodNanos + 35_000_000L
+        ) {
+            // The beat the tempo says is due here, when the music went quiet on it.
+            beat = true
+            strength = 0.5f
+            predictedRun++
+        }
+        if (beat) {
+            lastBeatNanos = dueNanos
+            beatCount++
+            onBeat?.invoke(dueNanos, strength == 0.5f && predictedRun > 0)
+        }
         frame.beat = beat
+        frame.beatCount = beatCount
+        frame.beatStrength = if (beat) strength else ring[((written + RING) % RING).toInt()].beatStrength
+        frame.bpm = if (tempoSure && periodNanos > 0) 60e9f / periodNanos else 0f
         frame.dueNanos = dueNanos
         written++
+    }
+
+    /** Remembers a real beat and re-estimates the tempo from the gaps between them. */
+    private fun noteBeat(at: Long) {
+        if (beatTimesCount > 0 && at - beatTimes[(beatTimesCount - 1) % beatTimes.size] > 2_000_000_000L) {
+            beatTimesCount = 0
+            tempoSure = false
+        }
+        beatTimes[beatTimesCount % beatTimes.size] = at
+        beatTimesCount++
+        val count = min(beatTimesCount, beatTimes.size)
+        if (count < 6) return
+        val gaps = LongArray(count - 1)
+        val start = beatTimesCount - count
+        for (i in 0 until count - 1) {
+            val a = beatTimes[(start + i) % beatTimes.size]
+            val b = beatTimes[(start + i + 1) % beatTimes.size]
+            gaps[i] = foldPeriod(b - a)
+        }
+        // The gap most others agree with, within 6 %.
+        var best = 0L
+        var bestVotes = 0
+        for (g in gaps) {
+            var votes = 0
+            var sum = 0L
+            for (h in gaps) if (kotlin.math.abs(h - g) <= g * 6 / 100) { votes++; sum += h }
+            if (votes > bestVotes) { bestVotes = votes; best = sum / votes }
+        }
+        tempoSure = bestVotes * 2 >= gaps.size
+        if (tempoSure) periodNanos = best
+    }
+
+    /** Folds a gap between beats into one beat at 60..180 a minute. */
+    internal fun foldPeriod(gap: Long): Long {
+        var g = gap
+        while (g > 1_000_000_000L) g /= 2
+        while (g in 1 until 333_333_333L) g *= 2
+        return g
     }
 
     /**
@@ -166,6 +295,9 @@ object VisualiserFeed {
                 System.arraycopy(f.wave, 0, into.wave, 0, WAVE)
                 into.level = f.level
                 into.beat = f.beat
+                into.beatCount = f.beatCount
+                into.beatStrength = f.beatStrength
+                into.bpm = f.bpm
                 into.dueNanos = f.dueNanos
                 return nowNanos - f.dueNanos
             }
