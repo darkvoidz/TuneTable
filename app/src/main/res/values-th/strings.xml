@@ -1642,4 +1642,11 @@
     <string name="tabs">แท็บ</string>
     <string name="tabs_subtitle">แท็บที่แสดงและลำดับ ลากที่จับเพื่อย้าย แท็บที่ซ่อนยังเปิดได้จากการค้นหาและการตั้งค่า</string>
     <string name="tab_always">เสมอ</string>
+    <string name="lock_clock">นาฬิกา</string>
+    <string name="lock_clock_classic">คลาสสิก</string>
+    <string name="lock_clock_big">ใหญ่</string>
+    <string name="lock_clock_stacked">ซ้อนกัน</string>
+    <string name="lock_clock_corner">มุมจอ</string>
+    <string name="lock_clock_words">เป็นคำ (อังกฤษ)</string>
+    <string name="lock_clock_off">ปิด</string>
 </resources>

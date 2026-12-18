@@ -1636,4 +1636,11 @@
     <string name="tabs">标签页</string>
     <string name="tabs_subtitle">显示哪些标签页以及它们的顺序。拖动手柄即可移动。隐藏的标签页仍可从搜索和设置进入。</string>
     <string name="tab_always">始终显示</string>
+    <string name="lock_clock">时钟</string>
+    <string name="lock_clock_classic">经典</string>
+    <string name="lock_clock_big">大字</string>
+    <string name="lock_clock_stacked">上下排列</string>
+    <string name="lock_clock_corner">角落</string>
+    <string name="lock_clock_words">文字（英文）</string>
+    <string name="lock_clock_off">关闭</string>
 </resources>

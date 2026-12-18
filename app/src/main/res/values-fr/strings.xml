@@ -1668,4 +1668,11 @@
     <string name="tabs">Onglets</string>
     <string name="tabs_subtitle">Les onglets affichés et leur ordre. Faites glisser la poignée pour en déplacer un. Les onglets masqués restent accessibles depuis la recherche et les paramètres.</string>
     <string name="tab_always">toujours</string>
+    <string name="lock_clock">Horloge</string>
+    <string name="lock_clock_classic">Classique</string>
+    <string name="lock_clock_big">Grande</string>
+    <string name="lock_clock_stacked">Empilée</string>
+    <string name="lock_clock_corner">Coin</string>
+    <string name="lock_clock_words">En toutes lettres (anglais)</string>
+    <string name="lock_clock_off">Désactivée</string>
 </resources>

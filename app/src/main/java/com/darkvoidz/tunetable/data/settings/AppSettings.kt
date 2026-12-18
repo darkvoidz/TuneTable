@@ -528,6 +528,9 @@ object AppSettings {
     /** Which visualiser plays: a [com.darkvoidz.tunetable.visualiser.VisualiserStyle] id. */
     val visualiserStyle = MutableStateFlow("neon_floor")
 
+    /** The lock screen visualiser's clock style id; empty picks one by layout (see LockClockStyle). */
+    val lockClock = MutableStateFlow("")
+
     /**
      * The main tabs (home 0, explore 1, radio 2, library 3, search 4) in the
      * order the bar and Panorama's words show them, and the ones switched off.
@@ -1307,6 +1310,7 @@ object AppSettings {
         minimalPlayerGlow.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_GLOW, true)
         panoramaIdleScreen.value = prefs.getBoolean(KEY_PANORAMA_IDLE_SCREEN, false)
         visualiserStyle.value = prefs.getString(KEY_VISUALISER_STYLE, null) ?: "neon_floor"
+        lockClock.value = prefs.getString(KEY_LOCK_CLOCK, null).orEmpty()
         tabOrder.value = parseTabOrder(prefs.getString(KEY_TAB_ORDER, null))
         hiddenTabs.value = prefs.getString(KEY_HIDDEN_TABS, null).orEmpty().split(',')
             .mapNotNull { it.toIntOrNull() }.filter { it in 1..4 }.toSet()
@@ -1902,6 +1906,11 @@ object AppSettings {
     internal fun parseTabOrder(raw: String?): List<Int> {
         val saved = raw.orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in 0..4 }.distinct()
         return saved + DEFAULT_TAB_ORDER.filter { it !in saved }
+    }
+
+    fun setLockClock(id: String) {
+        lockClock.value = id
+        prefs.edit().putString(KEY_LOCK_CLOCK, id).apply()
     }
 
     fun setVisualiserStyle(id: String) {
@@ -2887,6 +2896,7 @@ object AppSettings {
     private const val KEY_MINIMAL_PLAYER_GLOW = "minimal_player_glow"
     private const val KEY_PANORAMA_IDLE_SCREEN = "panorama_idle_screen"
     private const val KEY_VISUALISER_STYLE = "visualiser_style"
+    private const val KEY_LOCK_CLOCK = "lock_clock"
     private const val KEY_TAB_ORDER = "tab_order"
     private const val KEY_HIDDEN_TABS = "hidden_tabs"
     // A getter: the flows above are made before this line runs.

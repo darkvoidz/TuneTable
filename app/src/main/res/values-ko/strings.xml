@@ -1497,4 +1497,11 @@
     <string name="tabs">탭</string>
     <string name="tabs_subtitle">표시할 탭과 순서입니다. 핸들을 드래그해 옮기세요. 숨긴 탭은 검색과 설정에서 열 수 있습니다.</string>
     <string name="tab_always">항상</string>
+    <string name="lock_clock">시계</string>
+    <string name="lock_clock_classic">클래식</string>
+    <string name="lock_clock_big">크게</string>
+    <string name="lock_clock_stacked">위아래로</string>
+    <string name="lock_clock_corner">모서리</string>
+    <string name="lock_clock_words">영어 문장으로</string>
+    <string name="lock_clock_off">끄기</string>
 </resources>

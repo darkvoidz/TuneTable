@@ -1701,4 +1701,11 @@
     <string name="tabs">Вкладки</string>
     <string name="tabs_subtitle">Какие вкладки показывать и в каком порядке. Перетащите за ручку, чтобы переместить. Скрытые вкладки доступны через поиск и настройки.</string>
     <string name="tab_always">всегда</string>
+    <string name="lock_clock">Часы</string>
+    <string name="lock_clock_classic">Классические</string>
+    <string name="lock_clock_big">Крупные</string>
+    <string name="lock_clock_stacked">Столбиком</string>
+    <string name="lock_clock_corner">В углу</string>
+    <string name="lock_clock_words">Словами (англ.)</string>
+    <string name="lock_clock_off">Выкл.</string>
 </resources>

@@ -1619,4 +1619,11 @@
     <string name="tabs">Sekmeler</string>
     <string name="tabs_subtitle">Hangi sekmelerin hangi sırayla görüneceği. Taşımak için tutamacı sürükleyin. Gizli sekmelere aramadan ve ayarlardan ulaşılabilir.</string>
     <string name="tab_always">her zaman</string>
+    <string name="lock_clock">Saat</string>
+    <string name="lock_clock_classic">Klasik</string>
+    <string name="lock_clock_big">Büyük</string>
+    <string name="lock_clock_stacked">Üst üste</string>
+    <string name="lock_clock_corner">Köşe</string>
+    <string name="lock_clock_words">Yazıyla (İngilizce)</string>
+    <string name="lock_clock_off">Kapalı</string>
 </resources>

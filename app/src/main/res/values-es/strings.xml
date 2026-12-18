@@ -1639,4 +1639,11 @@
     <string name="tabs">Pestañas</string>
     <string name="tabs_subtitle">Qué pestañas se muestran y en qué orden. Arrastra el asa para mover una. Las ocultas siguen accesibles desde la búsqueda y los ajustes.</string>
     <string name="tab_always">siempre</string>
+    <string name="lock_clock">Reloj</string>
+    <string name="lock_clock_classic">Clásico</string>
+    <string name="lock_clock_big">Grande</string>
+    <string name="lock_clock_stacked">Apilado</string>
+    <string name="lock_clock_corner">Esquina</string>
+    <string name="lock_clock_words">En palabras (inglés)</string>
+    <string name="lock_clock_off">Desactivado</string>
 </resources>

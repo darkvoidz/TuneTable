@@ -72,8 +72,6 @@ import com.darkvoidz.tunetable.ui.replay.loadBitmap
 import com.darkvoidz.tunetable.ui.theme.Accent
 import com.darkvoidz.tunetable.ui.theme.rememberArtworkPalette
 import kotlinx.coroutines.delay
-import java.text.DateFormat
-import java.util.Date
 import kotlin.math.abs
 
 /** The name each visualiser is listed under, and the line under it. */
@@ -349,17 +347,11 @@ private fun LockOverlay(
             now = System.currentTimeMillis()
         }
     }
-    val context = LocalContext.current
-    val time = remember(now) { android.text.format.DateFormat.getTimeFormat(context).format(Date(now)) }
-    val date = remember(now) { DateFormat.getDateInstance(DateFormat.FULL).format(Date(now)) }
+    val clockId by AppSettings.lockClock.collectAsStateWithLifecycle()
+    val layout by AppSettings.appLayout.collectAsStateWithLifecycle()
+    val clock = LockClockStyle.of(clockId, minimal = layout == com.darkvoidz.tunetable.data.settings.AppLayout.MINIMAL)
     Box(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(top = 48.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(time, color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.W200)
-            Text(date, color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp)
-        }
+        LockClock(clock, now, accent)
         if (song != null) {
             Column(
                 Modifier

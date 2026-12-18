@@ -1636,4 +1636,11 @@
     <string name="tabs">Tab</string>
     <string name="tabs_subtitle">Tab mana yang tampil dan urutannya. Seret pegangan untuk memindahkan. Tab tersembunyi tetap bisa dibuka dari pencarian dan setelan.</string>
     <string name="tab_always">selalu</string>
+    <string name="lock_clock">Jam</string>
+    <string name="lock_clock_classic">Klasik</string>
+    <string name="lock_clock_big">Besar</string>
+    <string name="lock_clock_stacked">Bertumpuk</string>
+    <string name="lock_clock_corner">Pojok</string>
+    <string name="lock_clock_words">Dalam kata (Inggris)</string>
+    <string name="lock_clock_off">Mati</string>
 </resources>

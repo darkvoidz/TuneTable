@@ -1636,4 +1636,11 @@
     <string name="tabs">分頁</string>
     <string name="tabs_subtitle">要顯示哪些分頁及其順序。拖曳把手即可移動。隱藏的分頁仍可從搜尋和設定進入。</string>
     <string name="tab_always">一律顯示</string>
+    <string name="lock_clock">時鐘</string>
+    <string name="lock_clock_classic">經典</string>
+    <string name="lock_clock_big">大字</string>
+    <string name="lock_clock_stacked">上下排列</string>
+    <string name="lock_clock_corner">角落</string>
+    <string name="lock_clock_words">文字（英文）</string>
+    <string name="lock_clock_off">關閉</string>
 </resources>

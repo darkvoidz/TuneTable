@@ -1672,4 +1672,11 @@
     <string name="tabs">Abas</string>
     <string name="tabs_subtitle">Quais abas aparecem e em que ordem. Arraste a alça para mover uma. Abas ocultas continuam acessíveis pela pesquisa e pelas configurações.</string>
     <string name="tab_always">sempre</string>
+    <string name="lock_clock">Relógio</string>
+    <string name="lock_clock_classic">Clássico</string>
+    <string name="lock_clock_big">Grande</string>
+    <string name="lock_clock_stacked">Empilhado</string>
+    <string name="lock_clock_corner">Canto</string>
+    <string name="lock_clock_words">Por extenso (inglês)</string>
+    <string name="lock_clock_off">Desligado</string>
 </resources>

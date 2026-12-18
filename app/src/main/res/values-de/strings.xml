@@ -1662,4 +1662,11 @@
     <string name="tabs">Tabs</string>
     <string name="tabs_subtitle">Welche Tabs angezeigt werden und in welcher Reihenfolge. Zum Verschieben am Griff ziehen. Ausgeblendete Tabs bleiben über Suche und Einstellungen erreichbar.</string>
     <string name="tab_always">immer</string>
+    <string name="lock_clock">Uhr</string>
+    <string name="lock_clock_classic">Klassisch</string>
+    <string name="lock_clock_big">Groß</string>
+    <string name="lock_clock_stacked">Gestapelt</string>
+    <string name="lock_clock_corner">Ecke</string>
+    <string name="lock_clock_words">In Worten (Englisch)</string>
+    <string name="lock_clock_off">Aus</string>
 </resources>

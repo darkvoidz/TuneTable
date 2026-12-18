@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.HighQuality
+import androidx.compose.material.icons.rounded.Schedule
 import com.darkvoidz.tunetable.data.listentogether.listenTogetherAvailable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.border
@@ -1777,6 +1778,36 @@ fun SettingsScreen(
                         trailing = { IosSwitch(checked = on, onCheckedChange = setLock) },
                         onClick = { setLock(!on) },
                     )
+                }
+                val clockTitle = stringResource(R.string.lock_clock)
+                row(clockTitle, "visualiser", "lock screen", "clock", "time", "date") {
+                    val id by AppSettings.lockClock.collectAsStateWithLifecycle()
+                    val clock = com.darkvoidz.tunetable.visualiser.LockClockStyle.of(id, minimal = visualiserLayout == AppLayout.MINIMAL)
+                    var open by remember { mutableStateOf(false) }
+                    SettingsRow(
+                        icon = Icons.Rounded.Schedule,
+                        title = clockTitle,
+                        subtitle = stringResource(clock.nameRes),
+                        onClick = { open = !open },
+                    )
+                    androidx.compose.animation.AnimatedVisibility(open) {
+                        Column(Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp)) {
+                            com.darkvoidz.tunetable.visualiser.LockClockStyle.entries.forEach { style ->
+                                Text(
+                                    stringResource(style.nameRes),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (style == clock) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            AppSettings.setLockClock(style.id)
+                                            open = false
+                                        }
+                                        .padding(vertical = 9.dp),
+                                )
+                            }
+                        }
+                    }
                 }
                 val idleTitle = stringResource(R.string.visualiser_idle)
                 row(idleTitle, "visualiser", "idle", "screen saver", "minute") {

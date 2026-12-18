@@ -1576,4 +1576,11 @@
     <string name="tabs">Thẻ</string>
     <string name="tabs_subtitle">Những thẻ nào hiển thị và theo thứ tự nào. Kéo tay cầm để di chuyển. Thẻ ẩn vẫn mở được từ tìm kiếm và cài đặt.</string>
     <string name="tab_always">luôn hiện</string>
+    <string name="lock_clock">Đồng hồ</string>
+    <string name="lock_clock_classic">Cổ điển</string>
+    <string name="lock_clock_big">Lớn</string>
+    <string name="lock_clock_stacked">Xếp chồng</string>
+    <string name="lock_clock_corner">Góc</string>
+    <string name="lock_clock_words">Bằng chữ (tiếng Anh)</string>
+    <string name="lock_clock_off">Tắt</string>
 </resources>

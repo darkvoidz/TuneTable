@@ -1712,4 +1712,11 @@
     <string name="tabs">Karty</string>
     <string name="tabs_subtitle">Które karty są widoczne i w jakiej kolejności. Przeciągnij uchwyt, by przesunąć kartę. Ukryte karty są dostępne z wyszukiwania i ustawień.</string>
     <string name="tab_always">zawsze</string>
+    <string name="lock_clock">Zegar</string>
+    <string name="lock_clock_classic">Klasyczny</string>
+    <string name="lock_clock_big">Duży</string>
+    <string name="lock_clock_stacked">Piętrowy</string>
+    <string name="lock_clock_corner">W rogu</string>
+    <string name="lock_clock_words">Słownie (angielski)</string>
+    <string name="lock_clock_off">Wyłączony</string>
 </resources>

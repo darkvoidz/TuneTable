@@ -1516,4 +1516,11 @@
     <string name="tabs_subtitle">Which tabs show, and in what order. Drag the handle to move one. Hidden tabs stay reachable from search and settings.</string>
     <string name="tab_always">always</string>
     <string name="wear_os_short" translatable="false">Wear OS</string>
+    <string name="lock_clock">Clock</string>
+    <string name="lock_clock_classic">Classic</string>
+    <string name="lock_clock_big">Big</string>
+    <string name="lock_clock_stacked">Stacked</string>
+    <string name="lock_clock_corner">Corner</string>
+    <string name="lock_clock_words">In words (English)</string>
+    <string name="lock_clock_off">Off</string>
 </resources>

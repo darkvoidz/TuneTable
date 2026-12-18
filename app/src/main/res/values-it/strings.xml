@@ -1606,4 +1606,11 @@
     <string name="tabs">Schede</string>
     <string name="tabs_subtitle">Quali schede mostrare e in che ordine. Trascina la maniglia per spostarne una. Quelle nascoste restano raggiungibili da ricerca e impostazioni.</string>
     <string name="tab_always">sempre</string>
+    <string name="lock_clock">Orologio</string>
+    <string name="lock_clock_classic">Classico</string>
+    <string name="lock_clock_big">Grande</string>
+    <string name="lock_clock_stacked">Impilato</string>
+    <string name="lock_clock_corner">Angolo</string>
+    <string name="lock_clock_words">A parole (inglese)</string>
+    <string name="lock_clock_off">Spento</string>
 </resources>

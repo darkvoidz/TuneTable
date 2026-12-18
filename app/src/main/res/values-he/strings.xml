@@ -1672,4 +1672,11 @@
     <string name="tabs">כרטיסיות</string>
     <string name="tabs_subtitle">אילו כרטיסיות מוצגות ובאיזה סדר. גררו את הידית כדי להזיז. כרטיסיות מוסתרות נשארות זמינות מהחיפוש ומההגדרות.</string>
     <string name="tab_always">תמיד</string>
+    <string name="lock_clock">שעון</string>
+    <string name="lock_clock_classic">קלאסי</string>
+    <string name="lock_clock_big">גדול</string>
+    <string name="lock_clock_stacked">מוערם</string>
+    <string name="lock_clock_corner">פינה</string>
+    <string name="lock_clock_words">במילים (אנגלית)</string>
+    <string name="lock_clock_off">כבוי</string>
 </resources>

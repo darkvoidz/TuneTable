@@ -1662,4 +1662,11 @@
     <string name="tabs">टैब</string>
     <string name="tabs_subtitle">कौन-से टैब दिखें और किस क्रम में। हिलाने के लिए हैंडल खींचें। छिपे टैब खोज और सेटिंग से खुलते रहेंगे।</string>
     <string name="tab_always">हमेशा</string>
+    <string name="lock_clock">घड़ी</string>
+    <string name="lock_clock_classic">क्लासिक</string>
+    <string name="lock_clock_big">बड़ी</string>
+    <string name="lock_clock_stacked">ऊपर-नीचे</string>
+    <string name="lock_clock_corner">कोने में</string>
+    <string name="lock_clock_words">शब्दों में (अंग्रेज़ी)</string>
+    <string name="lock_clock_off">बंद</string>
 </resources>

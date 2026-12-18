@@ -1637,4 +1637,11 @@
     <string name="tabs">タブ</string>
     <string name="tabs_subtitle">表示するタブとその順番。ハンドルをドラッグして並べ替えます。非表示のタブも検索と設定から開けます。</string>
     <string name="tab_always">常に表示</string>
+    <string name="lock_clock">時計</string>
+    <string name="lock_clock_classic">クラシック</string>
+    <string name="lock_clock_big">大きく</string>
+    <string name="lock_clock_stacked">縦並び</string>
+    <string name="lock_clock_corner">隅に</string>
+    <string name="lock_clock_words">英語の文章で</string>
+    <string name="lock_clock_off">オフ</string>
 </resources>
