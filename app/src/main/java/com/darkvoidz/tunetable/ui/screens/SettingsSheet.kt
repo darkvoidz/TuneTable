@@ -2091,6 +2091,10 @@ fun SettingsScreen(
                 withLink(LinkAnnotation.Url("https://github.com/darkvoidz/TuneTable", linkStyles)) {
                     append("GitHub")
                 }
+                append(" · ")
+                withLink(LinkAnnotation.Url("https://discord.gg/jUdjmTB2G", linkStyles)) {
+                    append("Discord")
+                }
                 // The original app and its author, credited as the GPL asks of a
                 // modified version, and the AI help this one was made with.
                 append("\nBased on ")
