@@ -24,6 +24,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,6 +44,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Pause
@@ -167,6 +173,11 @@ private fun PlayerPane.word(): String = when (this) {
  */
 @Composable
 fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
+    // The Minimal layout has a player of its own, built from the same model.
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.minimal) {
+        MinimalNowPlaying(model)
+        return
+    }
     androidx.compose.runtime.DisposableEffect(Unit) {
         PanoramaBackdropSignals.playersOpen++
         onDispose { PanoramaBackdropSignals.playersOpen-- }
@@ -1050,3 +1061,260 @@ private val TITLE_SHADOW = androidx.compose.ui.graphics.Shadow(
 
 /** How long a too-long song name rests before it drifts across, and between rounds. */
 private const val TITLE_MARQUEE_DELAY_MS = 1_800
+
+// ---- Minimal ----
+
+private enum class MinimalView { COVER, LYRICS, QUEUE }
+
+/**
+ * The Minimal layout's player. Everything sits low on the screen, within reach
+ * of a thumb, with the top left empty (drag down there to put it away): the
+ * artist and album, one cover with like, shuffle and repeat beside it, the
+ * progress line, the song and the next two after it, then round controls lined
+ * up with the cover's left edge and where the sound is playing. Tap the cover
+ * for the lyrics in its place; tap the next songs for the whole queue.
+ */
+@Composable
+private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        PanoramaBackdropSignals.playersOpen++
+        onDispose { PanoramaBackdropSignals.playersOpen-- }
+    }
+    var view by remember { mutableStateOf(MinimalView.COVER) }
+    val livePosition = rememberLivePosition(model.position, model.isPlaying, model.durationMs)
+    val haze = remember { HazeState() }
+    val output = rememberPanoramaOutput(model.accountName, haze)
+    var choosingProvider by remember { mutableStateOf(false) }
+    val accent = MaterialTheme.colorScheme.primary
+    val font = MaterialTheme.typography.bodyLarge.fontFamily
+    val dismiss by rememberUpdatedState(model.onDismiss)
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .hazeSource(haze)
+                .background(Color(0xFF060606))
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+        ) {
+            if (view == MinimalView.QUEUE) {
+                Column(Modifier.fillMaxSize()) {
+                    Text(
+                        stringResource(SharedRes.string.up_next).lowercase(),
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.W300,
+                        fontFamily = font,
+                        color = Color.White,
+                        modifier = Modifier
+                            .clickable { view = MinimalView.COVER }
+                            .padding(start = 24.dp, top = 20.dp, bottom = 8.dp, end = 24.dp),
+                    )
+                    Box(Modifier.weight(1f)) { QueuePane(model) }
+                }
+            } else {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 24.dp),
+                ) {
+                    // The empty top: drag down here to put the player away.
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .pointerInput(Unit) {
+                                var pulled = 0f
+                                androidx.compose.foundation.gestures.detectVerticalDragGestures(
+                                    onDragStart = { pulled = 0f },
+                                    onDragEnd = { if (pulled > 120f) dismiss() },
+                                ) { change, amount ->
+                                    change.consume()
+                                    pulled += amount
+                                }
+                            },
+                    )
+                    Text(
+                        model.song.artist,
+                        fontSize = 30.sp,
+                        lineHeight = 34.sp,
+                        fontWeight = FontWeight.W300,
+                        fontFamily = font,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clickable(onClick = model.onOpenArtist),
+                    )
+                    val album = model.song.albumName ?: model.source
+                    if (!album.isNullOrBlank()) {
+                        Text(
+                            album,
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.W300,
+                            fontFamily = font,
+                            color = Color.White.copy(alpha = 0.6f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val coverSize = minOf(maxWidth - 56.dp, 300.dp)
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Box(
+                                Modifier
+                                    .size(coverSize)
+                                    .background(Color.White.copy(alpha = 0.06f))
+                                    .clickable {
+                                        view = if (view == MinimalView.LYRICS) MinimalView.COVER else MinimalView.LYRICS
+                                    },
+                            ) {
+                                if (view == MinimalView.LYRICS) {
+                                    Box(Modifier.fillMaxSize().padding(top = 4.dp)) {
+                                        LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true })
+                                    }
+                                } else {
+                                    AsyncImage(
+                                        model = model.song.artworkAt(PLAYER_ART_PX),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(14.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                MinimalToggle(
+                                    if (model.liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                    on = model.liked,
+                                    accent = accent,
+                                    onClick = model.onToggleLike,
+                                )
+                                MinimalToggle(Icons.Rounded.Shuffle, on = model.shuffle, accent = accent, onClick = model.onToggleShuffle)
+                                MinimalToggle(
+                                    if (model.repeat == 2) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                                    on = model.repeat != 0,
+                                    accent = accent,
+                                    onClick = model.onCycleRepeat,
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Scrubber(model, livePosition, Modifier)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        model.song.title,
+                        fontSize = 21.sp,
+                        lineHeight = 25.sp,
+                        fontFamily = font,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val next = model.queue.drop(model.queueIndex + 1).take(2)
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { view = MinimalView.QUEUE }
+                            .padding(vertical = 2.dp),
+                    ) {
+                        next.forEach { song ->
+                            Text(
+                                song.title,
+                                fontSize = 14.sp,
+                                fontFamily = font,
+                                color = Color.White.copy(alpha = 0.45f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    // Lined up with the cover's left edge; ··· on the far right.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PanoramaRoundButton(size = 56.dp, onClick = model.onPrevious, tint = Color.White) {
+                            Icon(Icons.Rounded.SkipPrevious, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        PanoramaRoundButton(size = 56.dp, onClick = model.onPlayPause, tint = Color.White) {
+                            if (model.isLoading) {
+                                CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                            } else {
+                                Icon(
+                                    if (model.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(28.dp),
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        PanoramaRoundButton(size = 56.dp, onClick = model.onNext, enabled = model.hasNext, tint = Color.White) {
+                            Icon(
+                                Icons.Rounded.SkipNext,
+                                contentDescription = null,
+                                tint = Color.White.copy(alpha = if (model.hasNext) 1f else 0.35f),
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            "···",
+                            fontSize = 26.sp,
+                            color = Color.White,
+                            modifier = Modifier
+                                .clickable(onClick = model.onOpenMenu)
+                                .padding(horizontal = 6.dp, vertical = 8.dp),
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        Modifier
+                            .clickable(onClick = output.open)
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(output.icon, contentDescription = null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            output.name.lowercase(),
+                            fontSize = 13.sp,
+                            fontFamily = font,
+                            color = Color.White.copy(alpha = 0.6f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                }
+            }
+        }
+    }
+    // Back from the lyrics or the queue comes to the cover first.
+    com.darkvoidz.tunetable.ui.player.PlayerBackHandler(enabled = view != MinimalView.COVER) { view = MinimalView.COVER }
+    output.Overlays(model.isPlaying)
+    com.darkvoidz.tunetable.ui.player.MixViewOverlay(hazeState = haze)
+    val selectProvider = model.onSelectLyricsProvider
+    if (choosingProvider && selectProvider != null) {
+        com.darkvoidz.tunetable.ui.player.LyricsProviderSheet(
+            hazeState = haze,
+            currentSource = model.lyricsSource,
+            states = model.lyricsProviderStates,
+            onSelect = selectProvider,
+            onDismiss = { choosingProvider = false },
+        )
+    }
+}
+
+@Composable
+private fun MinimalToggle(icon: androidx.compose.ui.graphics.vector.ImageVector, on: Boolean, accent: Color, onClick: () -> Unit) {
+    Icon(
+        icon,
+        contentDescription = null,
+        tint = if (on) accent else Color.White.copy(alpha = 0.55f),
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(6.dp)
+            .size(22.dp),
+    )
+}
