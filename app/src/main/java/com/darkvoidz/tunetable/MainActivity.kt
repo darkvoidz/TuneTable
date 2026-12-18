@@ -4580,7 +4580,12 @@ private fun TuneTableApp(
                             (header * fadeRamp)).coerceIn(0f, 1f)
                     }
                 }
-                if (!isGlassSupported()) {
+                // Minimal's settings, search and album pages have no bar: their
+                // titles run up to the top edge with nothing fading over them.
+                val minimalBare = minimalSettings || minimalSearch || (minimalLayout && isReleaseDetail && route == null)
+                if (minimalBare) {
+                    Unit
+                } else if (!isGlassSupported()) {
                     BottomFadeScrim(
                         pageColor = chromePageColor,
                         glowAtFoot = true,
