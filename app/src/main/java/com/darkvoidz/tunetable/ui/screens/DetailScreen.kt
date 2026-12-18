@@ -575,10 +575,13 @@ fun DetailScreen(
     // the tap, so the row it scrolls to is already in the list by the time it
     // runs.
     val searchStop = with(LocalDensity.current) { topBarContentPadding().roundToPx() }
+    val minimalSearchInPlace = LocalPanorama.current.minimal
     LaunchedEffect(searching) {
         if (searching) {
             focusSearch = true
-            listState.animateScrollToItem(SEARCH_ITEM_INDEX, -searchStop)
+            // Minimal has no bar to tuck under: the field opens where it is,
+            // under the title and cover, and the page stays put.
+            if (!minimalSearchInPlace) listState.animateScrollToItem(SEARCH_ITEM_INDEX, -searchStop)
         } else {
             query = ""
         }
