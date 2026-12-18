@@ -16,6 +16,8 @@ Your colour, your style, your player, and now two whole layouts to choose from.
 <a href="https://github.com/darkvoidz/TuneTable/releases/latest"><img src="https://img.shields.io/github/v/release/darkvoidz/TuneTable?style=for-the-badge&label=Download&color=e8566c&logo=android&logoColor=white" alt="Download the latest stable release" /></a>
 &nbsp;
 <a href="https://github.com/darkvoidz/TuneTable/releases"><img src="https://img.shields.io/github/v/release/darkvoidz/TuneTable?include_prereleases&style=for-the-badge&label=Try%20the%202.0%20beta&color=7b4dd6" alt="Try the 2.0 beta" /></a>
+&nbsp;
+<a href="https://discord.gg/jUdjmTB2G"><img src="https://img.shields.io/badge/Join%20the-Discord-5865f2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the TuneTable Discord" /></a>
 
 <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0 and later" />
 <img src="https://img.shields.io/badge/Wear%20OS-included-4285f4?style=flat-square&logo=wearos&logoColor=white" alt="Wear OS app included" />
