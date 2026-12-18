@@ -12,6 +12,7 @@ import com.darkvoidz.tunetable.ui.theme.styledPagePalette
 import com.darkvoidz.tunetable.ui.components.trackArtSize
 import android.os.Build
 import com.darkvoidz.tunetable.ui.components.AccentPress
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.BasicText
 import com.darkvoidz.tunetable.ui.theme.accentGlow
@@ -1882,6 +1883,14 @@ private fun ArtistHeader(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .panoramaFeather()
+                // A name wider than the screen drifts across after a pause.
+                .basicMarquee(
+                    iterations = Int.MAX_VALUE,
+                    initialDelayMillis = 1_800,
+                    repeatDelayMillis = 1_800,
+                    spacing = androidx.compose.foundation.MarqueeSpacing(64.dp),
+                    velocity = 40.dp,
+                )
                 .padding(start = 10.dp, top = 14.dp, bottom = 4.dp),
         ) else if (!logoShown) Text(
             text = page.title,

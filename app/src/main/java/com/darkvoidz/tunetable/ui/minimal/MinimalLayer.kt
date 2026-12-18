@@ -62,9 +62,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -353,23 +355,13 @@ private fun MinimalRecentWall(
     ) {
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
-            modifier = Modifier.fillMaxSize().statusBarsPadding(),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 6.dp, end = 6.dp, bottom = 130.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                Text(
-                    title.lowercase(),
-                    fontSize = 64.sp,
-                    lineHeight = 64.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-2).sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(start = INSET - 6.dp, bottom = 14.dp).offset(y = (-12).dp).minimalEntrance(0),
-                )
+                PageTitle(title)
             }
             items(items.size) { i ->
                 val item = items[i]
@@ -1062,6 +1054,8 @@ fun MinimalPageTitle(
     // Only the lower part of the letters shows: the word sits on a baseline
     // just above the bottom of a short strip, and the strip's top edge cuts
     // the letters off, the way the old players ran a heading off the screen.
+    // A name wider than the screen drifts across after a pause, then comes round again.
+    val still by com.darkvoidz.tunetable.data.settings.AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     androidx.compose.ui.layout.Layout(
         content = {
             Text(
@@ -1076,6 +1070,21 @@ fun MinimalPageTitle(
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Clip,
+                modifier = Modifier
+                    .then(
+                        if (still) {
+                            Modifier
+                        } else {
+                            Modifier.basicMarquee(
+                                iterations = Int.MAX_VALUE,
+                                initialDelayMillis = 1_800,
+                                repeatDelayMillis = 1_800,
+                                spacing = androidx.compose.foundation.MarqueeSpacing(64.dp),
+                                velocity = 40.dp,
+                            )
+                        },
+                    )
+                    .padding(start = 14.dp),
             )
         },
         modifier = modifier
@@ -1083,12 +1092,12 @@ fun MinimalPageTitle(
             .height(MINIMAL_TITLE_SHOWN + topInset)
             .clipToBounds(),
     ) { measurables, constraints ->
-        val word = measurables.first().measure(androidx.compose.ui.unit.Constraints())
+        val word = measurables.first().measure(androidx.compose.ui.unit.Constraints(maxWidth = constraints.maxWidth))
         val baseline = word[androidx.compose.ui.layout.FirstBaseline]
             .takeIf { it != androidx.compose.ui.layout.AlignmentLine.Unspecified } ?: word.height
         layout(constraints.maxWidth, constraints.maxHeight) {
             word.place(
-                x = 14.dp.roundToPx(),
+                x = 0,
                 y = constraints.maxHeight - MINIMAL_TITLE_BASELINE_GAP.roundToPx() - baseline,
             )
         }
