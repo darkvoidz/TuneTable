@@ -4037,7 +4037,7 @@ private fun TuneTableApp(
                                     null
                                 },
                             )
-                        } else if (minimalLayout && ((destination as? AppDestination.Tab)?.index ?: selectedTab) != TAB_SEARCH) {
+                        } else if (minimalLayout && ((destination as? AppDestination.Tab)?.index ?: selectedTab) == TAB_HOME) {
                             // Minimal draws its own pages over this area: the tab page
                             // under them stays empty, so nothing of Panorama's Home shows
                             // while a page slides in or out over Minimal.
