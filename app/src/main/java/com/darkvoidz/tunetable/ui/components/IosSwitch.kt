@@ -1,5 +1,8 @@
 package com.darkvoidz.tunetable.ui.components
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.sp
 import com.darkvoidz.tunetable.ui.theme.Accent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -78,6 +81,30 @@ fun IosSwitch(
     enabled: Boolean = true,
     @Suppress("UNUSED_PARAMETER") colors: SwitchColors? = null,
 ) {
+    // Minimal: the state as a word, on in the accent and off in grey.
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.minimal) {
+        androidx.compose.material3.Text(
+            androidx.compose.ui.res.stringResource(
+                if (checked) com.darkvoidz.tunetable.R.string.turntable_on else com.darkvoidz.tunetable.R.string.turntable_off,
+            ).lowercase(),
+            fontSize = 15.sp,
+            color = if (checked && enabled) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f)
+            },
+            modifier = modifier
+                .then(
+                    if (onCheckedChange != null && enabled) {
+                        Modifier.clickable { onCheckedChange(!checked) }
+                    } else {
+                        Modifier
+                    },
+                )
+                .padding(horizontal = 4.dp, vertical = 12.dp),
+        )
+        return
+    }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()

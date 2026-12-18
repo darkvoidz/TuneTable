@@ -2665,6 +2665,15 @@ private fun TuneTableApp(
     val panoramaRoot = panoramaOn && route == null && detail == null && selectedMoodGenre == null
     val minimalLayout = LocalPanorama.current.minimal
     val minimalGlow by AppSettings.minimalGlow.collectAsStateWithLifecycle()
+    // Minimal draws Settings and the pages under it in its own look: the name
+    // running off the top, back on the line under it, no big word of the bar's.
+    val minimalSettings = minimalLayout && detail == null && when (route) {
+        AppRoute.Settings, is AppRoute.SettingsSection, is AppRoute.SettingsChoice,
+        AppRoute.AccountScrobbling, AppRoute.ListenTogether, AppRoute.Equalizer,
+        AppRoute.EqualizerPresets, AppRoute.Discord, AppRoute.DriveBackup, AppRoute.DriveDevices,
+        -> true
+        else -> false
+    }
     // On Search the field keeps the bar's row, and the words go under it; elsewhere they
     // take the bar's row themselves. History and the picture are off the top in Panorama:
     // they're in the jump list, under the big word.
@@ -2715,6 +2724,7 @@ private fun TuneTableApp(
     val listPadding = PaddingValues(
         top = when {
             panoramaRoot -> panoramaHeaderTop + PANORAMA_HEADER_HEIGHT + 18.dp
+            minimalSettings -> 0.dp
             panoramaPage -> topBarHeight() + PANORAMA_HEADER_HEIGHT + 10.dp
             else -> topBarContentPadding()
         },
@@ -4630,7 +4640,7 @@ private fun TuneTableApp(
                 }
 
                 // A pushed page's name, the same big thin word, riding up as its list scrolls.
-                if (panoramaPage) {
+                if (panoramaPage && !minimalSettings) {
                     val titlePx = with(LocalDensity.current) { PANORAMA_HEADER_HEIGHT.toPx() }
                     val titleGone by remember(panoramaPageScrolled, titlePx) {
                         derivedStateOf { (panoramaPageScrolled.floatValue / titlePx).coerceIn(0f, 1f) }
@@ -4683,6 +4693,7 @@ private fun TuneTableApp(
                         // Minimal's release pages run their title off the top of the
                         // screen and keep back on the line under it.
                         minimalLayout && isReleaseDetail && route == null -> null
+                        minimalSettings -> null
                         route != null || detail != null || selectedMoodGenre != null -> goBack
                         else -> null
                     },

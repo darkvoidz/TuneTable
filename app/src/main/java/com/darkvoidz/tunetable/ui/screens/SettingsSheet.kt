@@ -1,5 +1,12 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import com.darkvoidz.tunetable.ui.minimal.minimalEntrance
 import androidx.compose.material.icons.rounded.Adjust
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Inventory2
@@ -2823,6 +2830,10 @@ private inline fun SearchableSettingsGroup(
  */
 @Composable
 internal fun SettingsPageTitle(text: String) {
+    if (LocalPanorama.current.minimal) {
+        MinimalSettingsTitle(text)
+        return
+    }
     val panorama = LocalPanorama.current.on
     // Panorama names the page itself, up top, as it names every page.
     if (panorama) return
@@ -2923,7 +2934,17 @@ private fun PanoramaSettingsGroup(
     topSpacing: Dp,
     content: @Composable () -> Unit,
 ) {
-    if (header != null) {
+    if (header != null && LocalPanorama.current.minimal) {
+        // Minimal: the section's name in small bold capitals, as its library tabs are set.
+        Text(
+            text = header.uppercase(),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.6.sp,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET, top = 26.dp, bottom = 2.dp),
+        )
+    } else if (header != null) {
         Text(
             text = header.lowercase(),
             fontSize = 26.sp,
@@ -2974,6 +2995,8 @@ internal val ICON_GLYPH = 21.dp
 /** The round coral-to-purple badge a settings row's icon sits on. */
 @Composable
 internal fun SettingsIconTile(content: @Composable () -> Unit) {
+    // Minimal: words only, no glyphs.
+    if (LocalPanorama.current.minimal) return
     if (LocalPanorama.current.on) {
         // Panorama: the glyph alone, thin and plain, where the badge was.
         Box(Modifier.size(ICON_TILE), contentAlignment = Alignment.Center) { content() }
@@ -3082,7 +3105,7 @@ internal fun SettingsRow(
                 )
             }
         }
-        Spacer(Modifier.width(ICON_GAP))
+        if (iconContent != null || !LocalPanorama.current.minimal) Spacer(Modifier.width(ICON_GAP))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -3387,6 +3410,27 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
 @Composable
 private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
+    if (LocalPanorama.current.minimal) {
+        // Minimal: each section a big word, as the start screen's are.
+        Column(Modifier.padding(start = 22.dp, top = 18.dp, end = 22.dp)) {
+            SettingsCategory.entries.filter { it != SettingsCategory.TURNTABLE }.forEachIndexed { index, category ->
+                Text(
+                    stringResource(category.title).lowercase(),
+                    fontSize = 40.sp,
+                    lineHeight = 50.sp,
+                    fontWeight = FontWeight.W300,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimalEntrance(index)
+                        .clickable { onOpen(category) },
+                )
+            }
+        }
+        return
+    }
     SettingsGroup {
         // Turntable has a card of its own above these: see [TurntableEntry].
         SettingsCategory.entries.filter { it != SettingsCategory.TURNTABLE }.forEachIndexed { index, category ->
@@ -3803,5 +3847,32 @@ private fun TurntableSettings(
                 onClick = onSleepTimerEnding,
             )
         }
+    }
+}
+
+
+/**
+ * Minimal's settings heading: the page's name running off the top of the
+ * screen, as every Minimal page's is, with the way back on the line under it.
+ */
+@Composable
+private fun MinimalSettingsTitle(text: String) {
+    com.darkvoidz.tunetable.ui.minimal.MinimalPageTitle(
+        text,
+        Modifier.offset(x = (-8).dp),
+        topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+    )
+    // The top bar has no arrow in Minimal; this one takes the same step back as the gesture.
+    val back = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    if (back != null) {
+        IconButton(onClick = { back.onBackPressed() }, modifier = Modifier.padding(start = 8.dp)) {
+            Icon(
+                Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.back),
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+    } else {
+        Spacer(Modifier.height(12.dp))
     }
 }
