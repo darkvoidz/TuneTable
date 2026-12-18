@@ -96,6 +96,8 @@ fun MinimalLayer(
     isPlaying: Boolean,
     onSignIn: () -> Unit,
     onRetryHome: () -> Unit,
+    /** Asks for Home's next shelves; YouTube sends the feed a page at a time. */
+    onLoadMoreHome: () -> Unit,
     onHomeItem: (ShelfItem, String) -> Unit,
     onLibraryItem: (ShelfItem) -> Unit,
     /** Plays a playlist or album straight away, from its row's play circle. */
@@ -127,7 +129,7 @@ fun MinimalLayer(
             modifier = Modifier.fillMaxSize(),
         ) { shown ->
             when (shown) {
-                MinimalPage.MUSIC -> MinimalMusic(homeState, signedIn, onSignIn, onRetryHome, onHomeItem, onItemLongPress)
+                MinimalPage.MUSIC -> MinimalMusic(homeState, signedIn, onSignIn, onRetryHome, onLoadMoreHome, onHomeItem, onItemLongPress)
                 MinimalPage.LIBRARY -> MinimalLibrary(libraryState, signedIn, onSignIn, onLibraryItem, onPlayItem, onItemLongPress) {
                     page = MinimalPage.AWAY
                     onJump(it)
@@ -249,11 +251,25 @@ private fun MinimalMusic(
     signedIn: Boolean,
     onSignIn: () -> Unit,
     onRetry: () -> Unit,
+    onLoadMore: () -> Unit,
     onItem: (ShelfItem, String) -> Unit,
     onLongPress: (ShelfItem) -> Unit,
 ) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // Home arrives a page of shelves at a time, as on the regular Home: near the
+    // end of what is here, ask for the next page. Also asks straight away when
+    // the first page doesn't fill the screen.
+    val more by androidx.compose.runtime.rememberUpdatedState(onLoadMore)
+    androidx.compose.runtime.LaunchedEffect(listState) {
+        androidx.compose.runtime.snapshotFlow {
+            val layout = listState.layoutInfo
+            val last = layout.visibleItemsInfo.lastOrNull()?.index ?: 0
+            layout.totalItemsCount > 0 && last >= layout.totalItemsCount - 6
+        }.collect { nearEnd -> if (nearEnd) more() }
+    }
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(bottom = 120.dp),
     ) {
         item { PageTitle(stringResource(R.string.minimal_music)) }

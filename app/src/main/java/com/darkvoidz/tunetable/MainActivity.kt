@@ -5236,6 +5236,7 @@ private fun TuneTableApp(
                 isPlaying = player.isPlaying,
                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
                 onRetryHome = viewModel::loadHome,
+                onLoadMoreHome = viewModel::loadMoreHome,
                 onHomeItem = { item, shelfTitle ->
                     val song = shelfSong(item)
                     val browseId = item.browseId
