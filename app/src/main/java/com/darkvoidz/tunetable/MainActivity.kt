@@ -1091,6 +1091,7 @@ private fun TuneTableApp(
     val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
     val historyState by viewModel.history.collectAsStateWithLifecycle()
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
+    LaunchedEffect(lyrics) { com.darkvoidz.tunetable.visualiser.VisualiserLyrics.lines = lyrics }
     val lyricsSource by viewModel.lyricsSource.collectAsStateWithLifecycle()
     val lyricsChecked by viewModel.lyricsChecked.collectAsStateWithLifecycle()
     val lyricsProviderStates by viewModel.lyricsProviderStates.collectAsStateWithLifecycle()
@@ -7340,6 +7341,15 @@ private fun TuneTableApp(
                 progress = {
                     val duration = player.durationMs
                     if (duration > 0L) player.position.positionMs.toFloat() / duration else 0f
+                },
+                positionMs = {
+                    // Run on from the last reading while playing, so the words keep time.
+                    val p = player.position
+                    if (player.isPlaying && p.sampledAtNanos > 0L) {
+                        p.positionMs + (System.nanoTime() - p.sampledAtNanos) / 1_000_000L
+                    } else {
+                        p.positionMs
+                    }
                 },
                 onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },
                 onNext = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToNextMediaItem() },

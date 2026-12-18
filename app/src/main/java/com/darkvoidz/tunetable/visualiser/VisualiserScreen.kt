@@ -43,6 +43,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -84,6 +89,14 @@ private val VisualiserStyle.nameRes: Int
         VisualiserStyle.SPECTRUM -> R.string.visualiser_spectrum
         VisualiserStyle.RING -> R.string.visualiser_ring
         VisualiserStyle.STARFIELD -> R.string.visualiser_starfield
+        VisualiserStyle.KALEIDOSCOPE -> R.string.visualiser_kaleidoscope
+        VisualiserStyle.PARTICLES -> R.string.visualiser_particles
+        VisualiserStyle.OSCILLOSCOPE -> R.string.visualiser_oscilloscope
+        VisualiserStyle.COVER_SHATTER -> R.string.visualiser_cover_shatter
+        VisualiserStyle.LIQUID -> R.string.visualiser_liquid
+        VisualiserStyle.EQUALISER -> R.string.visualiser_equaliser
+        VisualiserStyle.STROBE_GRID -> R.string.visualiser_strobe_grid
+        VisualiserStyle.LYRIC_PULSE -> R.string.visualiser_lyric_pulse
         VisualiserStyle.SHUFFLE -> R.string.visualiser_shuffle
     }
 
@@ -96,6 +109,14 @@ private val VisualiserStyle.descRes: Int
         VisualiserStyle.SPECTRUM -> R.string.visualiser_spectrum_desc
         VisualiserStyle.RING -> R.string.visualiser_ring_desc
         VisualiserStyle.STARFIELD -> R.string.visualiser_starfield_desc
+        VisualiserStyle.KALEIDOSCOPE -> R.string.visualiser_kaleidoscope_desc
+        VisualiserStyle.PARTICLES -> R.string.visualiser_particles_desc
+        VisualiserStyle.OSCILLOSCOPE -> R.string.visualiser_oscilloscope_desc
+        VisualiserStyle.COVER_SHATTER -> R.string.visualiser_cover_shatter_desc
+        VisualiserStyle.LIQUID -> R.string.visualiser_liquid_desc
+        VisualiserStyle.EQUALISER -> R.string.visualiser_equaliser_desc
+        VisualiserStyle.STROBE_GRID -> R.string.visualiser_strobe_grid_desc
+        VisualiserStyle.LYRIC_PULSE -> R.string.visualiser_lyric_pulse_desc
         VisualiserStyle.SHUFFLE -> R.string.visualiser_shuffle_desc
     }
 
@@ -115,6 +136,7 @@ fun VisualiserCanvas(
     b: Color,
     cover: ImageBitmap?,
     modifier: Modifier = Modifier,
+    positionMs: () -> Long = { -1L },
 ) {
     DisposableEffect(Unit) {
         VisualiserFeed.watch()
@@ -125,11 +147,22 @@ fun VisualiserCanvas(
     LaunchedEffect(Unit) {
         while (true) androidx.compose.runtime.withFrameNanos { tick = it }
     }
+    val measurer = rememberTextMeasurer()
+    val font = MaterialTheme.typography.bodyLarge.fontFamily
+    val lines = VisualiserLyrics.lines
     Canvas(modifier) {
         @Suppress("UNUSED_EXPRESSION")
         tick
         state.step(System.nanoTime(), playing)
-        drawVisualiser(style, state, a, b, cover)
+        val pos = positionMs()
+        val line = if (style == VisualiserStyle.LYRIC_PULSE && pos >= 0) VisualiserLyrics.at(lines, pos) else null
+        if (style == VisualiserStyle.LYRIC_PULSE && line == null) {
+            // No synced lyrics for this song: the spectrum stands in.
+            drawVisualiser(VisualiserStyle.SPECTRUM, state, a, b, cover)
+        } else {
+            drawVisualiser(style, state, a, b, cover)
+        }
+        if (line != null) drawLyricWords(measurer, font, line.first, line.second, state, a)
     }
 }
 
@@ -169,6 +202,7 @@ fun VisualiserScreen(
     onPrevious: () -> Unit,
     onClose: () -> Unit,
     lockScreen: Boolean = false,
+    positionMs: () -> Long = { -1L },
 ) {
     val chosenId by AppSettings.visualiserStyle.collectAsStateWithLifecycle()
     val chosen = VisualiserStyle.of(chosenId)
@@ -225,7 +259,7 @@ fun VisualiserScreen(
             transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) },
             label = "visualiser",
         ) { shown ->
-            VisualiserCanvas(shown, playing, a, b, cover, Modifier.fillMaxSize())
+            VisualiserCanvas(shown, playing, a, b, cover, Modifier.fillMaxSize(), positionMs)
         }
 
         if (lockScreen) {
@@ -417,4 +451,64 @@ private fun VisualiserList(
             }
         }
     }
+}
+
+/**
+ * The lyrics the lyric pulse sings from: set by the app whenever the playing
+ * song's lyrics change, read by any visualiser on screen, the lock screen's too.
+ */
+object VisualiserLyrics {
+    var lines by mutableStateOf<List<com.darkvoidz.tunetable.data.lyrics.LyricLine>?>(null)
+
+    /** The line being sung at [positionMs] and the one after it, or null without synced lines. */
+    fun at(lines: List<com.darkvoidz.tunetable.data.lyrics.LyricLine>?, positionMs: Long): Pair<String, String>? {
+        if (lines.isNullOrEmpty() || lines.all { it.timeMs <= 0L }) return null
+        var i = -1
+        for (k in lines.indices) if (lines[k].timeMs <= positionMs) i = k else break
+        if (i < 0) return "" to lines.first().text
+        val next = lines.drop(i + 1).firstOrNull { it.text.isNotBlank() }?.text ?: ""
+        return lines[i].text to next
+    }
+}
+
+/** The sung line big in the middle, pumping with the kick, the next one dim under it. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLyricWords(
+    measurer: androidx.compose.ui.text.TextMeasurer,
+    font: androidx.compose.ui.text.font.FontFamily?,
+    line: String,
+    next: String,
+    s: VisualiserState,
+    a: Color,
+) {
+    val width = (size.width * 0.86f).toInt()
+    val scale = 1f + s.beat * 0.06f
+    val big = measurer.measure(
+        line,
+        androidx.compose.ui.text.TextStyle(
+            color = lerp(Color.White, a, 0.35f + s.beat * 0.4f),
+            fontSize = (34f * scale).sp,
+            lineHeight = (40f * scale).sp,
+            fontFamily = font,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        ),
+        constraints = androidx.compose.ui.unit.Constraints(maxWidth = width),
+        maxLines = 4,
+    )
+    val small = measurer.measure(
+        next,
+        androidx.compose.ui.text.TextStyle(
+            color = Color.White.copy(alpha = 0.4f),
+            fontSize = 18.sp,
+            fontFamily = font,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Light,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        ),
+        constraints = androidx.compose.ui.unit.Constraints(maxWidth = width),
+        maxLines = 2,
+    )
+    val total = big.size.height + 24 + small.size.height
+    val top = (size.height - total) / 2f
+    drawText(big, topLeft = Offset((size.width - big.size.width) / 2f, top))
+    drawText(small, topLeft = Offset((size.width - small.size.width) / 2f, top + big.size.height + 24))
 }

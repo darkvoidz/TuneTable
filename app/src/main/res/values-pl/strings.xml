@@ -1719,4 +1719,20 @@
     <string name="lock_clock_corner">W rogu</string>
     <string name="lock_clock_words">Słownie (angielski)</string>
     <string name="lock_clock_off">Wyłączony</string>
+    <string name="visualiser_kaleidoscope">kalejdoskop</string>
+    <string name="visualiser_kaleidoscope_desc">widmo odbite sześć razy, obraca się z każdym bitem</string>
+    <string name="visualiser_particles">cząsteczki</string>
+    <string name="visualiser_particles_desc">wybuch iskier przy każdym uderzeniu</string>
+    <string name="visualiser_oscilloscope">oscyloskop</string>
+    <string name="visualiser_oscilloscope_desc">fala dźwięku jako świecąca linia</string>
+    <string name="visualiser_cover_shatter">rozbita okładka</string>
+    <string name="visualiser_cover_shatter_desc">okładka w kafelkach, które rozskakują się na stopie</string>
+    <string name="visualiser_liquid">ciecz</string>
+    <string name="visualiser_liquid_desc">miękkie plamy rosnące z basem</string>
+    <string name="visualiser_equaliser">korektor</string>
+    <string name="visualiser_equaliser_desc">bloki z opadającymi znacznikami</string>
+    <string name="visualiser_strobe_grid">siatka stroboskopowa</string>
+    <string name="visualiser_strobe_grid_desc">kwadraty błyskające wzorem w rytm</string>
+    <string name="visualiser_lyric_pulse">puls tekstu</string>
+    <string name="visualiser_lyric_pulse_desc">śpiewana linia, pulsująca ze stopą</string>
 </resources>

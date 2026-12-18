@@ -1669,4 +1669,20 @@
     <string name="lock_clock_corner">Ecke</string>
     <string name="lock_clock_words">In Worten (Englisch)</string>
     <string name="lock_clock_off">Aus</string>
+    <string name="visualiser_kaleidoscope">Kaleidoskop</string>
+    <string name="visualiser_kaleidoscope_desc">Das Spektrum sechsfach gespiegelt, dreht sich bei jedem Beat</string>
+    <string name="visualiser_particles">Partikel</string>
+    <string name="visualiser_particles_desc">Ein Funkenregen bei jedem Kick</string>
+    <string name="visualiser_oscilloscope">Oszilloskop</string>
+    <string name="visualiser_oscilloscope_desc">Die Schallwelle als leuchtende Linie</string>
+    <string name="visualiser_cover_shatter">Cover-Splitter</string>
+    <string name="visualiser_cover_shatter_desc">Das Cover in Kacheln, die beim Kick auseinanderspringen</string>
+    <string name="visualiser_liquid">Flüssig</string>
+    <string name="visualiser_liquid_desc">Weiche Blasen, die mit dem Bass anschwellen</string>
+    <string name="visualiser_equaliser">Equalizer</string>
+    <string name="visualiser_equaliser_desc">Gestapelte Blöcke mit fallenden Kappen</string>
+    <string name="visualiser_strobe_grid">Stroboskop-Raster</string>
+    <string name="visualiser_strobe_grid_desc">Quadrate, die im Takt ein Muster blitzen</string>
+    <string name="visualiser_lyric_pulse">Songtext-Puls</string>
+    <string name="visualiser_lyric_pulse_desc">Die gesungene Zeile, pulsierend mit dem Kick</string>
 </resources>

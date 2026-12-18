@@ -33,6 +33,14 @@ enum class VisualiserStyle(val id: String) {
     SPECTRUM("spectrum"),
     RING("ring"),
     STARFIELD("starfield"),
+    KALEIDOSCOPE("kaleidoscope"),
+    PARTICLES("particles"),
+    OSCILLOSCOPE("oscilloscope"),
+    COVER_SHATTER("cover_shatter"),
+    LIQUID("liquid"),
+    EQUALISER("equaliser"),
+    STROBE_GRID("strobe_grid"),
+    LYRIC_PULSE("lyric_pulse"),
     SHUFFLE("shuffle"),
     ;
 
@@ -155,6 +163,25 @@ class VisualiserState {
 
     // Starfield's stars, made on first use.
     internal var stars: FloatArray? = null
+
+    // Particles: x, y, dx, dy, life for each spark.
+    internal val sparks = FloatArray(SPARKS * 5)
+    internal var sparkNext = 0
+    internal var sparkBeats = -1
+
+    // Strobe grid: which pattern the last beat lit, and the kaleidoscope's turn.
+    internal var pattern = 0
+    internal var patternBeats = -1
+    internal var turn = 0f
+    internal var turnTarget = 0f
+    internal var turnBeats = -1
+
+    // Equaliser's falling caps, in its own coarser bars.
+    internal val caps = FloatArray(16)
+
+    companion object {
+        const val SPARKS = 360
+    }
 }
 
 /** Draws [style] for one frame. [a] and [b] are the two colours it is lit with. */
@@ -173,6 +200,15 @@ fun DrawScope.drawVisualiser(
         VisualiserStyle.SPECTRUM, VisualiserStyle.SHUFFLE -> drawSpectrum(s, a, b)
         VisualiserStyle.RING -> drawRing(s, a, b)
         VisualiserStyle.STARFIELD -> drawStarfield(s, a, b)
+        VisualiserStyle.KALEIDOSCOPE -> drawKaleidoscope(s, a, b)
+        VisualiserStyle.PARTICLES -> drawParticles(s, a, b)
+        VisualiserStyle.OSCILLOSCOPE -> drawOscilloscope(s, a, b)
+        VisualiserStyle.COVER_SHATTER -> if (cover != null) drawCoverShatter(s, cover, a) else drawKaleidoscope(s, a, b)
+        VisualiserStyle.LIQUID -> drawLiquid(s, a, b)
+        VisualiserStyle.EQUALISER -> drawEqualiser(s, a, b)
+        VisualiserStyle.STROBE_GRID -> drawStrobeGrid(s, a, b)
+        // Its words are drawn by the canvas, which can measure text; this is the glow behind.
+        VisualiserStyle.LYRIC_PULSE -> drawLyricGlow(s, a, b)
     }
 }
 
@@ -422,4 +458,231 @@ private fun DrawScope.drawStarfield(s: VisualiserState, a: Color, b: Color) {
         val colour = lerp(Color.White, if (i % 2 == 0) a else b, 0.35f + s.beat * 0.5f).copy(alpha = near.coerceIn(0.15f, 1f))
         drawLine(colour, q, p, 1.5f + near * 4f, cap = StrokeCap.Round)
     }
+}
+
+
+// ---- kaleidoscope -----------------------------------------------------------
+
+private fun DrawScope.drawKaleidoscope(s: VisualiserState, a: Color, b: Color) {
+    drawRect(Color.Black)
+    // A sixth of a turn on every beat, eased in.
+    if (s.turnBeats != s.beats) {
+        if (s.turnBeats >= 0) s.turnTarget += (PI / 6.0).toFloat()
+        s.turnBeats = s.beats
+    }
+    s.turn += (s.turnTarget - s.turn) * 0.18f
+    val c = center
+    val reach = min(size.width, size.height) * 0.5f
+    val slices = 12
+    val bars = 16
+    for (k in 0 until slices) {
+        val base = s.turn + k * (2f * PI.toFloat() / slices)
+        val mirror = if (k % 2 == 0) 1f else -1f
+        for (j in 0 until bars) {
+            val v = s.bands[(j * 3).coerceAtMost(VisualiserFeed.BANDS - 1)]
+            val r0 = reach * (0.12f + j * 0.05f)
+            val len = reach * (0.02f + v * 0.16f) * (1f + s.beat * 0.4f)
+            val ang = base + mirror * j * 0.035f
+            val colour = (if (j % 3 == 0) b else a).copy(alpha = 0.45f + v * 0.5f)
+            drawLine(
+                colour,
+                Offset(c.x + cos(ang) * r0, c.y + sin(ang) * r0),
+                Offset(c.x + cos(ang) * (r0 + len), c.y + sin(ang) * (r0 + len)),
+                reach * 0.03f,
+                cap = StrokeCap.Round,
+                blendMode = BlendMode.Plus,
+            )
+        }
+    }
+    drawCircle(Color.White.copy(alpha = 0.6f + s.beat * 0.4f), reach * (0.05f + s.bass * 0.05f), c)
+}
+
+// ---- particles --------------------------------------------------------------
+
+private fun DrawScope.drawParticles(s: VisualiserState, a: Color, b: Color) {
+    drawRect(Color.Black)
+    val p = s.sparks
+    val n = VisualiserState.SPARKS
+    val c = center
+    // A burst on every beat, bigger the harder it hit.
+    if (s.sparkBeats != s.beats) {
+        if (s.sparkBeats >= 0) {
+            val count = (40 + s.beat * 60).toInt()
+            repeat(count) {
+                val i = s.sparkNext
+                s.sparkNext = (s.sparkNext + 1) % n
+                val ang = Random.nextFloat() * 2f * PI.toFloat()
+                val speed = (0.004f + Random.nextFloat() * 0.018f) * (0.6f + s.beat)
+                p[i * 5] = 0f; p[i * 5 + 1] = 0f
+                p[i * 5 + 2] = cos(ang) * speed; p[i * 5 + 3] = sin(ang) * speed
+                p[i * 5 + 4] = 1f
+            }
+        }
+        s.sparkBeats = s.beats
+    }
+    val scale = size.maxDimension * 0.6f
+    val drift = 0.96f + s.bass * 0.035f
+    for (i in 0 until n) {
+        val life = p[i * 5 + 4]
+        if (life <= 0f) continue
+        p[i * 5] += p[i * 5 + 2]
+        p[i * 5 + 1] += p[i * 5 + 3]
+        p[i * 5 + 2] *= drift
+        p[i * 5 + 3] *= drift
+        p[i * 5 + 4] = life - 0.012f
+        val pos = Offset(c.x + p[i * 5] * scale, c.y + p[i * 5 + 1] * scale)
+        drawCircle(
+            (if (i % 2 == 0) a else b).copy(alpha = life.coerceIn(0f, 1f)),
+            2f + life * 7f,
+            pos,
+            blendMode = BlendMode.Plus,
+        )
+    }
+    drawCircle(lerp(a, Color.White, 0.5f).copy(alpha = 0.25f + s.beat * 0.5f), 10f + s.level * 30f, c, blendMode = BlendMode.Plus)
+}
+
+// ---- oscilloscope -----------------------------------------------------------
+
+private fun DrawScope.drawOscilloscope(s: VisualiserState, a: Color, b: Color) {
+    drawRect(Color.Black)
+    val w = size.width
+    val mid = size.height / 2f
+    val amp = size.height * 0.28f
+    val path = Path()
+    val m = VisualiserFeed.WAVE
+    for (i in 0 until m) {
+        val x = i * w / (m - 1)
+        val y = mid - s.wave[i] * amp
+        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    }
+    val thick = 3f + s.beat * 6f + s.level * 3f
+    // A wide soft line under a thin bright one reads as glow.
+    drawPath(path, a.copy(alpha = 0.18f), style = Stroke(thick * 6f, cap = StrokeCap.Round), blendMode = BlendMode.Plus)
+    drawPath(path, a.copy(alpha = 0.4f), style = Stroke(thick * 2.5f, cap = StrokeCap.Round), blendMode = BlendMode.Plus)
+    drawPath(path, lerp(a, Color.White, 0.6f), style = Stroke(thick, cap = StrokeCap.Round))
+    drawLine(b.copy(alpha = 0.15f), Offset(0f, mid), Offset(w, mid), 1.5f)
+}
+
+// ---- cover shatter ----------------------------------------------------------
+
+private fun DrawScope.drawCoverShatter(s: VisualiserState, cover: ImageBitmap, a: Color) {
+    drawRect(Color.Black)
+    val side = min(size.width, size.height) * 0.86f
+    val left = (size.width - side) / 2f
+    val top = (size.height - side) / 2f
+    val grid = 6
+    val tile = side / grid
+    val src = cover.width.toFloat() / grid
+    val srcH = cover.height.toFloat() / grid
+    // Apart on the beat, back together as it fades.
+    val spread = s.beat * 0.9f + s.bass * 0.15f
+    for (y in 0 until grid) for (x in 0 until grid) {
+        val seed = (x * 7 + y * 13) * 0.61f
+        val dx = (x - (grid - 1) / 2f) * tile * spread * 0.35f + sin(seed + s.time) * tile * spread * 0.2f
+        val dy = (y - (grid - 1) / 2f) * tile * spread * 0.35f + cos(seed + s.time) * tile * spread * 0.2f
+        val gap = tile * 0.04f
+        drawImage(
+            cover,
+            srcOffset = IntOffset((x * src).toInt(), (y * srcH).toInt()),
+            srcSize = IntSize(max(1, src.toInt()), max(1, srcH.toInt())),
+            dstOffset = IntOffset((left + x * tile + dx + gap).roundToInt(), (top + y * tile + dy + gap).roundToInt()),
+            dstSize = IntSize((tile - gap * 2).roundToInt(), (tile - gap * 2).roundToInt()),
+        )
+    }
+    drawRect(a.copy(alpha = s.beat * 0.15f), blendMode = BlendMode.Plus)
+}
+
+// ---- liquid -----------------------------------------------------------------
+
+private fun DrawScope.drawLiquid(s: VisualiserState, a: Color, b: Color) {
+    drawRect(Color.Black)
+    val w = size.width
+    val h = size.height
+    val r = min(w, h)
+    val t = s.time
+    val blobs = 5
+    for (i in 0 until blobs) {
+        val band = s.range(i * 4, i * 4 + 6)
+        val x = w * (0.5f + 0.28f * sin(t * (0.31f + i * 0.07f) + i * 1.7f))
+        val y = h * (0.5f + 0.22f * cos(t * (0.27f + i * 0.05f) + i * 2.3f))
+        val radius = r * (0.16f + band * 0.18f + (if (i == 0) s.beat * 0.08f else 0f))
+        val colour = if (i % 2 == 0) a else b
+        drawCircle(
+            Brush.radialGradient(listOf(colour.copy(alpha = 0.9f), colour.copy(alpha = 0.35f), Color.Transparent), Offset(x, y), radius),
+            radius,
+            Offset(x, y),
+            blendMode = BlendMode.Plus,
+        )
+    }
+}
+
+// ---- equaliser --------------------------------------------------------------
+
+private fun DrawScope.drawEqualiser(s: VisualiserState, a: Color, b: Color) {
+    drawRect(Color.Black)
+    val bars = s.caps.size
+    val blocks = 18
+    val w = size.width * 0.9f
+    val left = size.width * 0.05f
+    val bottom = size.height * 0.85f
+    val height = size.height * 0.62f
+    val pitch = w / bars
+    val bw = pitch * 0.78f
+    val bh = height / blocks
+    for (i in 0 until bars) {
+        val v = s.range(i * 3, i * 3 + 3)
+        val lit = (v * blocks).toInt().coerceIn(0, blocks)
+        val x = left + i * pitch + (pitch - bw) / 2f
+        for (k in 0 until blocks) {
+            val on = k < lit
+            val colour = if (k >= blocks * 2 / 3) b else a
+            drawRect(colour.copy(alpha = if (on) 0.9f else 0.08f), Offset(x, bottom - (k + 1) * bh), Size(bw, bh * 0.72f))
+        }
+        s.caps[i] = max(lit.toFloat(), s.caps[i] - 0.18f)
+        drawRect(Color.White.copy(alpha = 0.9f), Offset(x, bottom - (s.caps[i] + 1.4f) * bh), Size(bw, bh * 0.22f))
+    }
+}
+
+// ---- strobe grid ------------------------------------------------------------
+
+private fun DrawScope.drawStrobeGrid(s: VisualiserState, a: Color, b: Color) {
+    drawRect(Color.Black)
+    if (s.patternBeats != s.beats) {
+        s.pattern = (s.pattern + 1 + Random.nextInt(3)) % 6
+        s.patternBeats = s.beats
+    }
+    val cols = 8
+    val cell = size.width / cols
+    val rows = (size.height / cell).toInt() + 1
+    val gap = cell * 0.12f
+    for (y in 0 until rows) for (x in 0 until cols) {
+        val hit = when (s.pattern) {
+            0 -> (x + y) % 3 == 0
+            1 -> x % 2 == y % 2
+            2 -> (abs(x - cols / 2) + abs(y - rows / 2)) % 5 < 2
+            3 -> y % 4 == 0 || x % 4 == 0
+            4 -> (x * 5 + y * 3) % 7 < 2
+            else -> (x + y * 2) % 4 == 1
+        }
+        val band = s.bands[((y * cols + x) * 7 % VisualiserFeed.BANDS)]
+        val glow = if (hit) 0.25f + s.beat * 0.75f else band * 0.18f
+        val colour = if ((x + y) % 2 == 0) a else b
+        drawRect(
+            lerp(Color(0xFF121212), colour, glow.coerceIn(0f, 1f)),
+            Offset(x * cell + gap / 2f, y * cell + gap / 2f),
+            Size(cell - gap, cell - gap),
+        )
+    }
+}
+
+// ---- lyric pulse (the glow; the words are drawn by the canvas) ---------------
+
+private fun DrawScope.drawLyricGlow(s: VisualiserState, a: Color, b: Color) {
+    drawRect(Color.Black)
+    val r = size.maxDimension * (0.45f + s.bass * 0.15f + s.beat * 0.08f)
+    drawCircle(
+        Brush.radialGradient(listOf(lerp(Color.Black, b, 0.35f + s.beat * 0.25f), Color.Transparent), center, r),
+        r,
+        center,
+    )
 }

@@ -1523,4 +1523,20 @@
     <string name="lock_clock_corner">Corner</string>
     <string name="lock_clock_words">In words (English)</string>
     <string name="lock_clock_off">Off</string>
+    <string name="visualiser_kaleidoscope">kaleidoscope</string>
+    <string name="visualiser_kaleidoscope_desc">the spectrum mirrored six ways, turning on each beat</string>
+    <string name="visualiser_particles">particles</string>
+    <string name="visualiser_particles_desc">a burst of sparks on every kick</string>
+    <string name="visualiser_oscilloscope">oscilloscope</string>
+    <string name="visualiser_oscilloscope_desc">the sound wave as a glowing line</string>
+    <string name="visualiser_cover_shatter">cover shatter</string>
+    <string name="visualiser_cover_shatter_desc">the album art in tiles that jump apart on the kick</string>
+    <string name="visualiser_liquid">liquid</string>
+    <string name="visualiser_liquid_desc">soft blobs that swell with the bass</string>
+    <string name="visualiser_equaliser">equaliser</string>
+    <string name="visualiser_equaliser_desc">stacked blocks with falling caps</string>
+    <string name="visualiser_strobe_grid">strobe grid</string>
+    <string name="visualiser_strobe_grid_desc">squares that flash a pattern on the beat</string>
+    <string name="visualiser_lyric_pulse">lyric pulse</string>
+    <string name="visualiser_lyric_pulse_desc">the line being sung, pumping with the kick</string>
 </resources>

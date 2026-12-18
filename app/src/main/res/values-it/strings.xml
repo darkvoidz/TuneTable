@@ -1613,4 +1613,20 @@
     <string name="lock_clock_corner">Angolo</string>
     <string name="lock_clock_words">A parole (inglese)</string>
     <string name="lock_clock_off">Spento</string>
+    <string name="visualiser_kaleidoscope">caleidoscopio</string>
+    <string name="visualiser_kaleidoscope_desc">lo spettro riflesso sei volte, ruota a ogni battito</string>
+    <string name="visualiser_particles">particelle</string>
+    <string name="visualiser_particles_desc">una pioggia di scintille a ogni colpo</string>
+    <string name="visualiser_oscilloscope">oscilloscopio</string>
+    <string name="visualiser_oscilloscope_desc">l\'onda sonora come una linea luminosa</string>
+    <string name="visualiser_cover_shatter">copertina in pezzi</string>
+    <string name="visualiser_cover_shatter_desc">la copertina in tessere che saltano a ogni colpo</string>
+    <string name="visualiser_liquid">liquido</string>
+    <string name="visualiser_liquid_desc">bolle morbide che crescono con i bassi</string>
+    <string name="visualiser_equaliser">equalizzatore</string>
+    <string name="visualiser_equaliser_desc">blocchi impilati con picchi che scendono</string>
+    <string name="visualiser_strobe_grid">griglia stroboscopica</string>
+    <string name="visualiser_strobe_grid_desc">quadrati che lampeggiano a tempo</string>
+    <string name="visualiser_lyric_pulse">testo pulsante</string>
+    <string name="visualiser_lyric_pulse_desc">la riga cantata, che pulsa col colpo</string>
 </resources>

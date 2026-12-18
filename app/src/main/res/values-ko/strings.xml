@@ -1504,4 +1504,20 @@
     <string name="lock_clock_corner">모서리</string>
     <string name="lock_clock_words">영어 문장으로</string>
     <string name="lock_clock_off">끄기</string>
+    <string name="visualiser_kaleidoscope">만화경</string>
+    <string name="visualiser_kaleidoscope_desc">여섯 갈래로 비친 스펙트럼이 비트마다 회전</string>
+    <string name="visualiser_particles">파티클</string>
+    <string name="visualiser_particles_desc">킥마다 터지는 불꽃</string>
+    <string name="visualiser_oscilloscope">오실로스코프</string>
+    <string name="visualiser_oscilloscope_desc">빛나는 선으로 그린 소리 파형</string>
+    <string name="visualiser_cover_shatter">커버 조각</string>
+    <string name="visualiser_cover_shatter_desc">킥에 맞춰 흩어지는 앨범 아트 타일</string>
+    <string name="visualiser_liquid">리퀴드</string>
+    <string name="visualiser_liquid_desc">베이스에 부풀어 오르는 부드러운 방울</string>
+    <string name="visualiser_equaliser">이퀄라이저</string>
+    <string name="visualiser_equaliser_desc">떨어지는 캡이 있는 블록 막대</string>
+    <string name="visualiser_strobe_grid">스트로브 그리드</string>
+    <string name="visualiser_strobe_grid_desc">비트에 맞춰 무늬로 번쩍이는 칸</string>
+    <string name="visualiser_lyric_pulse">가사 펄스</string>
+    <string name="visualiser_lyric_pulse_desc">부르는 줄이 킥에 맞춰 뛰는</string>
 </resources>

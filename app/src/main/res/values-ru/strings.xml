@@ -1708,4 +1708,20 @@
     <string name="lock_clock_corner">В углу</string>
     <string name="lock_clock_words">Словами (англ.)</string>
     <string name="lock_clock_off">Выкл.</string>
+    <string name="visualiser_kaleidoscope">калейдоскоп</string>
+    <string name="visualiser_kaleidoscope_desc">спектр, отражённый шесть раз и поворачивающийся на каждой доле</string>
+    <string name="visualiser_particles">частицы</string>
+    <string name="visualiser_particles_desc">вспышка искр на каждом ударе</string>
+    <string name="visualiser_oscilloscope">осциллограф</string>
+    <string name="visualiser_oscilloscope_desc">звуковая волна светящейся линией</string>
+    <string name="visualiser_cover_shatter">разбитая обложка</string>
+    <string name="visualiser_cover_shatter_desc">обложка из плиток, разлетающихся на ударе</string>
+    <string name="visualiser_liquid">жидкость</string>
+    <string name="visualiser_liquid_desc">мягкие пятна, растущие с басом</string>
+    <string name="visualiser_equaliser">эквалайзер</string>
+    <string name="visualiser_equaliser_desc">столбики блоков с падающими пиками</string>
+    <string name="visualiser_strobe_grid">стробоскоп</string>
+    <string name="visualiser_strobe_grid_desc">квадраты, вспыхивающие узором в ритм</string>
+    <string name="visualiser_lyric_pulse">пульс текста</string>
+    <string name="visualiser_lyric_pulse_desc">поющаяся строка, пульсирующая с ударом</string>
 </resources>

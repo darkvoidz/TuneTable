@@ -1583,4 +1583,20 @@
     <string name="lock_clock_corner">Góc</string>
     <string name="lock_clock_words">Bằng chữ (tiếng Anh)</string>
     <string name="lock_clock_off">Tắt</string>
+    <string name="visualiser_kaleidoscope">kính vạn hoa</string>
+    <string name="visualiser_kaleidoscope_desc">phổ âm phản chiếu sáu lần, xoay theo từng nhịp</string>
+    <string name="visualiser_particles">hạt sáng</string>
+    <string name="visualiser_particles_desc">chùm tia lửa trên mỗi tiếng trống</string>
+    <string name="visualiser_oscilloscope">dao động ký</string>
+    <string name="visualiser_oscilloscope_desc">sóng âm thành một đường phát sáng</string>
+    <string name="visualiser_cover_shatter">bìa vỡ</string>
+    <string name="visualiser_cover_shatter_desc">ảnh bìa thành ô bật ra theo tiếng trống</string>
+    <string name="visualiser_liquid">chất lỏng</string>
+    <string name="visualiser_liquid_desc">các khối mềm phồng lên theo tiếng bass</string>
+    <string name="visualiser_equaliser">bộ cân bằng</string>
+    <string name="visualiser_equaliser_desc">khối xếp chồng với vạch rơi</string>
+    <string name="visualiser_strobe_grid">lưới nhấp nháy</string>
+    <string name="visualiser_strobe_grid_desc">các ô vuông nháy theo nhịp</string>
+    <string name="visualiser_lyric_pulse">lời nhịp</string>
+    <string name="visualiser_lyric_pulse_desc">dòng đang hát, đập theo tiếng trống</string>
 </resources>

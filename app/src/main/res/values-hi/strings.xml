@@ -1669,4 +1669,20 @@
     <string name="lock_clock_corner">कोने में</string>
     <string name="lock_clock_words">शब्दों में (अंग्रेज़ी)</string>
     <string name="lock_clock_off">बंद</string>
+    <string name="visualiser_kaleidoscope">कैलिडोस्कोप</string>
+    <string name="visualiser_kaleidoscope_desc">छह बार प्रतिबिंबित स्पेक्ट्रम, हर बीट पर घूमता</string>
+    <string name="visualiser_particles">कण</string>
+    <string name="visualiser_particles_desc">हर किक पर चिंगारियों की बौछार</string>
+    <string name="visualiser_oscilloscope">ऑसिलोस्कोप</string>
+    <string name="visualiser_oscilloscope_desc">ध्वनि तरंग एक चमकती रेखा के रूप में</string>
+    <string name="visualiser_cover_shatter">बिखरा कवर</string>
+    <string name="visualiser_cover_shatter_desc">कवर के टुकड़े जो किक पर अलग उछलते हैं</string>
+    <string name="visualiser_liquid">तरल</string>
+    <string name="visualiser_liquid_desc">बेस के साथ फूलती नरम आकृतियाँ</string>
+    <string name="visualiser_equaliser">इक्वलाइज़र</string>
+    <string name="visualiser_equaliser_desc">गिरते सिरों वाले ब्लॉक</string>
+    <string name="visualiser_strobe_grid">स्ट्रोब ग्रिड</string>
+    <string name="visualiser_strobe_grid_desc">बीट पर पैटर्न चमकाते वर्ग</string>
+    <string name="visualiser_lyric_pulse">लिरिक पल्स</string>
+    <string name="visualiser_lyric_pulse_desc">गाई जा रही पंक्ति, किक के साथ धड़कती</string>
 </resources>

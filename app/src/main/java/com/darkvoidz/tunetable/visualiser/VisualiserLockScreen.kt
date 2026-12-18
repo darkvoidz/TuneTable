@@ -266,6 +266,7 @@ private fun LockContent(onClose: () -> Unit) {
         song = song,
         playing = playing,
         progress = { if (duration > 0L) position.toFloat() / duration else 0f },
+        positionMs = { controller?.currentPosition ?: -1L },
         onPlayPause = { controller?.let { if (it.isPlaying) it.pause() else it.play() } },
         onNext = { controller?.seekToNextMediaItem() },
         onPrevious = { controller?.seekToPrevious() },

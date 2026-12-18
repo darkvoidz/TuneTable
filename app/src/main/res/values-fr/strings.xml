@@ -1675,4 +1675,20 @@
     <string name="lock_clock_corner">Coin</string>
     <string name="lock_clock_words">En toutes lettres (anglais)</string>
     <string name="lock_clock_off">Désactivée</string>
+    <string name="visualiser_kaleidoscope">kaléidoscope</string>
+    <string name="visualiser_kaleidoscope_desc">le spectre reflété six fois, tournant à chaque temps</string>
+    <string name="visualiser_particles">particules</string>
+    <string name="visualiser_particles_desc">une gerbe d\'étincelles à chaque kick</string>
+    <string name="visualiser_oscilloscope">oscilloscope</string>
+    <string name="visualiser_oscilloscope_desc">l\'onde sonore en ligne lumineuse</string>
+    <string name="visualiser_cover_shatter">pochette éclatée</string>
+    <string name="visualiser_cover_shatter_desc">la pochette en tuiles qui s\'écartent au kick</string>
+    <string name="visualiser_liquid">liquide</string>
+    <string name="visualiser_liquid_desc">des formes douces qui gonflent avec la basse</string>
+    <string name="visualiser_equaliser">égaliseur</string>
+    <string name="visualiser_equaliser_desc">des blocs empilés avec des repères qui tombent</string>
+    <string name="visualiser_strobe_grid">grille stroboscopique</string>
+    <string name="visualiser_strobe_grid_desc">des carrés qui clignotent un motif au rythme</string>
+    <string name="visualiser_lyric_pulse">paroles pulsées</string>
+    <string name="visualiser_lyric_pulse_desc">la ligne chantée, battant avec le kick</string>
 </resources>

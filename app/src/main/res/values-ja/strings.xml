@@ -1644,4 +1644,20 @@
     <string name="lock_clock_corner">隅に</string>
     <string name="lock_clock_words">英語の文章で</string>
     <string name="lock_clock_off">オフ</string>
+    <string name="visualiser_kaleidoscope">万華鏡</string>
+    <string name="visualiser_kaleidoscope_desc">6方向に反射したスペクトルが拍ごとに回転</string>
+    <string name="visualiser_particles">パーティクル</string>
+    <string name="visualiser_particles_desc">キックごとに火花が弾ける</string>
+    <string name="visualiser_oscilloscope">オシロスコープ</string>
+    <string name="visualiser_oscilloscope_desc">音の波形を光る線で表示</string>
+    <string name="visualiser_cover_shatter">カバー分割</string>
+    <string name="visualiser_cover_shatter_desc">ジャケットがタイルになりキックで飛び散る</string>
+    <string name="visualiser_liquid">リキッド</string>
+    <string name="visualiser_liquid_desc">低音で膨らむやわらかな玉</string>
+    <string name="visualiser_equaliser">イコライザー</string>
+    <string name="visualiser_equaliser_desc">落ちるピーク付きの積み上げブロック</string>
+    <string name="visualiser_strobe_grid">ストロボグリッド</string>
+    <string name="visualiser_strobe_grid_desc">拍に合わせて模様が光るマス</string>
+    <string name="visualiser_lyric_pulse">歌詞パルス</string>
+    <string name="visualiser_lyric_pulse_desc">歌われている行がキックで脈打つ</string>
 </resources>

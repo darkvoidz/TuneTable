@@ -1643,4 +1643,20 @@
     <string name="lock_clock_corner">Pojok</string>
     <string name="lock_clock_words">Dalam kata (Inggris)</string>
     <string name="lock_clock_off">Mati</string>
+    <string name="visualiser_kaleidoscope">kaleidoskop</string>
+    <string name="visualiser_kaleidoscope_desc">spektrum dicerminkan enam kali, berputar tiap ketukan</string>
+    <string name="visualiser_particles">partikel</string>
+    <string name="visualiser_particles_desc">semburan percikan di setiap ketukan</string>
+    <string name="visualiser_oscilloscope">osiloskop</string>
+    <string name="visualiser_oscilloscope_desc">gelombang suara sebagai garis bercahaya</string>
+    <string name="visualiser_cover_shatter">sampul pecah</string>
+    <string name="visualiser_cover_shatter_desc">sampul dalam ubin yang melompat saat ketukan</string>
+    <string name="visualiser_liquid">cair</string>
+    <string name="visualiser_liquid_desc">gumpalan lembut yang membesar bersama bass</string>
+    <string name="visualiser_equaliser">ekualiser</string>
+    <string name="visualiser_equaliser_desc">blok bertumpuk dengan penanda jatuh</string>
+    <string name="visualiser_strobe_grid">kisi strobo</string>
+    <string name="visualiser_strobe_grid_desc">kotak yang berkedip pola mengikuti ketukan</string>
+    <string name="visualiser_lyric_pulse">lirik berdenyut</string>
+    <string name="visualiser_lyric_pulse_desc">baris yang dinyanyikan, berdenyut dengan ketukan</string>
 </resources>

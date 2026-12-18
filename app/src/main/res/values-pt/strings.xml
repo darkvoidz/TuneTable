@@ -1679,4 +1679,20 @@
     <string name="lock_clock_corner">Canto</string>
     <string name="lock_clock_words">Por extenso (inglês)</string>
     <string name="lock_clock_off">Desligado</string>
+    <string name="visualiser_kaleidoscope">caleidoscópio</string>
+    <string name="visualiser_kaleidoscope_desc">o espectro espelhado seis vezes, girando a cada batida</string>
+    <string name="visualiser_particles">partículas</string>
+    <string name="visualiser_particles_desc">uma explosão de faíscas a cada batida</string>
+    <string name="visualiser_oscilloscope">osciloscópio</string>
+    <string name="visualiser_oscilloscope_desc">a onda sonora como uma linha brilhante</string>
+    <string name="visualiser_cover_shatter">capa estilhaçada</string>
+    <string name="visualiser_cover_shatter_desc">a capa em peças que saltam com o bumbo</string>
+    <string name="visualiser_liquid">líquido</string>
+    <string name="visualiser_liquid_desc">bolhas suaves que crescem com o grave</string>
+    <string name="visualiser_equaliser">equalizador</string>
+    <string name="visualiser_equaliser_desc">blocos empilhados com marcadores que caem</string>
+    <string name="visualiser_strobe_grid">grade estroboscópica</string>
+    <string name="visualiser_strobe_grid_desc">quadrados que piscam um padrão no ritmo</string>
+    <string name="visualiser_lyric_pulse">letra pulsante</string>
+    <string name="visualiser_lyric_pulse_desc">a linha cantada, pulsando com o bumbo</string>
 </resources>

@@ -1679,4 +1679,20 @@
     <string name="lock_clock_corner">פינה</string>
     <string name="lock_clock_words">במילים (אנגלית)</string>
     <string name="lock_clock_off">כבוי</string>
+    <string name="visualiser_kaleidoscope">קליידוסקופ</string>
+    <string name="visualiser_kaleidoscope_desc">הספקטרום משתקף שש פעמים ומסתובב בכל פעמה</string>
+    <string name="visualiser_particles">חלקיקים</string>
+    <string name="visualiser_particles_desc">פרץ ניצוצות בכל מכה</string>
+    <string name="visualiser_oscilloscope">אוסצילוסקופ</string>
+    <string name="visualiser_oscilloscope_desc">גל הקול כקו זוהר</string>
+    <string name="visualiser_cover_shatter">עטיפה מתנפצת</string>
+    <string name="visualiser_cover_shatter_desc">העטיפה באריחים שקופצים בכל מכה</string>
+    <string name="visualiser_liquid">נוזל</string>
+    <string name="visualiser_liquid_desc">כתמים רכים שמתנפחים עם הבס</string>
+    <string name="visualiser_equaliser">אקולייזר</string>
+    <string name="visualiser_equaliser_desc">בלוקים מוערמים עם סימנים נופלים</string>
+    <string name="visualiser_strobe_grid">רשת סטרובו</string>
+    <string name="visualiser_strobe_grid_desc">ריבועים שמהבהבים דפוס בקצב</string>
+    <string name="visualiser_lyric_pulse">פעימת מילים</string>
+    <string name="visualiser_lyric_pulse_desc">השורה המושרת, פועמת עם המכה</string>
 </resources>

@@ -1646,4 +1646,20 @@
     <string name="lock_clock_corner">Esquina</string>
     <string name="lock_clock_words">En palabras (inglés)</string>
     <string name="lock_clock_off">Desactivado</string>
+    <string name="visualiser_kaleidoscope">caleidoscopio</string>
+    <string name="visualiser_kaleidoscope_desc">el espectro reflejado seis veces, girando con cada pulso</string>
+    <string name="visualiser_particles">partículas</string>
+    <string name="visualiser_particles_desc">una ráfaga de chispas en cada golpe</string>
+    <string name="visualiser_oscilloscope">osciloscopio</string>
+    <string name="visualiser_oscilloscope_desc">la onda del sonido como una línea brillante</string>
+    <string name="visualiser_cover_shatter">portada rota</string>
+    <string name="visualiser_cover_shatter_desc">la portada en piezas que saltan con el bombo</string>
+    <string name="visualiser_liquid">líquido</string>
+    <string name="visualiser_liquid_desc">manchas suaves que crecen con el bajo</string>
+    <string name="visualiser_equaliser">ecualizador</string>
+    <string name="visualiser_equaliser_desc">bloques apilados con topes que caen</string>
+    <string name="visualiser_strobe_grid">rejilla estroboscópica</string>
+    <string name="visualiser_strobe_grid_desc">cuadros que destellan un patrón al ritmo</string>
+    <string name="visualiser_lyric_pulse">letra al pulso</string>
+    <string name="visualiser_lyric_pulse_desc">la línea que se canta, latiendo con el bombo</string>
 </resources>

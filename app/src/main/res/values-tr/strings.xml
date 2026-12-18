@@ -1626,4 +1626,20 @@
     <string name="lock_clock_corner">Köşe</string>
     <string name="lock_clock_words">Yazıyla (İngilizce)</string>
     <string name="lock_clock_off">Kapalı</string>
+    <string name="visualiser_kaleidoscope">kaleydoskop</string>
+    <string name="visualiser_kaleidoscope_desc">altı kez yansıtılan spektrum, her vuruşta döner</string>
+    <string name="visualiser_particles">parçacıklar</string>
+    <string name="visualiser_particles_desc">her vuruşta bir kıvılcım patlaması</string>
+    <string name="visualiser_oscilloscope">osiloskop</string>
+    <string name="visualiser_oscilloscope_desc">ses dalgası parlayan bir çizgi olarak</string>
+    <string name="visualiser_cover_shatter">parçalanan kapak</string>
+    <string name="visualiser_cover_shatter_desc">vuruşta ayrılan karolara bölünmüş kapak</string>
+    <string name="visualiser_liquid">sıvı</string>
+    <string name="visualiser_liquid_desc">basla büyüyen yumuşak lekeler</string>
+    <string name="visualiser_equaliser">ekolayzer</string>
+    <string name="visualiser_equaliser_desc">düşen kapaklı yığılmış bloklar</string>
+    <string name="visualiser_strobe_grid">strobe ızgara</string>
+    <string name="visualiser_strobe_grid_desc">ritimde desen yakan kareler</string>
+    <string name="visualiser_lyric_pulse">söz nabzı</string>
+    <string name="visualiser_lyric_pulse_desc">söylenen satır, vuruşla atar</string>
 </resources>

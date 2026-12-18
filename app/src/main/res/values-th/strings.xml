@@ -1649,4 +1649,20 @@
     <string name="lock_clock_corner">มุมจอ</string>
     <string name="lock_clock_words">เป็นคำ (อังกฤษ)</string>
     <string name="lock_clock_off">ปิด</string>
+    <string name="visualiser_kaleidoscope">คาไลโดสโคป</string>
+    <string name="visualiser_kaleidoscope_desc">สเปกตรัมสะท้อนหกทาง หมุนทุกจังหวะ</string>
+    <string name="visualiser_particles">อนุภาค</string>
+    <string name="visualiser_particles_desc">ประกายไฟระเบิดทุกจังหวะกลอง</string>
+    <string name="visualiser_oscilloscope">ออสซิลโลสโคป</string>
+    <string name="visualiser_oscilloscope_desc">คลื่นเสียงเป็นเส้นเรืองแสง</string>
+    <string name="visualiser_cover_shatter">ปกแตก</string>
+    <string name="visualiser_cover_shatter_desc">ปกอัลบั้มเป็นแผ่นที่กระเด็นตามจังหวะกลอง</string>
+    <string name="visualiser_liquid">ของเหลว</string>
+    <string name="visualiser_liquid_desc">ก้อนนุ่มที่พองตามเสียงเบส</string>
+    <string name="visualiser_equaliser">อีควอไลเซอร์</string>
+    <string name="visualiser_equaliser_desc">บล็อกซ้อนพร้อมขีดที่ร่วงลง</string>
+    <string name="visualiser_strobe_grid">ตารางแสงกะพริบ</string>
+    <string name="visualiser_strobe_grid_desc">ช่องที่กะพริบเป็นลวดลายตามจังหวะ</string>
+    <string name="visualiser_lyric_pulse">เนื้อเพลงตามจังหวะ</string>
+    <string name="visualiser_lyric_pulse_desc">บรรทัดที่กำลังร้อง เต้นตามจังหวะกลอง</string>
 </resources>

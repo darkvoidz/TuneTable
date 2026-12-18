@@ -1643,4 +1643,20 @@
     <string name="lock_clock_corner">角落</string>
     <string name="lock_clock_words">文字（英文）</string>
     <string name="lock_clock_off">关闭</string>
+    <string name="visualiser_kaleidoscope">万花筒</string>
+    <string name="visualiser_kaleidoscope_desc">六向镜像的频谱，随节拍转动</string>
+    <string name="visualiser_particles">粒子</string>
+    <string name="visualiser_particles_desc">每次鼓点迸发火花</string>
+    <string name="visualiser_oscilloscope">示波器</string>
+    <string name="visualiser_oscilloscope_desc">发光线条显示声波</string>
+    <string name="visualiser_cover_shatter">封面碎片</string>
+    <string name="visualiser_cover_shatter_desc">封面化为方块，随鼓点弹开</string>
+    <string name="visualiser_liquid">流体</string>
+    <string name="visualiser_liquid_desc">随低音膨胀的柔和团块</string>
+    <string name="visualiser_equaliser">均衡器</string>
+    <string name="visualiser_equaliser_desc">带下落顶标的堆叠方块</string>
+    <string name="visualiser_strobe_grid">频闪网格</string>
+    <string name="visualiser_strobe_grid_desc">随节拍闪烁图案的方格</string>
+    <string name="visualiser_lyric_pulse">歌词脉动</string>
+    <string name="visualiser_lyric_pulse_desc">正在唱的歌词随鼓点跳动</string>
 </resources>
