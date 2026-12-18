@@ -89,6 +89,8 @@ private val INSET = 24.dp
 fun MinimalLayer(
     /** A release page or a route is on screen, over whatever page this is. */
     covered: Boolean,
+    /** Home is the tab underneath: nothing regular is open over it. */
+    homeTab: Boolean,
     homeState: UiState<List<HomeShelf>>,
     libraryState: UiState<LibraryPage>,
     signedIn: Boolean,
@@ -115,6 +117,14 @@ fun MinimalLayer(
     // regular page opened off it; from the start screen it leaves the app as
     // it always has. A release page or route on top handles its own back.
     BackHandler(enabled = !covered && page != MinimalPage.START) { page = MinimalPage.START }
+    // A regular page opened off the start screen (radio, search, replay,
+    // settings, history) leaves Minimal's pages aside. Once it's closed, or
+    // back takes the app to Home, return to the start screen rather than
+    // showing the page underneath, which is the Panorama Home.
+    val backAtHome = !covered && homeTab
+    androidx.compose.runtime.LaunchedEffect(backAtHome) {
+        if (backAtHome && page == MinimalPage.AWAY) page = MinimalPage.START
+    }
     if (covered || page == MinimalPage.AWAY) return
 
     Box(
@@ -463,7 +473,12 @@ private fun folderIcon(browseId: String?): ImageVector =
 // ---- Pieces ----
 
 @Composable
-private fun PageTitle(text: String) = MinimalPageTitle(text)
+private fun PageTitle(text: String) = MinimalPageTitle(
+    text,
+    Modifier
+        .statusBarsPadding()
+        .padding(bottom = 12.dp),
+)
 
 @Composable
 private fun SectionLabel(text: String) {
@@ -688,32 +703,44 @@ private fun MinimalNowPlayingLine(
  */
 @Composable
 fun MinimalPageTitle(text: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier
+    // Only the lower part of the letters shows: the word sits on a baseline
+    // just above the bottom of a short strip, and the strip's top edge cuts
+    // the letters off, the way the old players ran a heading off the screen.
+    androidx.compose.ui.layout.Layout(
+        content = {
+            Text(
+                text = text.lowercase(),
+                style = TextStyle(
+                    fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                    fontSize = 128.sp,
+                    fontWeight = FontWeight.Light,
+                    letterSpacing = (-3).sp,
+                ),
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+            )
+        },
+        modifier = modifier
             .fillMaxWidth()
             .height(MINIMAL_TITLE_SHOWN)
             .clipToBounds(),
-        contentAlignment = Alignment.TopStart,
-    ) {
-        Text(
-            text = text.lowercase(),
-            style = TextStyle(
-                fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                fontSize = 128.sp,
-                lineHeight = 128.sp,
-                fontWeight = FontWeight.Light,
-                letterSpacing = (-3).sp,
-            ),
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip,
-            modifier = Modifier
-                .wrapContentWidth(Alignment.Start, unbounded = true)
-                .offset(x = 14.dp, y = (-46).dp),
-        )
+    ) { measurables, constraints ->
+        val word = measurables.first().measure(androidx.compose.ui.unit.Constraints())
+        val baseline = word[androidx.compose.ui.layout.FirstBaseline]
+            .takeIf { it != androidx.compose.ui.layout.AlignmentLine.Unspecified } ?: word.height
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            word.place(
+                x = 14.dp.roundToPx(),
+                y = constraints.maxHeight - MINIMAL_TITLE_BASELINE_GAP.roundToPx() - baseline,
+            )
+        }
     }
 }
 
-/** How much of the cut-off title shows; the rest is above the screen's edge. */
-private val MINIMAL_TITLE_SHOWN = 92.dp
+/** How much of the cut-off title shows; the letters' tops are cut off above it. */
+private val MINIMAL_TITLE_SHOWN = 50.dp
+
+/** Room under the title's baseline, so letters sit just above the strip's foot. */
+private val MINIMAL_TITLE_BASELINE_GAP = 6.dp

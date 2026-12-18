@@ -5229,6 +5229,7 @@ private fun TuneTableApp(
             val minimalOn = AppSettings.appLayout.collectAsStateWithLifecycle().value == AppLayout.MINIMAL
             if (minimalOn) com.darkvoidz.tunetable.ui.minimal.MinimalLayer(
                 covered = visibleEntry != null || detail != null,
+                homeTab = selectedTab == TAB_HOME,
                 homeState = panoramaHomeState,
                 libraryState = libraryState,
                 signedIn = signedIn,
