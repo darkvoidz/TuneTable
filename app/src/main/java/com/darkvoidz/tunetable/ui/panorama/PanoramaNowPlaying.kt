@@ -70,6 +70,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -308,8 +309,12 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
             ) { shown ->
                 when (shown) {
                     PlayerPane.NOW -> NowPane(model, livePosition, output)
-                    PlayerPane.LYRICS -> LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true })
-                    PlayerPane.NEXT -> QueuePane(model)
+                    PlayerPane.LYRICS -> Box(Modifier.pullDownToClose { lastPane = pane.ordinal; pane = PlayerPane.NOW }) {
+                        LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true })
+                    }
+                    PlayerPane.NEXT -> Box(Modifier.pullDownToClose { lastPane = pane.ordinal; pane = PlayerPane.NOW }) {
+                        QueuePane(model)
+                    }
                 }
             }
             // Behind the lyrics and the queue the big controls are out of sight, so the
@@ -1156,7 +1161,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                             .clickable { view = MinimalView.COVER }
                             .padding(start = 24.dp, top = 20.dp, bottom = 8.dp, end = 24.dp),
                     )
-                    Box(Modifier.weight(1f)) { QueuePane(model) }
+                    Box(Modifier.weight(1f).pullDownToClose { view = MinimalView.COVER }) { QueuePane(model) }
                 }
             } else {
                 Column(
@@ -1262,7 +1267,8 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                                     .graphicsLayer {
                                         alpha = lyricsAmount
                                         translationY = (1f - lyricsAmount) * rise
-                                    },
+                                    }
+                                    .pullDownToClose { view = MinimalView.COVER },
                             ) {
                                 LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true })
                             }
@@ -1411,3 +1417,42 @@ private fun MinimalToggle(icon: androidx.compose.ui.graphics.vector.ImageVector,
             .size(22.dp),
     )
 }
+
+/**
+ * Pulling down past the top of a list closes it: once the list can scroll no
+ * further up, a downward drag of [PULL_TO_CLOSE] (by a finger, not a fling or
+ * the lyrics' own auto-scroll) calls [onClose] once.
+ */
+@Composable
+private fun Modifier.pullDownToClose(onClose: () -> Unit): Modifier {
+    val threshold = with(androidx.compose.ui.platform.LocalDensity.current) { PULL_TO_CLOSE.toPx() }
+    val close by androidx.compose.runtime.rememberUpdatedState(onClose)
+    val connection = remember(threshold) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            var pulled = 0f
+            var fired = false
+            override fun onPostScroll(
+                consumed: androidx.compose.ui.geometry.Offset,
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+            ): androidx.compose.ui.geometry.Offset {
+                if (source != androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput) return androidx.compose.ui.geometry.Offset.Zero
+                if (available.y > 0f) {
+                    pulled += available.y
+                    if (!fired && pulled > threshold) { fired = true; close() }
+                    return androidx.compose.ui.geometry.Offset(0f, available.y)
+                } else if (consumed.y != 0f || available.y < 0f) {
+                    pulled = 0f
+                }
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+            override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                pulled = 0f; fired = false
+                return androidx.compose.ui.unit.Velocity.Zero
+            }
+        }
+    }
+    return this.nestedScroll(connection)
+}
+
+private val PULL_TO_CLOSE = 72.dp
