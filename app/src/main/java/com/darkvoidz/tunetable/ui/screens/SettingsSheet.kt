@@ -1719,16 +1719,10 @@ fun SettingsScreen(
                     // Android 14 on may need TuneTable allowed to open over the lock screen first.
                     val setLock: (Boolean) -> Unit = { value ->
                         AppSettings.setVisualiserLockScreen(value)
-                        // Opening over the lock screen needs "Display over other apps".
-                        if (value && !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.canOpenItself(lockContext)) {
-                            runCatching {
-                                lockContext.startActivity(
-                                    android.content.Intent(
-                                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                        android.net.Uri.parse("package:" + lockContext.packageName),
-                                    ),
-                                )
-                            }
+                        // Opening over the lock screen needs full-screen notifications
+                        // allowed; Android 14 on turns that off for most apps.
+                        if (value && !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(lockContext)) {
+                            com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.askFullScreen(lockContext)
                         }
                     }
                     SettingsRow(
@@ -1745,7 +1739,9 @@ fun SettingsScreen(
                             last,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
-                            modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp),
+                            modifier = Modifier
+                                .clickable { com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.askFullScreen(lockContext) }
+                                .padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp),
                         )
                     }
                 }

@@ -100,10 +100,10 @@ class VisualiserLockTrigger(
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             if (lastOpened < asked) note(lastNote.value.substringAfter(' ') + " → Android didn't open it")
         }, 3_000)
-        // With "Display over other apps" allowed, Android lets the app open the
-        // page itself; that works on phones whose lock screen won't open a
-        // full-screen notification for a music app.
-        if (android.provider.Settings.canDrawOverlays(context)) {
+        // Without the full-screen permission, try opening the page directly
+        // ("Display over other apps"). Newer Android versions usually block that
+        // from the background, so the full-screen notification is preferred.
+        if (!fsi && android.provider.Settings.canDrawOverlays(context)) {
             val opened = runCatching {
                 context.startActivity(
                     Intent(context, VisualiserLockActivity::class.java)
@@ -184,6 +184,19 @@ class VisualiserLockTrigger(
 
         /** Whether TuneTable may open the page itself ("Display over other apps"). */
         fun canOpenItself(context: Context): Boolean = android.provider.Settings.canDrawOverlays(context)
+
+        /** Opens Android's page for allowing full-screen notifications (Android 14 on). */
+        fun askFullScreen(context: Context) {
+            if (Build.VERSION.SDK_INT < 34) return
+            runCatching {
+                context.startActivity(
+                    Intent(
+                        android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                        android.net.Uri.parse("package:" + context.packageName),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        }
 
         /** Whether Android lets TuneTable open the visualiser over the lock screen by notification. */
         fun allowed(context: Context): Boolean =
