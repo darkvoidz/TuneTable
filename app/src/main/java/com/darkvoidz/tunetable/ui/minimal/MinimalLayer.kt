@@ -313,6 +313,17 @@ private fun MinimalStart(
     var recentOpen by remember { mutableStateOf(false) }
     BackHandler(enabled = recentOpen) { recentOpen = false }
     val swipe = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
+    // The start screen steps aside to the right as the panel comes in from the
+    // left, and slides back in as the panel leaves, both ways animated.
+    val pushed by androidx.compose.animation.core.animateFloatAsState(
+        if (recentOpen) 1f else 0f,
+        tween(360, easing = FastOutSlowInEasing),
+        label = "start pushed",
+    )
+    val pushedAway = Modifier.graphicsLayer {
+        translationX = pushed * size.width * 0.45f
+        alpha = 1f - pushed
+    }
     Box(
         Modifier
             .fillMaxSize()
@@ -330,6 +341,7 @@ private fun MinimalStart(
         Column(
             Modifier
                 .align(Alignment.TopStart)
+                .then(pushedAway)
                 .statusBarsPadding()
                 .padding(top = 132.dp)
                 .offset(x = (-18).dp)
@@ -344,6 +356,7 @@ private fun MinimalStart(
     Column(
         Modifier
             .fillMaxSize()
+            .then(pushedAway)
             .statusBarsPadding()
             .padding(start = if (recent.isNotEmpty()) 34.dp else INSET - 6.dp, top = 56.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -373,8 +386,8 @@ private fun MinimalStart(
     }
     androidx.compose.animation.AnimatedVisibility(
         visible = recentOpen,
-        enter = androidx.compose.animation.slideInHorizontally(tween(340)) { -it } + fadeIn(tween(240)),
-        exit = androidx.compose.animation.slideOutHorizontally(tween(260)) { -it } + fadeOut(tween(200)),
+        enter = androidx.compose.animation.slideInHorizontally(tween(360, easing = FastOutSlowInEasing)) { -it } + fadeIn(tween(240)),
+        exit = androidx.compose.animation.slideOutHorizontally(tween(360, easing = FastOutSlowInEasing)) { -it } + fadeOut(tween(300, 60)),
     ) {
         MinimalRecentWall(
             pins = pins,
@@ -405,11 +418,20 @@ private fun MinimalRecentWall(
     onClose: () -> Unit,
 ) {
     val swipe = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
+    // Recents keep their songs, albums and artists apart, each under a small label.
+    val artists = recent.filter { it.browseId?.startsWith("UC") == true }
+    val songs = recent.filter { it.videoId != null && it.browseId == null }
+    val albums = recent.filter { it !in artists && it !in songs }
     val sections = listOf(
-        stringResource(R.string.minimal_pins) to pins,
-        stringResource(R.string.minimal_recents) to recent,
-        stringResource(R.string.minimal_new) to newItems,
-    ).filter { it.second.isNotEmpty() }
+        stringResource(R.string.minimal_pins) to listOf("" to pins),
+        stringResource(R.string.minimal_recents) to listOf(
+            stringResource(R.string.songs) to songs,
+            stringResource(R.string.albums) to albums,
+            stringResource(R.string.artists) to artists,
+        ),
+        stringResource(R.string.minimal_new) to listOf("" to newItems),
+    ).map { (name, parts) -> name to parts.filter { it.second.isNotEmpty() } }
+        .filter { it.second.isNotEmpty() }
     Box(
         Modifier
             .fillMaxSize()
@@ -424,24 +446,39 @@ private fun MinimalRecentWall(
     ) {
         androidx.compose.foundation.lazy.LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp, bottom = 130.dp),
+            contentPadding = PaddingValues(bottom = 130.dp),
         ) {
             var step = 0
-            sections.forEach { (name, list) ->
-                val labelStep = step++
-                item(key = "label:$name") {
-                    Text(
-                        name.lowercase(),
-                        fontSize = 40.sp,
-                        fontWeight = FontWeight.Light,
-                        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
-                        modifier = Modifier.padding(start = INSET - 2.dp, top = 14.dp, bottom = 10.dp).minimalEntrance(labelStep),
-                    )
+            sections.forEachIndexed { at, (name, parts) ->
+                val titleStep = step++
+                // Each group's name huge and cut off at its top, like a page title.
+                item(key = "title:$name") {
+                    Box(Modifier.minimalEntrance(titleStep)) {
+                        if (at == 0) {
+                            PageTitle(name)
+                        } else {
+                            MinimalPageTitle(name, Modifier.padding(top = 26.dp, bottom = 12.dp))
+                        }
+                    }
+                }
+                parts.forEach { (label, list) ->
+                if (label.isNotEmpty()) {
+                    val labelStep = step++
+                    item(key = "label:$name:$label") {
+                        Text(
+                            label.uppercase(),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.sp,
+                            fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.padding(start = INSET, top = 8.dp, bottom = 10.dp).minimalEntrance(labelStep),
+                        )
+                    }
                 }
                 list.chunked(2).forEachIndexed { row, pair ->
                     val entrance = step++
-                    item(key = "row:$name:$row") {
+                    item(key = "row:$name:$label:$row") {
                         Row(
                             Modifier.padding(start = INSET, bottom = 10.dp).minimalEntrance(entrance),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -474,6 +511,7 @@ private fun MinimalRecentWall(
                             Spacer(Modifier.weight(1f))
                         }
                     }
+                }
                 }
             }
         }
@@ -822,7 +860,16 @@ private fun MinimalLibrary(
     // where the groups start in the list, for the letter grid to jump to.
     val currentWord = LibraryWord.entries[word]
     val lettered = currentWord == LibraryWord.ALBUMS || currentWord == LibraryWord.ARTISTS
-    val rawList = page?.shelves?.firstOrNull { it.title.equals(shelfTitleFor(currentWord), ignoreCase = true) }?.items.orEmpty()
+    val pinnedIds by com.darkvoidz.tunetable.data.settings.AppSettings.pinnedPlaylists.collectAsStateWithLifecycle()
+    val shelfItems = page?.shelves?.firstOrNull { it.title.equals(shelfTitleFor(currentWord), ignoreCase = true) }?.items.orEmpty()
+    // Pinned playlists first, in the order they were pinned, as in the other layouts.
+    val rawList = if (currentWord == LibraryWord.PLAYLISTS && pinnedIds.isNotEmpty()) {
+        val byId = shelfItems.filter { it.browseId != null }.associateBy { it.browseId }
+        val first = pinnedIds.mapNotNull { byId[it] }
+        first + shelfItems.filter { it !in first }
+    } else {
+        shelfItems
+    }
     val groups = if (lettered && rawList.size >= MIN_LETTERED) letterGroups(rawList) else emptyList()
     // Rows above the list: title, folders, history, the gap, the tab words.
     val listStart = 4 + folders.size
@@ -901,6 +948,7 @@ private fun MinimalLibrary(
                         onOpen = { onItem(item) },
                         onPlay = { onPlay(item) },
                         onLongPress = { onLongPress(item) },
+                        pinned = currentWord == LibraryWord.PLAYLISTS && item.browseId != null && item.browseId in pinnedIds,
                     )
                 }
             }
@@ -1142,6 +1190,8 @@ private fun PlayRow(
     onPlay: (() -> Unit)?,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Pinned to the top of library: a small pin by its line under the name. */
+    pinned: Boolean = false,
 ) {
     Row(
         modifier
@@ -1166,16 +1216,27 @@ private fun PlayRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (item.subtitle.isNotBlank()) {
-                Text(
-                    item.subtitle.uppercase(),
-                    fontSize = 11.sp,
-                    letterSpacing = 0.6.sp,
-                    fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            if (item.subtitle.isNotBlank() || pinned) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (pinned) {
+                        Icon(
+                            com.darkvoidz.tunetable.ui.icons.TuneTableIcons.Pin,
+                            contentDescription = stringResource(R.string.pinned),
+                            tint = com.darkvoidz.tunetable.ui.theme.Accent.Start,
+                            modifier = Modifier.size(12.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    Text(
+                        (if (pinned && item.subtitle.isBlank()) stringResource(R.string.pinned) else item.subtitle).uppercase(),
+                        fontSize = 11.sp,
+                        letterSpacing = 0.6.sp,
+                        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

@@ -6371,8 +6371,10 @@ private fun TuneTableApp(
             val startPins by AppSettings.startPins.collectAsStateWithLifecycle()
             // Device playlists and directories have nowhere on the Library
             // page to be pinned to that would still mean anything off-device.
+            // A Spotify playlist saved here sits in the Playlists shelf like any
+            // other, so it pins the same, whatever type its card was opened as.
             val pinnableId = target.browseId?.takeIf {
-                target.type == BrowseType.PLAYLIST &&
+                (target.type == BrowseType.PLAYLIST || it.startsWith("local:playlist:sp_local_")) &&
                     !it.startsWith(OfflinePlaylists.PREFIX) && !it.startsWith(LocalGroups.PREFIX)
             }
             // One of the offline player's own playlists, which are the user's
