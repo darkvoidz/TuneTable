@@ -335,6 +335,11 @@ private fun Song.canStartStation(): Boolean =
 class PlaybackService : MediaLibraryService() {
 
     private var mediaSession: MediaLibrarySession? = null
+
+    /** Opens the visualiser over the lock screen when a locked phone wakes mid-song (if chosen). */
+    private val visualiserLock by lazy {
+        com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger(this) { mediaSession?.player?.isPlaying == true }
+    }
     /** Stable identity exposed to every MediaController; delegates change on handoff. */
     private var sessionFacade: StableSessionPlayer? = null
     private val searchResults = ConcurrentHashMap<String, List<Song>>()
@@ -1443,6 +1448,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        visualiserLock.register()
 
         if (com.darkvoidz.tunetable.data.innertube.Innertube.cookie == null) {
             com.darkvoidz.tunetable.data.innertube.Innertube.cookie = com.darkvoidz.tunetable.auth.AuthStore(this).cookie
@@ -8782,6 +8788,7 @@ class PlaybackService : MediaLibraryService() {
 
 
     override fun onDestroy() {
+        visualiserLock.unregister()
         crossfade?.cancelAutoMixVisual()
         invalidateQueueUndo()
         queueUndoRestoreBatch = null

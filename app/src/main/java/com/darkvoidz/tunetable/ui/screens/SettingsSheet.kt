@@ -25,6 +25,7 @@ import com.darkvoidz.tunetable.ui.components.AccentColourDialog
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Dashboard
 import com.darkvoidz.tunetable.ui.icons.SfIcons
@@ -1303,17 +1304,6 @@ fun SettingsScreen(
                         onClick = { AppSettings.setPanoramaDriftingTitle(!on) },
                     )
                 }
-                val idleScreenTitle = stringResource(R.string.panorama_idle_screen)
-                row(idleScreenTitle, "idle", "screen saver", "clock", "panorama") {
-                    val on by AppSettings.panoramaIdleScreen.collectAsStateWithLifecycle()
-                    SettingsRow(
-                        icon = Icons.Rounded.Bedtime,
-                        title = idleScreenTitle,
-                        subtitle = stringResource(R.string.panorama_idle_screen_subtitle),
-                        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setPanoramaIdleScreen) },
-                        onClick = { AppSettings.setPanoramaIdleScreen(!on) },
-                    )
-                }
             }
             val themeTitle = stringResource(R.string.theme)
             row(themeTitle, "dark mode", "light mode") {
@@ -1683,6 +1673,93 @@ fun SettingsScreen(
                         },
                         trailing = { Chevron() },
                         onClick = onTranslationLanguage,
+                    )
+                }
+            }
+        }
+
+        // Panorama and Minimal: the visualiser, where the idle screen was.
+        val visualiserLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
+        if (shows(SettingsCategory.APPEARANCE) && visualiserLayout.panoramaLook) {
+            SearchableSettingsGroup(search, header = stringResource(R.string.visualiser), keepHeader = true) {
+                val styleTitle = stringResource(R.string.visualiser_style)
+                row(styleTitle, "visualiser", "visualizer", "spectrum", "music") {
+                    val id by AppSettings.visualiserStyle.collectAsStateWithLifecycle()
+                    var open by remember { mutableStateOf(false) }
+                    SettingsRow(
+                        icon = Icons.Rounded.GraphicEq,
+                        title = styleTitle,
+                        subtitle = com.darkvoidz.tunetable.visualiser.visualiserName(id),
+                        onClick = { open = !open },
+                    )
+                    androidx.compose.animation.AnimatedVisibility(open) {
+                        Column(Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp)) {
+                            com.darkvoidz.tunetable.visualiser.VisualiserStyle.entries.forEach { style ->
+                                val on = style.id == id
+                                Text(
+                                    com.darkvoidz.tunetable.visualiser.visualiserName(style.id),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            AppSettings.setVisualiserStyle(style.id)
+                                            open = false
+                                        }
+                                        .padding(vertical = 9.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+                val lockTitle = stringResource(R.string.visualiser_lock_screen)
+                row(lockTitle, "visualiser", "lock screen", "locked") {
+                    val on by AppSettings.visualiserLockScreen.collectAsStateWithLifecycle()
+                    val lockContext = androidx.compose.ui.platform.LocalContext.current
+                    // Android 14 on may need TuneTable allowed to open over the lock screen first.
+                    val setLock: (Boolean) -> Unit = { value ->
+                        AppSettings.setVisualiserLockScreen(value)
+                        if (value && !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(lockContext) &&
+                            android.os.Build.VERSION.SDK_INT >= 34
+                        ) {
+                            runCatching {
+                                lockContext.startActivity(
+                                    android.content.Intent(
+                                        android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                                        android.net.Uri.parse("package:" + lockContext.packageName),
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                    SettingsRow(
+                        icon = Icons.Rounded.Lock,
+                        title = lockTitle,
+                        subtitle = stringResource(R.string.visualiser_lock_screen_subtitle),
+                        trailing = { IosSwitch(checked = on, onCheckedChange = setLock) },
+                        onClick = { setLock(!on) },
+                    )
+                }
+                val idleTitle = stringResource(R.string.visualiser_idle)
+                row(idleTitle, "visualiser", "idle", "screen saver", "minute") {
+                    val on by AppSettings.panoramaIdleScreen.collectAsStateWithLifecycle()
+                    SettingsRow(
+                        icon = Icons.Rounded.Bedtime,
+                        title = idleTitle,
+                        subtitle = stringResource(R.string.visualiser_idle_subtitle),
+                        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setPanoramaIdleScreen) },
+                        onClick = { AppSettings.setPanoramaIdleScreen(!on) },
+                    )
+                }
+                val vizColoursTitle = stringResource(R.string.panorama_colours)
+                row(vizColoursTitle, "visualiser", "colours", "colors") {
+                    val accentOnly by AppSettings.visualiserAccentColours.collectAsStateWithLifecycle()
+                    SettingsRow(icon = Icons.Rounded.Palette, title = vizColoursTitle, subtitle = stringResource(R.string.panorama_colours_subtitle))
+                    SegmentedControl(
+                        options = listOf(stringResource(R.string.panorama_colours_song), stringResource(R.string.panorama_colours_accent)),
+                        selectedIndex = if (accentOnly) 1 else 0,
+                        onSelect = { AppSettings.setVisualiserAccentColours(it == 1) },
+                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                     )
                 }
             }

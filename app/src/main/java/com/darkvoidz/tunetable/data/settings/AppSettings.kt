@@ -518,8 +518,21 @@ object AppSettings {
     val minimalPlayerCover = MutableStateFlow(true)
     val minimalPlayerGlow = MutableStateFlow(true)
 
-    /** Panorama only: after a minute untouched while playing, the cover fills the screen. Off unless chosen. */
+    /**
+     * Panorama and Minimal: after a minute untouched while playing, the
+     * visualiser fills the screen. Off unless chosen. (Once the idle screen,
+     * hence the key; the choice carries over.)
+     */
     val panoramaIdleScreen = MutableStateFlow(false)
+
+    /** Which visualiser plays: a [com.darkvoidz.tunetable.visualiser.VisualiserStyle] id. */
+    val visualiserStyle = MutableStateFlow("neon_floor")
+
+    /** Show the visualiser when a locked phone wakes while TuneTable plays. Off unless chosen. */
+    val visualiserLockScreen = MutableStateFlow(false)
+
+    /** Light the visualisers with the accent instead of the cover's colours. */
+    val visualiserAccentColours = MutableStateFlow(false)
 
     /** Keep playing similar music once the queue runs out. */
     val autoplay = MutableStateFlow(true)
@@ -1285,6 +1298,9 @@ object AppSettings {
         minimalPlayerCover.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_COVER, true)
         minimalPlayerGlow.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_GLOW, true)
         panoramaIdleScreen.value = prefs.getBoolean(KEY_PANORAMA_IDLE_SCREEN, false)
+        visualiserStyle.value = prefs.getString(KEY_VISUALISER_STYLE, null) ?: "neon_floor"
+        visualiserLockScreen.value = prefs.getBoolean(KEY_VISUALISER_LOCK_SCREEN, false)
+        visualiserAccentColours.value = prefs.getBoolean(KEY_VISUALISER_ACCENT, false)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
@@ -1856,6 +1872,21 @@ object AppSettings {
     fun setPanoramaIdleScreen(value: Boolean) {
         panoramaIdleScreen.value = value
         prefs.edit().putBoolean(KEY_PANORAMA_IDLE_SCREEN, value).apply()
+    }
+
+    fun setVisualiserStyle(id: String) {
+        visualiserStyle.value = id
+        prefs.edit().putString(KEY_VISUALISER_STYLE, id).apply()
+    }
+
+    fun setVisualiserLockScreen(value: Boolean) {
+        visualiserLockScreen.value = value
+        prefs.edit().putBoolean(KEY_VISUALISER_LOCK_SCREEN, value).apply()
+    }
+
+    fun setVisualiserAccentColours(value: Boolean) {
+        visualiserAccentColours.value = value
+        prefs.edit().putBoolean(KEY_VISUALISER_ACCENT, value).apply()
     }
 
     fun setPanoramaSongColours(value: Boolean) {
@@ -2825,6 +2856,9 @@ object AppSettings {
     private const val KEY_MINIMAL_PLAYER_COVER = "minimal_player_cover"
     private const val KEY_MINIMAL_PLAYER_GLOW = "minimal_player_glow"
     private const val KEY_PANORAMA_IDLE_SCREEN = "panorama_idle_screen"
+    private const val KEY_VISUALISER_STYLE = "visualiser_style"
+    private const val KEY_VISUALISER_LOCK_SCREEN = "visualiser_lock_screen"
+    private const val KEY_VISUALISER_ACCENT = "visualiser_accent_colours"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_REPEAT_MODE = "repeat_mode"

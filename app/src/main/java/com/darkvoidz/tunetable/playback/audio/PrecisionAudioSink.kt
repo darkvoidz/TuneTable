@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.playback.audio
 
+import com.darkvoidz.tunetable.visualiser.VisualiserFeed
 import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -410,6 +411,7 @@ class PrecisionAudioSink(
 
             // Process normalized Float32 samples through custom DSP chain
             dspChain.process(audioBlock)
+            feedVisualiser()
 
             // Encode processed samples to target PCM output buffer (Float32 or PCM16)
             outputByteBuffer.clear()
@@ -514,6 +516,18 @@ class PrecisionAudioSink(
 
     // ---- The Automix loop mix ---------------------------------------------------------------
 
+    /** Hands the processed block to the visualisers, from the deck the listener hears. */
+    private fun feedVisualiser() {
+        if (!VisualiserFeed.watching || configuredSampleRate <= 0 || !isAudible()) return
+        VisualiserFeed.offer(
+            audioBlock.samples,
+            audioBlock.frameCount,
+            audioBlock.channelCount,
+            configuredSampleRate,
+            dspChain.transition.leadUs,
+        )
+    }
+
     private fun publishLoopFormat(sampleRate: Int, channelCount: Int, precision: Boolean) {
         loop.sampleRate = sampleRate
         loop.channelCount = channelCount
@@ -590,6 +604,7 @@ class PrecisionAudioSink(
             arm.renderer.render(loopNextFrame, audioBlock.samples, 0, frames)
             loopNextFrame += frames
             dspChain.process(audioBlock)
+            feedVisualiser()
             outputByteBuffer.clear()
             PcmBoundary.encode(sourceBlock = audioBlock, encoding = outEncoding, outputBuffer = outputByteBuffer)
             outputByteBuffer.flip()

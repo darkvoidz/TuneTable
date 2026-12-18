@@ -27,6 +27,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -99,7 +100,7 @@ import com.darkvoidz.tunetable.data.model.artworkAt
 enum class MinimalPage { START, MUSIC, LIBRARY, RADIO, AWAY }
 
 /** What the start screen can hand over to the regular app. */
-enum class MinimalJump { RADIO, SEARCH, REPLAY, SETTINGS, HISTORY }
+enum class MinimalJump { RADIO, SEARCH, REPLAY, SETTINGS, HISTORY, VISUALISER }
 
 private val INSET = 24.dp
 
@@ -142,6 +143,8 @@ fun MinimalLayer(
     onJump: (MinimalJump) -> Unit,
     /** Drawn behind every page: the cover behind pages and the glow, when they're on. */
     backdrop: @Composable () -> Unit = {},
+    /** How far through the song, 0..1, for the now-playing line's accent line. */
+    progress: () -> Float = { -1f },
 ) {
     var page by rememberSaveable { mutableStateOf(MinimalPage.START) }
     // Back walks to the start screen, from any of Minimal's pages and from a
@@ -202,6 +205,10 @@ fun MinimalLayer(
                 else -> MinimalStart(
                     playing = song != null,
                     libraryCover = (libraryState as? UiState.Success)?.data?.shelves?.firstOrNull()?.items?.firstOrNull()?.thumbnailUrl,
+                    recentTitle = (homeState as? UiState.Success)?.data?.firstOrNull()?.title,
+                    recent = (homeState as? UiState.Success)?.data?.firstOrNull()?.items
+                        ?.filter { it.thumbnailUrl != null }?.distinctBy { it.thumbnailUrl }.orEmpty(),
+                    onPlayItem = onPlayItem,
                     onOpenPlayer = onOpenPlayer,
                     onMusic = { page = MinimalPage.MUSIC },
                     onLibrary = { page = MinimalPage.LIBRARY },
@@ -227,6 +234,7 @@ fun MinimalLayer(
             onClick = onOpenPlayer,
             onPlayPause = onPlayPause,
             modifier = Modifier.align(Alignment.BottomStart),
+            progress = progress,
         )
     }
     }
@@ -239,16 +247,51 @@ fun MinimalLayer(
 private fun MinimalStart(
     playing: Boolean,
     libraryCover: String?,
+    recentTitle: String?,
+    recent: List<ShelfItem>,
+    onPlayItem: (ShelfItem) -> Unit,
     onOpenPlayer: () -> Unit,
     onMusic: () -> Unit,
     onLibrary: () -> Unit,
     onJump: (MinimalJump) -> Unit,
 ) {
+    // Swipe sideways on the start screen: what you played last, as a wall of covers.
+    var recentOpen by remember { mutableStateOf(false) }
+    BackHandler(enabled = recentOpen) { recentOpen = false }
+    val swipe = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(recent.isNotEmpty()) {
+                if (recent.isEmpty()) return@pointerInput
+                var dragged = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { dragged = 0f },
+                    onDragEnd = { if (kotlin.math.abs(dragged) > swipe) recentOpen = true },
+                ) { _, amount -> dragged += amount }
+            },
+    ) {
+    // What you played last, a column of covers peeking in at the left edge.
+    if (recent.isNotEmpty()) {
+        Column(
+            Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(top = 132.dp)
+                .offset(x = (-18).dp)
+                .minimalEntrance(0),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            recent.take(9).forEach { item ->
+                Box(Modifier.clickable { recentOpen = true }) { Cover(item.thumbnailUrl, 46.dp) }
+            }
+        }
+    }
     Column(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(start = INSET - 6.dp, top = 56.dp, bottom = 120.dp),
+            .padding(start = if (recent.isNotEmpty()) 34.dp else INSET - 6.dp, top = 56.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         // Beside the words, as on the Zune: a play circle by music while
@@ -267,9 +310,84 @@ private fun MinimalStart(
         )
         StartWord(stringResource(R.string.radio), modifier = Modifier.minimalEntrance(2), onClick = { onJump(MinimalJump.RADIO) })
         StartWord(stringResource(R.string.search), modifier = Modifier.minimalEntrance(3), onClick = { onJump(MinimalJump.SEARCH) })
+        StartWord(stringResource(R.string.visualiser), modifier = Modifier.minimalEntrance(4), onClick = { onJump(MinimalJump.VISUALISER) })
         Spacer(Modifier.height(18.dp))
-        StartWord(stringResource(R.string.replay), dim = true, size = 34.sp, modifier = Modifier.minimalEntrance(4)) { onJump(MinimalJump.REPLAY) }
-        StartWord(stringResource(R.string.settings), dim = true, size = 34.sp, modifier = Modifier.minimalEntrance(5)) { onJump(MinimalJump.SETTINGS) }
+        StartWord(stringResource(R.string.replay), dim = true, size = 34.sp, modifier = Modifier.minimalEntrance(5)) { onJump(MinimalJump.REPLAY) }
+        StartWord(stringResource(R.string.settings), dim = true, size = 34.sp, modifier = Modifier.minimalEntrance(6)) { onJump(MinimalJump.SETTINGS) }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = recentOpen,
+        enter = androidx.compose.animation.slideInHorizontally(tween(340)) { -it } + fadeIn(tween(240)),
+        exit = androidx.compose.animation.slideOutHorizontally(tween(260)) { -it } + fadeOut(tween(200)),
+    ) {
+        MinimalRecentWall(
+            title = recentTitle ?: stringResource(R.string.history),
+            items = recent,
+            onPlay = onPlayItem,
+            onClose = { recentOpen = false },
+        )
+    }
+    }
+}
+
+/** The covers of what you played last, wall to wall, slid in from the left of the start screen. */
+@Composable
+private fun MinimalRecentWall(
+    title: String,
+    items: List<ShelfItem>,
+    onPlay: (ShelfItem) -> Unit,
+    onClose: () -> Unit,
+) {
+    val swipe = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .pointerInput(Unit) {
+                var dragged = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { dragged = 0f },
+                    onDragEnd = { if (kotlin.math.abs(dragged) > swipe) onClose() },
+                ) { _, amount -> dragged += amount }
+            },
+    ) {
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+            columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
+            modifier = Modifier.fillMaxSize().statusBarsPadding(),
+            contentPadding = PaddingValues(start = 6.dp, end = 6.dp, bottom = 130.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                Text(
+                    title.lowercase(),
+                    fontSize = 64.sp,
+                    lineHeight = 64.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-2).sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(start = INSET - 6.dp, bottom = 14.dp).offset(y = (-12).dp).minimalEntrance(0),
+                )
+            }
+            items(items.size) { i ->
+                val item = items[i]
+                Box(
+                    Modifier
+                        .aspectRatio(1f)
+                        .minimalEntrance(1 + i % 9)
+                        .clickable { onPlay(item) },
+                ) {
+                    AsyncImage(
+                        model = item.thumbnailUrl?.artworkAt(360),
+                        contentDescription = item.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -847,6 +965,8 @@ fun MinimalNowPlayingLine(
     onClick: () -> Unit,
     onPlayPause: () -> Unit,
     modifier: Modifier = Modifier,
+    /** How far through the song, 0..1, for the thin accent line along its top; below 0 for none. */
+    progress: () -> Float = { -1f },
 ) {
     // Keeps the last song while the line slides away.
     var shown by remember { mutableStateOf(song) }
@@ -857,7 +977,16 @@ fun MinimalNowPlayingLine(
         exit = androidx.compose.animation.slideOutVertically(tween(240)) { it } + fadeOut(tween(200)),
         modifier = modifier,
     ) {
-        shown?.let { MinimalNowPlayingRow(it, isPlaying, onClick, onPlayPause) }
+        shown?.let {
+            Box {
+                MinimalNowPlayingRow(it, isPlaying, onClick, onPlayPause)
+                val accent = MaterialTheme.colorScheme.primary
+                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(2.dp).align(Alignment.TopStart)) {
+                    val p = progress()
+                    if (p >= 0f) drawRect(accent, size = size.copy(width = size.width * p.coerceIn(0f, 1f)))
+                }
+            }
+        }
     }
 }
 

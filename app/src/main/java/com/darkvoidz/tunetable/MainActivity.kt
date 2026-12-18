@@ -2699,19 +2699,18 @@ private fun TuneTableApp(
         route != AppRoute.Replay && route != AppRoute.Crate && route != AppRoute.Shelf && route != AppRoute.Spotify
     // A swipe between the main pages while the finger is still down; see [panoramaSwipe].
     val panoramaDrag = remember { PanoramaDragState() }
-    // Panorama: the page names to jump between, and the idle screen's clock.
+    // Panorama: the page names to jump between.
     var panoramaJumpOpen by remember { mutableStateOf(false) }
+    // The visualiser, full screen: opened by hand, or after a minute untouched.
+    var visualiserOpen by remember { mutableStateOf(false) }
     val panoramaIdleEnabled by AppSettings.panoramaIdleScreen.collectAsStateWithLifecycle()
     var panoramaLastTouch by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var panoramaIdle by remember { mutableStateOf(false) }
-    LaunchedEffect(panoramaOn, panoramaIdleEnabled, player.isPlaying, panoramaLastTouch) {
-        if (!panoramaOn || !panoramaIdleEnabled || !player.isPlaying) {
-            panoramaIdle = false
-            return@LaunchedEffect
-        }
+    LaunchedEffect(panoramaOn, panoramaIdleEnabled, player.isPlaying, panoramaLastTouch, visualiserOpen) {
+        if (!panoramaOn || !panoramaIdleEnabled || !player.isPlaying || visualiserOpen) return@LaunchedEffect
         val waited = System.currentTimeMillis() - panoramaLastTouch
         kotlinx.coroutines.delay((com.darkvoidz.tunetable.ui.panorama.PANORAMA_IDLE_MS - waited).coerceAtLeast(0L))
-        panoramaIdle = true
+        // A minute untouched: the visualiser takes over, as if opened by hand.
+        visualiserOpen = true
     }
     val panoramaStep: (Int) -> Unit = { dir ->
         selectedTab = (selectedTab + dir + tabs.size) % tabs.size
@@ -3304,8 +3303,8 @@ private fun TuneTableApp(
             .drawWithContent {
                 if (!coveredByPlayer) drawContent()
             }
-            // Panorama's idle screen: every touch anywhere, seen before anything
-            // takes it and never consumed, resets the minute.
+            // The visualiser's minute: every touch anywhere, seen before anything
+            // takes it and never consumed, resets it.
             .then(
                 if (panoramaOn && panoramaIdleEnabled) {
                     Modifier.pointerInput(Unit) {
@@ -3313,7 +3312,6 @@ private fun TuneTableApp(
                             while (true) {
                                 awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                                 panoramaLastTouch = System.currentTimeMillis()
-                                panoramaIdle = false
                             }
                         }
                     }
@@ -5423,6 +5421,7 @@ private fun TuneTableApp(
                         com.darkvoidz.tunetable.ui.minimal.MinimalJump.SEARCH -> selectedTab = TAB_SEARCH
                         com.darkvoidz.tunetable.ui.minimal.MinimalJump.REPLAY -> navigator.push(AppRoute.Replay)
                         com.darkvoidz.tunetable.ui.minimal.MinimalJump.SETTINGS -> navigator.push(AppRoute.Settings)
+                        com.darkvoidz.tunetable.ui.minimal.MinimalJump.VISUALISER -> visualiserOpen = true
                         com.darkvoidz.tunetable.ui.minimal.MinimalJump.HISTORY -> {
                             navigator.push(AppRoute.History)
                             viewModel.loadHistory()
@@ -7310,18 +7309,31 @@ private fun TuneTableApp(
                     navigator.push(AppRoute.Settings)
                 },
                 onDismiss = { panoramaJumpOpen = false },
+                onVisualiser = {
+                    panoramaJumpOpen = false
+                    visualiserOpen = true
+                },
             )
         }
-        val idleSong = player.song
-        if (panoramaOn && panoramaIdle && idleSong != null) {
-            com.darkvoidz.tunetable.ui.panorama.PanoramaIdleScreen(
-                song = idleSong,
+        // The visualiser: opened from Minimal's start words or Panorama's jump
+        // list, or by itself after a minute untouched while playing (if chosen).
+        androidx.compose.animation.AnimatedVisibility(
+            visible = visualiserOpen,
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if (reducePlayerMotion) 0 else 450)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if (reducePlayerMotion) 0 else 300)),
+        ) {
+            com.darkvoidz.tunetable.visualiser.VisualiserScreen(
+                song = player.song,
+                playing = player.isPlaying,
                 progress = {
                     val duration = player.durationMs
                     if (duration > 0L) player.position.positionMs.toFloat() / duration else 0f
                 },
-                onDismiss = {
-                    panoramaIdle = false
+                onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },
+                onNext = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToNextMediaItem() },
+                onPrevious = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToPrevious() },
+                onClose = {
+                    visualiserOpen = false
                     panoramaLastTouch = System.currentTimeMillis()
                 },
             )

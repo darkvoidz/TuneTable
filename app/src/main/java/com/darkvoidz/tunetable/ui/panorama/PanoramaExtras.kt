@@ -62,7 +62,6 @@ import com.darkvoidz.tunetable.data.model.artworkAt
 import com.darkvoidz.tunetable.ui.theme.PanoramaEase
 import kotlinx.coroutines.delay
 import androidx.lifecycle.repeatOnLifecycle
-import java.text.DateFormat
 import java.util.Date
 
 /**
@@ -234,8 +233,8 @@ fun PanoramaDriftingTitle(song: Song?, modifier: Modifier = Modifier) {
 /**
  * Every page's name, huge, over a dark veil: tap one to go straight there instead of swiping
  * through the rest. Opened by tapping the big word at the top. Under the pages: "you" (the
- * account, with its picture as a small square), then History and Settings, which Panorama keeps
- * off the top of its pages.
+ * account, with its picture as a small square), then the visualiser, History and Settings,
+ * which Panorama keeps off the top of its pages.
  *
  * Opening, the veil fades in and the words swing in one after another, hinged on their left edge
  * like a page turning, the Windows Phone way; the one you're on arrives first. Closing runs it
@@ -253,10 +252,11 @@ fun PanoramaJumpList(
     onHistory: () -> Unit,
     onSettings: () -> Unit,
     onDismiss: () -> Unit,
+    onVisualiser: () -> Unit = {},
 ) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    // Pages, then you, history, settings: one entrance each.
-    val count = words.size + 3
+    // Pages, then you, visualiser, history, settings: one entrance each.
+    val count = words.size + 4
     val veil = remember { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) }
     val items = remember { List(count) { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) } }
     // Who goes first: the page you're on, then the rest from the top.
@@ -379,8 +379,9 @@ fun PanoramaJumpList(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            JumpSmallWord(stringResource(R.string.history), { items[words.size + 1].value }) { close(onHistory) }
-            JumpSmallWord(stringResource(R.string.settings), { items[words.size + 2].value }) { close(onSettings) }
+            JumpSmallWord(stringResource(R.string.visualiser), { items[words.size + 1].value }) { close(onVisualiser) }
+            JumpSmallWord(stringResource(R.string.history), { items[words.size + 2].value }) { close(onHistory) }
+            JumpSmallWord(stringResource(R.string.settings), { items[words.size + 3].value }) { close(onSettings) }
         }
     }
 }
@@ -419,88 +420,7 @@ private const val JUMP_STAGGER_MS = 40L
 private const val JUMP_SWING_OUT_MS = 180
 private const val JUMP_STAGGER_OUT_MS = 18L
 
-/**
- * After a minute untouched while music plays: the cover fills the screen with
- * the time and the song's name in huge thin type. Any tap brings the app back.
- * The clock moves once a minute; nothing else does.
- */
-@Composable
-fun PanoramaIdleScreen(song: Song, progress: () -> Float, onDismiss: () -> Unit) {
-    BackHandler(onBack = onDismiss)
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            val untilNextMinute = 60_000L - (System.currentTimeMillis() % 60_000L)
-            delay(untilNextMinute)
-            now = System.currentTimeMillis()
-        }
-    }
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val time = remember(now) { android.text.format.DateFormat.getTimeFormat(context).format(Date(now)) }
-    val date = remember(now) { DateFormat.getDateInstance(DateFormat.FULL).format(Date(now)) }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
-    ) {
-        AsyncImage(
-            model = song.thumbnailUrl.artworkAt(1080),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.25f),
-                        0.4f to Color.Black.copy(alpha = 0.05f),
-                        0.8f to Color.Black.copy(alpha = 0.82f),
-                    ),
-                ),
-        )
-        Column(Modifier.statusBarsPadding().padding(start = 24.dp, top = 40.dp)) {
-            Text(time, fontSize = 72.sp, lineHeight = 76.sp, fontWeight = FontWeight.W200, color = Color.White)
-            Text(date.lowercase(), fontSize = 16.sp, fontWeight = FontWeight.W300, color = Color.White.copy(alpha = 0.75f))
-        }
-        Column(
-            Modifier
-                .align(Alignment.BottomStart)
-                .navigationBarsPadding()
-                .padding(start = 22.dp, end = 22.dp, bottom = 34.dp),
-        ) {
-            Text(
-                song.title.lowercase(),
-                fontSize = 64.sp,
-                lineHeight = 62.sp,
-                fontWeight = FontWeight.W200,
-                letterSpacing = (-1.6).sp,
-                color = Color.White,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(song.artist.lowercase(), fontSize = 18.sp, fontWeight = FontWeight.W300, color = Color.White.copy(alpha = 0.8f))
-            Spacer(Modifier.height(18.dp))
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(Color.White.copy(alpha = 0.2f)),
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxHeight()
-                        .fillMaxWidth(progress().coerceIn(0f, 1f))
-                        .background(Color.White),
-                )
-            }
-        }
-    }
-}
-
-/** How long without a touch, while playing, before [PanoramaIdleScreen] comes up. */
+/** How long without a touch, while playing, before the visualiser comes up (if chosen). */
 const val PANORAMA_IDLE_MS = 60_000L
 
 /**

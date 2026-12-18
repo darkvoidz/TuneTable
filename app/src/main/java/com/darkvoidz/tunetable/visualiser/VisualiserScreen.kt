@@ -1,0 +1,428 @@
+package com.darkvoidz.tunetable.visualiser
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.darkvoidz.tunetable.R
+import com.darkvoidz.tunetable.data.model.Song
+import com.darkvoidz.tunetable.data.settings.AppSettings
+import com.darkvoidz.tunetable.ui.replay.loadBitmap
+import com.darkvoidz.tunetable.ui.theme.Accent
+import com.darkvoidz.tunetable.ui.theme.rememberArtworkPalette
+import kotlinx.coroutines.delay
+import java.text.DateFormat
+import java.util.Date
+import kotlin.math.abs
+
+/** The name each visualiser is listed under, and the line under it. */
+private val VisualiserStyle.nameRes: Int
+    get() = when (this) {
+        VisualiserStyle.NEON_FLOOR -> R.string.visualiser_neon_floor
+        VisualiserStyle.PIXEL_TUNNEL -> R.string.visualiser_pixel_tunnel
+        VisualiserStyle.ORBS -> R.string.visualiser_orbs
+        VisualiserStyle.COVER_MELT -> R.string.visualiser_cover_melt
+        VisualiserStyle.SPECTRUM -> R.string.visualiser_spectrum
+        VisualiserStyle.RING -> R.string.visualiser_ring
+        VisualiserStyle.STARFIELD -> R.string.visualiser_starfield
+        VisualiserStyle.SHUFFLE -> R.string.visualiser_shuffle
+    }
+
+private val VisualiserStyle.descRes: Int
+    get() = when (this) {
+        VisualiserStyle.NEON_FLOOR -> R.string.visualiser_neon_floor_desc
+        VisualiserStyle.PIXEL_TUNNEL -> R.string.visualiser_pixel_tunnel_desc
+        VisualiserStyle.ORBS -> R.string.visualiser_orbs_desc
+        VisualiserStyle.COVER_MELT -> R.string.visualiser_cover_melt_desc
+        VisualiserStyle.SPECTRUM -> R.string.visualiser_spectrum_desc
+        VisualiserStyle.RING -> R.string.visualiser_ring_desc
+        VisualiserStyle.STARFIELD -> R.string.visualiser_starfield_desc
+        VisualiserStyle.SHUFFLE -> R.string.visualiser_shuffle_desc
+    }
+
+/** The visualiser's name, for settings rows. */
+@Composable
+fun visualiserName(id: String): String = stringResource(VisualiserStyle.of(id).nameRes)
+
+/**
+ * One visualiser drawing live, edge to edge of whatever holds it. Runs the
+ * audio analysis while it is on screen and stops it when it leaves.
+ */
+@Composable
+fun VisualiserCanvas(
+    style: VisualiserStyle,
+    playing: Boolean,
+    a: Color,
+    b: Color,
+    cover: ImageBitmap?,
+    modifier: Modifier = Modifier,
+) {
+    DisposableEffect(Unit) {
+        VisualiserFeed.watch()
+        onDispose { VisualiserFeed.unwatch() }
+    }
+    val state = remember { VisualiserState() }
+    var tick by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) {
+        while (true) androidx.compose.runtime.withFrameNanos { tick = it }
+    }
+    Canvas(modifier) {
+        @Suppress("UNUSED_EXPRESSION")
+        tick
+        state.step(System.nanoTime(), playing)
+        drawVisualiser(style, state, a, b, cover)
+    }
+}
+
+/** The two colours visualisers are lit with: from the cover, or the accent. */
+@Composable
+fun rememberVisualiserColours(song: Song?): Pair<Color, Color> {
+    val accentOnly by AppSettings.visualiserAccentColours.collectAsStateWithLifecycle()
+    val palette = if (!accentOnly) rememberArtworkPalette(song?.thumbnailUrl, dark = true) else null
+    val base = (palette?.accent?.takeIf { song != null } ?: Accent.Start)
+    val a = glowing(base)
+    return remember(a) { a to companionColour(a) }
+}
+
+/** The cover as a bitmap the cover melt can slice. */
+@Composable
+fun rememberCoverBitmap(url: String?): ImageBitmap? {
+    val context = LocalContext.current
+    var bitmap by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(url) {
+        bitmap = url?.let { loadBitmap(context, it)?.asImageBitmap() }
+    }
+    return bitmap
+}
+
+/**
+ * The visualiser, full screen. Swipe sideways for another, double-tap for the
+ * list, tap for the song and its controls. On the lock screen ([lockScreen])
+ * the clock, the song and the controls stay up.
+ */
+@Composable
+fun VisualiserScreen(
+    song: Song?,
+    playing: Boolean,
+    progress: () -> Float,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onClose: () -> Unit,
+    lockScreen: Boolean = false,
+) {
+    val chosenId by AppSettings.visualiserStyle.collectAsStateWithLifecycle()
+    val chosen = VisualiserStyle.of(chosenId)
+    val drawn = VisualiserStyle.drawn
+    // Shuffle picks one per song; a swipe while shuffling only changes this song's.
+    var shuffleIndex by remember(song?.videoId) { mutableIntStateOf(drawn.indices.random()) }
+    val style = if (chosen == VisualiserStyle.SHUFFLE) drawn[shuffleIndex] else chosen
+    val index = drawn.indexOf(style)
+    val step: (Int) -> Unit = { dir ->
+        val next = drawn[(index + dir + drawn.size) % drawn.size]
+        if (chosen == VisualiserStyle.SHUFFLE) shuffleIndex = drawn.indexOf(next) else AppSettings.setVisualiserStyle(next.id)
+    }
+    var listOpen by remember { mutableStateOf(false) }
+    // The name and controls come up on a tap or a change, then fade.
+    var shownAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var showing by remember { mutableStateOf(true) }
+    LaunchedEffect(shownAt) {
+        showing = true
+        delay(3_500)
+        showing = false
+    }
+    LaunchedEffect(style) { shownAt = System.currentTimeMillis() }
+    BackHandler { if (listOpen) listOpen = false else onClose() }
+
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val was = view.keepScreenOn
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = was }
+    }
+    val (a, b) = rememberVisualiserColours(song)
+    val cover = rememberCoverBitmap(song?.thumbnailUrl)
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .pointerInput(index) {
+                var dragged = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { dragged = 0f },
+                    onDragEnd = { if (abs(dragged) > 80f) step(if (dragged < 0) 1 else -1) },
+                ) { _, amount -> dragged += amount }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = { shownAt = System.currentTimeMillis() },
+                    onDoubleTap = { listOpen = true },
+                )
+            },
+    ) {
+        AnimatedContent(
+            targetState = style,
+            transitionSpec = { fadeIn(tween(500)) togetherWith fadeOut(tween(500)) },
+            label = "visualiser",
+        ) { shown ->
+            VisualiserCanvas(shown, playing, a, b, cover, Modifier.fillMaxSize())
+        }
+
+        if (lockScreen) {
+            LockOverlay(song, playing, progress, a, onPlayPause, onNext, onPrevious)
+        } else {
+            AnimatedVisibility(showing && !listOpen, enter = fadeIn(tween(250)), exit = fadeOut(tween(700))) {
+                Box(Modifier.fillMaxSize()) {
+                    Row(
+                        Modifier.statusBarsPadding().padding(start = 18.dp, top = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .border(1.5.dp, Color.White, CircleShape)
+                                .clickable(onClick = onClose),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.size(10.dp))
+                        Text(stringResource(R.string.visualiser).lowercase(), color = Color.White.copy(alpha = 0.85f), fontSize = 15.sp)
+                    }
+                    Column(
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .navigationBarsPadding()
+                            .padding(start = 22.dp, end = 22.dp, bottom = 26.dp),
+                    ) {
+                        Text(
+                            "${stringResource(R.string.visualiser).uppercase()} · ${index + 1} / ${drawn.size}",
+                            color = a,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp,
+                        )
+                        Text(stringResource(style.nameRes), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Medium)
+                        if (song != null) {
+                            Spacer(Modifier.height(14.dp))
+                            SongControls(song, playing, a, onPlayPause, onNext, onPrevious)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.visualiser_hint), color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            listOpen,
+            enter = fadeIn(tween(250)) + slideInVertically(tween(300)) { it / 12 },
+            exit = fadeOut(tween(200)) + slideOutVertically(tween(200)) { it / 12 },
+        ) {
+            VisualiserList(
+                current = if (chosen == VisualiserStyle.SHUFFLE) VisualiserStyle.SHUFFLE else style,
+                accent = a,
+                onPick = {
+                    AppSettings.setVisualiserStyle(it.id)
+                    listOpen = false
+                },
+                onDismiss = { listOpen = false },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SongControls(
+    song: Song,
+    playing: Boolean,
+    accent: Color,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(song.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.artist, color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RoundButton(Icons.Rounded.SkipPrevious, onPrevious)
+            RoundButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, onPlayPause, accent)
+            RoundButton(Icons.Rounded.SkipNext, onNext)
+        }
+    }
+}
+
+@Composable
+private fun RoundButton(icon: ImageVector, onClick: () -> Unit, ring: Color = Color.White.copy(alpha = 0.8f)) {
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .border(1.5.dp, ring, CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+    }
+}
+
+/** The clock, the song and its controls, over the visualiser on the lock screen. */
+@Composable
+private fun LockOverlay(
+    song: Song?,
+    playing: Boolean,
+    progress: () -> Float,
+    accent: Color,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L - (System.currentTimeMillis() % 60_000L))
+            now = System.currentTimeMillis()
+        }
+    }
+    val context = LocalContext.current
+    val time = remember(now) { android.text.format.DateFormat.getTimeFormat(context).format(Date(now)) }
+    val date = remember(now) { DateFormat.getDateInstance(DateFormat.FULL).format(Date(now)) }
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(top = 48.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(time, color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.W200)
+            Text(date, color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp)
+        }
+        if (song != null) {
+            Column(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .navigationBarsPadding()
+                    .padding(start = 22.dp, end = 22.dp, bottom = 40.dp),
+            ) {
+                Text(song.title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(song.artist, color = Color.White.copy(alpha = 0.7f), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    RoundButton(Icons.Rounded.SkipPrevious, onPrevious)
+                    RoundButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, onPlayPause, accent)
+                    RoundButton(Icons.Rounded.SkipNext, onNext)
+                }
+                Spacer(Modifier.height(16.dp))
+                Box(Modifier.fillMaxWidth().height(2.dp).background(Color.White.copy(alpha = 0.25f))) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(progress().coerceIn(0f, 1f)).background(accent))
+                }
+            }
+        }
+    }
+}
+
+/** The plain list of visualisers, over a dimmed one. */
+@Composable
+private fun VisualiserList(
+    current: VisualiserStyle,
+    accent: Color,
+    onPick: (VisualiserStyle) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.72f))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
+    ) {
+        LazyColumn(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 28.dp),
+        ) {
+            item {
+                Text(
+                    stringResource(R.string.visualisers).lowercase(),
+                    color = Color.White,
+                    fontSize = 44.sp,
+                    fontWeight = FontWeight.Light,
+                    modifier = Modifier.padding(bottom = 14.dp),
+                )
+            }
+            itemsIndexed(VisualiserStyle.entries) { _, item ->
+                val on = item == current
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { onPick(item) }
+                        .padding(vertical = 11.dp),
+                ) {
+                    Text(stringResource(item.nameRes), color = if (on) accent else Color.White, fontSize = 21.sp)
+                    Text(stringResource(item.descRes), color = Color.White.copy(alpha = 0.5f), fontSize = 13.sp)
+                }
+            }
+        }
+    }
+}

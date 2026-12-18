@@ -14,6 +14,8 @@
     <!-- Saving a track to Music outlives the screen it was asked from. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The visualiser over the lock screen (Settings → Visualiser → On the lock screen). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <!-- Touch feedback. The system's own haptics switch is honoured on top of
          this, so granting it doesn't override a user who turned buzzing off. -->
@@ -280,6 +282,14 @@
           mobile apps: "discord-" and the application id, which must match
           DiscordApplication.ID and the redirect on the application's OAuth2 page.
         -->
+        <activity
+            android:name=".visualiser.VisualiserLockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=".visualiser"
+            android:theme="@style/Theme.TuneTable" />
         <activity
             android:name=".auth.DiscordAuthActivity"
             android:exported="true"

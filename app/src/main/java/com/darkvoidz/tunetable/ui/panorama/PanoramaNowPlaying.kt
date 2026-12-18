@@ -720,7 +720,13 @@ private fun Scrubber(model: PanoramaPlayerModel, livePosition: State<Long>, modi
 }
 
 @Composable
-private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>, onChooseProvider: () -> Unit) {
+private fun LyricsPane(
+    model: PanoramaPlayerModel,
+    livePosition: State<Long>,
+    onChooseProvider: () -> Unit,
+    /** Minimal: the line being sung in the accent colour. */
+    accentLine: Boolean = false,
+) {
     val ink = LocalPlayerInk.current
     val lines = model.lyrics.orEmpty().filter { !it.isGap }
     val canChoose = model.onSelectLyricsProvider != null
@@ -790,12 +796,18 @@ private fun LyricsPane(model: PanoramaPlayerModel, livePosition: State<Long>, on
                 if (model.motion) tween(320, easing = PanoramaEase) else snap(),
                 label = "lineSize",
             )
+            val sung = accentLine && distance == 0 && current >= 0
+            val lineColour by androidx.compose.animation.animateColorAsState(
+                if (sung) androidx.compose.material3.MaterialTheme.colorScheme.primary else ink,
+                if (model.motion) tween(320) else snap(),
+                label = "lineColour",
+            )
             Text(
                 line.text.lowercase(),
                 fontSize = size.sp,
                 lineHeight = (size * 1.12f).sp,
                 fontWeight = if (distance == 0 && current >= 0) FontWeight.W400 else FontWeight.W300,
-                color = ink.copy(alpha = alpha),
+                color = lineColour.copy(alpha = alpha),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(enabled = synced) { model.onSeek((line.timeMs + offsetMs).coerceAtLeast(0L)) },
@@ -1270,7 +1282,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                                     }
                                     .pullDownToClose { view = MinimalView.COVER },
                             ) {
-                                LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true })
+                                LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true }, accentLine = true)
                             }
                         }
                         // Lyrics, like, shuffle and repeat, beside the cover's foot.
