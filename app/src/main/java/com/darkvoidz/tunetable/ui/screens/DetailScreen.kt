@@ -25,6 +25,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.draw.drawBehind
 import com.darkvoidz.tunetable.R
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import com.darkvoidz.tunetable.ui.minimal.minimalEntrance
 
 import androidx.compose.animation.AnimatedContent
@@ -368,6 +371,8 @@ fun DetailScreen(
     onSearchingChange: (Boolean) -> Unit = {},
     /** The page's ⋯ menu. Minimal draws it, with search, under the title; elsewhere it's in the top bar. */
     onOpenMenu: (() -> Unit)? = null,
+    /** Back, for Minimal's header, which has no bar over its title. */
+    onBack: (() -> Unit)? = null,
     /**
      * Saves this release to the account's library, or takes it out —
      * [DetailPage.library] says which way round. Null hides the control
@@ -414,6 +419,7 @@ fun DetailScreen(
             searching = searching,
             onSearch = { onSearchingChange(!searching) },
             onMenu = onOpenMenu,
+            onBack = onBack,
         ),
     ) {
     val rawSongs = (page.songs as? UiState.Success)?.data.orEmpty()
@@ -1373,21 +1379,28 @@ private fun MinimalReleaseHeader(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(top = topBarContentPadding(), bottom = 14.dp)
+            .padding(bottom = 14.dp)
             .padding(horizontal = 24.dp),
     ) {
-        // The release's name huge and cut off at the top, as Minimal's own pages are.
+        // The release's name huge, running off the very top of the screen, as
+        // Minimal's own pages are; the back arrow moves to the line under it.
         com.darkvoidz.tunetable.ui.minimal.MinimalPageTitle(
             page.title,
             Modifier
                 .offset(x = (-24).dp)
                 .minimalEntrance(0),
+            topInset = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
         )
         // Under the title: the credit, then search and ⋯ at the end of the
         // same line, rather than up in the bar over the title.
         val actions = LocalMinimalHeaderActions.current
         Spacer(Modifier.height(6.dp))
         Row(Modifier.minimalEntrance(1), verticalAlignment = Alignment.CenterVertically) {
+            actions?.onBack?.let { back ->
+                IconButton(onClick = back, modifier = Modifier.offset(x = (-12).dp)) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = ink)
+                }
+            }
             Text(
                 text = credit.uppercase(),
                 fontSize = 15.sp,
@@ -3069,6 +3082,7 @@ private class MinimalHeaderActions(
     val searching: Boolean,
     val onSearch: () -> Unit,
     val onMenu: (() -> Unit)?,
+    val onBack: (() -> Unit)?,
 )
 
 private val LocalMinimalHeaderActions =

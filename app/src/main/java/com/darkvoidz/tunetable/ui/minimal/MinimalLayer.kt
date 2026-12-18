@@ -3,6 +3,9 @@ package com.darkvoidz.tunetable.ui.minimal
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
 import com.darkvoidz.tunetable.sharedui.resources.mixes_yours
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.graphics.graphicsLayer
@@ -642,9 +645,8 @@ private fun folderIcon(browseId: String?): ImageVector =
 @Composable
 private fun PageTitle(text: String) = MinimalPageTitle(
     text,
-    Modifier
-        .statusBarsPadding()
-        .padding(bottom = 12.dp),
+    Modifier.padding(bottom = 12.dp),
+    topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
 )
 
 @Composable
@@ -876,7 +878,12 @@ private fun MinimalNowPlayingLine(
  * top of the screen, so only its lower part shows. Shared with release pages.
  */
 @Composable
-fun MinimalPageTitle(text: String, modifier: Modifier = Modifier) {
+fun MinimalPageTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    /** Room above the strip, the status bar's, that the letters run up into and off the screen. */
+    topInset: androidx.compose.ui.unit.Dp = 0.dp,
+) {
     // Only the lower part of the letters shows: the word sits on a baseline
     // just above the bottom of a short strip, and the strip's top edge cuts
     // the letters off, the way the old players ran a heading off the screen.
@@ -898,7 +905,7 @@ fun MinimalPageTitle(text: String, modifier: Modifier = Modifier) {
         },
         modifier = modifier
             .fillMaxWidth()
-            .height(MINIMAL_TITLE_SHOWN)
+            .height(MINIMAL_TITLE_SHOWN + topInset)
             .clipToBounds(),
     ) { measurables, constraints ->
         val word = measurables.first().measure(androidx.compose.ui.unit.Constraints())

@@ -112,6 +112,9 @@ fun PlayerDrawer(
     maxHeight: Dp = 560.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // Back closes the drawer, leaving the player under it, rather than
+    // reaching past it to the player's own back, which closes the player.
+    PlayerBackHandler(enabled = true, onBack = onDismiss)
 
     // How far the drawer has been dragged down, in pixels. Released, it either
     // springs back or goes — see [DISMISS_DRAG_FRACTION].

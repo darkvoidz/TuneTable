@@ -3959,6 +3959,7 @@ private fun TuneTableApp(
                                 searching = detailSearching && page.browseId == detail?.browseId,
                                 onSearchingChange = { detailSearching = it },
                                 onOpenMenu = openReleaseMenu,
+                                onBack = goBack,
                                 onArtistClick = { id, name ->
                                     viewModel.openDetail(id, name, "Artist", null, BrowseType.ARTIST)
                                 },
@@ -4678,6 +4679,9 @@ private fun TuneTableApp(
                     // The same step the back gesture takes — see [goBack] —
                     // offered on anything pushed over a tab.
                     onBack = when {
+                        // Minimal's release pages run their title off the top of the
+                        // screen and keep back on the line under it.
+                        minimalLayout && isReleaseDetail && route == null -> null
                         route != null || detail != null || selectedMoodGenre != null -> goBack
                         else -> null
                     },
