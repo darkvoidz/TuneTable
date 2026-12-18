@@ -28,6 +28,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,6 +53,7 @@ import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Pause
@@ -1161,94 +1163,125 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                         .fillMaxSize()
                         .padding(horizontal = 24.dp),
                 ) {
-                    // The empty top: drag down here to put the player away.
-                    Box(
+                    // Everything above the progress line. The lyrics slide up over its
+                    // left side (artist, album and cover drift up and fade), while
+                    // the lyrics, like, shuffle and repeat buttons stay on the right.
+                    val lyricsShown = view == MinimalView.LYRICS
+                    val lyricsAmount by androidx.compose.animation.core.animateFloatAsState(
+                        if (lyricsShown) 1f else 0f,
+                        tween(340, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                        label = "minimal lyrics",
+                    )
+                    val toggleLyrics = { view = if (lyricsShown) MinimalView.COVER else MinimalView.LYRICS }
+                    BoxWithConstraints(
                         Modifier
                             .fillMaxWidth()
-                            .weight(1f)
-                            .pointerInput(Unit) {
-                                var pulled = 0f
-                                detectVerticalDragGestures(
-                                    onDragStart = { pulled = 0f },
-                                    onDragEnd = { if (pulled > 120f) dismiss() },
-                                ) { change, amount ->
-                                    change.consume()
-                                    pulled += amount
-                                }
-                            },
-                    )
-                    // The artist in bold capitals, as the Zune set it; the album small and light under it.
-                    Text(
-                        model.song.artist.uppercase(),
-                        fontSize = 30.sp,
-                        lineHeight = 34.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = font,
-                        color = ink,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.clickable(onClick = model.onOpenArtist),
-                    )
-                    val album = model.song.albumName ?: model.source
-                    if (!album.isNullOrBlank()) {
-                        Text(
-                            album,
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.W300,
-                            fontFamily = font,
-                            color = ink.copy(alpha = 0.6f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            .weight(1f),
+                    ) {
                         val coverSize = minOf(maxWidth - 56.dp, 300.dp)
-                        Row(verticalAlignment = Alignment.Bottom) {
+                        val drift = with(androidx.compose.ui.platform.LocalDensity.current) { 40.dp.toPx() }
+                        val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 90.dp.toPx() }
+                        Column(
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    alpha = 1f - lyricsAmount
+                                    translationY = -lyricsAmount * drift
+                                },
+                        ) {
+                            // The empty top: drag down here to put the player away.
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .pointerInput(Unit) {
+                                        var pulled = 0f
+                                        detectVerticalDragGestures(
+                                            onDragStart = { pulled = 0f },
+                                            onDragEnd = { if (pulled > 120f) dismiss() },
+                                        ) { change, amount ->
+                                            change.consume()
+                                            pulled += amount
+                                        }
+                                    },
+                            )
+                            // The artist in bold capitals, as the Zune set it; the album small and light under it.
+                            Text(
+                                model.song.artist.uppercase(),
+                                fontSize = 30.sp,
+                                lineHeight = 34.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = font,
+                                color = ink,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .padding(end = 56.dp)
+                                    .clickable(enabled = !lyricsShown, onClick = model.onOpenArtist),
+                            )
+                            val album = model.song.albumName ?: model.source
+                            if (!album.isNullOrBlank()) {
+                                Text(
+                                    album,
+                                    fontSize = 19.sp,
+                                    fontWeight = FontWeight.W300,
+                                    fontFamily = font,
+                                    color = ink.copy(alpha = 0.6f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(end = 56.dp),
+                                )
+                            }
+                            Spacer(Modifier.height(14.dp))
                             Box(
                                 Modifier
                                     .size(coverSize)
                                     .background(ink.copy(alpha = 0.06f))
-                                    .clickable {
-                                        view = if (view == MinimalView.LYRICS) MinimalView.COVER else MinimalView.LYRICS
+                                    .clickable(enabled = !lyricsShown, onClick = toggleLyrics),
+                            ) {
+                                AsyncImage(
+                                    model = model.song.artworkAt(PLAYER_ART_PX),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        }
+                        // The lyrics, over the whole left side down to the progress line.
+                        if (lyricsAmount > 0f) {
+                            Box(
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .width(coverSize)
+                                    .fillMaxHeight()
+                                    .padding(top = 8.dp)
+                                    .graphicsLayer {
+                                        alpha = lyricsAmount
+                                        translationY = (1f - lyricsAmount) * rise
                                     },
                             ) {
-                                // The lyrics fade in where the cover was.
-                                androidx.compose.animation.Crossfade(
-                                    targetState = view == MinimalView.LYRICS,
-                                    animationSpec = tween(300),
-                                    label = "minimal lyrics",
-                                ) { lyricsShown ->
-                                if (lyricsShown) {
-                                    Box(Modifier.fillMaxSize().padding(top = 4.dp)) {
-                                        LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true })
-                                    }
-                                } else {
-                                    AsyncImage(
-                                        model = model.song.artworkAt(PLAYER_ART_PX),
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                }
-                                }
+                                LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true })
                             }
-                            Spacer(Modifier.width(14.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                MinimalToggle(
-                                    if (model.liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                    on = model.liked,
-                                    accent = accent,
-                                    onClick = model.onToggleLike,
-                                )
-                                MinimalToggle(Icons.Rounded.Shuffle, on = model.shuffle, accent = accent, onClick = model.onToggleShuffle)
-                                MinimalToggle(
-                                    if (model.repeat == 2) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                                    on = model.repeat != 0,
-                                    accent = accent,
-                                    onClick = model.onCycleRepeat,
-                                )
-                            }
+                        }
+                        // Lyrics, like, shuffle and repeat, beside the cover's foot.
+                        Column(
+                            Modifier.align(Alignment.BottomEnd),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            MinimalToggle(Icons.Rounded.Lyrics, on = lyricsShown, accent = accent, onClick = toggleLyrics)
+                            MinimalToggle(
+                                if (model.liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                on = model.liked,
+                                accent = accent,
+                                onClick = model.onToggleLike,
+                            )
+                            MinimalToggle(Icons.Rounded.Shuffle, on = model.shuffle, accent = accent, onClick = model.onToggleShuffle)
+                            MinimalToggle(
+                                if (model.repeat == 2) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                                on = model.repeat != 0,
+                                accent = accent,
+                                onClick = model.onCycleRepeat,
+                            )
                         }
                     }
                     Spacer(Modifier.height(10.dp))

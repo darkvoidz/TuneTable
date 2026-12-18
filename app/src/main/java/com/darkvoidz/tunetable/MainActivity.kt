@@ -2682,6 +2682,7 @@ private fun TuneTableApp(
         AppRoute.Settings, is AppRoute.SettingsSection, is AppRoute.SettingsChoice,
         AppRoute.AccountScrobbling, AppRoute.ListenTogether, AppRoute.Equalizer,
         AppRoute.EqualizerPresets, AppRoute.Discord, AppRoute.DriveBackup, AppRoute.DriveDevices,
+        AppRoute.Sources, AppRoute.WearOs,
         -> true
         else -> false
     }
