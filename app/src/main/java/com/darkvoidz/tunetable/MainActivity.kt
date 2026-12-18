@@ -1202,6 +1202,25 @@ private fun TuneTableApp(
     val downloadIdFor: (String?) -> String? = { id ->
         id?.let { Downloads.recordIdOf(it) ?: it }?.takeIf { it in savedCollections }
     }
+    // A release page's ⋯ menu, from the top bar or, in Minimal, from under its title.
+    val openReleaseMenu: () -> Unit = {
+        val page = detail
+        val pageSongs = (page?.songs as? UiState.Success)?.data.orEmpty()
+        if (page != null && isReleaseDetail && pageSongs.isNotEmpty()) {
+            openBrowseMenu(BrowseTarget(
+                browseId = page.browseId,
+                title = page.title,
+                subtitle = page.subtitle,
+                thumbnailUrl = page.thumbnailUrl,
+                type = page.type,
+                songs = pageSongs.sortedForDetail(songSort).map { song ->
+                    if (page.type == BrowseType.ALBUM) song.copy(albumName = song.albumName ?: page.title) else song
+                },
+                fromCard = false,
+                downloadId = downloadIdFor(page.browseId),
+            ))
+        }
+    }
     LaunchedEffect(savedDownloads, savedCollections, topDetail?.browseId) {
         val openPage = topDetail ?: return@LaunchedEffect
         val open = openPage.browseId
@@ -2644,6 +2663,7 @@ private fun TuneTableApp(
     // See [topBarContentPadding].
     // Panorama's main pages have the big words up top: see [PanoramaHeader].
     val panoramaRoot = panoramaOn && route == null && detail == null && selectedMoodGenre == null
+    val minimalLayout = LocalPanorama.current.minimal
     // On Search the field keeps the bar's row, and the words go under it; elsewhere they
     // take the bar's row themselves. History and the picture are off the top in Panorama:
     // they're in the jump list, under the big word.
@@ -3449,10 +3469,10 @@ private fun TuneTableApp(
                         .then(if (panoramaOn) Modifier.panoramaWash { panoramaColour } else Modifier)
                         // Panorama, getting around by swiping: a sideways swipe on a main
                         // page goes to the next one or the one before.
-                        .panoramaSwipe(panoramaRoot && !panoramaTabBar, panoramaDrag, panoramaStep)
+                        .panoramaSwipe(panoramaRoot && !panoramaTabBar && !minimalLayout, panoramaDrag, panoramaStep)
                         // The page follows the finger a little way, the words above all the way.
                         .then(
-                            if (panoramaRoot && !panoramaTabBar) {
+                            if (panoramaRoot && !panoramaTabBar && !minimalLayout) {
                                 Modifier.graphicsLayer { translationX = panoramaDrag.offset * 0.35f }
                             } else {
                                 Modifier
@@ -3934,6 +3954,7 @@ private fun TuneTableApp(
                                 // search button; one fading out keeps its list whole.
                                 searching = detailSearching && page.browseId == detail?.browseId,
                                 onSearchingChange = { detailSearching = it },
+                                onOpenMenu = openReleaseMenu,
                                 onArtistClick = { id, name ->
                                     viewModel.openDetail(id, name, "Artist", null, BrowseType.ARTIST)
                                 },
@@ -4571,12 +4592,16 @@ private fun TuneTableApp(
                         }
                     }
                     PanoramaHeader(
-                        words = tabs.map { it.label },
-                        selected = selectedTab,
-                        pivot = !panoramaTabBar,
+                        // Minimal opens these pages one at a time from its start
+                        // screen: only the page's own word, nothing to swipe to.
+                        words = if (minimalLayout) listOf(tabs[selectedTab].label) else tabs.map { it.label },
+                        selected = if (minimalLayout) 0 else selectedTab,
+                        pivot = !panoramaTabBar && !minimalLayout,
                         motion = !reducePlayerMotion,
                         onSelect = { index ->
-                            if (index != selectedTab) {
+                            if (minimalLayout) {
+                                Unit
+                            } else if (index != selectedTab) {
                                 selectedTab = index
                                 navBarScroll.expand()
                             } else {
@@ -4589,7 +4614,7 @@ private fun TuneTableApp(
                             // At the top on every tab: on Search the field comes under it (#10).
                             .padding(top = statusTop)
                             // The words themselves can be swiped, and they follow the finger.
-                            .panoramaSwipe(!panoramaTabBar, panoramaDrag, panoramaStep)
+                            .panoramaSwipe(!panoramaTabBar && !minimalLayout, panoramaDrag, panoramaStep)
                             .graphicsLayer {
                                 translationY = -headerGone * headerPx * 0.6f
                                 translationX = if (panoramaTabBar) 0f else panoramaDrag.offset
@@ -4834,7 +4859,8 @@ private fun TuneTableApp(
                             // "…" pair do on Apple Music's album page: the header
                             // below is left with just the sleeve, the title and
                             // Shuffle / Play / Add.
-                            if ((isReleaseDetail || isLocalDetail) && detail != null) {
+                            // Minimal draws search and ⋯ under the page's title instead.
+                            if ((isReleaseDetail || isLocalDetail) && detail != null && !(isReleaseDetail && LocalPanorama.current.minimal)) {
                                 val releaseSongs = (detail.songs as? UiState.Success)?.data.orEmpty()
                                 if (releaseSongs.isNotEmpty()) {
                                     IconButton(onClick = { detailSearching = !detailSearching }) {
@@ -5041,10 +5067,11 @@ private fun TuneTableApp(
                             } else {
                                 playerSheetMotion::open
                             },
-                            bottomInset = !panoramaTabBar,
+                            bottomInset = !panoramaTabBar || minimalLayout,
                         )
                     }
-                    if (panoramaTabBar) {
+                    // Minimal moves between its pages from its start screen, not a tab bar.
+                    if (panoramaTabBar && !minimalLayout) {
                         PanoramaTabBar(
                             words = tabs.map { it.label },
                             selected = selectedTab,
@@ -5240,6 +5267,18 @@ private fun TuneTableApp(
                 onLoadMoreHome = viewModel::loadMoreHome,
                 refreshingHome = MainViewModel.Feed.HOME in refreshing,
                 onRefreshHome = { viewModel.refresh(MainViewModel.Feed.HOME) },
+                mixesState = mixesState,
+                onRadioShown = viewModel::onMixesShown,
+                onOpenMix = { item ->
+                    item.browseId?.let { browseId ->
+                        viewModel.openDetail(
+                            browseId = browseId,
+                            title = item.title,
+                            subtitle = item.subtitle,
+                            thumbnailUrl = item.thumbnailUrl,
+                        )
+                    }
+                },
                 onHomeItem = { item, shelfTitle ->
                     val song = shelfSong(item)
                     val browseId = item.browseId

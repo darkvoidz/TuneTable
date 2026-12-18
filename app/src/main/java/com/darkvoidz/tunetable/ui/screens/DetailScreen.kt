@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.draw.drawBehind
 import com.darkvoidz.tunetable.R
+import com.darkvoidz.tunetable.ui.minimal.minimalEntrance
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
@@ -79,6 +80,9 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import com.darkvoidz.tunetable.data.model.LibraryState
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.MoreVert
@@ -362,6 +366,8 @@ fun DetailScreen(
      */
     searching: Boolean = false,
     onSearchingChange: (Boolean) -> Unit = {},
+    /** The page's ⋯ menu. Minimal draws it, with search, under the title; elsewhere it's in the top bar. */
+    onOpenMenu: (() -> Unit)? = null,
     /**
      * Saves this release to the account's library, or takes it out —
      * [DetailPage.library] says which way round. Null hides the control
@@ -403,6 +409,13 @@ fun DetailScreen(
      */
     reorder: (@Composable (ArtworkPalette) -> Unit)? = null,
 ) {
+    CompositionLocalProvider(
+        LocalMinimalHeaderActions provides MinimalHeaderActions(
+            searching = searching,
+            onSearch = { onSearchingChange(!searching) },
+            onMenu = onOpenMenu,
+        ),
+    ) {
     val rawSongs = (page.songs as? UiState.Success)?.data.orEmpty()
     // A folder keeps its own sort — the one its top bar menu sets — rather
     // than the per-page one a release takes.
@@ -1068,6 +1081,7 @@ fun DetailScreen(
 }
 }
 }
+}
 
 /**
  * An album or playlist, laid out as Apple Music does: the sleeve framed in the
@@ -1363,9 +1377,17 @@ private fun MinimalReleaseHeader(
             .padding(horizontal = 24.dp),
     ) {
         // The release's name huge and cut off at the top, as Minimal's own pages are.
-        com.darkvoidz.tunetable.ui.minimal.MinimalPageTitle(page.title, Modifier.offset(x = (-24).dp))
-        if (credit.isNotBlank()) {
-            Spacer(Modifier.height(6.dp))
+        com.darkvoidz.tunetable.ui.minimal.MinimalPageTitle(
+            page.title,
+            Modifier
+                .offset(x = (-24).dp)
+                .minimalEntrance(0),
+        )
+        // Under the title: the credit, then search and ⋯ at the end of the
+        // same line, rather than up in the bar over the title.
+        val actions = LocalMinimalHeaderActions.current
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.minimalEntrance(1), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = credit.uppercase(),
                 fontSize = 15.sp,
@@ -1375,11 +1397,27 @@ private fun MinimalReleaseHeader(
                 color = ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = if (onArtist != null) Modifier.clickable(onClick = onArtist) else Modifier,
+                modifier = Modifier
+                    .weight(1f)
+                    .then(if (onArtist != null) Modifier.clickable(onClick = onArtist) else Modifier),
             )
+            if (actions != null && hasSongs) {
+                IconButton(onClick = actions.onSearch) {
+                    Icon(
+                        if (actions.searching) Icons.Rounded.Close else Icons.Rounded.Search,
+                        contentDescription = stringResource(if (actions.searching) R.string.close_search else R.string.search_this_list),
+                        tint = ink,
+                    )
+                }
+                actions.onMenu?.let { menu ->
+                    IconButton(onClick = menu) {
+                        Icon(Icons.Rounded.MoreHoriz, contentDescription = stringResource(R.string.more), tint = ink)
+                    }
+                }
+            }
         }
         Spacer(Modifier.height(16.dp))
-        Row(verticalAlignment = Alignment.Top) {
+        Row(Modifier.minimalEntrance(2), verticalAlignment = Alignment.Top) {
             Box(Modifier.size(120.dp).background(ink.copy(alpha = 0.08f))) {
                 if (page.thumbnailUrl == null || artFailed) {
                     Icon(page.placeholderIcon(), null, tint = grey, modifier = Modifier.align(Alignment.Center).size(36.dp))
@@ -3025,3 +3063,13 @@ private const val SIDE_HEADER_FRACTION = 0.4f
 /** Landscape: Play, Shuffle and Add to Library up in the top bar. */
 private val TOP_BAR_ACTIONS_WIDTH = 300.dp
 private val TOP_BAR_ACTION_BUTTON = 44.dp
+
+/** Search and the ⋯ menu for Minimal's release header; see [MinimalReleaseHeader]. */
+private class MinimalHeaderActions(
+    val searching: Boolean,
+    val onSearch: () -> Unit,
+    val onMenu: (() -> Unit)?,
+)
+
+private val LocalMinimalHeaderActions =
+    androidx.compose.runtime.compositionLocalOf<MinimalHeaderActions?> { null }

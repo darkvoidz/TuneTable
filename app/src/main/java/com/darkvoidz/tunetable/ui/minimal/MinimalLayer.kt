@@ -3,6 +3,8 @@ package com.darkvoidz.tunetable.ui.minimal
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -80,7 +82,7 @@ import com.darkvoidz.tunetable.data.model.artworkAt
 // its own pages is showing.
 
 /** Which of Minimal's own pages is up, or AWAY when a regular page has been opened from the start screen. */
-enum class MinimalPage { START, MUSIC, LIBRARY, AWAY }
+enum class MinimalPage { START, MUSIC, LIBRARY, RADIO, AWAY }
 
 /** What the start screen can hand over to the regular app. */
 enum class MinimalJump { RADIO, SEARCH, REPLAY, SETTINGS, HISTORY }
@@ -107,6 +109,12 @@ fun MinimalLayer(
     /** A pull on music: asks YouTube for the whole feed again. */
     onRefreshHome: () -> Unit,
     onHomeItem: (ShelfItem, String) -> Unit,
+    /** Your mixes, for radio. */
+    mixesState: UiState<List<com.darkvoidz.tunetable.data.model.KeyedMix>>,
+    /** Radio is on screen: loads the mixes the first time. */
+    onRadioShown: () -> Unit,
+    /** Opens a mix as the playlist it is. */
+    onOpenMix: (ShelfItem) -> Unit,
     onLibraryItem: (ShelfItem) -> Unit,
     /** Plays a playlist or album straight away, from its row's play circle. */
     onPlayItem: (ShelfItem) -> Unit,
@@ -150,6 +158,7 @@ fun MinimalLayer(
                     page = MinimalPage.AWAY
                     onJump(it)
                 }
+                MinimalPage.RADIO -> MinimalRadio(mixesState, signedIn, onSignIn, onRadioShown, onOpenMix, onPlayItem, onItemLongPress)
                 else -> MinimalStart(
                     playing = song != null,
                     libraryCover = (libraryState as? UiState.Success)?.data?.shelves?.firstOrNull()?.items?.firstOrNull()?.thumbnailUrl,
@@ -157,8 +166,14 @@ fun MinimalLayer(
                     onMusic = { page = MinimalPage.MUSIC },
                     onLibrary = { page = MinimalPage.LIBRARY },
                     onJump = { jump ->
-                        if (jump == MinimalJump.RADIO || jump == MinimalJump.SEARCH) page = MinimalPage.AWAY
-                        onJump(jump)
+                        when (jump) {
+                            // Radio is one of Minimal's own pages.
+                            MinimalJump.RADIO -> page = MinimalPage.RADIO
+                            else -> {
+                                if (jump == MinimalJump.SEARCH) page = MinimalPage.AWAY
+                                onJump(jump)
+                            }
+                        }
                     },
                 )
             }
@@ -196,19 +211,21 @@ private fun MinimalStart(
         // something plays (tap it for the player), and a tiny cover by library.
         StartWord(
             stringResource(R.string.minimal_music),
+            modifier = Modifier.minimalEntrance(0),
             mark = { if (playing) PlayCircle(22.dp, onClick = onOpenPlayer) },
             onClick = onMusic,
         )
         StartWord(
             stringResource(R.string.library),
+            modifier = Modifier.minimalEntrance(1),
             mark = { if (libraryCover != null) Cover(libraryCover, 22.dp) },
             onClick = onLibrary,
         )
-        StartWord(stringResource(R.string.radio), onClick = { onJump(MinimalJump.RADIO) })
-        StartWord(stringResource(R.string.search), onClick = { onJump(MinimalJump.SEARCH) })
+        StartWord(stringResource(R.string.radio), modifier = Modifier.minimalEntrance(2), onClick = { onJump(MinimalJump.RADIO) })
+        StartWord(stringResource(R.string.search), modifier = Modifier.minimalEntrance(3), onClick = { onJump(MinimalJump.SEARCH) })
         Spacer(Modifier.height(18.dp))
-        StartWord(stringResource(R.string.replay), dim = true, size = 34.sp) { onJump(MinimalJump.REPLAY) }
-        StartWord(stringResource(R.string.settings), dim = true, size = 34.sp) { onJump(MinimalJump.SETTINGS) }
+        StartWord(stringResource(R.string.replay), dim = true, size = 34.sp, modifier = Modifier.minimalEntrance(4)) { onJump(MinimalJump.REPLAY) }
+        StartWord(stringResource(R.string.settings), dim = true, size = 34.sp, modifier = Modifier.minimalEntrance(5)) { onJump(MinimalJump.SETTINGS) }
     }
 }
 
@@ -218,9 +235,10 @@ private fun StartWord(
     dim: Boolean = false,
     size: TextUnit = 54.sp,
     mark: @Composable () -> Unit = {},
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(36.dp), contentAlignment = Alignment.CenterStart) { mark() }
         BigWord(text, dim, size, onClick)
     }
@@ -373,9 +391,10 @@ private fun MinimalMusicList(
                     }
                 }
                 item { Spacer(Modifier.height(10.dp)) }
-                items(shelf.items) { item ->
+                itemsIndexed(shelf.items, key = { at, _ -> "${shelf.title}:$at" }) { at, item ->
                     PlayRow(
                         item,
+                        modifier = Modifier.minimalEntrance(at),
                         onOpen = { onItem(item, shelf.title) },
                         // A song plays from its own row; a mix, album, playlist or
                         // artist plays straight away from the circle.
@@ -403,6 +422,52 @@ private fun TabWord(label: String, on: Boolean, onClick: () -> Unit) {
     )
 }
 
+// ---- Radio ----
+
+/**
+ * Radio as one of Minimal's own pages, in the library's style: the mixes
+ * YouTube makes for this account, each with a play circle that starts it
+ * straight away and a name that opens it.
+ */
+@Composable
+private fun MinimalRadio(
+    state: UiState<List<com.darkvoidz.tunetable.data.model.KeyedMix>>,
+    signedIn: Boolean,
+    onSignIn: () -> Unit,
+    onShown: () -> Unit,
+    onOpen: (ShelfItem) -> Unit,
+    onPlay: (ShelfItem) -> Unit,
+    onLongPress: (ShelfItem) -> Unit,
+) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { onShown() }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 120.dp),
+    ) {
+        item { PageTitle(stringResource(R.string.radio)) }
+        if (!signedIn) {
+            item { TextAction(stringResource(R.string.sign_in_youtube_music), onSignIn) }
+            return@LazyColumn
+        }
+        when (state) {
+            is UiState.Loading -> item { Quiet("…") }
+            is UiState.Error -> item { Quiet(state.message) }
+            is UiState.Success -> {
+                if (state.data.isEmpty()) item { Quiet("—") }
+                itemsIndexed(state.data) { at, mix ->
+                    PlayRow(
+                        mix.item,
+                        onOpen = { onOpen(mix.item) },
+                        onPlay = { onPlay(mix.item) },
+                        onLongPress = { onLongPress(mix.item) },
+                        modifier = Modifier.minimalEntrance(at),
+                    )
+                }
+            }
+        }
+    }
+}
+
 // ---- Library ----
 
 private enum class LibraryWord { PLAYLISTS, ALBUMS, ARTISTS, LIKED }
@@ -427,8 +492,10 @@ private fun MinimalLibrary(
     ) {
         item { PageTitle(stringResource(R.string.library)) }
         // The folders on this phone, and history: plain words with a small line icon.
-        items(folders) { folder ->
-            IconRow(folderIcon(folder.browseId), folder.title) { onItem(folder) }
+        itemsIndexed(folders) { at, folder ->
+            Box(Modifier.minimalEntrance(at)) {
+                IconRow(folderIcon(folder.browseId), folder.title) { onItem(folder) }
+            }
         }
         item { IconRow(Icons.Rounded.History, stringResource(R.string.history)) { onJump(MinimalJump.HISTORY) } }
         item { Spacer(Modifier.height(18.dp)) }
@@ -469,10 +536,10 @@ private fun MinimalLibrary(
                 val shelf = page.shelves.firstOrNull { it.title.equals(wanted, ignoreCase = true) }
                 val list = shelf?.items.orEmpty()
                 if (list.isEmpty()) item { Quiet("—") }
-                items(list) { item ->
-                    // Artists have nothing to play in one go: they open.
+                itemsIndexed(list, key = { at, _ -> "$word:$at" }) { at, item ->
                     PlayRow(
                         item,
+                        modifier = Modifier.minimalEntrance(at),
                         onOpen = { onItem(item) },
                         onPlay = { onPlay(item) },
                         onLongPress = { onLongPress(item) },
@@ -616,9 +683,15 @@ private fun TextRow(
  * away, then the name in bold capitals with its count small and grey under it.
  */
 @Composable
-private fun PlayRow(item: ShelfItem, onOpen: () -> Unit, onPlay: (() -> Unit)?, onLongPress: () -> Unit) {
+private fun PlayRow(
+    item: ShelfItem,
+    onOpen: () -> Unit,
+    onPlay: (() -> Unit)?,
+    onLongPress: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .itemClicks(onOpen, onLongPress)
             .padding(horizontal = INSET, vertical = 8.dp),
@@ -769,3 +842,30 @@ private val MINIMAL_TITLE_SHOWN = 50.dp
 
 /** Room under the title's baseline, so letters sit just above the strip's foot. */
 private val MINIMAL_TITLE_BASELINE_GAP = 6.dp
+
+/**
+ * Minimal's way in, the old players' way: a row slides in from the right and
+ * fades up, each a beat after the one above. Plays once per row, kept across
+ * scrolling; rows far down the list (past the first screenful) just appear.
+ * Off with Reduce animations.
+ */
+@Composable
+fun Modifier.minimalEntrance(index: Int): Modifier {
+    if (!com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.motion) return this
+    var played by rememberSaveable { mutableStateOf(index >= MINIMAL_ENTRANCE_ROWS) }
+    val shown = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (played) 1f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (played) return@LaunchedEffect
+        kotlinx.coroutines.delay(index * 35L)
+        shown.animateTo(1f, tween(360, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        played = true
+    }
+    val slide = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
+    return graphicsLayer {
+        alpha = shown.value
+        translationX = (1f - shown.value) * slide
+    }
+}
+
+/** How many rows from the top get [minimalEntrance]'s slide. */
+private const val MINIMAL_ENTRANCE_ROWS = 14
