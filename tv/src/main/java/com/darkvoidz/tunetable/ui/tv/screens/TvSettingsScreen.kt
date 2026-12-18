@@ -50,7 +50,8 @@ import com.darkvoidz.tunetable.ui.tv.theme.TvDimensions
 import com.darkvoidz.tunetable.ui.tv.theme.TvGlass
 import com.darkvoidz.tunetable.ui.tv.theme.TvType
 
-// Discord Rich Presence is hidden on TV for now; TvDiscordDialog is kept for when it returns.
+// Discord Rich Presence is hidden on TV for now. Its old account-token dialog went with
+// the token sign-in; bringing it back needs the Authorize sign-in the phone uses.
 private enum class SettingsSheet { Theme, RefreshRate, Equalizer, Scrobbling, LyricsSources, Update, About }
 
 private const val DefaultBlurb = "Playback, sound and display preferences for TuneTable on this TV."
