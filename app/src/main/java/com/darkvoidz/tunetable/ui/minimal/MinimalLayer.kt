@@ -155,8 +155,16 @@ fun MinimalLayer(
     androidx.compose.runtime.LaunchedEffect(backAtHome) {
         if (backAtHome && page == MinimalPage.AWAY) page = returnTo
     }
-    if (covered || page == MinimalPage.AWAY) return
-
+    // Minimal's pages fade and slide away when a regular page opens over them,
+    // and back when it closes; each return plays the pages' entrances again.
+    val visible = !covered && page != MinimalPage.AWAY
+    val visit = rememberMinimalVisit(visible)
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(280)) + slideInHorizontally(tween(320)) { -it / 10 },
+        exit = fadeOut(tween(200)) + slideOutHorizontally(tween(220)) { -it / 10 },
+    ) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalMinimalVisit provides visit) {
     Box(
         Modifier
             .fillMaxSize()
@@ -217,6 +225,8 @@ fun MinimalLayer(
             onPlayPause = onPlayPause,
             modifier = Modifier.align(Alignment.BottomStart),
         )
+    }
+    }
     }
 }
 
@@ -368,6 +378,7 @@ private fun MinimalMusicList(
     // shelves or drop one, and the tab should stay put when its shelf is still there.
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val index = shelves.indexOfFirst { it.title == chosen }.takeIf { it >= 0 } ?: 0
+    val shift = rememberMinimalTabShift(index)
     val shelf = shelves.getOrNull(index)
     val more by androidx.compose.runtime.rememberUpdatedState(onLoadMore)
     // Home arrives a page of shelves at a time. Each shelf is a tab, so the
@@ -380,27 +391,11 @@ private fun MinimalMusicList(
         androidx.compose.runtime.snapshotFlow { tabsScroll.maxValue > 0 && tabsScroll.value >= tabsScroll.maxValue - 120 }
             .collect { atEnd -> if (atEnd) more() }
     }
-    val density = androidx.compose.ui.platform.LocalDensity.current
     LazyColumn(
         Modifier
             .fillMaxSize()
             // Swipe sideways for the next or previous shelf.
-            .pointerInput(shelves.size, index) {
-                var travel = 0f
-                val needed = with(density) { 72.dp.toPx() }
-                detectHorizontalDragGestures(
-                    onDragStart = { travel = 0f },
-                    onHorizontalDrag = { _, amount -> travel += amount },
-                    onDragEnd = {
-                        val next = when {
-                            travel < -needed -> index + 1
-                            travel > needed -> index - 1
-                            else -> index
-                        }
-                        shelves.getOrNull(next)?.let { chosen = it.title }
-                    },
-                )
-            },
+            .minimalTabSwipe(shelves.size, index) { chosen = shelves[it].title },
         contentPadding = PaddingValues(bottom = 120.dp),
     ) {
         item { PageTitle(stringResource(R.string.minimal_music)) }
@@ -419,7 +414,7 @@ private fun MinimalMusicList(
                 itemsIndexed(shelf.items, key = { at, _ -> "${shelf.title}:$at" }) { at, item ->
                     PlayRow(
                         item,
-                        modifier = Modifier.minimalEntrance(at),
+                        modifier = Modifier.minimalEntrance(at).minimalTabShift(shift),
                         onOpen = { onItem(item, shelf.title) },
                         // A song plays from its own row; a mix, album, playlist or
                         // artist plays straight away from the circle.
@@ -510,27 +505,12 @@ private fun MinimalRadio(
     val tabs = (if (signedIn) listOf(mixesTitle) else emptyList()) + sections.map { it.title }
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val index = tabs.indexOf(chosen).takeIf { it >= 0 } ?: 0
+    val shift = rememberMinimalTabShift(index)
     val tab = tabs.getOrNull(index)
-    val density = androidx.compose.ui.platform.LocalDensity.current
     LazyColumn(
         Modifier
             .fillMaxSize()
-            .pointerInput(tabs.size, index) {
-                var travel = 0f
-                val needed = with(density) { 72.dp.toPx() }
-                detectHorizontalDragGestures(
-                    onDragStart = { travel = 0f },
-                    onHorizontalDrag = { _, amount -> travel += amount },
-                    onDragEnd = {
-                        val next = when {
-                            travel < -needed -> index + 1
-                            travel > needed -> index - 1
-                            else -> index
-                        }
-                        tabs.getOrNull(next)?.let { chosen = it }
-                    },
-                )
-            },
+            .minimalTabSwipe(tabs.size, index) { chosen = tabs[it] },
         contentPadding = PaddingValues(bottom = 120.dp),
     ) {
         item { PageTitle(stringResource(R.string.radio)) }
@@ -591,11 +571,15 @@ private fun MinimalLibrary(
     onJump: (MinimalJump) -> Unit,
 ) {
     var word by rememberSaveable { mutableIntStateOf(0) }
+    val shift = rememberMinimalTabShift(word)
     val folders = com.darkvoidz.tunetable.ui.screens.libraryLinks().map { it.item }
     val page = (state as? UiState.Success)?.data
     val likedTitle = stringResource(R.string.auto_liked)
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier
+            .fillMaxSize()
+            // Swipe sideways for the next or previous tab, as on music and radio.
+            .then(if (signedIn) Modifier.minimalTabSwipe(LibraryWord.entries.size, word) { word = it } else Modifier),
         contentPadding = PaddingValues(bottom = 120.dp),
     ) {
         item { PageTitle(stringResource(R.string.library)) }
@@ -626,7 +610,7 @@ private fun MinimalLibrary(
             LibraryWord.entries[word] == LibraryWord.LIKED -> {
                 item {
                     val liked = ShelfItem(likedTitle, page.likedSongs.size.takeIf { it > 0 }?.toString().orEmpty(), null, null, "VLLM")
-                    PlayRow(liked, onOpen = { onItem(liked) }, onPlay = { onPlay(liked) }, onLongPress = {})
+                    PlayRow(liked, modifier = Modifier.minimalEntrance(0).minimalTabShift(shift), onOpen = { onItem(liked) }, onPlay = { onPlay(liked) }, onLongPress = {})
                 }
             }
             else -> {
@@ -637,7 +621,7 @@ private fun MinimalLibrary(
                 itemsIndexed(list, key = { at, _ -> "$word:$at" }) { at, item ->
                     PlayRow(
                         item,
-                        modifier = Modifier.minimalEntrance(at),
+                        modifier = Modifier.minimalEntrance(at).minimalTabShift(shift),
                         onOpen = { onItem(item) },
                         onPlay = { onPlay(item) },
                         onLongPress = { onLongPress(item) },
@@ -992,11 +976,19 @@ private val MINIMAL_TITLE_BASELINE_GAP = 6.dp
  * Off with Reduce animations.
  */
 @Composable
-fun Modifier.minimalEntrance(index: Int): Modifier {
+fun Modifier.minimalEntrance(index: Int, everyTime: Boolean = false): Modifier {
     if (!com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.motion) return this
-    var played by rememberSaveable { mutableStateOf(index >= MINIMAL_ENTRANCE_ROWS) }
-    val shown = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (played) 1f else 0f) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
+    // Played once per visit to the page: a row scrolled away and back keeps
+    // still, but coming back to the page plays the slide again. [everyTime]
+    // is for pages that aren't lists, which play it whenever they're shown.
+    val visit = LocalMinimalVisit.current
+    var played by if (everyTime) {
+        androidx.compose.runtime.remember { mutableStateOf(index >= MINIMAL_ENTRANCE_ROWS) }
+    } else {
+        rememberSaveable(visit) { mutableStateOf(index >= MINIMAL_ENTRANCE_ROWS) }
+    }
+    val shown = androidx.compose.runtime.remember(visit) { androidx.compose.animation.core.Animatable(if (played) 1f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(visit) {
         if (played) return@LaunchedEffect
         kotlinx.coroutines.delay(index * 35L)
         shown.animateTo(1f, tween(360, easing = androidx.compose.animation.core.FastOutSlowInEasing))
@@ -1008,6 +1000,59 @@ fun Modifier.minimalEntrance(index: Int): Modifier {
         translationX = (1f - shown.value) * slide
     }
 }
+
+/** Which visit to a page this is; see [minimalEntrance]. */
+val LocalMinimalVisit = androidx.compose.runtime.compositionLocalOf { 0 }
+
+private var minimalVisits = 0
+
+/** A new visit number each time [keys] change, or each time the caller comes back into view. */
+@Composable
+fun rememberMinimalVisit(vararg keys: Any?): Int = androidx.compose.runtime.remember(*keys) { ++minimalVisits }
+
+/**
+ * How far a page's rows sit to one side while a new tab slides in: from the
+ * right for the next tab, from the left for the one before, settling at 0.
+ */
+@Composable
+private fun rememberMinimalTabShift(selected: Int): androidx.compose.runtime.State<Float> {
+    val last = androidx.compose.runtime.remember { intArrayOf(selected) }
+    val motion = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.motion
+    val shift = androidx.compose.runtime.remember(selected) {
+        val from = if (!motion || selected == last[0]) 0f else if (selected > last[0]) 1f else -1f
+        last[0] = selected
+        androidx.compose.animation.core.Animatable(from)
+    }
+    androidx.compose.runtime.LaunchedEffect(shift) {
+        shift.animateTo(0f, tween(360, easing = FastOutSlowInEasing))
+    }
+    return shift.asState()
+}
+
+private fun Modifier.minimalTabShift(shift: androidx.compose.runtime.State<Float>): Modifier = graphicsLayer {
+    val s = shift.value
+    translationX = s * size.width * 0.35f
+    alpha = 1f - kotlin.math.abs(s) * 0.9f
+}
+
+/** Swipe sideways on a page for its next or previous tab. */
+private fun Modifier.minimalTabSwipe(count: Int, index: Int, onSelect: (Int) -> Unit): Modifier =
+    pointerInput(count, index) {
+        var travel = 0f
+        val needed = 72.dp.toPx()
+        detectHorizontalDragGestures(
+            onDragStart = { travel = 0f },
+            onHorizontalDrag = { _, amount -> travel += amount },
+            onDragEnd = {
+                val next = when {
+                    travel < -needed -> index + 1
+                    travel > needed -> index - 1
+                    else -> index
+                }
+                if (next != index && next in 0 until count) onSelect(next)
+            },
+        )
+    }
 
 /** How many rows from the top get [minimalEntrance]'s slide. */
 private const val MINIMAL_ENTRANCE_ROWS = 14

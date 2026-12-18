@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import com.darkvoidz.tunetable.ui.minimal.minimalEntrance
 import com.darkvoidz.tunetable.R
 
 import androidx.compose.foundation.layout.PaddingValues
@@ -69,6 +70,12 @@ fun HistoryScreen(
                 // bad response away from a crash. The index makes it total.
                 itemsIndexed(songs) { index, song ->
                     SongRow(
+                        // Minimal: the songs slide in one after another.
+                        modifier = if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.minimal) {
+                            androidx.compose.ui.Modifier.minimalEntrance(index)
+                        } else {
+                            androidx.compose.ui.Modifier
+                        },
                         song = song,
                         onClick = { onSongClick(songs, index) },
                         onLongPress = { onSongLongPress(song) },

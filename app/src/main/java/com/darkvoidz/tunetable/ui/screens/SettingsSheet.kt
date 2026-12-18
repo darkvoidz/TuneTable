@@ -2959,7 +2959,7 @@ private fun PanoramaSettingsGroup(
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.6.sp,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET, top = 26.dp, bottom = 2.dp),
+            modifier = Modifier.padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET, top = 38.dp, bottom = 8.dp),
         )
     } else if (header != null) {
         Text(
@@ -2980,7 +2980,7 @@ private fun PanoramaSettingsGroup(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (minimal) Modifier.minimalEntrance(order) else Modifier)
+            .then(if (minimal) Modifier.minimalEntrance(order, everyTime = true) else Modifier)
             .padding(horizontal = GROUP_INSET - ROW_INSET + 4.dp)
             .panoramaFeather(),
     ) {
@@ -3102,7 +3102,8 @@ internal fun SettingsRow(
             .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else 0.45f)
             .heightIn(min = 52.dp)
-            .padding(horizontal = ROW_INSET, vertical = 12.dp),
+            // Minimal gives each line a little more air.
+            .padding(horizontal = ROW_INSET, vertical = if (LocalPanorama.current.minimal) 16.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (iconContent != null) {
@@ -3445,8 +3446,9 @@ private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .minimalEntrance(index)
-                        .clickable { onOpen(category) },
+                        .minimalEntrance(index + 1, everyTime = true)
+                        .clickable { onOpen(category) }
+                        .padding(vertical = 3.dp),
                 )
             }
         }
@@ -3882,7 +3884,7 @@ private fun MinimalSettingsTitle(text: String) {
     remember { MinimalSettingsOrder.next = 1 }
     com.darkvoidz.tunetable.ui.minimal.MinimalPageTitle(
         text,
-        Modifier.offset(x = (-8).dp).minimalEntrance(0),
+        Modifier.offset(x = (-8).dp).minimalEntrance(0, everyTime = true),
         topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
     )
     // The top bar has no arrow in Minimal; this one takes the same step back as the gesture.

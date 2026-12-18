@@ -421,6 +421,7 @@ fun DetailScreen(
             onMenu = onOpenMenu,
             onBack = onBack,
         ),
+        com.darkvoidz.tunetable.ui.minimal.LocalMinimalVisit provides com.darkvoidz.tunetable.ui.minimal.rememberMinimalVisit(),
     ) {
     val rawSongs = (page.songs as? UiState.Success)?.data.orEmpty()
     // A folder keeps its own sort — the one its top bar menu sets — rather
