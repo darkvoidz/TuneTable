@@ -1698,4 +1698,7 @@
     <string name="visualiser_starfield_desc">ускоряется с громкостью</string>
     <string name="visualiser_shuffle">случайно</string>
     <string name="visualiser_shuffle_desc">новый для каждой песни</string>
+    <string name="tabs">Вкладки</string>
+    <string name="tabs_subtitle">Какие вкладки показывать и в каком порядке. Перетащите за ручку, чтобы переместить. Скрытые вкладки доступны через поиск и настройки.</string>
+    <string name="tab_always">всегда</string>
 </resources>

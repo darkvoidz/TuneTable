@@ -1634,4 +1634,7 @@
     <string name="visualiser_starfield_desc">音量で加速</string>
     <string name="visualiser_shuffle">シャッフル</string>
     <string name="visualiser_shuffle_desc">曲ごとに新しいもの</string>
+    <string name="tabs">タブ</string>
+    <string name="tabs_subtitle">表示するタブとその順番。ハンドルをドラッグして並べ替えます。非表示のタブも検索と設定から開けます。</string>
+    <string name="tab_always">常に表示</string>
 </resources>

@@ -1616,4 +1616,7 @@
     <string name="visualiser_starfield_desc">sesle hızlanır</string>
     <string name="visualiser_shuffle">karışık</string>
     <string name="visualiser_shuffle_desc">her şarkıda yenisi</string>
+    <string name="tabs">Sekmeler</string>
+    <string name="tabs_subtitle">Hangi sekmelerin hangi sırayla görüneceği. Taşımak için tutamacı sürükleyin. Gizli sekmelere aramadan ve ayarlardan ulaşılabilir.</string>
+    <string name="tab_always">her zaman</string>
 </resources>

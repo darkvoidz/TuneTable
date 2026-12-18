@@ -1639,4 +1639,7 @@
     <string name="visualiser_starfield_desc">เร็วขึ้นตามความดัง</string>
     <string name="visualiser_shuffle">สุ่ม</string>
     <string name="visualiser_shuffle_desc">อันใหม่ทุกเพลง</string>
+    <string name="tabs">แท็บ</string>
+    <string name="tabs_subtitle">แท็บที่แสดงและลำดับ ลากที่จับเพื่อย้าย แท็บที่ซ่อนยังเปิดได้จากการค้นหาและการตั้งค่า</string>
+    <string name="tab_always">เสมอ</string>
 </resources>

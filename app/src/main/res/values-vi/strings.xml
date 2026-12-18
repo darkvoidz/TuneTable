@@ -1573,4 +1573,7 @@
     <string name="visualiser_starfield_desc">nhanh hơn theo âm lượng</string>
     <string name="visualiser_shuffle">ngẫu nhiên</string>
     <string name="visualiser_shuffle_desc">kiểu mới mỗi bài</string>
+    <string name="tabs">Thẻ</string>
+    <string name="tabs_subtitle">Những thẻ nào hiển thị và theo thứ tự nào. Kéo tay cầm để di chuyển. Thẻ ẩn vẫn mở được từ tìm kiếm và cài đặt.</string>
+    <string name="tab_always">luôn hiện</string>
 </resources>

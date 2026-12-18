@@ -528,6 +528,14 @@ object AppSettings {
     /** Which visualiser plays: a [com.darkvoidz.tunetable.visualiser.VisualiserStyle] id. */
     val visualiserStyle = MutableStateFlow("neon_floor")
 
+    /**
+     * The main tabs (home 0, explore 1, radio 2, library 3, search 4) in the
+     * order the bar and Panorama's words show them, and the ones switched off.
+     * Home always shows. Minimal keeps its own start words and ignores these.
+     */
+    val tabOrder = MutableStateFlow(DEFAULT_TAB_ORDER)
+    val hiddenTabs = MutableStateFlow(emptySet<Int>())
+
     /** Show the visualiser when a locked phone wakes while TuneTable plays. Off unless chosen. */
     val visualiserLockScreen = MutableStateFlow(false)
 
@@ -1299,6 +1307,9 @@ object AppSettings {
         minimalPlayerGlow.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_GLOW, true)
         panoramaIdleScreen.value = prefs.getBoolean(KEY_PANORAMA_IDLE_SCREEN, false)
         visualiserStyle.value = prefs.getString(KEY_VISUALISER_STYLE, null) ?: "neon_floor"
+        tabOrder.value = parseTabOrder(prefs.getString(KEY_TAB_ORDER, null))
+        hiddenTabs.value = prefs.getString(KEY_HIDDEN_TABS, null).orEmpty().split(',')
+            .mapNotNull { it.toIntOrNull() }.filter { it in 1..4 }.toSet()
         visualiserLockScreen.value = prefs.getBoolean(KEY_VISUALISER_LOCK_SCREEN, false)
         visualiserAccentColours.value = prefs.getBoolean(KEY_VISUALISER_ACCENT, false)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
@@ -1872,6 +1883,25 @@ object AppSettings {
     fun setPanoramaIdleScreen(value: Boolean) {
         panoramaIdleScreen.value = value
         prefs.edit().putBoolean(KEY_PANORAMA_IDLE_SCREEN, value).apply()
+    }
+
+    fun setTabOrder(order: List<Int>) {
+        val clean = parseTabOrder(order.joinToString(","))
+        tabOrder.value = clean
+        prefs.edit().putString(KEY_TAB_ORDER, clean.joinToString(",")).apply()
+    }
+
+    fun setTabHidden(tab: Int, hidden: Boolean) {
+        if (tab !in 1..4) return
+        val next = if (hidden) hiddenTabs.value + tab else hiddenTabs.value - tab
+        hiddenTabs.value = next
+        prefs.edit().putString(KEY_HIDDEN_TABS, next.joinToString(",")).apply()
+    }
+
+    /** Every tab exactly once, the saved order first; anything missing goes at the end. */
+    internal fun parseTabOrder(raw: String?): List<Int> {
+        val saved = raw.orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in 0..4 }.distinct()
+        return saved + DEFAULT_TAB_ORDER.filter { it !in saved }
     }
 
     fun setVisualiserStyle(id: String) {
@@ -2857,6 +2887,10 @@ object AppSettings {
     private const val KEY_MINIMAL_PLAYER_GLOW = "minimal_player_glow"
     private const val KEY_PANORAMA_IDLE_SCREEN = "panorama_idle_screen"
     private const val KEY_VISUALISER_STYLE = "visualiser_style"
+    private const val KEY_TAB_ORDER = "tab_order"
+    private const val KEY_HIDDEN_TABS = "hidden_tabs"
+    // A getter: the flows above are made before this line runs.
+    val DEFAULT_TAB_ORDER: List<Int> get() = listOf(0, 1, 2, 3, 4)
     private const val KEY_VISUALISER_LOCK_SCREEN = "visualiser_lock_screen"
     private const val KEY_VISUALISER_ACCENT = "visualiser_accent_colours"
     private const val KEY_AUTOPLAY = "autoplay"

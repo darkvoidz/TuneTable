@@ -1669,4 +1669,7 @@
     <string name="visualiser_starfield_desc">acelera com o volume</string>
     <string name="visualiser_shuffle">aleatório</string>
     <string name="visualiser_shuffle_desc">um novo a cada música</string>
+    <string name="tabs">Abas</string>
+    <string name="tabs_subtitle">Quais abas aparecem e em que ordem. Arraste a alça para mover uma. Abas ocultas continuam acessíveis pela pesquisa e pelas configurações.</string>
+    <string name="tab_always">sempre</string>
 </resources>

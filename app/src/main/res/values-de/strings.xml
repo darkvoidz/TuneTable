@@ -1659,4 +1659,7 @@
     <string name="visualiser_starfield_desc">wird mit der Lautstärke schneller</string>
     <string name="visualiser_shuffle">zufall</string>
     <string name="visualiser_shuffle_desc">bei jedem Song eine neue</string>
+    <string name="tabs">Tabs</string>
+    <string name="tabs_subtitle">Welche Tabs angezeigt werden und in welcher Reihenfolge. Zum Verschieben am Griff ziehen. Ausgeblendete Tabs bleiben über Suche und Einstellungen erreichbar.</string>
+    <string name="tab_always">immer</string>
 </resources>

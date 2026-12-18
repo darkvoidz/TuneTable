@@ -1669,4 +1669,7 @@
     <string name="visualiser_starfield_desc">מאיץ עם העוצמה</string>
     <string name="visualiser_shuffle">ערבוב</string>
     <string name="visualiser_shuffle_desc">אחד חדש בכל שיר</string>
+    <string name="tabs">כרטיסיות</string>
+    <string name="tabs_subtitle">אילו כרטיסיות מוצגות ובאיזה סדר. גררו את הידית כדי להזיז. כרטיסיות מוסתרות נשארות זמינות מהחיפוש ומההגדרות.</string>
+    <string name="tab_always">תמיד</string>
 </resources>

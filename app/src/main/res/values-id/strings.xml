@@ -1633,4 +1633,7 @@
     <string name="visualiser_starfield_desc">makin cepat seiring kerasnya</string>
     <string name="visualiser_shuffle">acak</string>
     <string name="visualiser_shuffle_desc">yang baru tiap lagu</string>
+    <string name="tabs">Tab</string>
+    <string name="tabs_subtitle">Tab mana yang tampil dan urutannya. Seret pegangan untuk memindahkan. Tab tersembunyi tetap bisa dibuka dari pencarian dan setelan.</string>
+    <string name="tab_always">selalu</string>
 </resources>

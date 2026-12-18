@@ -2666,6 +2666,18 @@ private fun TuneTableApp(
     // Panorama's main pages have the big words up top: see [PanoramaHeader].
     val panoramaRoot = panoramaOn && route == null && detail == null && selectedMoodGenre == null
     val minimalLayout = LocalPanorama.current.minimal
+    // The tabs the bar and Panorama's words show, in the chosen order (Settings →
+    // Appearance → Tabs). A hidden tab reached another way (the jump list, a
+    // "playing from" link) shows while it's open, so nothing points at nothing.
+    // Minimal has its own start words and keeps every tab.
+    val tabOrder by AppSettings.tabOrder.collectAsStateWithLifecycle()
+    val hiddenTabs by AppSettings.hiddenTabs.collectAsStateWithLifecycle()
+    val shownTabs = remember(tabOrder, hiddenTabs, minimalLayout, selectedTab) {
+        if (minimalLayout) AppSettings.DEFAULT_TAB_ORDER
+        else tabOrder.filter { it !in hiddenTabs || it == selectedTab }
+    }
+    val shownTabItems = remember(tabs, shownTabs) { shownTabs.map { tabs[it] } }
+    val tabPos = shownTabs.indexOf(selectedTab).coerceAtLeast(0)
     val minimalGlow by AppSettings.minimalGlow.collectAsStateWithLifecycle()
     // The glow fades in and out when it's switched, rather than snapping.
     val minimalGlowAmount by androidx.compose.animation.core.animateFloatAsState(
@@ -2713,7 +2725,7 @@ private fun TuneTableApp(
         visualiserOpen = true
     }
     val panoramaStep: (Int) -> Unit = { dir ->
-        selectedTab = (selectedTab + dir + tabs.size) % tabs.size
+        selectedTab = shownTabs[(tabPos + dir + shownTabs.size) % shownTabs.size]
         navBarScroll.expand()
     }
     // A pushed page's scroll, read off whatever scrolls inside it: see the title below.
@@ -3374,8 +3386,8 @@ private fun TuneTableApp(
                     ) {
                         com.darkvoidz.tunetable.ui.panorama.PanoramaCoverBackdrop(
                             song = player.song,
-                            page = selectedTab,
-                            pages = tabs.size,
+                            page = tabPos,
+                            pages = shownTabs.size,
                             drag = panoramaDrag,
                             motion = !reducePlayerMotion,
                         )
@@ -3451,9 +3463,9 @@ private fun TuneTableApp(
                         if (panoramaOn && tabSwap && !reduceMotion) {
                             // Panorama: the new page slides in from the side it was
                             // swiped from, with the words above it, as Zune's pivots did.
-                            val from = (initial as AppDestination.Tab).index
-                            val to = (target as AppDestination.Tab).index
-                            val n = tabs.size
+                            val from = shownTabs.indexOf((initial as AppDestination.Tab).index)
+                            val to = shownTabs.indexOf((target as AppDestination.Tab).index)
+                            val n = shownTabs.size
                             val dir = if (((to - from + n) % n) <= n / 2) 1 else -1
                             (
                                 slideInHorizontally(tween(420, easing = PanoramaEase)) { dir * it / 3 } +
@@ -4678,15 +4690,15 @@ private fun TuneTableApp(
                     PanoramaHeader(
                         // Minimal opens these pages one at a time from its start
                         // screen: only the page's own word, nothing to swipe to.
-                        words = if (minimalLayout) listOf(tabs[selectedTab].label) else tabs.map { it.label },
-                        selected = if (minimalLayout) 0 else selectedTab,
+                        words = if (minimalLayout) listOf(tabs[selectedTab].label) else shownTabItems.map { it.label },
+                        selected = if (minimalLayout) 0 else tabPos,
                         pivot = !panoramaTabBar && !minimalLayout,
                         motion = !reducePlayerMotion,
                         onSelect = { index ->
                             if (minimalLayout) {
                                 Unit
-                            } else if (index != selectedTab) {
-                                selectedTab = index
+                            } else if (shownTabs[index] != selectedTab) {
+                                selectedTab = shownTabs[index]
                                 navBarScroll.expand()
                             } else {
                                 // The page's own word: every page's name, to jump straight to one.
@@ -5171,9 +5183,9 @@ private fun TuneTableApp(
                     // Minimal moves between its pages from its start screen, not a tab bar.
                     if (panoramaTabBar && !minimalLayout) {
                         PanoramaTabBar(
-                            words = tabs.map { it.label },
-                            selected = selectedTab,
-                            onSelect = onTabSelected,
+                            words = shownTabItems.map { it.label },
+                            selected = tabPos,
+                            onSelect = { onTabSelected(shownTabs[it]) },
                             onActiveTap = onActiveTabTap,
                         )
                     } else if (player.song == null) {
@@ -5192,9 +5204,9 @@ private fun TuneTableApp(
                     // controls dock into the tab bar rather than riding above it,
                     // and the pair folds together on scroll. See [GlassNavBar].
                     GlassNavBar(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
-                        onTabSelected = onTabSelected,
+                        tabs = shownTabItems,
+                        selectedIndex = tabPos,
+                        onTabSelected = { onTabSelected(shownTabs[it]) },
                         scrollConnection = navBarScroll,
                         song = player.song,
                         isPlaying = player.isPlaying,
@@ -5316,10 +5328,10 @@ private fun TuneTableApp(
                     }
                     val wideTabBar by AppSettings.wideTabBar.collectAsStateWithLifecycle()
                     FloatingBottomBar(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
+                        tabs = shownTabItems,
+                        selectedIndex = tabPos,
                         hazeState = hazeState,
-                        onTabSelected = onTabSelected,
+                        onTabSelected = { onTabSelected(shownTabs[it]) },
                         onActiveTabTap = onActiveTabTap,
                         collapsed = navBarScroll.isInline,
                         fold = barFold,

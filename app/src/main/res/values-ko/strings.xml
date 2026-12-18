@@ -1494,4 +1494,7 @@
     <string name="visualiser_starfield_desc">음량에 따라 빨라짐</string>
     <string name="visualiser_shuffle">셔플</string>
     <string name="visualiser_shuffle_desc">노래마다 새로운 것</string>
+    <string name="tabs">탭</string>
+    <string name="tabs_subtitle">표시할 탭과 순서입니다. 핸들을 드래그해 옮기세요. 숨긴 탭은 검색과 설정에서 열 수 있습니다.</string>
+    <string name="tab_always">항상</string>
 </resources>

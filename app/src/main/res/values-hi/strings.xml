@@ -1659,4 +1659,7 @@
     <string name="visualiser_starfield_desc">आवाज़ के साथ तेज़ होता है</string>
     <string name="visualiser_shuffle">शफ़ल</string>
     <string name="visualiser_shuffle_desc">हर गाने पर नया</string>
+    <string name="tabs">टैब</string>
+    <string name="tabs_subtitle">कौन-से टैब दिखें और किस क्रम में। हिलाने के लिए हैंडल खींचें। छिपे टैब खोज और सेटिंग से खुलते रहेंगे।</string>
+    <string name="tab_always">हमेशा</string>
 </resources>

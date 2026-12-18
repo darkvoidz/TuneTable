@@ -1366,6 +1366,43 @@ fun SettingsScreen(
                     onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
                 )
             }
+            // Which main tabs show and in what order. Minimal keeps its own start words.
+            val tabsTitle = stringResource(R.string.tabs)
+            if (!minimal) row(tabsTitle, "tab", "tabs", "order", "hide", "explore", "radio", "library", "search", "navigation") {
+                val order by AppSettings.tabOrder.collectAsStateWithLifecycle()
+                val hidden by AppSettings.hiddenTabs.collectAsStateWithLifecycle()
+                var open by remember { mutableStateOf(false) }
+                val names = listOf(
+                    stringResource(R.string.home),
+                    stringResource(R.string.explore),
+                    stringResource(R.string.radio),
+                    stringResource(R.string.library),
+                    stringResource(R.string.search),
+                )
+                SettingsRow(
+                    icon = Icons.Rounded.SwapHoriz,
+                    title = tabsTitle,
+                    subtitle = order.filter { it !in hidden }.joinToString(" · ") { names[it] },
+                    onClick = { open = !open },
+                )
+                androidx.compose.animation.AnimatedVisibility(open) {
+                    Column(Modifier.padding(bottom = 10.dp)) {
+                        Text(
+                            stringResource(R.string.tabs_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                            modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 4.dp),
+                        )
+                        com.darkvoidz.tunetable.ui.components.TabOrderList(
+                            order = order,
+                            hidden = hidden,
+                            label = { names[it] },
+                            onReorder = AppSettings::setTabOrder,
+                            onHidden = AppSettings::setTabHidden,
+                        )
+                    }
+                }
+            }
             val tabLabelsTitle = stringResource(R.string.tab_labels)
             if (!panorama) row(tabLabelsTitle, "tab", "tabs", "labels", "names", "tab bar", "navigation") {
                 val tabLabels by AppSettings.tabLabels.collectAsStateWithLifecycle()
@@ -1732,18 +1769,6 @@ fun SettingsScreen(
                         trailing = { IosSwitch(checked = on, onCheckedChange = setLock) },
                         onClick = { setLock(!on) },
                     )
-                    // While it's being tried out: what happened the last time a locked phone woke.
-                    val last by com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.lastNote.collectAsStateWithLifecycle()
-                    if (on && last.isNotEmpty()) {
-                        Text(
-                            last,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
-                            modifier = Modifier
-                                .clickable { com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.askFullScreen(lockContext) }
-                                .padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp),
-                        )
-                    }
                 }
                 val idleTitle = stringResource(R.string.visualiser_idle)
                 row(idleTitle, "visualiser", "idle", "screen saver", "minute") {

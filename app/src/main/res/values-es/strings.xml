@@ -1636,4 +1636,7 @@
     <string name="visualiser_starfield_desc">acelera con el volumen</string>
     <string name="visualiser_shuffle">aleatorio</string>
     <string name="visualiser_shuffle_desc">uno nuevo en cada canción</string>
+    <string name="tabs">Pestañas</string>
+    <string name="tabs_subtitle">Qué pestañas se muestran y en qué orden. Arrastra el asa para mover una. Las ocultas siguen accesibles desde la búsqueda y los ajustes.</string>
+    <string name="tab_always">siempre</string>
 </resources>

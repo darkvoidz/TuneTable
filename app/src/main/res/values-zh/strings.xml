@@ -1633,4 +1633,7 @@
     <string name="visualiser_starfield_desc">随音量加速</string>
     <string name="visualiser_shuffle">随机</string>
     <string name="visualiser_shuffle_desc">每首歌换一个</string>
+    <string name="tabs">标签页</string>
+    <string name="tabs_subtitle">显示哪些标签页以及它们的顺序。拖动手柄即可移动。隐藏的标签页仍可从搜索和设置进入。</string>
+    <string name="tab_always">始终显示</string>
 </resources>

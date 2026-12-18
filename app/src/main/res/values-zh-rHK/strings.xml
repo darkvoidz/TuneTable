@@ -1633,4 +1633,7 @@
     <string name="visualiser_starfield_desc">隨音量加速</string>
     <string name="visualiser_shuffle">隨機</string>
     <string name="visualiser_shuffle_desc">每首歌換一個</string>
+    <string name="tabs">分頁</string>
+    <string name="tabs_subtitle">要顯示哪些分頁及其順序。拖曳把手即可移動。隱藏的分頁仍可從搜尋和設定進入。</string>
+    <string name="tab_always">一律顯示</string>
 </resources>

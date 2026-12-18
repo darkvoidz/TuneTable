@@ -1512,4 +1512,7 @@
     <string name="visualiser_starfield_desc">speeds up with the loudness</string>
     <string name="visualiser_shuffle">shuffle</string>
     <string name="visualiser_shuffle_desc">a new one every song</string>
+    <string name="tabs">Tabs</string>
+    <string name="tabs_subtitle">Which tabs show, and in what order. Drag the handle to move one. Hidden tabs stay reachable from search and settings.</string>
+    <string name="tab_always">always</string>
 </resources>

@@ -1665,4 +1665,7 @@
     <string name="visualiser_starfield_desc">accélère avec le volume</string>
     <string name="visualiser_shuffle">aléatoire</string>
     <string name="visualiser_shuffle_desc">un nouveau à chaque morceau</string>
+    <string name="tabs">Onglets</string>
+    <string name="tabs_subtitle">Les onglets affichés et leur ordre. Faites glisser la poignée pour en déplacer un. Les onglets masqués restent accessibles depuis la recherche et les paramètres.</string>
+    <string name="tab_always">toujours</string>
 </resources>

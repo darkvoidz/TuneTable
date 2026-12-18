@@ -1709,4 +1709,7 @@
     <string name="visualiser_starfield_desc">przyspiesza z głośnością</string>
     <string name="visualiser_shuffle">losowo</string>
     <string name="visualiser_shuffle_desc">nowa przy każdym utworze</string>
+    <string name="tabs">Karty</string>
+    <string name="tabs_subtitle">Które karty są widoczne i w jakiej kolejności. Przeciągnij uchwyt, by przesunąć kartę. Ukryte karty są dostępne z wyszukiwania i ustawień.</string>
+    <string name="tab_always">zawsze</string>
 </resources>
