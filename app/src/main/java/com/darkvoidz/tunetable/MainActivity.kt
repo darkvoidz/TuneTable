@@ -5245,6 +5245,24 @@ private fun TuneTableApp(
                     }
                 },
                 onLibraryItem = onLibraryItemClick,
+                onPlayItem = { item ->
+                    item.browseId?.let { id ->
+                        val target = BrowseTarget(
+                            browseId = id,
+                            title = item.title,
+                            subtitle = item.subtitle,
+                            thumbnailUrl = item.thumbnailUrl,
+                            type = viewModel.browseTypeOf(id) ?: BrowseType.OTHER,
+                            downloadId = downloadIdFor(id),
+                        )
+                        withBrowseSongs(target) { songs ->
+                            if (songs.isNotEmpty()) {
+                                QueueShuffle.disableForNextQueue()
+                                play(songs, 0)
+                            }
+                        }
+                    }
+                },
                 onItemLongPress = onShelfLongPress,
                 onOpenPlayer = { showNowPlaying = true },
                 onJump = { jump ->

@@ -10,6 +10,11 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,6 +98,8 @@ fun MinimalLayer(
     onRetryHome: () -> Unit,
     onHomeItem: (ShelfItem, String) -> Unit,
     onLibraryItem: (ShelfItem) -> Unit,
+    /** Plays a playlist or album straight away, from its row's play circle. */
+    onPlayItem: (ShelfItem) -> Unit,
     onItemLongPress: (ShelfItem) -> Unit,
     onOpenPlayer: () -> Unit,
     onJump: (MinimalJump) -> Unit,
@@ -121,11 +128,14 @@ fun MinimalLayer(
         ) { shown ->
             when (shown) {
                 MinimalPage.MUSIC -> MinimalMusic(homeState, signedIn, onSignIn, onRetryHome, onHomeItem, onItemLongPress)
-                MinimalPage.LIBRARY -> MinimalLibrary(libraryState, signedIn, onSignIn, onLibraryItem, onItemLongPress) {
+                MinimalPage.LIBRARY -> MinimalLibrary(libraryState, signedIn, onSignIn, onLibraryItem, onPlayItem, onItemLongPress) {
                     page = MinimalPage.AWAY
                     onJump(it)
                 }
                 else -> MinimalStart(
+                    playing = song != null,
+                    libraryCover = (libraryState as? UiState.Success)?.data?.shelves?.firstOrNull()?.items?.firstOrNull()?.thumbnailUrl,
+                    onOpenPlayer = onOpenPlayer,
                     onMusic = { page = MinimalPage.MUSIC },
                     onLibrary = { page = MinimalPage.LIBRARY },
                     onJump = { jump ->
@@ -150,6 +160,9 @@ fun MinimalLayer(
 
 @Composable
 private fun MinimalStart(
+    playing: Boolean,
+    libraryCover: String?,
+    onOpenPlayer: () -> Unit,
     onMusic: () -> Unit,
     onLibrary: () -> Unit,
     onJump: (MinimalJump) -> Unit,
@@ -158,16 +171,55 @@ private fun MinimalStart(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(start = INSET, top = 56.dp, bottom = 120.dp),
+            .padding(start = INSET - 6.dp, top = 56.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        BigWord(stringResource(R.string.minimal_music), onClick = onMusic)
-        BigWord(stringResource(R.string.library), onClick = onLibrary)
-        BigWord(stringResource(R.string.radio), onClick = { onJump(MinimalJump.RADIO) })
-        BigWord(stringResource(R.string.search), onClick = { onJump(MinimalJump.SEARCH) })
+        // Beside the words, as on the Zune: a play circle by music while
+        // something plays (tap it for the player), and a tiny cover by library.
+        StartWord(
+            stringResource(R.string.minimal_music),
+            mark = { if (playing) PlayCircle(22.dp, onClick = onOpenPlayer) },
+            onClick = onMusic,
+        )
+        StartWord(
+            stringResource(R.string.library),
+            mark = { if (libraryCover != null) Cover(libraryCover, 22.dp) },
+            onClick = onLibrary,
+        )
+        StartWord(stringResource(R.string.radio), onClick = { onJump(MinimalJump.RADIO) })
+        StartWord(stringResource(R.string.search), onClick = { onJump(MinimalJump.SEARCH) })
         Spacer(Modifier.height(18.dp))
-        BigWord(stringResource(R.string.replay), dim = true, size = 34.sp) { onJump(MinimalJump.REPLAY) }
-        BigWord(stringResource(R.string.settings), dim = true, size = 34.sp) { onJump(MinimalJump.SETTINGS) }
+        StartWord(stringResource(R.string.replay), dim = true, size = 34.sp) { onJump(MinimalJump.REPLAY) }
+        StartWord(stringResource(R.string.settings), dim = true, size = 34.sp) { onJump(MinimalJump.SETTINGS) }
+    }
+}
+
+@Composable
+private fun StartWord(
+    text: String,
+    dim: Boolean = false,
+    size: TextUnit = 54.sp,
+    mark: @Composable () -> Unit = {},
+    onClick: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(36.dp), contentAlignment = Alignment.CenterStart) { mark() }
+        BigWord(text, dim, size, onClick)
+    }
+}
+
+/** The Zune's play circle: a thin ring with a small play mark in it. */
+@Composable
+private fun PlayCircle(size: Dp, onClick: (() -> Unit)? = null) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    Box(
+        Modifier
+            .size(size)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .border(1.6.dp, ink, androidx.compose.foundation.shape.CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Rounded.PlayArrow, null, tint = ink, modifier = Modifier.size(size * 0.62f))
     }
 }
 
@@ -257,6 +309,7 @@ private fun MinimalLibrary(
     signedIn: Boolean,
     onSignIn: () -> Unit,
     onItem: (ShelfItem) -> Unit,
+    onPlay: (ShelfItem) -> Unit,
     onLongPress: (ShelfItem) -> Unit,
     onJump: (MinimalJump) -> Unit,
 ) {
@@ -290,27 +343,20 @@ private fun MinimalLibrary(
                 Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = INSET, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    .padding(horizontal = INSET, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 labels.forEachIndexed { index, label ->
                     val on = index == word
-                    Column(Modifier.clickable { word = index }) {
-                        Text(
-                            label.lowercase(),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Light,
-                            fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                            color = if (on) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.42f),
-                        )
-                        Box(
-                            Modifier
-                                .padding(top = 4.dp)
-                                .height(2.dp)
-                                .width(if (on) 22.dp else 0.dp)
-                                .background(MaterialTheme.colorScheme.primary),
-                        )
-                    }
+                    Text(
+                        label.uppercase(),
+                        fontSize = 15.sp,
+                        letterSpacing = 0.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                        color = if (on) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.36f),
+                        modifier = Modifier.clickable { word = index }.padding(vertical = 4.dp),
+                    )
                 }
             }
         }
@@ -319,13 +365,8 @@ private fun MinimalLibrary(
             page == null -> item { Quiet("…") }
             LibraryWord.entries[word] == LibraryWord.LIKED -> {
                 item {
-                    TextRow(
-                        title = likedTitle,
-                        subtitle = page.likedSongs.size.takeIf { it > 0 }?.toString().orEmpty(),
-                        onClick = { onItem(ShelfItem(likedTitle, "", null, null, "VLLM")) },
-                        onLongPress = {},
-                        accent = true,
-                    )
+                    val liked = ShelfItem(likedTitle, page.likedSongs.size.takeIf { it > 0 }?.toString().orEmpty(), null, null, "VLLM")
+                    PlayRow(liked, onOpen = { onItem(liked) }, onPlay = { onPlay(liked) }, onLongPress = {})
                 }
             }
             else -> {
@@ -334,11 +375,11 @@ private fun MinimalLibrary(
                 val list = shelf?.items.orEmpty()
                 if (list.isEmpty()) item { Quiet("—") }
                 items(list) { item ->
-                    TextRow(
-                        title = item.title,
-                        subtitle = item.subtitle,
-                        coverUrl = item.thumbnailUrl,
-                        onClick = { onItem(item) },
+                    // Artists have nothing to play in one go: they open.
+                    PlayRow(
+                        item,
+                        onOpen = { onItem(item) },
+                        onPlay = if (LibraryWord.entries[word] == LibraryWord.ARTISTS) null else ({ onPlay(item) }),
                         onLongPress = { onLongPress(item) },
                     )
                 }
@@ -362,22 +403,7 @@ private fun folderIcon(browseId: String?): ImageVector =
 // ---- Pieces ----
 
 @Composable
-private fun PageTitle(text: String) {
-    Text(
-        text = text.lowercase(),
-        style = TextStyle(
-            fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-            fontSize = 44.sp,
-            lineHeight = 50.sp,
-            fontWeight = FontWeight.Light,
-        ),
-        color = MaterialTheme.colorScheme.onBackground,
-        maxLines = 1,
-        modifier = Modifier
-            .statusBarsPadding()
-            .padding(start = INSET, top = 28.dp, bottom = 14.dp),
-    )
-}
+private fun PageTitle(text: String) = MinimalPageTitle(text)
 
 @Composable
 private fun SectionLabel(text: String) {
@@ -485,6 +511,50 @@ private fun TextRow(
     }
 }
 
+/**
+ * A library row as the Zune drew one: a play circle that plays it straight
+ * away, then the name in bold capitals with its count small and grey under it.
+ */
+@Composable
+private fun PlayRow(item: ShelfItem, onOpen: () -> Unit, onPlay: (() -> Unit)?, onLongPress: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .itemClicks(onOpen, onLongPress)
+            .padding(horizontal = INSET, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onPlay != null) {
+            PlayCircle(28.dp, onClick = onPlay)
+            Spacer(Modifier.width(14.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                item.title.uppercase(),
+                fontSize = 17.sp,
+                lineHeight = 20.sp,
+                letterSpacing = 0.3.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (item.subtitle.isNotBlank()) {
+                Text(
+                    item.subtitle.uppercase(),
+                    fontSize = 11.sp,
+                    letterSpacing = 0.6.sp,
+                    fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun Cover(url: String?, size: Dp, modifier: Modifier = Modifier) {
     Box(
@@ -551,3 +621,39 @@ private fun MinimalNowPlayingLine(
         }
     }
 }
+
+/**
+ * A Minimal page's name, as the Zune set it: huge, light and cut off by the
+ * top of the screen, so only its lower part shows. Shared with release pages.
+ */
+@Composable
+fun MinimalPageTitle(text: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(MINIMAL_TITLE_SHOWN)
+            .clipToBounds(),
+        contentAlignment = Alignment.TopStart,
+    ) {
+        Text(
+            text = text.lowercase(),
+            style = TextStyle(
+                fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                fontSize = 128.sp,
+                lineHeight = 128.sp,
+                fontWeight = FontWeight.Light,
+                letterSpacing = (-3).sp,
+            ),
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            modifier = Modifier
+                .wrapContentWidth(Alignment.Start, unbounded = true)
+                .offset(x = 14.dp, y = (-46).dp),
+        )
+    }
+}
+
+/** How much of the cut-off title shows; the rest is above the screen's edge. */
+private val MINIMAL_TITLE_SHOWN = 92.dp

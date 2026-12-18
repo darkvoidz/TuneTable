@@ -1134,11 +1134,12 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                                 }
                             },
                     )
+                    // The artist in bold capitals, as the Zune set it; the album small and light under it.
                     Text(
-                        model.song.artist,
+                        model.song.artist.uppercase(),
                         fontSize = 30.sp,
                         lineHeight = 34.sp,
-                        fontWeight = FontWeight.W300,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = font,
                         color = Color.White,
                         maxLines = 1,

@@ -1362,30 +1362,23 @@ private fun MinimalReleaseHeader(
             .padding(top = topBarContentPadding(), bottom = 14.dp)
             .padding(horizontal = 24.dp),
     ) {
+        // The release's name huge and cut off at the top, as Minimal's own pages are.
+        com.darkvoidz.tunetable.ui.minimal.MinimalPageTitle(page.title, Modifier.offset(x = (-24).dp))
         if (credit.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
             Text(
                 text = credit.uppercase(),
-                fontSize = 12.sp,
-                letterSpacing = 1.2.sp,
+                fontSize = 15.sp,
+                letterSpacing = 0.5.sp,
+                fontWeight = FontWeight.Bold,
                 fontFamily = font,
-                color = grey,
+                color = ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = if (onArtist != null) Modifier.clickable(onClick = onArtist) else Modifier,
             )
-            Spacer(Modifier.height(4.dp))
         }
-        Text(
-            text = page.title.lowercase(),
-            fontSize = 40.sp,
-            lineHeight = 44.sp,
-            fontWeight = FontWeight.Light,
-            fontFamily = font,
-            color = ink,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.Top) {
             Box(Modifier.size(120.dp).background(ink.copy(alpha = 0.08f))) {
                 if (page.thumbnailUrl == null || artFailed) {
