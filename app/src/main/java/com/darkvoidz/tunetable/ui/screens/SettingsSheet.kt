@@ -1719,13 +1719,12 @@ fun SettingsScreen(
                     // Android 14 on may need TuneTable allowed to open over the lock screen first.
                     val setLock: (Boolean) -> Unit = { value ->
                         AppSettings.setVisualiserLockScreen(value)
-                        if (value && !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(lockContext) &&
-                            android.os.Build.VERSION.SDK_INT >= 34
-                        ) {
+                        // Opening over the lock screen needs "Display over other apps".
+                        if (value && !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.canOpenItself(lockContext)) {
                             runCatching {
                                 lockContext.startActivity(
                                     android.content.Intent(
-                                        android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                                         android.net.Uri.parse("package:" + lockContext.packageName),
                                     ),
                                 )
