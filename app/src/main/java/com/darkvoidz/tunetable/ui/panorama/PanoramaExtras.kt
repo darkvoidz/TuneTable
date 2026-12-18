@@ -78,6 +78,8 @@ fun PanoramaCoverBackdrop(
     pages: Int,
     drag: PanoramaDragState,
     motion: Boolean,
+    /** Drawn behind the player itself: the clip plays there rather than standing down. */
+    inPlayer: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     song ?: return
@@ -92,7 +94,7 @@ fun PanoramaCoverBackdrop(
     // behind pages → Play the animated cover). Stands down while the full
     // player is open, which plays the same clip, and on Battery saver.
     val animatedWanted by AppSettings.panoramaCoverBehindAnimated.collectAsStateWithLifecycle()
-    val clip = animatedWanted && motion && !PanoramaBackdropSignals.playerOpen && !rememberPowerSaveMode()
+    val clip = animatedWanted && motion && (inPlayer || !PanoramaBackdropSignals.playerOpen) && !rememberPowerSaveMode()
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val extra = maxWidth * 0.45f
         val extraPx = with(LocalDensity.current) { extra.toPx() }

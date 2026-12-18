@@ -1155,6 +1155,64 @@ fun SettingsScreen(
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
             }
+            // Animated cover art and the rows under it. In Panorama and Minimal they
+            // sit with Cover behind pages, which takes its clips from them; in the
+            // TuneTable layout they stay further down, where they always were.
+            val animatedCoverArtTitle = stringResource(R.string.animated_cover_art)
+            val coverCellularTitle = stringResource(R.string.animated_cover_cellular)
+            val spotifyCanvasTitle = stringResource(R.string.integrate_spotify_canvas)
+            fun animatedCoverRows() {
+                // Carries the keywords of the rows that only appear once it is on,
+                // so searching "spotify" with animated covers switched off turns up
+                // the switch that brings the Spotify row back rather than nothing.
+                row(animatedCoverArtTitle, "canvas", "video", "spotify") {
+                    SettingsRow(
+                        icon = SfIcons.Animation,
+                        title = animatedCoverArtTitle,
+                        subtitle = stringResource(R.string.animated_cover_art_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = animatedCanvas,
+                                onCheckedChange = AppSettings::setAnimatedCanvas,
+                            )
+                        },
+                        onClick = { AppSettings.setAnimatedCanvas(!animatedCanvas) },
+                    )
+                }
+                // Reads as part of the Animated cover art option above it, not
+                // as a separate setting. Nothing to narrow while the clip itself
+                // is off. Defaults to off: a clip loops for as long as its track
+                // plays, so on cellular this is not a one-time video cost but
+                // that cost repeated on every loop — see AppSettings.canvasOverCellular.
+                if (animatedCanvas) {
+                    row(coverCellularTitle, "canvas", "cellular", divided = false) {
+                        SettingsSubRow(
+                            title = coverCellularTitle,
+                            checked = canvasOverCellular,
+                            onCheckedChange = AppSettings::setCanvasOverCellular,
+                        )
+                    }
+                    row(spotifyCanvasTitle, "spotify", "canvas", divided = false) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = onSpotifyCanvasAuth)
+                                .padding(start = ROW_INSET, end = ROW_INSET, top = 4.dp, bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = spotifyCanvasTitle,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Chevron()
+                        }
+                    }
+                }
+            }
             if (panorama) {
                 val aroundTitle = stringResource(R.string.panorama_getting_around)
                 if (!minimal) row(aroundTitle, "swipe", "tab bar", "navigation", "panorama") {
@@ -1221,6 +1279,7 @@ fun SettingsScreen(
                         SettingsSubRow(title = playerTitle, checked = on, onCheckedChange = AppSettings::setMinimalPlayerCover)
                     }
                 }
+                animatedCoverRows()
                 if (coverBehindOn && animatedCanvas) {
                     val coverBehindAnimatedTitle = stringResource(R.string.panorama_cover_behind_animated)
                     row(coverBehindAnimatedTitle, "animated", "canvas", "video", "cover", "panorama", divided = false) {
@@ -1512,59 +1571,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            val animatedCoverArtTitle = stringResource(R.string.animated_cover_art)
-            // Carries the keywords of the rows that only appear once it is on,
-            // so searching "spotify" with animated covers switched off turns up
-            // the switch that brings the Spotify row back rather than nothing.
-            row(animatedCoverArtTitle, "canvas", "video", "spotify") {
-                SettingsRow(
-                    icon = SfIcons.Animation,
-                    title = animatedCoverArtTitle,
-                    subtitle = stringResource(R.string.animated_cover_art_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = animatedCanvas,
-                            onCheckedChange = AppSettings::setAnimatedCanvas,
-                        )
-                    },
-                    onClick = { AppSettings.setAnimatedCanvas(!animatedCanvas) },
-                )
-            }
-            // Reads as part of the Animated cover art option above it, not
-            // as a separate setting. Nothing to narrow while the clip itself
-            // is off. Defaults to off: a clip loops for as long as its track
-            // plays, so on cellular this is not a one-time video cost but
-            // that cost repeated on every loop — see AppSettings.canvasOverCellular.
-            if (animatedCanvas) {
-                val coverCellularTitle = stringResource(R.string.animated_cover_cellular)
-                row(coverCellularTitle, "canvas", "cellular", divided = false) {
-                    SettingsSubRow(
-                        title = coverCellularTitle,
-                        checked = canvasOverCellular,
-                        onCheckedChange = AppSettings::setCanvasOverCellular,
-                    )
-                }
-                val spotifyCanvasTitle = stringResource(R.string.integrate_spotify_canvas)
-                row(spotifyCanvasTitle, "spotify", "canvas", divided = false) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onSpotifyCanvasAuth)
-                            .padding(start = ROW_INSET, end = ROW_INSET, top = 4.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = spotifyCanvasTitle,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Chevron()
-                    }
-                }
-            }
+            if (!panorama) animatedCoverRows()
             val artistSignaturesTitle = stringResource(R.string.artist_signatures)
             row(artistSignaturesTitle, "signature", "artist", "logo") {
                 SettingsRow(

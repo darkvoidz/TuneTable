@@ -1122,6 +1122,7 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                     pages = 1,
                     drag = still,
                     motion = com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.motion,
+                    inPlayer = true,
                 )
             }
             if (glow && playerGlow) Box(Modifier.fillMaxSize().panoramaWash(model.glowColour))
