@@ -29,6 +29,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -1252,7 +1253,10 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                             Box(
                                 Modifier
                                     .align(Alignment.BottomStart)
-                                    .width(coverSize)
+                                    // The lyrics keep an 18dp margin inside: pulled left by
+                                    // that much, their lines start at the cover's left edge.
+                                    .offset(x = (-18).dp)
+                                    .width(coverSize + 18.dp)
                                     .fillMaxHeight()
                                     .padding(top = 8.dp)
                                     .graphicsLayer {
