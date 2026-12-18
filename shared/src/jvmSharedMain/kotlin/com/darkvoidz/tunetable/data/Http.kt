@@ -12,6 +12,7 @@ import okio.buffer
 import java.util.concurrent.AbstractExecutorService
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.concurrent.SynchronousQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -25,9 +26,13 @@ import java.util.concurrent.atomic.AtomicLong
  *
  * Sharing matters: googlevideo binds a stream URL to the connection context of
  * the `player` request that minted it. If Innertube and ExoPlayer used
- * separate HTTP stacks they could resolve to different addresses (v4 vs v6)
- * and the media fetch would come back 403. Sharing the transport keeps DNS,
- * address family and connection pooling identical for both.
+ * separate HTTP stacks they could resolve to different addresses and the
+ * media fetch would come back 403. Sharing the transport keeps DNS and
+ * connection pooling identical for both. It does not keep the address family
+ * identical: the player request and the media fetch go to different hosts,
+ * and fast fallback picks IPv4 or IPv6 for each connection on its own. That
+ * part is [YouTubeAddressFamily]'s, through the resolver and guard installed
+ * below.
  *
  * That sharing has a cost the defaults don't budget for. Every request the
  * app makes — [Innertube]'s player/browse calls, NewPipe's own signature and
@@ -172,6 +177,10 @@ object Http {
         .retryOnConnectionFailure(true)
         .dispatcher(Dispatcher(dispatcherExecutor).apply { maxRequestsPerHost = 16 })
         .connectionPool(ConnectionPool(16, 5, TimeUnit.MINUTES))
+        // YouTube on IPv4 only, on networks where the families split its link
+        // from its media; everything else resolves as the system does.
+        .dns(YouTubeAddressFamily.dns)
+        .addInterceptor(YouTubeAddressFamily.connectGuard)
         .apply { if (USAGE_LOGGING_ENABLED) addNetworkInterceptor(usageInterceptor) }
         .build()
 
@@ -192,4 +201,17 @@ object Http {
     val client: OkHttpClient = baseClient.newBuilder()
         .addInterceptor(webDavInterceptor)
         .build()
+
+    /** Closing an idle TLS socket can perform network I/O, so never do it on the caller's thread. */
+    private val connectionEvictor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "TuneTable-connection-evictor").apply { isDaemon = true }
+    }
+
+    /**
+     * Drops pooled connections after YouTube's address family changes: a kept-alive
+     * socket was opened over the old family, and reusing it would undo the switch.
+     */
+    fun evictConnections() {
+        connectionEvictor.execute { client.connectionPool.evictAll() }
+    }
 }
