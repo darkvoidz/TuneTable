@@ -1515,4 +1515,5 @@
     <string name="tabs">Tabs</string>
     <string name="tabs_subtitle">Which tabs show, and in what order. Drag the handle to move one. Hidden tabs stay reachable from search and settings.</string>
     <string name="tab_always">always</string>
+    <string name="wear_os_short" translatable="false">Wear OS</string>
 </resources>

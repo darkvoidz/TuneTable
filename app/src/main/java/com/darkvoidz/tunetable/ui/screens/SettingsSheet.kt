@@ -494,64 +494,10 @@ fun SettingsScreen(
             .padding(contentPadding),
     ) {
         SettingsPageTitle(stringResource(section?.title ?: R.string.settings))
-        if (section == null) {
-            SearchField(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                onSubmit = {},
-                placeholder = stringResource(R.string.settings_search_hint),
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
-            )
-
-            SearchableSettingsGroup(search) {
-                val accountTitle = stringResource(R.string.account_integrations)
-                // What the row opens is the scrobbling screen, so the services it
-                // signs into are worth typing at this field even though none of
-                // them is named on the row itself.
-                row(accountTitle, "scrobbling", "last.fm", "listenbrainz") {
-                    val avatarUrl = account?.thumbnailUrl?.takeIf { signedIn }
-                    SettingsRow(
-                        icon = SfIcons.Person,
-                        iconContent = avatarUrl?.let { url ->
-                            {
-                                AsyncImage(
-                                    model = url,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(ICON_TILE).clip(CircleShape),
-                                )
-                            }
-                        },
-                        title = accountTitle,
-                        subtitle = account?.email?.takeIf { it.isNotBlank() }
-                            ?: stringResource(if (signedIn) R.string.signed_in else R.string.not_signed_in),
-                        onClick = onAccountScrobbling,
-                    )
-                }
-                // Sits with the account rather than with Playback: a party is up to
-                // five signed-in people, and being signed in is the whole of what
-                // the row needs before it will do anything.
-                val listenTogetherTitle = stringResource(R.string.listen_together)
-                if (listenTogetherAvailable) row(listenTogetherTitle, "jam", "party", "sync", "friends") {
-                    SettingsRow(
-                        icon = SfIcons.Groups,
-                        title = listenTogetherTitle,
-                        subtitle = party.code?.let {
-                            stringResource(R.string.listen_together_in_party, it)
-                        } ?: stringResource(R.string.listen_together_subtitle),
-                        badge = party.members.size.takeIf { party.inParty && it > 1 }?.toString(),
-                        onClick = onListenTogether,
-                    )
-                }
-            }
-
-            // The row that used to sit at the top of this group was called
-            // "Lossless / HQ Audio" and toggled `SourceRegistry.setModuleEnabled` —
-            // it switched the *module source* on and off, not lossless. Sources
-            // above lists that as the module's own row now. Lossless itself is no
-            // longer a setting at all — see
-            // [SourceResolver.requestForNow][com.darkvoidz.tunetable.data.sources.SourceResolver.requestForNow].
-            SearchableSettingsGroup(search, header = stringResource(R.string.audio_quality)) {
+        val minimalSettings = LocalPanorama.current.minimal
+        // The audio quality rows: on the main page, or in Minimal a section of their own.
+        val audioQualityGroup: @Composable () -> Unit = {
+            SearchableSettingsGroup(search, header = if (section == SettingsCategory.AUDIO_QUALITY) null else stringResource(R.string.audio_quality)) {
                 val sourceTitle = stringResource(R.string.source)
                 val sourceSubtitle = stringResource(R.string.sources_subtitle)
                 row(sourceTitle, sourceSubtitle, "addon", "lossless") {
@@ -618,14 +564,76 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+        if (section == SettingsCategory.AUDIO_QUALITY) audioQualityGroup()
+        if (section == null) {
+            SearchField(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                onSubmit = {},
+                placeholder = stringResource(R.string.settings_search_hint),
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
+            )
+
+            SearchableSettingsGroup(search) {
+                val accountTitle = stringResource(R.string.account_integrations)
+                // What the row opens is the scrobbling screen, so the services it
+                // signs into are worth typing at this field even though none of
+                // them is named on the row itself.
+                row(accountTitle, "scrobbling", "last.fm", "listenbrainz") {
+                    // Minimal keeps the row to words: no picture.
+                    val avatarUrl = account?.thumbnailUrl?.takeIf { signedIn && !minimalSettings }
+                    SettingsRow(
+                        icon = SfIcons.Person,
+                        iconContent = avatarUrl?.let { url ->
+                            {
+                                AsyncImage(
+                                    model = url,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(ICON_TILE).clip(CircleShape),
+                                )
+                            }
+                        },
+                        title = accountTitle,
+                        subtitle = account?.email?.takeIf { it.isNotBlank() }
+                            ?: stringResource(if (signedIn) R.string.signed_in else R.string.not_signed_in),
+                        onClick = onAccountScrobbling,
+                    )
+                }
+                // Sits with the account rather than with Playback: a party is up to
+                // five signed-in people, and being signed in is the whole of what
+                // the row needs before it will do anything.
+                val listenTogetherTitle = stringResource(R.string.listen_together)
+                if (listenTogetherAvailable) row(listenTogetherTitle, "jam", "party", "sync", "friends") {
+                    SettingsRow(
+                        icon = SfIcons.Groups,
+                        title = listenTogetherTitle,
+                        subtitle = party.code?.let {
+                            stringResource(R.string.listen_together_in_party, it)
+                        } ?: stringResource(R.string.listen_together_subtitle),
+                        badge = party.members.size.takeIf { party.inParty && it > 1 }?.toString(),
+                        onClick = onListenTogether,
+                    )
+                }
+            }
+
+            // The row that used to sit at the top of this group was called
+            // "Lossless / HQ Audio" and toggled `SourceRegistry.setModuleEnabled` —
+            // it switched the *module source* on and off, not lossless. Sources
+            // above lists that as the module's own row now. Lossless itself is no
+            // longer a setting at all — see
+            // [SourceResolver.requestForNow][com.darkvoidz.tunetable.data.sources.SourceResolver.requestForNow].
+            // Minimal gives these a section word of their own instead (see below).
+            if (!minimalSettings || searching) audioQualityGroup()
 
             // The categories, each a page of its own — until there is a query,
             // when their rows answer here instead (below).
             if (!searching) {
                 // Not in Panorama, whose player has no record: Turntable mode stands down there.
                 if (!panoramaLayout) TurntableEntry(onOpen = { onOpenSection(SettingsCategory.TURNTABLE) })
-                SettingsCategoryList(onOpen = onOpenSection)
-                if (watchAvailable) {
+                SettingsCategoryList(onOpen = onOpenSection, onWearOs = onWearOs.takeIf { watchAvailable })
+                if (watchAvailable && !minimalSettings) {
                     SettingsGroup {
                         WearOsSettingsRow(onClick = onWearOs)
                     }
@@ -3518,6 +3526,8 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
     YOUR_DATA(R.string.your_data),
     MISCELLANEOUS(R.string.miscellaneous),
     LANGUAGE(R.string.language),
+    /** Minimal only: the main page's audio quality rows, as a section of their own. */
+    AUDIO_QUALITY(R.string.audio_quality),
     ;
 
     val icon: ImageVector
@@ -3533,6 +3543,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
             YOUR_DATA -> SfIcons.YourData
             MISCELLANEOUS -> SfIcons.Miscellaneous
             LANGUAGE -> SfIcons.Language
+            AUDIO_QUALITY -> Icons.Rounded.HighQuality
         }
 }
 
@@ -3551,15 +3562,25 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
 
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
 @Composable
-private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
+private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit, onWearOs: (() -> Unit)? = null) {
     if (LocalPanorama.current.minimal) {
-        // Minimal: each section a big word, as the start screen's are.
-        Column(Modifier.padding(start = 22.dp, top = 18.dp, end = 22.dp)) {
-            SettingsCategory.entries.filter { it != SettingsCategory.TURNTABLE }.forEachIndexed { index, category ->
+        // Minimal: each section a word, as the start screen's are, with the
+        // same roomy gaps. Audio quality leads; the last few, and the watch,
+        // follow smaller and grey, as replay and settings do on the start screen.
+        val main = listOf(SettingsCategory.AUDIO_QUALITY) + SettingsCategory.entries.filter {
+            it != SettingsCategory.TURNTABLE && it != SettingsCategory.AUDIO_QUALITY &&
+                it != SettingsCategory.MISCELLANEOUS && it != SettingsCategory.LANGUAGE
+        }
+        val quiet: List<Pair<String, () -> Unit>> = listOf(
+            stringResource(SettingsCategory.MISCELLANEOUS.title) to { onOpen(SettingsCategory.MISCELLANEOUS) },
+            stringResource(SettingsCategory.LANGUAGE.title) to { onOpen(SettingsCategory.LANGUAGE) },
+        ) + listOfNotNull(onWearOs?.let { stringResource(R.string.wear_os_short) to it })
+        Column(Modifier.padding(start = 22.dp, top = 22.dp, end = 22.dp)) {
+            main.forEachIndexed { index, category ->
                 Text(
                     stringResource(category.title).lowercase(),
-                    fontSize = 40.sp,
-                    lineHeight = 50.sp,
+                    fontSize = 32.sp,
+                    lineHeight = 38.sp,
                     fontWeight = FontWeight.W300,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
@@ -3568,7 +3589,24 @@ private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
                         .fillMaxWidth()
                         .minimalEntrance(index + 1, everyTime = true)
                         .clickable { onOpen(category) }
-                        .padding(vertical = 3.dp),
+                        .padding(vertical = 10.dp),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            quiet.forEachIndexed { index, (label, open) ->
+                Text(
+                    label.lowercase(),
+                    fontSize = 24.sp,
+                    lineHeight = 30.sp,
+                    fontWeight = FontWeight.W300,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimalEntrance(main.size + index + 1, everyTime = true)
+                        .clickable(onClick = open)
+                        .padding(vertical = 8.dp),
                 )
             }
         }
@@ -3576,7 +3614,7 @@ private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
     }
     SettingsGroup {
         // Turntable has a card of its own above these: see [TurntableEntry].
-        SettingsCategory.entries.filter { it != SettingsCategory.TURNTABLE }.forEachIndexed { index, category ->
+        SettingsCategory.entries.filter { it != SettingsCategory.TURNTABLE && it != SettingsCategory.AUDIO_QUALITY }.forEachIndexed { index, category ->
             if (index > 0) RowDivider()
             SettingsRow(
                 icon = category.icon,
