@@ -2667,6 +2667,12 @@ private fun TuneTableApp(
     val panoramaRoot = panoramaOn && route == null && detail == null && selectedMoodGenre == null
     val minimalLayout = LocalPanorama.current.minimal
     val minimalGlow by AppSettings.minimalGlow.collectAsStateWithLifecycle()
+    // The glow fades in and out when it's switched, rather than snapping.
+    val minimalGlowAmount by androidx.compose.animation.core.animateFloatAsState(
+        if (minimalGlow) 1f else 0f,
+        androidx.compose.animation.core.tween(500),
+        label = "minimal_glow",
+    )
     // Minimal draws Settings and the pages under it in its own look: the name
     // running off the top, back on the line under it, no big word of the bar's.
     // Minimal's search: its own title, field and tabs on the page, no bar over them.
@@ -3361,7 +3367,12 @@ private fun TuneTableApp(
                 if (panoramaOn) {
                     val coverBehind by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
                     val driftingTitle by AppSettings.panoramaDriftingTitle.collectAsStateWithLifecycle()
-                    if (coverBehind) {
+                    // Fades in and out when it's switched, rather than snapping.
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = coverBehind,
+                        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(500)),
+                        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(400)),
+                    ) {
                         com.darkvoidz.tunetable.ui.panorama.PanoramaCoverBackdrop(
                             song = player.song,
                             page = selectedTab,
@@ -3487,7 +3498,15 @@ private fun TuneTableApp(
                         // of black. Pages paint no background of their own.
                         .accentGlow(dark = MaterialTheme.colorScheme.background.luminance() < 0.5f)
                         // Panorama's colour, from the song or the accent, behind its pages.
-                        .then(if (panoramaOn && (!minimalLayout || minimalGlow)) Modifier.panoramaWash { panoramaColour } else Modifier)
+                        .then(
+                            if (panoramaOn && (!minimalLayout || minimalGlowAmount > 0f)) {
+                                Modifier.panoramaWash {
+                                    if (minimalLayout) panoramaColour.copy(alpha = panoramaColour.alpha * minimalGlowAmount) else panoramaColour
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
                         // Panorama, getting around by swiping: a sideways swipe on a main
                         // page goes to the next one or the one before.
                         .panoramaSwipe(panoramaRoot && !panoramaTabBar && !minimalLayout, panoramaDrag, panoramaStep)
@@ -5412,7 +5431,11 @@ private fun TuneTableApp(
                 backdrop = {
                     val coverBehind by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
                     val glow by AppSettings.minimalGlow.collectAsStateWithLifecycle()
-                    if (coverBehind) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = coverBehind,
+                        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(500)),
+                        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(400)),
+                    ) {
                         val still = remember { com.darkvoidz.tunetable.ui.panorama.PanoramaDragState() }
                         com.darkvoidz.tunetable.ui.panorama.PanoramaCoverBackdrop(
                             song = player.song,
@@ -5422,7 +5445,13 @@ private fun TuneTableApp(
                             motion = !reducePlayerMotion,
                         )
                     }
-                    if (glow) Box(Modifier.fillMaxSize().panoramaWash { panoramaColour })
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = glow,
+                        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(500)),
+                        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(400)),
+                    ) {
+                        Box(Modifier.fillMaxSize().panoramaWash { panoramaColour })
+                    }
                 },
             )
         }

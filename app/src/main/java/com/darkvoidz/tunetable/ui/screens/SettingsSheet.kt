@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.asPaddingValues
@@ -2981,6 +2982,9 @@ private fun PanoramaSettingsGroup(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (minimal) Modifier.minimalEntrance(order, everyTime = true) else Modifier)
+            // A row that comes with a switch (Now playing under Glow, say) unfolds
+            // the group rather than shoving the rows under it down at once.
+            .then(if (minimal) Modifier.animateContentSize(androidx.compose.animation.core.tween(300)) else Modifier)
             .padding(horizontal = GROUP_INSET - ROW_INSET + 4.dp)
             .panoramaFeather(),
     ) {
@@ -3203,6 +3207,8 @@ internal fun SettingsSubRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            // In Minimal it fades and slides in as its switch above turns on.
+            .minimalEntrance(0, everyTime = true)
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .alpha(if (enabled) 1f else 0.45f)
             .padding(
