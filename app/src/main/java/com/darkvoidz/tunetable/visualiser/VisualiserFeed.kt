@@ -28,8 +28,10 @@ object VisualiserFeed {
     const val BANDS = 48
     const val WAVE = 256
     private const val N = 1024
+    private const val HOP = 512
     private const val RING = 48
     private const val MAX_LEAD_US = 1_500_000L
+    private const val DISPLAY_LAG_US = 50_000L
 
     /** How many visualisers are on screen; analysis only runs above zero. */
     @Volatile
@@ -69,7 +71,8 @@ object VisualiserFeed {
     fun offer(samples: FloatArray, frames: Int, channels: Int, sampleRate: Int, leadUs: Long) {
         if (watchers == 0 || frames <= 0 || channels <= 0 || sampleRate <= 0) return
         if (edgesRate != sampleRate) buildEdges(sampleRate)
-        val lead = leadUs.coerceIn(0L, MAX_LEAD_US)
+        // The screen shows a frame a little after it is drawn; start that much sooner.
+        val lead = (leadUs - DISPLAY_LAG_US).coerceIn(0L, MAX_LEAD_US)
         val now = System.nanoTime()
         var f = 0
         while (f < frames) {
@@ -80,7 +83,9 @@ object VisualiserFeed {
             if (filled == N) {
                 val offsetUs = (f.toLong() * 1_000_000L) / sampleRate
                 analyse(now + (lead + offsetUs) * 1_000L)
-                filled = 0
+                // Half the window again: a fresh picture every ~11 ms, not every ~21.
+                System.arraycopy(window, HOP, window, 0, N - HOP)
+                filled = N - HOP
             }
             f++
         }

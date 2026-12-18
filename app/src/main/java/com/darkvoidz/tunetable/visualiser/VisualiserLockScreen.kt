@@ -88,13 +88,15 @@ class VisualiserLockTrigger(
         runCatching {
             manager.createNotificationChannel(
                 NotificationChannel(
-                    CHANNEL_ID,
+                    CHANNEL_ID_V2,
                     context.getString(R.string.visualiser),
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     setShowBadge(false)
                     setSound(null, null)
                     enableVibration(false)
+                    lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+                    setBypassDnd(false)
                 },
             )
             val open = PendingIntent.getActivity(
@@ -104,12 +106,17 @@ class VisualiserLockTrigger(
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            manager.deleteNotificationChannel(CHANNEL_ID)
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID_V2)
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.visualiser))
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_STATUS)
-                .setSilent(true)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                // Android only opens a full-screen intent for a notification that is
+                // allowed to alert: a "silent" one is filed away and never opens it.
+                // The channel itself makes no sound and doesn't buzz.
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOnlyAlertOnce(false)
                 .setAutoCancel(true)
                 .setTimeoutAfter(10_000)
                 .setFullScreenIntent(open, true)
@@ -119,7 +126,9 @@ class VisualiserLockTrigger(
     }
 
     companion object {
+        /** The first channel; gone, since a channel's settings can't be changed once made. */
         private const val CHANNEL_ID = "visualiser_lock_screen"
+        private const val CHANNEL_ID_V2 = "visualiser_lock_screen_v2"
         private const val NOTIFICATION_ID = 0x5157
 
         fun cancel(context: Context) {

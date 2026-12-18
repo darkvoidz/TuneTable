@@ -83,15 +83,15 @@ class VisualiserState {
         val live = age in 0L..300_000_000L
         if (live) silentSince = 0L else if (silentSince == 0L) silentSince = nanos
         val synth = !live && playing && nanos - silentSince > 900_000_000L
-        val fall = exp(-dt * 7f)
+        val fall = exp(-dt * 16f)
         when {
             live -> {
                 for (i in bands.indices) {
                     val t = raw.bands[i]
-                    bands[i] = if (t > bands[i]) bands[i] + (t - bands[i]) * 0.6f else bands[i] * fall + t * (1 - fall)
+                    bands[i] = if (t > bands[i]) t else bands[i] * fall + t * (1 - fall)
                 }
-                for (i in wave.indices) wave[i] = wave[i] * 0.35f + raw.wave[i] * 0.65f
-                level = level * 0.6f + raw.level * 0.4f
+                System.arraycopy(raw.wave, 0, wave, 0, wave.size)
+                level = if (raw.level > level) raw.level else level * 0.7f + raw.level * 0.3f
                 if (raw.beat && raw.dueNanos != lastBeatDue) {
                     lastBeatDue = raw.dueNanos
                     beat = 1f
@@ -126,7 +126,7 @@ class VisualiserState {
         var b = 0f
         for (i in 0 until 6) b += bands[i]
         bass = b / 6f
-        beat *= exp(-dt * 5.5f)
+        beat *= exp(-dt * 8f)
         time += dt * (0.7f + level * 0.9f)
     }
 

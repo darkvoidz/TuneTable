@@ -224,7 +224,7 @@ fun VisualiserScreen(
     ) {
         AnimatedContent(
             targetState = style,
-            transitionSpec = { fadeIn(tween(500)) togetherWith fadeOut(tween(500)) },
+            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) },
             label = "visualiser",
         ) { shown ->
             VisualiserCanvas(shown, playing, a, b, cover, Modifier.fillMaxSize())

@@ -210,7 +210,7 @@ fun MinimalLayer(
                     recentTitle = (homeState as? UiState.Success)?.data?.firstOrNull()?.title,
                     recent = (homeState as? UiState.Success)?.data?.firstOrNull()?.items
                         ?.filter { it.thumbnailUrl != null }?.distinctBy { it.thumbnailUrl }.orEmpty(),
-                    onPlayItem = onPlayItem,
+                    onRecentItem = { item -> onHomeItem(item, (homeState as? UiState.Success)?.data?.firstOrNull()?.title.orEmpty()) },
                     onOpenPlayer = onOpenPlayer,
                     onMusic = { page = MinimalPage.MUSIC },
                     onLibrary = { page = MinimalPage.LIBRARY },
@@ -251,7 +251,7 @@ private fun MinimalStart(
     libraryCover: String?,
     recentTitle: String?,
     recent: List<ShelfItem>,
-    onPlayItem: (ShelfItem) -> Unit,
+    onRecentItem: (ShelfItem) -> Unit,
     onOpenPlayer: () -> Unit,
     onMusic: () -> Unit,
     onLibrary: () -> Unit,
@@ -325,22 +325,34 @@ private fun MinimalStart(
         MinimalRecentWall(
             title = recentTitle ?: stringResource(R.string.history),
             items = recent,
-            onPlay = onPlayItem,
+            onOpen = onRecentItem,
             onClose = { recentOpen = false },
         )
     }
     }
 }
 
-/** The covers of what you played last, wall to wall, slid in from the left of the start screen. */
+/**
+ * What you played last, slid in from the left of the start screen: songs,
+ * albums and artists each under their own name, two covers across with the
+ * third column left empty. A song plays; an album or artist opens.
+ */
 @Composable
 private fun MinimalRecentWall(
     title: String,
     items: List<ShelfItem>,
-    onPlay: (ShelfItem) -> Unit,
+    onOpen: (ShelfItem) -> Unit,
     onClose: () -> Unit,
 ) {
     val swipe = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
+    val artists = items.filter { it.browseId?.startsWith("UC") == true }
+    val songs = items.filter { it.videoId != null && it.browseId == null }
+    val albums = items.filter { it !in artists && it !in songs }
+    val sections = listOf(
+        stringResource(R.string.songs) to songs,
+        stringResource(R.string.albums) to albums,
+        stringResource(R.string.artists) to artists,
+    ).filter { it.second.isNotEmpty() }
     Box(
         Modifier
             .fillMaxSize()
@@ -353,30 +365,60 @@ private fun MinimalRecentWall(
                 ) { _, amount -> dragged += amount }
             },
     ) {
-        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-            columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
+        androidx.compose.foundation.lazy.LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 6.dp, end = 6.dp, bottom = 130.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            contentPadding = PaddingValues(bottom = 130.dp),
         ) {
-            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                PageTitle(title)
-            }
-            items(items.size) { i ->
-                val item = items[i]
-                Box(
-                    Modifier
-                        .aspectRatio(1f)
-                        .minimalEntrance(1 + i % 9)
-                        .clickable { onPlay(item) },
-                ) {
-                    AsyncImage(
-                        model = item.thumbnailUrl?.artworkAt(360),
-                        contentDescription = item.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
+            item { PageTitle(title) }
+            var step = 1
+            sections.forEach { (name, list) ->
+                val labelStep = step++
+                item(key = "label:$name") {
+                    Text(
+                        name.uppercase(),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.sp,
+                        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(start = INSET, top = 18.dp, bottom = 10.dp).minimalEntrance(labelStep),
                     )
+                }
+                list.chunked(2).forEachIndexed { row, pair ->
+                    val entrance = step++
+                    item(key = "row:$name:$row") {
+                        Row(
+                            Modifier.padding(start = INSET, bottom = 10.dp).minimalEntrance(entrance),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            // Two covers across; the third column stays empty.
+                            pair.forEach { item ->
+                                Column(
+                                    Modifier
+                                        .weight(1f)
+                                        .clickable { onOpen(item) },
+                                ) {
+                                    AsyncImage(
+                                        model = item.thumbnailUrl?.artworkAt(360),
+                                        contentDescription = item.title,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                                    )
+                                    Text(
+                                        item.title.lowercase(),
+                                        fontSize = 13.sp,
+                                        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(top = 5.dp),
+                                    )
+                                }
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }
