@@ -3258,7 +3258,11 @@ private fun TuneTableApp(
     val canGoBack = navigator.entries.isNotEmpty() || detailStack.isNotEmpty() ||
         selectedMoodGenre != null || selectedTab != TAB_HOME
     val goBack: () -> Unit = {
-        if (!navigator.pop() && !viewModel.closeMoodGenre()) selectedTab = TAB_HOME
+        if (!navigator.pop()) {
+            // Minimal opens a mood from its radio page: closing it goes back
+            // there, through Home, rather than to Panorama's Explore.
+            if (!viewModel.closeMoodGenre() || minimalLayout) selectedTab = TAB_HOME
+        }
     }
 
     Box(
@@ -5268,7 +5272,15 @@ private fun TuneTableApp(
                 refreshingHome = MainViewModel.Feed.HOME in refreshing,
                 onRefreshHome = { viewModel.refresh(MainViewModel.Feed.HOME) },
                 mixesState = mixesState,
-                onRadioShown = viewModel::onMixesShown,
+                exploreState = exploreState,
+                onRadioShown = {
+                    viewModel.onMixesShown()
+                    viewModel.onExploreShown()
+                },
+                onOpenMood = { mood ->
+                    selectedTab = TAB_EXPLORE
+                    viewModel.openMoodGenre(mood)
+                },
                 onOpenMix = { item ->
                     item.browseId?.let { browseId ->
                         viewModel.openDetail(

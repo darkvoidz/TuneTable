@@ -3,6 +3,7 @@ package com.darkvoidz.tunetable.ui.minimal
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import com.darkvoidz.tunetable.sharedui.resources.mixes_yours
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.fadeIn
@@ -111,8 +112,12 @@ fun MinimalLayer(
     onHomeItem: (ShelfItem, String) -> Unit,
     /** Your mixes, for radio. */
     mixesState: UiState<List<com.darkvoidz.tunetable.data.model.KeyedMix>>,
-    /** Radio is on screen: loads the mixes the first time. */
+    /** Explore's moods and genres, as radio's other tabs. */
+    exploreState: UiState<List<com.darkvoidz.tunetable.data.model.MoodGenreSection>>,
+    /** Radio is on screen: loads the mixes and moods the first time. */
     onRadioShown: () -> Unit,
+    /** Opens a mood or genre's page. */
+    onOpenMood: (com.darkvoidz.tunetable.data.model.MoodGenre) -> Unit,
     /** Opens a mix as the playlist it is. */
     onOpenMix: (ShelfItem) -> Unit,
     onLibraryItem: (ShelfItem) -> Unit,
@@ -126,6 +131,8 @@ fun MinimalLayer(
     // Back walks to the start screen, from any of Minimal's pages and from a
     // regular page opened off it; from the start screen it leaves the app as
     // it always has. A release page or route on top handles its own back.
+    // The page a regular page was opened from, to come back to when it closes.
+    var returnTo by rememberSaveable { mutableStateOf(MinimalPage.START) }
     BackHandler(enabled = !covered && page != MinimalPage.START) { page = MinimalPage.START }
     // A regular page opened off the start screen (radio, search, replay,
     // settings, history) leaves Minimal's pages aside. Once it's closed, or
@@ -133,7 +140,7 @@ fun MinimalLayer(
     // showing the page underneath, which is the Panorama Home.
     val backAtHome = !covered && homeTab
     androidx.compose.runtime.LaunchedEffect(backAtHome) {
-        if (backAtHome && page == MinimalPage.AWAY) page = MinimalPage.START
+        if (backAtHome && page == MinimalPage.AWAY) page = returnTo
     }
     if (covered || page == MinimalPage.AWAY) return
 
@@ -155,10 +162,18 @@ fun MinimalLayer(
             when (shown) {
                 MinimalPage.MUSIC -> MinimalMusic(homeState, signedIn, onSignIn, onRetryHome, onLoadMoreHome, refreshingHome, onRefreshHome, onHomeItem, onPlayItem, onItemLongPress)
                 MinimalPage.LIBRARY -> MinimalLibrary(libraryState, signedIn, onSignIn, onLibraryItem, onPlayItem, onItemLongPress) {
+                    returnTo = MinimalPage.LIBRARY
                     page = MinimalPage.AWAY
                     onJump(it)
                 }
-                MinimalPage.RADIO -> MinimalRadio(mixesState, signedIn, onSignIn, onRadioShown, onOpenMix, onPlayItem, onItemLongPress)
+                MinimalPage.RADIO -> MinimalRadio(
+                    mixesState, exploreState, signedIn, onSignIn, onRadioShown, onOpenMix, onPlayItem, onItemLongPress,
+                    onMood = { mood ->
+                        returnTo = MinimalPage.RADIO
+                        page = MinimalPage.AWAY
+                        onOpenMood(mood)
+                    },
+                )
                 else -> MinimalStart(
                     playing = song != null,
                     libraryCover = (libraryState as? UiState.Success)?.data?.shelves?.firstOrNull()?.items?.firstOrNull()?.thumbnailUrl,
@@ -170,7 +185,10 @@ fun MinimalLayer(
                             // Radio is one of Minimal's own pages.
                             MinimalJump.RADIO -> page = MinimalPage.RADIO
                             else -> {
-                                if (jump == MinimalJump.SEARCH) page = MinimalPage.AWAY
+                                if (jump == MinimalJump.SEARCH) {
+                                    returnTo = MinimalPage.START
+                                    page = MinimalPage.AWAY
+                                }
                                 onJump(jump)
                             }
                         }
@@ -431,38 +449,95 @@ private fun TabWord(label: String, on: Boolean, onClick: () -> Unit) {
  */
 @Composable
 private fun MinimalRadio(
-    state: UiState<List<com.darkvoidz.tunetable.data.model.KeyedMix>>,
+    mixes: UiState<List<com.darkvoidz.tunetable.data.model.KeyedMix>>,
+    explore: UiState<List<com.darkvoidz.tunetable.data.model.MoodGenreSection>>,
     signedIn: Boolean,
     onSignIn: () -> Unit,
     onShown: () -> Unit,
     onOpen: (ShelfItem) -> Unit,
     onPlay: (ShelfItem) -> Unit,
     onLongPress: (ShelfItem) -> Unit,
+    onMood: (com.darkvoidz.tunetable.data.model.MoodGenre) -> Unit,
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { onShown() }
+    // Tabs: your mixes first (signed in), then each of Explore's sections
+    // (moods & moments, genres…), in the order YouTube sends them.
+    val mixesTitle = org.jetbrains.compose.resources.stringResource(
+        com.darkvoidz.tunetable.sharedui.resources.Res.string.mixes_yours,
+    )
+    val sections = (explore as? UiState.Success)?.data.orEmpty().filter { it.items.isNotEmpty() }
+    val tabs = (if (signedIn) listOf(mixesTitle) else emptyList()) + sections.map { it.title }
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    val index = tabs.indexOf(chosen).takeIf { it >= 0 } ?: 0
+    val tab = tabs.getOrNull(index)
+    val density = androidx.compose.ui.platform.LocalDensity.current
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier
+            .fillMaxSize()
+            .pointerInput(tabs.size, index) {
+                var travel = 0f
+                val needed = with(density) { 72.dp.toPx() }
+                detectHorizontalDragGestures(
+                    onDragStart = { travel = 0f },
+                    onHorizontalDrag = { _, amount -> travel += amount },
+                    onDragEnd = {
+                        val next = when {
+                            travel < -needed -> index + 1
+                            travel > needed -> index - 1
+                            else -> index
+                        }
+                        tabs.getOrNull(next)?.let { chosen = it }
+                    },
+                )
+            },
         contentPadding = PaddingValues(bottom = 120.dp),
     ) {
         item { PageTitle(stringResource(R.string.radio)) }
-        if (!signedIn) {
-            item { TextAction(stringResource(R.string.sign_in_youtube_music), onSignIn) }
-            return@LazyColumn
+        if (!signedIn) item { TextAction(stringResource(R.string.sign_in_youtube_music), onSignIn) }
+        if (tabs.size > 1) item {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = INSET, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                tabs.forEachIndexed { at, label -> TabWord(label, on = at == index) { chosen = label } }
+            }
         }
-        when (state) {
-            is UiState.Loading -> item { Quiet("…") }
-            is UiState.Error -> item { Quiet(state.message) }
-            is UiState.Success -> {
-                if (state.data.isEmpty()) item { Quiet("—") }
-                itemsIndexed(state.data) { at, mix ->
-                    PlayRow(
-                        mix.item,
-                        onOpen = { onOpen(mix.item) },
-                        onPlay = { onPlay(mix.item) },
-                        onLongPress = { onLongPress(mix.item) },
+        item { Spacer(Modifier.height(10.dp)) }
+        if (signedIn && tab == mixesTitle) {
+            when (mixes) {
+                is UiState.Loading -> item { Quiet("…") }
+                is UiState.Error -> item { Quiet(mixes.message) }
+                is UiState.Success -> {
+                    if (mixes.data.isEmpty()) item { Quiet("—") }
+                    itemsIndexed(mixes.data, key = { at, _ -> "mixes:$at" }) { at, mix ->
+                        PlayRow(
+                            mix.item,
+                            onOpen = { onOpen(mix.item) },
+                            onPlay = { onPlay(mix.item) },
+                            onLongPress = { onLongPress(mix.item) },
+                            modifier = Modifier.minimalEntrance(at),
+                        )
+                    }
+                }
+            }
+        } else {
+            val section = sections.firstOrNull { it.title == tab }
+            when {
+                section != null -> itemsIndexed(section.items, key = { at, _ -> "${section.title}:$at" }) { at, mood ->
+                    // A mood or genre opens its page of playlists; nothing to play in one go.
+                    TextRow(
+                        title = mood.title,
+                        subtitle = "",
+                        onClick = { onMood(mood) },
+                        onLongPress = {},
                         modifier = Modifier.minimalEntrance(at),
                     )
                 }
+                explore is UiState.Error -> item { Quiet(explore.message) }
+                else -> item { Quiet("…") }
             }
         }
     }
@@ -640,9 +715,10 @@ private fun TextRow(
     onLongPress: () -> Unit,
     coverUrl: String? = null,
     accent: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .itemClicks(onClick, onLongPress)
             .padding(horizontal = INSET, vertical = 7.dp),
