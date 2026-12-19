@@ -2092,7 +2092,7 @@ fun SettingsScreen(
                     append("GitHub")
                 }
                 append(" · ")
-                withLink(LinkAnnotation.Url("https://discord.gg/jUdjmTB2G", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://discord.gg/cfGtCUpfHn", linkStyles)) {
                     append("Discord")
                 }
                 // The original app and its author, credited as the GPL asks of a
