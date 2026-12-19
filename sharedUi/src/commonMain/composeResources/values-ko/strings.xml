@@ -313,4 +313,5 @@
     <string name="library_sort_title_descending">이름순 (내림차순)</string>
     <string name="library_view_grid">격자</string>
     <string name="library_view_list">목록</string>
+    <string name="ai_generated">AI 생성</string>
 </resources>

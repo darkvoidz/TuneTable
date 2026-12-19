@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.data.settings
 
+import kotlinx.coroutines.launch
+import com.darkvoidz.tunetable.data.ai.AiMusic
 import com.darkvoidz.tunetable.data.webdav.update
 import com.darkvoidz.tunetable.ui.components.VideoThumbnails
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
@@ -1136,8 +1138,10 @@ object AppSettings {
             context,
             likedTitle = context.getString(com.darkvoidz.tunetable.R.string.auto_liked),
         )
+        AiMusic.init(java.io.File(context.filesDir, "ai"))
         readAll()
         watchConnection(context)
+        refreshAiList()
     }
 
     /**
@@ -1184,6 +1188,7 @@ object AppSettings {
 
     private fun readAll() {
         migrateSingleQuality()
+        readAiMusic()
         audioQualityWifi.value = readQuality(KEY_QUALITY_WIFI)
         audioQualityCellular.value = readQuality(KEY_QUALITY_CELLULAR)
         upgradeLengthSlackSeconds.value = prefs.getInt(
@@ -2175,6 +2180,79 @@ object AppSettings {
         refreshTurntable()
     }
 
+    // ---- Hide AI music (Settings › Content); the filter itself is AiMusic ----
+
+    private fun readAiMusic() {
+        AiMusic.enabled.value = prefs.getBoolean(KEY_AI_HIDE, false)
+        AiMusic.useList.value = prefs.getBoolean(KEY_AI_USE_LIST, true)
+        AiMusic.useYouTubeLabel.value = prefs.getBoolean(KEY_AI_USE_LABEL, true)
+        AiMusic.hideInOwnMusic.value = prefs.getBoolean(KEY_AI_HIDE_OWN, false)
+        AiMusic.keptArtists.value = prefs.getStringSet(KEY_AI_KEPT, emptySet()).orEmpty().toSet()
+        AiMusic.markedArtists.value = prefs.getStringSet(KEY_AI_MARKED, emptySet()).orEmpty().toSet()
+        AiMusic.bump()
+    }
+
+    fun setHideAiMusic(value: Boolean) {
+        AiMusic.enabled.value = value
+        prefs.edit().putBoolean(KEY_AI_HIDE, value).apply()
+        AiMusic.bump()
+        if (value) refreshAiList()
+    }
+
+    fun setAiUseList(value: Boolean) {
+        AiMusic.useList.value = value
+        prefs.edit().putBoolean(KEY_AI_USE_LIST, value).apply()
+        AiMusic.bump()
+        if (value) refreshAiList()
+    }
+
+    fun setAiUseYouTubeLabel(value: Boolean) {
+        AiMusic.useYouTubeLabel.value = value
+        prefs.edit().putBoolean(KEY_AI_USE_LABEL, value).apply()
+        AiMusic.bump()
+    }
+
+    fun setAiHideInOwnMusic(value: Boolean) {
+        AiMusic.hideInOwnMusic.value = value
+        prefs.edit().putBoolean(KEY_AI_HIDE_OWN, value).apply()
+        AiMusic.bump()
+    }
+
+    /** ⋯ › Not AI: [song]'s artists are kept everywhere, and no longer marked. */
+    fun keepAiArtist(song: com.darkvoidz.tunetable.data.model.Song) {
+        val keys = AiMusic.artistKeys(song) + AiMusic.videoKey(song.videoId)
+        saveAiArtists(kept = AiMusic.keptArtists.value + keys, marked = AiMusic.markedArtists.value - keys.toSet())
+    }
+
+    /** ⋯ › Mark as AI: [song]'s artists count as AI, and are no longer kept. */
+    fun markAiArtist(song: com.darkvoidz.tunetable.data.model.Song) {
+        val keys = AiMusic.artistKeys(song)
+        val kept = AiMusic.keptArtists.value - keys.toSet() - AiMusic.videoKey(song.videoId)
+        saveAiArtists(kept = kept, marked = AiMusic.markedArtists.value + keys)
+    }
+
+    /** Settings › Content: forget every artist kept or marked by hand. */
+    fun clearAiArtists(kept: Boolean) {
+        if (kept) saveAiArtists(emptySet(), AiMusic.markedArtists.value)
+        else saveAiArtists(AiMusic.keptArtists.value, emptySet())
+    }
+
+    private fun saveAiArtists(kept: Set<String>, marked: Set<String>) {
+        AiMusic.keptArtists.value = kept
+        AiMusic.markedArtists.value = marked
+        prefs.edit().putStringSet(KEY_AI_KEPT, kept).putStringSet(KEY_AI_MARKED, marked).apply()
+        AiMusic.bump()
+    }
+
+    /** Downloads the AI artist list when it's due; a no-op while the filter or list is off. */
+    fun refreshAiList(force: Boolean = false) {
+        aiScope.launch { AiMusic.refreshList(force) }
+    }
+
+    private val aiScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO,
+    )
+
     fun setTurntableHomeCards(value: Boolean) {
         turntableHomeCardsSetting.value = value
         prefs.edit().putBoolean(KEY_TURNTABLE_HOME_CARDS, value).apply()
@@ -2842,6 +2920,12 @@ object AppSettings {
     private const val KEY_TURNTABLE_RECORD = "turntable_record"
     private const val KEY_TURNTABLE_LOFI_BUTTON = "turntable_lofi_button"
     private const val KEY_TURNTABLE_HOME_CARDS = "turntable_home_cards"
+    private const val KEY_AI_HIDE = "ai_hide_music"
+    private const val KEY_AI_USE_LIST = "ai_use_list"
+    private const val KEY_AI_USE_LABEL = "ai_use_youtube_label"
+    private const val KEY_AI_HIDE_OWN = "ai_hide_in_own_music"
+    private const val KEY_AI_KEPT = "ai_kept_artists"
+    private const val KEY_AI_MARKED = "ai_marked_artists"
     private const val KEY_TURNTABLE_SHARE_CARD = "turntable_share_card"
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"
     private const val KEY_SHOW_TOTAL_DURATION = "show_total_duration"

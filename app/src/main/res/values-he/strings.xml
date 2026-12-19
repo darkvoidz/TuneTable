@@ -1644,4 +1644,30 @@
     <string name="font_footer_panorama">Panorama שומר על המשקלים הדקים שלו בכל גופן. מותאם משתמש בקובץ גופן מהטלפון שלך.</string>
     <string name="panorama_cover_behind_animated">הפעל את העטיפה המונפשת</string>
     <string name="panorama_cover_behind_animated_subtitle">כשלשיר יש אחת. מושהה בחיסכון בסוללה.</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">הסתרת מוזיקה שנוצרה ב-AI</string>
+    <string name="ai_hide_music_subtitle">מרחיק שירים של אמני AI מהבית, מהרדיו ומההפעלה האוטומטית</string>
+    <string name="ai_use_list">רשימה קהילתית של אמני AI</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s אמנים · עודכן %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · תורד כשתהיה מחובר</string>
+    <string name="ai_use_label">תווית ה-AI של YouTube Music</string>
+    <string name="ai_use_label_subtitle">שירים ש-YouTube מסמן כנוצרו ב-AI</string>
+    <string name="ai_hide_own">להסתיר גם במוזיקה שלך</string>
+    <string name="ai_hide_own_subtitle">הפלייליסטים, הלייקים והחיפוש שלך. כבוי: הם נשארים, עם תג AI</string>
+    <string name="ai_kept_artists">אמנים ששמרת</string>
+    <string name="ai_marked_artists">אמנים שהסתרת</string>
+    <string name="ai_about_list">על הרשימה</string>
+    <string name="ai_about_list_subtitle">נוצרה על ידי מתנדבים ב-AiSList, משותפת תחת CC BY-NC 4.0. היא עלולה לטעות: ⋯ › לא AI כדי לשמור אמן</string>
+    <string name="ai_clear_kept_warning">לשכוח את האמנים שסימנת כ\'לא AI\'? הרשימה והתווית של YouTube יחליטו עליהם שוב.</string>
+    <string name="ai_clear_marked_warning">לשכוח את האמנים שסימנת כ-AI? הם יופיעו שוב אלא אם הרשימה או התווית של YouTube אומרות אחרת.</string>
+    <string name="ai_not_ai">לא AI</string>
+    <string name="ai_not_ai_subtitle">לשמור את %1$s בכל מקום</string>
+    <string name="ai_mark_as_ai">לסמן כ-AI</string>
+    <string name="ai_mark_as_ai_subtitle">להסתיר את %1$s מהבית, מהרדיו ומההפעלה האוטומטית</string>
+    <plurals name="ai_artists_count">
+        <item quantity="one">אמן אחד</item>
+        <item quantity="two">%d אמנים</item>
+        <item quantity="other">%d אמנים</item>
+    </plurals>
 </resources>

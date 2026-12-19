@@ -1608,4 +1608,28 @@
     <string name="font_footer_panorama">Panorama 在任何字型下都保留纖細字重。自訂使用手機中的字型檔案。</string>
     <string name="panorama_cover_behind_animated">播放動態封面</string>
     <string name="panorama_cover_behind_animated_subtitle">歌曲有動態封面時。省電模式下暫停。</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">隱藏 AI 生成的音樂</string>
+    <string name="ai_hide_music_subtitle">不在首頁、電台和自動播放中出現 AI 藝人的歌曲</string>
+    <string name="ai_use_list">社群維護的 AI 藝人名單</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s 位藝人 · %2$s 更新</string>
+    <string name="ai_use_list_not_yet">AiSList · 連網後下載</string>
+    <string name="ai_use_label">YouTube Music 的 AI 標籤</string>
+    <string name="ai_use_label_subtitle">YouTube 標示為 AI 生成的歌曲</string>
+    <string name="ai_hide_own">在你自己的音樂中也隱藏</string>
+    <string name="ai_hide_own_subtitle">你的播放清單、喜歡和搜尋。關閉時：保留並顯示 AI 標記</string>
+    <string name="ai_kept_artists">你保留的藝人</string>
+    <string name="ai_marked_artists">你隱藏的藝人</string>
+    <string name="ai_about_list">關於名單</string>
+    <string name="ai_about_list_subtitle">由 AiSList 志工整理，依 CC BY-NC 4.0 分享。可能有誤：用 ⋯ › 不是 AI 保留藝人</string>
+    <string name="ai_clear_kept_warning">忘記你標為「不是 AI」的藝人？名單和 YouTube 標籤將重新判斷。</string>
+    <string name="ai_clear_marked_warning">忘記你標為 AI 的藝人？除非名單或 YouTube 標籤另有判斷，他們會重新出現。</string>
+    <string name="ai_not_ai">不是 AI</string>
+    <string name="ai_not_ai_subtitle">在所有地方保留 %1$s</string>
+    <string name="ai_mark_as_ai">標為 AI</string>
+    <string name="ai_mark_as_ai_subtitle">在首頁、電台和自動播放中隱藏 %1$s</string>
+    <plurals name="ai_artists_count">
+        <item quantity="other">%d 位藝人</item>
+    </plurals>
 </resources>

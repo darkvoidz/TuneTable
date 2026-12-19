@@ -1578,4 +1578,29 @@
     <string name="font_footer_panorama">Panorama mantiene i suoi pesi sottili con qualsiasi font. Personalizzato usa un file di font dal tuo telefono.</string>
     <string name="panorama_cover_behind_animated">Riproduci la copertina animata</string>
     <string name="panorama_cover_behind_animated_subtitle">Se il brano ne ha una. Si ferma con il risparmio energetico.</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">Nascondi la musica generata dall\'IA</string>
+    <string name="ai_hide_music_subtitle">Tiene i brani di artisti IA fuori da Home, radio e riproduzione automatica</string>
+    <string name="ai_use_list">Elenco della community di artisti IA</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s artisti · aggiornato %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · si scarica quando sei online</string>
+    <string name="ai_use_label">Etichetta IA di YouTube Music</string>
+    <string name="ai_use_label_subtitle">Brani che YouTube segna come generati dall\'IA</string>
+    <string name="ai_hide_own">Nascondi anche nella tua musica</string>
+    <string name="ai_hide_own_subtitle">Le tue playlist, i Mi piace e la ricerca. Disattivato: restano, con un\'etichetta IA</string>
+    <string name="ai_kept_artists">Artisti tenuti</string>
+    <string name="ai_marked_artists">Artisti nascosti</string>
+    <string name="ai_about_list">Informazioni sull\'elenco</string>
+    <string name="ai_about_list_subtitle">Creato da volontari di AiSList, condiviso con CC BY-NC 4.0. Può sbagliare: usa ⋯ › Non è IA per tenere un artista</string>
+    <string name="ai_clear_kept_warning">Dimenticare gli artisti segnati come Non è IA? Decideranno di nuovo l\'elenco e l\'etichetta di YouTube.</string>
+    <string name="ai_clear_marked_warning">Dimenticare gli artisti segnati come IA? Torneranno visibili, a meno che l\'elenco o l\'etichetta di YouTube dicano altrimenti.</string>
+    <string name="ai_not_ai">Non è IA</string>
+    <string name="ai_not_ai_subtitle">Tieni %1$s ovunque</string>
+    <string name="ai_mark_as_ai">Segna come IA</string>
+    <string name="ai_mark_as_ai_subtitle">Nascondi %1$s da Home, radio e riproduzione automatica</string>
+    <plurals name="ai_artists_count">
+        <item quantity="one">%d artista</item>
+        <item quantity="other">%d artisti</item>
+    </plurals>
 </resources>

@@ -1614,4 +1614,28 @@
     <string name="font_footer_panorama">Panorama คงน้ำหนักบางไว้ในทุกฟอนต์ กำหนดเองจะใช้ไฟล์ฟอนต์จากโทรศัพท์ของคุณ</string>
     <string name="panorama_cover_behind_animated">เล่นปกแบบเคลื่อนไหว</string>
     <string name="panorama_cover_behind_animated_subtitle">เมื่อเพลงมีปกแบบนี้ หยุดชั่วคราวเมื่อเปิดโหมดประหยัดแบตเตอรี่</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">ซ่อนเพลงที่สร้างด้วย AI</string>
+    <string name="ai_hide_music_subtitle">กันเพลงของศิลปิน AI ออกจากหน้าแรก วิทยุ และเล่นอัตโนมัติ</string>
+    <string name="ai_use_list">รายชื่อศิลปิน AI จากชุมชน</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s ศิลปิน · อัปเดต %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · จะดาวน์โหลดเมื่อออนไลน์</string>
+    <string name="ai_use_label">ป้าย AI ของ YouTube Music</string>
+    <string name="ai_use_label_subtitle">เพลงที่ YouTube ระบุว่าสร้างด้วย AI</string>
+    <string name="ai_hide_own">ซ่อนในเพลงของคุณด้วย</string>
+    <string name="ai_hide_own_subtitle">เพลย์ลิสต์ เพลงที่ชอบ และการค้นหา ปิด: ยังอยู่ พร้อมป้าย AI</string>
+    <string name="ai_kept_artists">ศิลปินที่คุณเก็บไว้</string>
+    <string name="ai_marked_artists">ศิลปินที่คุณซ่อน</string>
+    <string name="ai_about_list">เกี่ยวกับรายชื่อ</string>
+    <string name="ai_about_list_subtitle">จัดทำโดยอาสาสมัคร AiSList เผยแพร่ภายใต้ CC BY-NC 4.0 อาจผิดพลาดได้: ใช้ ⋯ › ไม่ใช่ AI เพื่อเก็บศิลปินไว้</string>
+    <string name="ai_clear_kept_warning">ลืมศิลปินที่คุณระบุว่าไม่ใช่ AI ใช่ไหม รายชื่อและป้ายของ YouTube จะตัดสินอีกครั้ง</string>
+    <string name="ai_clear_marked_warning">ลืมศิลปินที่คุณระบุว่าเป็น AI ใช่ไหม พวกเขาจะกลับมาแสดง เว้นแต่รายชื่อหรือป้ายของ YouTube จะบอกเป็นอย่างอื่น</string>
+    <string name="ai_not_ai">ไม่ใช่ AI</string>
+    <string name="ai_not_ai_subtitle">เก็บ %1$s ไว้ทุกที่</string>
+    <string name="ai_mark_as_ai">ระบุว่าเป็น AI</string>
+    <string name="ai_mark_as_ai_subtitle">ซ่อน %1$s จากหน้าแรก วิทยุ และเล่นอัตโนมัติ</string>
+    <plurals name="ai_artists_count">
+        <item quantity="other">%d ศิลปิน</item>
+    </plurals>
 </resources>

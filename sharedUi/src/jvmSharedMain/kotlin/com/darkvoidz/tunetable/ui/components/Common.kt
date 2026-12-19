@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.components
 
+import com.darkvoidz.tunetable.data.ai.AiMusic
 import androidx.compose.ui.layout.ContentScale
 import com.darkvoidz.tunetable.ui.theme.panoramaFeather
 import com.darkvoidz.tunetable.ui.theme.LocalPanorama
@@ -338,6 +339,10 @@ fun SongRow(
      */
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    // Hide AI music with "Hide there too": an AI row drops out of every list,
+    // search and the listener's own pages included.
+    val hideAi by AiMusic.hideInOwnMusic.collectAsStateWithLifecycle()
+    if (hideAi && rememberAiTagged(song)) return
     SwipeToQueueBox(
         onSwipeToQueue = onSwipeToQueue,
         modifier = modifier.panoramaFeather(),
@@ -586,7 +591,12 @@ private fun SongRowContent(
                 song.downloadFormat,
             ).joinToString(" · ")
             val quality = if (showSourceQuality) song.sourceQualityBadge() else null
+            val aiTagged = rememberAiTagged(song)
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (aiTagged) {
+                    AiTag(color = subtitleColor)
+                    Spacer(Modifier.width(6.dp))
+                }
                 if (quality != null) {
                     SourceQualityBadge(
                         quality = quality,

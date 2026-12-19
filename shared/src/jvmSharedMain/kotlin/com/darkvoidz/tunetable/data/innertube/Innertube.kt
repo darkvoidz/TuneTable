@@ -651,6 +651,31 @@ object Innertube {
     }
 
     /**
+     * The player's badges for [videoId], as YouTube Music's Android app gets
+     * them — the only place the "AI-generated" label is stated. Search, Home
+     * and the watch queue leave it out, so it is asked per song, with a field
+     * mask that keeps the answer to a few hundred bytes. Anonymous: whether a
+     * song is labelled does not depend on who asks. One attempt; a miss only
+     * means the song is not known to be labelled yet.
+     */
+    suspend fun playerBadges(videoId: String): JsonObject = postMusicAnonymous(
+        endpoint = "next",
+        clientId = ANDROID_MUSIC_CLIENT_ID,
+        clientName = "ANDROID_MUSIC",
+        clientVersion = AI_LABEL_CLIENT_VERSION,
+        query = mapOf("fields" to PLAYER_BADGE_FIELDS),
+        attempts = 1,
+    ) {
+        put("videoId", videoId)
+    }
+
+    /** The label is only sent to recent versions of the Android app. */
+    private const val AI_LABEL_CLIENT_VERSION = "9.49.51"
+
+    private const val PLAYER_BADGE_FIELDS =
+        "currentVideoEndpoint/watchEndpoint/videoId,playerOverlays/playerOverlayRenderer/subtitleBadges"
+
+    /**
      * youtube.com's own `next` answer for [videoId], asked as the plain WEB
      * client rather than YouTube Music.
      *
@@ -1289,12 +1314,15 @@ object Innertube {
         clientId: String = WEB_REMIX_CLIENT_ID,
         clientName: String = "WEB_REMIX",
         clientVersion: String = webRemixVersion,
+        query: Map<String, String> = emptyMap(),
+        attempts: Int = 3,
         bodyExtras: JsonObjectBuilder.() -> Unit,
     ): JsonObject {
-        return withRetry {
+        return withRetry(attempts) {
             client.post("$MUSIC_BASE/$endpoint") {
                 contentType(ContentType.Application.Json)
                 parameter("prettyPrint", "false")
+                query.forEach { (key, value) -> parameter(key, value) }
                 header("X-Origin", MUSIC_ORIGIN)
                 header("Origin", MUSIC_ORIGIN)
                 header("Referer", "$MUSIC_ORIGIN/")

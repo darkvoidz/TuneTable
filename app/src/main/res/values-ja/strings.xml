@@ -1609,4 +1609,28 @@
     <string name="font_footer_panorama">Panorama はどのフォントでも細いウェイトを保ちます。カスタムはスマートフォン内のフォントファイルを使います。</string>
     <string name="panorama_cover_behind_animated">アニメーションカバーを再生</string>
     <string name="panorama_cover_behind_animated_subtitle">曲にある場合。バッテリーセーバー中は一時停止します。</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">AI生成の音楽を隠す</string>
+    <string name="ai_hide_music_subtitle">AIアーティストの曲をホーム、ラジオ、自動再生に出さない</string>
+    <string name="ai_use_list">AIアーティストのコミュニティリスト</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s アーティスト · %2$s 更新</string>
+    <string name="ai_use_list_not_yet">AiSList · オンライン時にダウンロード</string>
+    <string name="ai_use_label">YouTube Music の AI ラベル</string>
+    <string name="ai_use_label_subtitle">YouTube が AI 生成と表示する曲</string>
+    <string name="ai_hide_own">自分の音楽でも隠す</string>
+    <string name="ai_hide_own_subtitle">プレイリスト、高評価、検索。オフ: AI タグ付きで残ります</string>
+    <string name="ai_kept_artists">残したアーティスト</string>
+    <string name="ai_marked_artists">隠したアーティスト</string>
+    <string name="ai_about_list">リストについて</string>
+    <string name="ai_about_list_subtitle">AiSList のボランティアが作成、CC BY-NC 4.0 で公開。誤りもあります: ⋯ › AI ではない でアーティストを残せます</string>
+    <string name="ai_clear_kept_warning">「AI ではない」にしたアーティストを忘れますか? リストと YouTube のラベルが再び判断します。</string>
+    <string name="ai_clear_marked_warning">AI にしたアーティストを忘れますか? リストか YouTube のラベルが AI としない限り、再び表示されます。</string>
+    <string name="ai_not_ai">AI ではない</string>
+    <string name="ai_not_ai_subtitle">%1$s をどこでも残す</string>
+    <string name="ai_mark_as_ai">AI としてマーク</string>
+    <string name="ai_mark_as_ai_subtitle">%1$s をホーム、ラジオ、自動再生から隠す</string>
+    <plurals name="ai_artists_count">
+        <item quantity="other">%d アーティスト</item>
+    </plurals>
 </resources>

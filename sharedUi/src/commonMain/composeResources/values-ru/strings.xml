@@ -233,4 +233,5 @@
     <string name="library_sort_title_descending">По алфавиту (Я — А)</string>
     <string name="library_view_grid">Сетка</string>
     <string name="library_view_list">Список</string>
+    <string name="ai_generated">Создано ИИ</string>
 </resources>

@@ -1644,4 +1644,29 @@
     <string name="font_footer_panorama">O Panorama mantém seus traços finos em qualquer fonte. Personalizada usa um arquivo de fonte do seu telefone.</string>
     <string name="panorama_cover_behind_animated">Reproduzir a capa animada</string>
     <string name="panorama_cover_behind_animated_subtitle">Quando a música tiver uma. Pausa na economia de bateria.</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">Ocultar música gerada por IA</string>
+    <string name="ai_hide_music_subtitle">Mantém músicas de artistas de IA fora do Início, rádio e reprodução automática</string>
+    <string name="ai_use_list">Lista comunitária de artistas de IA</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s artistas · atualizada %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · é baixada quando você estiver online</string>
+    <string name="ai_use_label">Selo de IA do YouTube Music</string>
+    <string name="ai_use_label_subtitle">Músicas que o YouTube marca como geradas por IA</string>
+    <string name="ai_hide_own">Ocultar também nas suas músicas</string>
+    <string name="ai_hide_own_subtitle">Suas playlists, curtidas e busca. Desligado: elas ficam, com uma marca IA</string>
+    <string name="ai_kept_artists">Artistas mantidos</string>
+    <string name="ai_marked_artists">Artistas ocultados</string>
+    <string name="ai_about_list">Sobre a lista</string>
+    <string name="ai_about_list_subtitle">Feita por voluntários do AiSList, compartilhada sob CC BY-NC 4.0. Pode errar: use ⋯ › Não é IA para manter um artista</string>
+    <string name="ai_clear_kept_warning">Esquecer os artistas marcados como Não é IA? A lista e o selo do YouTube voltarão a decidir.</string>
+    <string name="ai_clear_marked_warning">Esquecer os artistas marcados como IA? Eles voltarão a aparecer, a menos que a lista ou o selo do YouTube digam o contrário.</string>
+    <string name="ai_not_ai">Não é IA</string>
+    <string name="ai_not_ai_subtitle">Manter %1$s em todo lugar</string>
+    <string name="ai_mark_as_ai">Marcar como IA</string>
+    <string name="ai_mark_as_ai_subtitle">Ocultar %1$s do Início, rádio e reprodução automática</string>
+    <plurals name="ai_artists_count">
+        <item quantity="one">%d artista</item>
+        <item quantity="other">%d artistas</item>
+    </plurals>
 </resources>

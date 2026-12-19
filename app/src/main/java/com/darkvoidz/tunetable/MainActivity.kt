@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable
 
+import com.darkvoidz.tunetable.data.ai.AiMusic
 import com.darkvoidz.tunetable.ui.panorama.rememberPanoramaHomeState
 import com.darkvoidz.tunetable.ui.panorama.PanoramaPlayerModel
 import com.darkvoidz.tunetable.ui.panorama.PanoramaNowPlaying
@@ -1006,11 +1007,9 @@ private fun TuneTableApp(
     val hideTopPicks by AppSettings.hideTopPicks.collectAsStateWithLifecycle()
     val hideHomeMoods by AppSettings.hideHomeMoods.collectAsStateWithLifecycle()
     // Only what Home draws: Top Picks reads the unfiltered feed from the view model.
-    val visibleHomeState = remember(homeState, hideHomeVideos, hideRecents) {
-        homeShelvesShown(homeState, hideHomeVideos, hideRecents)
-    }
+    val visibleHomeState = rememberHomeShelvesShown(homeState, hideHomeVideos, hideRecents)
     // Crate digging's records — see [crateItemsOf].
-    val crateItems = remember(homeState) { crateItemsOf(homeState) }
+    val crateItems = rememberCrateItems(homeState)
     val homeLoadingMore by viewModel.homeLoadingMore.collectAsStateWithLifecycle()
     val homeRecentlyPlayedLoading by viewModel.homeRecentlyPlayedLoading.collectAsStateWithLifecycle()
     val topPicks by viewModel.topPicks.collectAsStateWithLifecycle()
@@ -7603,6 +7602,31 @@ private fun RecordRoomRoute(
 
 
 /**
+ * [homeShelvesShown], kept current with Hide AI music. Out here because
+ * [TuneTableApp] is at the JVM's size limit for a method.
+ */
+@Composable
+private fun rememberHomeShelvesShown(
+    homeState: UiState<List<HomeShelf>>,
+    hideHomeVideos: Boolean,
+    hideRecents: Boolean,
+): UiState<List<HomeShelf>> {
+    val ai by AiMusic.version.collectAsStateWithLifecycle()
+    val aiOn by AiMusic.enabled.collectAsStateWithLifecycle()
+    return remember(homeState, hideHomeVideos, hideRecents, ai, aiOn) {
+        homeShelvesShown(homeState, hideHomeVideos, hideRecents)
+    }
+}
+
+/** [crateItemsOf], kept current with Hide AI music. */
+@Composable
+private fun rememberCrateItems(homeState: UiState<List<HomeShelf>>): List<ShelfItem> {
+    val ai by AiMusic.version.collectAsStateWithLifecycle()
+    val aiOn by AiMusic.enabled.collectAsStateWithLifecycle()
+    return remember(homeState, ai, aiOn) { crateItemsOf(homeState) }
+}
+
+/**
  * What Home draws of its feed. Rows of nothing but albums and singles
  * ("Albums & singles" and the like) live in Crate digging now, not on Home —
  * told apart by what is in them, so it holds in every language. Out here
@@ -7619,6 +7643,11 @@ private fun homeShelvesShown(
     }
     if (hideRecents) shelves = shelves.filterNot { it.title == YtMusicRepository.RECENT_TITLE }
     if (hideHomeVideos) shelves = shelves.withoutVideos()
+    // Hide AI music: Home is the app choosing for you. Recently played is
+    // the listener's own history, so it keeps its songs.
+    shelves = shelves.flatMap { shelf ->
+        if (shelf.title == YtMusicRepository.RECENT_TITLE) listOf(shelf) else AiMusic.pickedShelves(listOf(shelf))
+    }
     return UiState.Success(shelves)
 }
 
@@ -7629,7 +7658,7 @@ private fun homeShelvesShown(
 private fun crateItemsOf(homeState: UiState<List<HomeShelf>>): List<ShelfItem> =
     (homeState as? UiState.Success)?.data.orEmpty()
         .flatMap { it.items }
-        .filter { it.browseId != null && it.videoId == null && !it.isVideo }
+        .filter { it.browseId != null && it.videoId == null && !it.isVideo && !AiMusic.isAi(it) }
         .distinctBy { it.browseId }
         .take(40)
 /**

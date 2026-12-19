@@ -233,4 +233,5 @@
     <string name="library_sort_title_descending">Alphabetisch (Z bis A)</string>
     <string name="library_view_grid">Raster</string>
     <string name="library_view_list">Liste</string>
+    <string name="ai_generated">KI-generiert</string>
 </resources>
