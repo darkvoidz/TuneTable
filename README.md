@@ -17,7 +17,7 @@ Your colour, your style, your player, and now two whole layouts to choose from.
 &nbsp;
 <a href="https://github.com/darkvoidz/TuneTable/releases/tag/desktop-v2.0"><img src="https://img.shields.io/badge/Get%20it%20for-Windows-7b4dd6?style=for-the-badge&logo=windows&logoColor=white" alt="Get TuneTable for Windows" /></a>
 &nbsp;
-<a href="https://discord.gg/jUdjmTB2G"><img src="https://img.shields.io/badge/Join%20the-Discord-5865f2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the TuneTable Discord" /></a>
+<a href="https://discord.gg/cfGtCUpfHn"><img src="https://img.shields.io/badge/Join%20the-Discord-5865f2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the TuneTable Discord" /></a>
 
 <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0 and later" />
 <img src="https://img.shields.io/badge/Windows-10%20%26%2011-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 and 11" />
