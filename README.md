@@ -33,7 +33,7 @@ Your colour, your style, your player, and now two whole layouts to choose from.
 
 <br/>
 
-[**Panorama**](#panorama) · [**TuneTable layout**](#tunetable-layout) · [**New in 2.0**](#new-in-2) · [**Features**](#features) · [**Download**](#download) · [**Muzo Data**](#muzo-addon) · [**Build**](#build) · [**Credits**](#credits)
+[**Panorama**](#panorama) · [**TuneTable layout**](#tunetable-layout) · [**New in 2.0**](#new-in-2) · [**Features**](#features) · [**Download**](#download) · [**Build**](#build) · [**Credits**](#credits)
 
 <sub>TuneTable is a modified version of <a href="https://github.com/kushagrasinghx/BitChord"><b>BitChord</b></a> by <a href="https://github.com/kushagrasinghx"><b>kushagrasinghx</b></a>. All the credit for the app itself goes to BitChord's author and contributors. <a href="#credits">Support the original author ↓</a></sub>
 
@@ -311,31 +311,6 @@ The **Wear OS** watch app comes inside the phone app: install it on a paired wat
 
 <div align="center">
 
-<h1><a id="muzo-addon"></a>Muzo Data</h1>
-
-**Lossless FLAC from Muzo Data, with your own key.**
-
-</div>
-
-[Muzo Data](https://data.kouzu.in/docs) is a third-party service that serves songs as FLAC, with a 320 kbps AAC fallback. TuneTable can use it as a source, with nothing to host:
-
-1. **Get a key.** Make a free account at [data.kouzu.in](https://data.kouzu.in/console) and copy your key. It starts with `muzo_live_`.
-2. **Add it in TuneTable.** Open Sources → Add a source and paste the key where an addon address would go. TuneTable recognises it, checks it with Muzo and adds **Muzo Data** to your sources.
-3. **Order it.** Drag it above or below your other addons. Sources are tried top to bottom.
-
-**Your key stays on your phone.** It is kept in the same encrypted storage as your other sources and is only sent to Muzo's API. Don't post it in Discord, a screenshot or an issue. If it leaks, roll it in the Muzo console, then tap Muzo Data in Sources and paste the new one.
-
-**Limits.** Muzo's free tier gives 100 credits a day, reset at 00:00 UTC. A search costs 0.25 credit, finding a song's stream costs 1, and the audio itself is free. That's roughly 80 to 100 songs a day; the Muzo Data row shows how many credits are left. TuneTable reuses recent answers, so replaying a song doesn't cost again. When the credits run out, songs fall through to your next source until the reset. Muzo is only used at the **Lossless** audio quality setting, like the other lossless sources.
-
-**On an older TuneTable** that doesn't recognise the key, the [`addons/muzo`](addons/muzo) folder holds a small Cloudflare Worker that does the same job as an addon; its README explains how to deploy it.
-
-> [!NOTE]
-> Muzo Data is run by a third party. TuneTable isn't affiliated with it and has no control over it: it can change or stop at any time, and where its audio comes from is its responsibility. Use it at your own discretion.
-
----
-
-<div align="center">
-
 <h1><a id="build"></a>Build from source</h1>
 
 </div>
@@ -377,7 +352,7 @@ If you'd like to support the original BitChord author, you can do so here:
 
 <h1><a id="disclaimer"></a>Disclaimer & Legal Notice</h1>
 
-TuneTable is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, Muzo Data, or any of their parent companies.
+TuneTable is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
 
 * **No Media Hosting:** TuneTable does not host, upload, or store copyrighted music files. It operates strictly as an interface to scan local device storage or stream media directly from public, public-facing, or user-authenticated APIs.
 * **Fair Use & API Usage:** This software is created solely for personal research, educational, and fair-use purposes. The user is entirely responsible for ensuring their usage aligns with their local copyright laws and YouTube Terms of Service.

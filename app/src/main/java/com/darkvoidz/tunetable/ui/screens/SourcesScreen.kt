@@ -835,7 +835,6 @@ private fun SourceRow(
         Icon(
             imageVector = when (config.kind) {
                 SourceKind.ADDON -> SfIcons.Extension
-                SourceKind.MUZO -> SfIcons.Extension
                 SourceKind.CUSTOM_MODULE -> SfIcons.Extension
                 SourceKind.MODULE -> SfIcons.Extension
                 SourceKind.JIOSAAVN -> SfIcons.GraphicEq // or some other icon
@@ -1039,10 +1038,7 @@ internal fun SourceEditorAlert(
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
     val isNew = SourceRegistry.config(config.id) == null
-    // A Muzo source's "address" is its key: the box shows what was pasted into it.
-    var baseUrl by remember {
-        mutableStateOf(if (config.kind == SourceKind.MUZO) config.apiKey else config.baseUrl)
-    }
+    var baseUrl by remember { mutableStateOf(config.baseUrl) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
     var statusIsGood by remember { mutableStateOf(false) }
