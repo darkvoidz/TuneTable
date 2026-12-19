@@ -339,8 +339,6 @@ If you'd like to support the original BitChord author, you can do so here:
 <a href="https://ko-fi.com/kushagrasinghx" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/kofi-singular-alt/cozy.svg" alt="Support the BitChord author on Ko-fi" height="55"/></a>
 <a href="https://paypal.me/kuxhagrasingh" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/paypal-plural/cozy.svg" alt="Support the BitChord author on PayPal" height="55"/></a>
 
-<br/>
-<img src="upi_support.jpg" alt="UPI for the BitChord author" width="220" />
 
 <sub>These links go to the original BitChord author, not to TuneTable.</sub>
 
