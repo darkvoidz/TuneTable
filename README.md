@@ -35,7 +35,7 @@ Your colour, your style, your player, and now two whole layouts to choose from.
 
 [**Panorama**](#panorama) · [**TuneTable layout**](#tunetable-layout) · [**New in 2.0**](#new-in-2) · [**Features**](#features) · [**Download**](#download) · [**Build**](#build) · [**Credits**](#credits)
 
-<sub>TuneTable is a modified version of <a href="https://github.com/kushagrasinghx/BitChord"><b>BitChord</b></a> by <a href="https://github.com/kushagrasinghx"><b>kushagrasinghx</b></a>. All the credit for the app itself goes to BitChord's author and contributors. <a href="#credits">Support the original author ↓</a></sub>
+<sub>TuneTable is a modified version of <a href="https://github.com/kushagrasinghx/BitChord"><b>BitChord</b></a> by <a href="https://github.com/kushagrasinghx"><b>kushagrasinghx</b></a>. All the credit for the app itself goes to BitChord's author and contributors.</sub>
 
 </div>
 
@@ -334,13 +334,6 @@ TuneTable is licensed under GPLv3, and every release's source is this repository
 
 TuneTable is a fork of [**BitChord**](https://github.com/kushagrasinghx/BitChord), created by [kushagrasinghx](https://github.com/kushagrasinghx) and its [contributors](https://github.com/kushagrasinghx/BitChord/graphs/contributors). Nearly everything that makes the app work — playback, sources, lyrics, downloads, accounts and more — is their doing. TuneTable changes its design and presentation, with the help of AI; see [NOTICE.md](NOTICE.md).
 
-If you'd like to support the original BitChord author, you can do so here:
-
-<a href="https://ko-fi.com/kushagrasinghx" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/kofi-singular-alt/cozy.svg" alt="Support the BitChord author on Ko-fi" height="55"/></a>
-<a href="https://paypal.me/kuxhagrasingh" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/paypal-plural/cozy.svg" alt="Support the BitChord author on PayPal" height="55"/></a>
-
-
-<sub>These links go to the original BitChord author, not to TuneTable.</sub>
 
 </div>
 
