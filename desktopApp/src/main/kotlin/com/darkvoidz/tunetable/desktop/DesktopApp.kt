@@ -7274,18 +7274,16 @@ private fun DesktopSettingsFooter(onLicenses: () -> Unit) {
                 append("GitHub")
             }
             append("  ")
-            withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx", linkStyles)) {
-                append("Developer")
-            }
-            append("  ")
-            withLink(LinkAnnotation.Url("https://discord.gg/pDdKfrdHY6", linkStyles)) {
+            withLink(LinkAnnotation.Url("https://discord.gg/cfGtCUpfHn", linkStyles)) {
                 append("Discord")
             }
             append("  ")
             withLink(LinkAnnotation.Clickable("licenses", linkStyles) { onLicenses() }) {
                 append("Licenses")
             }
-            append("\n~YouTube Music Backend")
+            // The original app and its author, named but not linked, as on Android.
+            append("\nBased on BitChord by kushagrasinghx · GPLv3")
+            append("\nModified with the help of AI (Claude by Anthropic)")
         },
         style = MaterialTheme.typography.labelSmall,
         color = DesktopSecondary,
