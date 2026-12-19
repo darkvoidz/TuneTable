@@ -70,6 +70,8 @@ data class SourceConfig(
      * the manifest is next read.
      */
     val bitchordAuth: Boolean? = null,
+    /** The listener's Muzo Data key, for [SourceKind.MUZO]. Kept here so it shares this encrypted store. */
+    val apiKey: String = "",
 ) {
     /** The entry of [qualityOptions] in force: the pick while the addon still lists it, else its first. */
     val activeQuality: AddonQualityOption?
@@ -106,7 +108,10 @@ data class SourceConfig(
 
     /** Whether this has enough filled in to be worth contacting at all. */
     val isComplete: Boolean
-        get() = !kind.needsServer || baseUrl.isNotBlank()
+        get() = when {
+            kind == SourceKind.MUZO -> MuzoSource.isKey(apiKey)
+            else -> !kind.needsServer || baseUrl.isNotBlank()
+        }
 }
 
 /**
@@ -499,6 +504,20 @@ object SourceRegistry {
      * its on/off state; a new source gets a fresh config.
      */
     suspend fun identify(url: String, existing: SourceConfig? = null): Result<SourceConfig> {
+        // A Muzo Data key, pasted into the same box as an addon address.
+        if (MuzoSource.isKey(url)) {
+            return Result.success(
+                (existing?.takeIf { it.kind == SourceKind.MUZO } ?: SourceConfig(kind = SourceKind.MUZO)).copy(
+                    label = SourceKind.MUZO.label,
+                    // Not contacted as such; it is what makes a second Muzo
+                    // source show up as already added.
+                    baseUrl = MUZO_BASE_URL,
+                    apiKey = url.trim(),
+                    qualityOptions = emptyList(),
+                    pickedQuality = null,
+                ),
+            )
+        }
         val detected = SourceFormats.identify(url).getOrElse { return Result.failure(it) }
         return when (detected) {
             is DetectedFormat.Addon -> Result.success(
@@ -586,6 +605,7 @@ object SourceRegistry {
         // Same protocol, same implementation — the kinds differ only in rank.
         SourceKind.CUSTOM_MODULE -> ModuleSource(config)
         SourceKind.MODULE -> ModuleSource(config)
+        SourceKind.MUZO -> MuzoSource(config)
         SourceKind.JIOSAAVN -> JioSaavnSource(config)
         SourceKind.YOUTUBE -> YouTubeSource(config)
     }
@@ -633,6 +653,7 @@ object SourceRegistry {
 
     private val BUILT_IN_KINDS = listOf(SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
 
+    private const val MUZO_BASE_URL = "https://data.kouzu.in"
     private const val KEY_SOURCES = "sources"
     /** One-shot migration: existing users must explicitly opt in again. */
     private const val KEY_JIOSAAVN_OPT_IN_V1 = "jiosaavn_opt_in_v1"

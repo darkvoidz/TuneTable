@@ -89,6 +89,18 @@ enum class SourceKind(
      * index configured by an earlier build keeps working for whoever still has
      * one — same protocol as [MODULE], served by the same [ModuleSource].
      */
+    MUZO(
+        label = "Muzo Data",
+        detail = "Muzo Data, with your own key: FLAC where it has the track, AAC 320 kbps " +
+            "otherwise. A third-party service TuneTable doesn't run or control.",
+        labels = listOf("FLAC", "Lossless", "AAC 320"),
+        needsServer = true,
+        canServeLossless = true,
+        // Literal, not [USER_ADDED]: an enum entry is constructed before
+        // its own companion exists.
+        rank = 0,
+    ),
+
     CUSTOM_MODULE(
         label = "Custom module",
         detail = "Your own compatible module index. Tried before the built-in one.",
