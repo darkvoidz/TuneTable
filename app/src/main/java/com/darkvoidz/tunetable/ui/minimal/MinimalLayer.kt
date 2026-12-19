@@ -165,6 +165,8 @@ fun MinimalLayer(
     // Kept here rather than on the start screen, so the recents panel is still
     // open on coming back from an album opened off it.
     val recentOpenState = rememberSaveable { mutableStateOf(false) }
+    // And where it was scrolled to.
+    val recentListState = androidx.compose.foundation.lazy.rememberLazyListState()
     // YouTube's recently-played shelf is nearly all songs, so the albums and
     // artists in the recent wall come from TuneTable's own play history:
     // this month's, or all time when the month has none yet. Refreshed when
@@ -260,6 +262,7 @@ fun MinimalLayer(
                 )
                 else -> MinimalStart(
                     recentOpenState = recentOpenState,
+                    recentListState = recentListState,
                     playing = song != null,
                     libraryCover = (libraryState as? UiState.Success)?.data?.shelves?.firstOrNull()?.items?.firstOrNull()?.thumbnailUrl,
                     recentTitle = (homeState as? UiState.Success)?.data?.firstOrNull()?.title,
@@ -308,6 +311,7 @@ fun MinimalLayer(
 @Composable
 private fun MinimalStart(
     recentOpenState: androidx.compose.runtime.MutableState<Boolean>,
+    recentListState: androidx.compose.foundation.lazy.LazyListState,
     playing: Boolean,
     libraryCover: String?,
     recentTitle: String?,
@@ -408,6 +412,7 @@ private fun MinimalStart(
             onOpen = onRecentItem,
             onLongPress = onItemLongPress,
             onClose = { recentOpen = false },
+            listState = recentListState,
         )
     }
     }
@@ -428,23 +433,22 @@ private fun MinimalRecentWall(
     onOpen: (ShelfItem) -> Unit,
     onLongPress: (ShelfItem) -> Unit,
     onClose: () -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState,
 ) {
     val swipe = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
     // Recents keep their songs, albums and artists apart, each under a small label.
     val artists = recent.filter { it.browseId?.startsWith("UC") == true }
     val songs = recent.filter { it.videoId != null && it.browseId == null }
     val albums = recent.filter { it !in artists && it !in songs }
-    // Recents first, then pins, then what's new.
-    val sections = listOf(
-        stringResource(R.string.minimal_recents) to listOf(
-            stringResource(R.string.songs) to songs,
-            stringResource(R.string.albums) to albums,
-            stringResource(R.string.artists) to artists,
-        ),
-        stringResource(R.string.minimal_pins) to listOf("" to pins),
-        stringResource(R.string.minimal_new) to listOf("" to newItems),
-    ).map { (name, parts) -> name to parts.filter { it.second.isNotEmpty() } }
-        .filter { it.second.isNotEmpty() }
+    // "recents" huge over the whole panel, like the other pages' titles; under it
+    // songs, albums, artists, pins and new, each under a medium light title.
+    val groups = listOf(
+        stringResource(R.string.songs) to songs,
+        stringResource(R.string.albums) to albums,
+        stringResource(R.string.artists) to artists,
+        stringResource(R.string.minimal_pins) to pins,
+        stringResource(R.string.minimal_new) to newItems,
+    ).filter { it.second.isNotEmpty() }
     Box(
         Modifier
             .fillMaxSize()
@@ -459,12 +463,13 @@ private fun MinimalRecentWall(
     ) {
         androidx.compose.foundation.lazy.LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(bottom = 130.dp),
         ) {
-            var step = 0
-            sections.forEachIndexed { at, (name, parts) ->
+            item(key = "page-title") { Box(Modifier.minimalEntrance(0)) { PageTitle(stringResource(R.string.minimal_recents)) } }
+            var step = 1
+            groups.forEachIndexed { at, (name, list) ->
                 val titleStep = step++
-                // Each group's name in light letters, whole, over its covers.
                 item(key = "title:$name") {
                     Text(
                         name.lowercase(),
@@ -476,29 +481,13 @@ private fun MinimalRecentWall(
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1,
                         modifier = Modifier
-                            .then(if (at == 0) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
-                            .padding(start = INSET - 2.dp, top = if (at == 0) 24.dp else 30.dp, bottom = 6.dp)
+                            .padding(start = INSET - 2.dp, top = if (at == 0) 4.dp else 30.dp, bottom = 8.dp)
                             .minimalEntrance(titleStep),
                     )
                 }
-                parts.forEach { (label, list) ->
-                if (label.isNotEmpty()) {
-                    val labelStep = step++
-                    item(key = "label:$name:$label") {
-                        Text(
-                            label.uppercase(),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.sp,
-                            fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.padding(start = INSET, top = 8.dp, bottom = 10.dp).minimalEntrance(labelStep),
-                        )
-                    }
-                }
                 list.chunked(2).forEachIndexed { row, pair ->
                     val entrance = step++
-                    item(key = "row:$name:$label:$row") {
+                    item(key = "row:$name:$row") {
                         Row(
                             Modifier.padding(start = INSET, bottom = 2.dp).minimalEntrance(entrance),
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -521,7 +510,6 @@ private fun MinimalRecentWall(
                             Spacer(Modifier.weight(0.9f))
                         }
                     }
-                }
                 }
             }
         }
