@@ -8,17 +8,21 @@
 
 ### Music, your way.
 
-A free, open-source music player for Android, with a look you set yourself.<br/>
+A free, open-source music player for Android and Windows, with a look you set yourself.<br/>
 Your colour, your style, your player, and now two whole layouts to choose from.
 
 <br/>
 
 <a href="https://github.com/darkvoidz/TuneTable/releases/latest"><img src="https://img.shields.io/github/v/release/darkvoidz/TuneTable?style=for-the-badge&label=Download&color=e8566c&logo=android&logoColor=white" alt="Download the latest stable release" /></a>
 &nbsp;
-<a href="https://github.com/darkvoidz/TuneTable/releases"><img src="https://img.shields.io/github/v/release/darkvoidz/TuneTable?include_prereleases&style=for-the-badge&label=Try%20the%202.0%20beta&color=7b4dd6" alt="Try the 2.0 beta" /></a>
+<a href="https://github.com/darkvoidz/TuneTable/releases/tag/desktop-v2.0"><img src="https://img.shields.io/badge/Get%20it%20for-Windows-7b4dd6?style=for-the-badge&logo=windows&logoColor=white" alt="Get TuneTable for Windows" /></a>
+&nbsp;
+<a href="https://discord.gg/jUdjmTB2G"><img src="https://img.shields.io/badge/Join%20the-Discord-5865f2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the TuneTable Discord" /></a>
 
 <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0 and later" />
+<img src="https://img.shields.io/badge/Windows-10%20%26%2011-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 and 11" />
 <img src="https://img.shields.io/badge/Wear%20OS-included-4285f4?style=flat-square&logo=wearos&logoColor=white" alt="Wear OS app included" />
+<img src="https://img.shields.io/github/downloads/darkvoidz/TuneTable/total?style=flat-square&color=e8566c&label=downloads" alt="Total downloads" />
 <img src="https://img.shields.io/github/license/darkvoidz/TuneTable?style=flat-square&color=555" alt="GPLv3 licence" />
 <img src="https://img.shields.io/badge/ads-none-222?style=flat-square" alt="No ads" />
 <img src="https://img.shields.io/badge/tracking-none-222?style=flat-square" alt="No tracking" />
@@ -47,7 +51,7 @@ Your colour, your style, your player, and now two whole layouts to choose from.
 
 <h1><a id="panorama"></a>Panorama</h1>
 
-**A whole new way to look at your music.** <sup><kbd>2.0 beta</kbd></sup><br/>
+**A whole new way to look at your music.** <sup><kbd>new in 2.0</kbd></sup><br/>
 Big thin lowercase words, square covers and pages you swipe between. Turn it on in Settings → Appearance → **Layout**.
 
 <br/>
@@ -186,7 +190,7 @@ Pick an accent colour, from the icon's coral-to-purple, your phone's own colours
 
 <h1><a id="new-in-2"></a>New in 2.0</h1>
 
-**Now in beta.** Get it from [**Releases**](https://github.com/darkvoidz/TuneTable/releases), or turn on Settings → Miscellaneous → **Receive beta updates**.
+**Out now**, on [**Android**](https://github.com/darkvoidz/TuneTable/releases/latest) and [**Windows**](https://github.com/darkvoidz/TuneTable/releases/tag/desktop-v2.0). Already have TuneTable? It offers the update itself.
 
 </div>
 
@@ -226,6 +230,9 @@ Tab names, a wide tab bar, Reduce blur, an Audio quality page, lyrics offset in 
 
 #### 📅 Replay
 Save your Replay, or your whole year, as a playlist.
+
+#### 🖥️ TuneTable for Windows
+The same app on your PC, with Panorama, lyrics and downloads. Your phone can be its remote.
 
 </td>
   </tr>
@@ -293,6 +300,8 @@ Save your Replay, or your whole year, as a playlist.
 Get the latest APK from this repository's [**Releases**](https://github.com/darkvoidz/TuneTable/releases/latest) page. Each release has two: `TuneTable-vX.Y.Z.apk` installs on any phone running Android 8.0 or later, and `TuneTable-vX.Y.Z_arm64-v8a.apk` is a smaller download for most modern phones. Once installed, TuneTable offers new versions itself.
 
 Sideloading requires enabling "Install unknown apps" for whichever app you download it with. TuneTable installs as its own app, alongside BitChord if you have it.
+
+**Windows:** get the installer (`.exe` or `.msi`) or the portable `.zip` from the [**Windows release**](https://github.com/darkvoidz/TuneTable/releases/tag/desktop-v2.0). It isn't code-signed, so if SmartScreen warns you, choose More info → Run anyway. Each release lists SHA-256 checksums.
 
 The **Wear OS** watch app comes inside the phone app: install it on a paired watch from Settings → TuneTable for Wear OS. An **Android TV** app is in the source (`tv/`) but isn't released yet.
 

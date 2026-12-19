@@ -1,22 +1,23 @@
 ---
 title: TuneTable
 home: true
-description: A free, open-source music player for Android, with a look you set yourself. Now with Panorama, a second layout built around big type and your music's colours.
+description: A free, open-source music player for Android and Windows, with a look you set yourself. TuneTable 2.0 is out, with Panorama, a second layout built around big type and your music's colours.
 ---
 <section class="hero">
   <div class="wrap hero-in">
     <div>
       <img class="hero-icon" src="readme/icon.png" alt="TuneTable app icon">
       <h1>Music,<br><span>your way.</span></h1>
-      <p class="sub">A free, open-source music player for Android, with a look you set yourself. Your colour, your style, and now two whole layouts to choose from.</p>
+      <p class="sub">A free, open-source music player for Android and Windows, with a look you set yourself. Your colour, your style, and now two whole layouts to choose from.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://github.com/darkvoidz/TuneTable/releases/latest">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
           Download for Android
         </a>
-        <a class="btn btn-ghost" href="https://github.com/darkvoidz/TuneTable/releases">Try the 2.0 beta <span class="pill">new</span></a>
+        <a class="btn btn-ghost" href="https://github.com/darkvoidz/TuneTable/releases/tag/desktop-v2.0">Get it for Windows <span class="pill">new</span></a>
       </div>
-      <p class="facts">Free · No ads · No tracking · Android 8.0 and later · Wear OS included</p>
+      <p class="facts">Free · No ads · No tracking · Android 8.0 and later · Windows 10 and 11 · Wear OS included</p>
+      <p class="downloads" id="downloads" hidden><strong id="downloads-count">0</strong> downloads so far</p>
     </div>
     <div class="phones" aria-hidden="true">
       <div class="phone p1"><img src="readme/style-glow.jpg" alt=""></div>
@@ -95,9 +96,9 @@ description: A free, open-source music player for Android, with a look you set y
 
 <section class="section" id="new">
   <div class="wrap">
-    <div class="eyebrow">New in 2.0 <span class="beta">beta</span></div>
+    <div class="eyebrow">New in 2.0</div>
     <h2>More than a new look.</h2>
-    <p class="lead">Version 2.0 is in beta now. Get it from the releases page, or turn on Settings → Miscellaneous → Receive beta updates.</p>
+    <p class="lead">TuneTable 2.0 is out now, on your phone and your PC. Already have it? It offers the update itself.</p>
     <div class="grid">
       <div class="card"><div class="ic">◎</div><h3>Turntable mode</h3><p>The player becomes a record player. Turn the record to scrub, and add a Vinyl Sound at 16⅔, 33⅓, 45 or 78.</p></div>
       <div class="card"><div class="ic">⇆</div><h3>TuneTable Connect</h3><p>Send your music to a PC or another phone on the same Wi-Fi. One shared queue, and Send back brings it home.</p></div>
@@ -105,6 +106,9 @@ description: A free, open-source music player for Android, with a look you set y
       <div class="card"><div class="ic">▤</div><h3>A new Library</h3><p>Everything you saved in one list, with chips, sorting, and rows or a grid.</p></div>
       <div class="card"><div class="ic">⌸</div><h3>Crate digging</h3><p>Flick through records one by one, and find your most played albums in record-store bins.</p></div>
       <div class="card"><div class="ic">Aa</div><h3>Your own font</h3><p>Pick a .ttf or .otf from your phone, in either layout.</p></div>
+      <div class="card"><div class="ic">▭</div><h3>TuneTable for Windows</h3><p>The same app on your PC, with Panorama, lyrics and downloads. Your phone can be its remote.</p></div>
+      <div class="card"><div class="ic">⇄</div><h3>Automix that plans the set</h3><p>Autoplay and shuffled playlists pick the next song by tempo, key and energy, so every mix has a good partner.</p></div>
+      <div class="card"><div class="ic">◍</div><h3>Discord, done safely</h3><p>Show what you're playing by approving TuneTable on Discord's own screen. Your account token is never touched.</p></div>
     </div>
   </div>
 </section>
@@ -138,10 +142,34 @@ description: A free, open-source music player for Android, with a look you set y
 <section class="final">
   <div class="wrap">
     <h2>Ready to press play?</h2>
-    <p>Install the APK on your phone. TuneTable updates itself when a new version is out.</p>
+    <p>Install the APK on your phone, or the Windows app on your PC. TuneTable updates itself when a new version is out.</p>
     <div class="cta center">
-      <a class="btn btn-primary" href="https://github.com/darkvoidz/TuneTable/releases/latest">Download the latest release</a>
-      <a class="btn btn-ghost" href="https://github.com/darkvoidz/TuneTable/releases">Try the 2.0 beta</a>
+      <a class="btn btn-primary" href="https://github.com/darkvoidz/TuneTable/releases/latest">Download for Android</a>
+      <a class="btn btn-ghost" href="https://github.com/darkvoidz/TuneTable/releases/tag/desktop-v2.0">Get it for Windows</a>
     </div>
   </div>
 </section>
+
+<script>
+// Downloads so far: every file of every release, Android and Windows, added up
+// from GitHub's public release list. Stays hidden if GitHub can't be reached.
+(async () => {
+  try {
+    let total = 0;
+    for (let page = 1; page <= 5; page++) {
+      const r = await fetch(`https://api.github.com/repos/darkvoidz/TuneTable/releases?per_page=100&page=${page}`);
+      if (!r.ok) return;
+      const releases = await r.json();
+      for (const release of releases) {
+        for (const asset of release.assets || []) {
+          if (/\.(apk|exe|msi|zip)$/i.test(asset.name)) total += asset.download_count;
+        }
+      }
+      if (releases.length < 100) break;
+    }
+    if (total <= 0) return;
+    document.getElementById('downloads-count').textContent = total.toLocaleString();
+    document.getElementById('downloads').hidden = false;
+  } catch (e) { /* leave it hidden */ }
+})();
+</script>

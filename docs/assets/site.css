@@ -70,6 +70,8 @@ img { max-width: 100%; display: block; }
 .hero p.sub { font-size: 20px; color: var(--muted); margin: 0 0 28px; max-width: 480px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .facts { margin-top: 18px; color: var(--muted); font-size: 14px; }
+.downloads { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.downloads strong { font-size: 22px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; margin-right: 4px; vertical-align: -2px; }
 .phones { position: relative; height: 560px; }
 .phone {
   position: absolute; width: 232px; border-radius: 30px; overflow: hidden;
