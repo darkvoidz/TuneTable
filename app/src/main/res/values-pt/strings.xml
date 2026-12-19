@@ -53,12 +53,7 @@
     <string name="songs">Músicas</string>
     <string name="artists">Artistas</string>
     <string name="albums">Álbuns</string>
-    <string name="search_empty">Pesquise milhões de músicas no YouTube Music.</string>
-    <string name="recent_searches">Pesquisas recentes</string>
     <string name="clear">Limpar</string>
-    <string name="search_hint">Artistas, músicas, letras e mais</string>
-    <string name="recent_search_edit">Editar “%1$s”</string>
-    <string name="recent_search_remove">Remover “%1$s” das pesquisas recentes</string>
     <string name="storage_required_save">É necessário acesso ao armazenamento para salvar músicas</string>
     <string name="storage_required_read">É necessária permissão de armazenamento para ler arquivos de áudio locais</string>
     <string name="already_downloaded">Já baixada</string>
@@ -287,8 +282,6 @@
     <string name="first_button">Primeiro botão</string>
     <string name="got_it">Entendi</string>
     <string name="pause">Pausar</string>
-    <string name="shuffle_on">Ordem aleatória ativada</string>
-    <string name="shuffle_off">Ordem aleatória desativada</string>
     <string name="mono">Mono</string>
     <string name="stereo">Estéreo</string>
     <string name="history">Histórico</string>
@@ -360,7 +353,6 @@
     <string name="quality_per_track">%1$s · %2$s por faixa</string>
     <string name="queued">Na fila</string>
     <string name="remove">Remover</string>
-    <string name="remove_from_liked">Remover de Músicas Curtidas</string>
     <string name="remove_from_playlist">Remover desta playlist</string>
     <string name="rename_playlist">Renomear playlist</string>
     <string name="reorder_songs">Reordenar músicas</string>
@@ -504,7 +496,6 @@
     <string name="top_song">Principal música</string>
     <string name="when_you_listen_the_most">Quando você mais ouve</string>
     <string name="your_biggest_day">Seu maior dia: %1$s</string>
-    <string name="your_listening_experience">Sua experiência de escuta</string>
     <string name="your_lyrics_card">O teu cartão de letra</string>
     <string name="your_replay">Seu Replay</string>
     <string name="all_audio_folders">Todas as pastas de áudio</string>
@@ -818,7 +809,6 @@
     <string name="personal">Pessoal</string>
 
 
-    <string name="playlist_action">Playlist</string>
 
     <string name="prefer_usb_dac">Preferir DAC USB</string>
     <string name="loudness_normalization">Normalização de volume</string>

@@ -55,12 +55,7 @@
     <string name="songs">Bài hát</string>
     <string name="artists">Nghệ sĩ</string>
     <string name="albums">Album</string>
-    <string name="search_empty">Tìm kiếm hàng triệu bài hát trên YouTube Music.</string>
-    <string name="recent_searches">Tìm kiếm gần đây</string>
     <string name="clear">Xóa</string>
-    <string name="search_hint">Nghệ sĩ, bài hát, lời bài hát và hơn thế nữa</string>
-    <string name="recent_search_edit">Chỉnh sửa “%1$s”</string>
-    <string name="recent_search_remove">Xóa “%1$s” khỏi tìm kiếm gần đây</string>
     <string name="storage_required_save">Cần quyền truy cập bộ nhớ để lưu bài hát</string>
     <string name="storage_required_read">Cần quyền bộ nhớ để đọc các tệp âm thanh trên thiết bị</string>
     <string name="already_downloaded">Đã tải xuống</string>
@@ -313,8 +308,6 @@
     <string name="first_button">Nút thứ nhất</string>
     <string name="got_it">Đã hiểu</string>
     <string name="pause">Tạm dừng</string>
-    <string name="shuffle_on">Bật trộn bài</string>
-    <string name="shuffle_off">Tắt trộn bài</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
     <string name="history">Lịch sử</string>
@@ -415,7 +408,6 @@
     <string name="quality_per_track">%1$s · %2$s mỗi bài</string>
     <string name="queued">Đã thêm vào hàng đợi</string>
     <string name="remove">Xóa</string>
-    <string name="remove_from_liked">Xóa khỏi Nhạc đã thích</string>
     <string name="remove_from_playlist">Xóa khỏi danh sách phát này</string>
     <string name="rename_playlist">Đổi tên danh sách phát</string>
     <string name="reorder_songs">Sắp xếp lại bài hát</string>
@@ -551,7 +543,6 @@
     <string name="top_song">Bài hát hàng đầu</string>
     <string name="when_you_listen_the_most">Thời điểm bạn nghe nhiều nhất</string>
     <string name="your_biggest_day">Ngày nghe nhiều nhất: %1$s</string>
-    <string name="your_listening_experience">Trải nghiệm nghe nhạc của bạn</string>
     <string name="your_lyrics_card">Thẻ lời bài hát của bạn</string>
     <string name="your_replay">TuneTable Replay của bạn</string>
     <plurals name="replay_artist_count">
@@ -607,7 +598,6 @@
     <string name="smb_disconnect">Ngắt kết nối</string>
     <string name="smb_test_failed">Không thể kết nối: %1$s</string>
     <string name="playlist">danh sách phát</string>
-    <string name="playlist_action">Danh sách phát</string>
     <string name="open">Mở</string>
     <string name="open_playlist">Mở danh sách phát</string>
     <string name="pin">Ghim</string>

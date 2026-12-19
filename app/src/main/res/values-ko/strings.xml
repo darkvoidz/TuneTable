@@ -78,14 +78,9 @@
     <string name="songs">음악</string>
     <string name="artists">아티스트</string>
     <string name="albums">앨범</string>
-    <string name="search_empty">YouTube Music의 수많은 곡들을 검색하세요.</string>
-    <string name="recent_searches">최근 검색</string>
     <string name="clear">지우기</string>
-    <string name="search_hint">아티스트, 음악, 가사 등</string>
     <string name="settings_search_hint">검색 설정</string>
     <string name="settings_search_empty">“%1$s”에 맞는 설정 없음</string>
-    <string name="recent_search_edit">“%1$s” 편집</string>
-    <string name="recent_search_remove">최근 검색에서 “%1$s” 제거</string>
     <string name="storage_required_save">곡을 저장하려면 저장공간 권한이 필요합니다</string>
     <string name="storage_required_read">로컬 오디오 파일을 읽으려면 저장공간 권한이 필요합니다</string>
     <string name="already_downloaded">이미 다운로드함</string>
@@ -414,8 +409,6 @@
     <string name="first_button">첫 번째 버튼</string>
     <string name="got_it">확인</string>
     <string name="pause">중지</string>
-    <string name="shuffle_on">셔플 켬</string>
-    <string name="shuffle_off">셔플 끔</string>
     <string name="audio_pipeline">오디오 파이프라인</string>
     <string name="cast_dialog_title">캐스트</string>
     <string name="cast_dialog_subtitle">Chromecast나 Google Cast 스피커에서 재생</string>
@@ -575,7 +568,6 @@
     <string name="quality_per_track">%1$s · 곡당 %2$s</string>
     <string name="queued">대기열에 추가함</string>
     <string name="remove">제거</string>
-    <string name="remove_from_liked">좋아요 표시한 음악에서 제거</string>
     <string name="remove_from_playlist">이 재생목록에서 제거</string>
     <string name="rename_playlist">재생목록 이름 변경</string>
     <string name="reorder_songs">음악 순서 변경</string>
@@ -722,7 +714,6 @@
     <string name="top_song">상위 음악</string>
     <string name="when_you_listen_the_most">가장 자주 들은 시간대</string>
     <string name="your_biggest_day">가장 오래 들은 날: %1$s</string>
-    <string name="your_listening_experience">내 감상 경험</string>
     <string name="your_lyrics_card">내 가사 카드</string>
     <string name="your_replay">내 리플레이</string>
     <plurals name="replay_artist_count">
@@ -781,7 +772,6 @@
     <string name="smb_disconnect">연결 해제</string>
     <string name="smb_test_failed">연결 불가: %1$s</string>
     <string name="playlist">재생목록</string>
-    <string name="playlist_action">재생목록</string>
     <string name="open">열기</string>
     <string name="open_playlist">재생목록 열기</string>
     <string name="pin">고정</string>

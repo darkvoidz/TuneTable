@@ -52,12 +52,7 @@
     <string name="songs">เพลง</string>
     <string name="artists">ศิลปิน</string>
     <string name="albums">อัลบั้ม</string>
-    <string name="search_empty">ค้นหาเพลงหลายล้านเพลงบน YouTube Music</string>
-    <string name="recent_searches">การค้นหาล่าสุด</string>
     <string name="clear">ล้าง</string>
-    <string name="search_hint">ศิลปิน เพลง เนื้อเพลง และอื่น ๆ</string>
-    <string name="recent_search_edit">แก้ไข “%1$s”</string>
-    <string name="recent_search_remove">นำ “%1$s” ออกจากการค้นหาล่าสุด</string>
     <string name="storage_required_save">ต้องได้รับสิทธิ์เข้าถึงพื้นที่จัดเก็บเพื่อบันทึกเพลง</string>
     <string name="storage_required_read">ต้องได้รับสิทธิ์เข้าถึงพื้นที่จัดเก็บเพื่ออ่านไฟล์เสียงในเครื่อง</string>
     <string name="already_downloaded">ดาวน์โหลดไว้แล้ว</string>
@@ -298,8 +293,6 @@
     <string name="first_button">ปุ่มแรก</string>
     <string name="got_it">เข้าใจแล้ว</string>
     <string name="pause">หยุดชั่วคราว</string>
-    <string name="shuffle_on">เปิดสุ่มเล่น</string>
-    <string name="shuffle_off">ปิดสุ่มเล่น</string>
     <string name="mono">โมโน</string>
     <string name="stereo">สเตอริโอ</string>
     <string name="history">ประวัติ</string>
@@ -399,7 +392,6 @@
     <string name="quality_per_track">%1$s · %2$s ต่อแทร็ก</string>
     <string name="queued">อยู่ในคิว</string>
     <string name="remove">นำออก</string>
-    <string name="remove_from_liked">นำออกจากเพลงที่ถูกใจ</string>
     <string name="remove_from_playlist">นำออกจากเพลย์ลิสต์นี้</string>
     <string name="rename_playlist">เปลี่ยนชื่อเพลย์ลิสต์</string>
     <string name="reorder_songs">จัดลำดับเพลงใหม่</string>
@@ -542,7 +534,6 @@
     <string name="top_song">เพลงยอดนิยม</string>
     <string name="when_you_listen_the_most">ช่วงเวลาที่คุณฟังมากที่สุด</string>
     <string name="your_biggest_day">วันที่คุณฟังมากที่สุด: %1$s</string>
-    <string name="your_listening_experience">ประสบการณ์การฟังของคุณ</string>
     <string name="your_lyrics_card">การ์ดเนื้อเพลงของคุณ</string>
     <string name="your_replay">Replay ของคุณ</string>
     <plurals name="replay_artist_count">
@@ -592,7 +583,6 @@
     <string name="smb_disconnect">ยกเลิกการเชื่อมต่อ</string>
     <string name="smb_test_failed">เชื่อมต่อไม่ได้: %1$s</string>
     <string name="playlist">เพลย์ลิสต์</string>
-    <string name="playlist_action">เพลย์ลิสต์</string>
     <string name="open">เปิด</string>
     <string name="open_playlist">เปิดเพลย์ลิสต์</string>
     <string name="pin">ปักหมุด</string>

@@ -85,14 +85,9 @@
     <string name="songs">Songs</string>
     <string name="artists">Artists</string>
     <string name="albums">Albums</string>
-    <string name="search_empty">Search millions of songs on YouTube Music.</string>
-    <string name="recent_searches">Recent searches</string>
     <string name="clear">Clear</string>
-    <string name="search_hint">Artists, Songs, Lyrics and More</string>
     <string name="settings_search_hint">Search settings</string>
     <string name="settings_search_empty">No settings match “%1$s”</string>
-    <string name="recent_search_edit">Edit “%1$s”</string>
-    <string name="recent_search_remove">Remove “%1$s” from recent searches</string>
     <string name="storage_required_save">Storage access is needed to save songs</string>
     <string name="storage_required_read">Storage permission is required to read local audio files</string>
     <string name="already_downloaded">Already downloaded</string>
@@ -484,8 +479,6 @@
     <string name="first_button">First button</string>
     <string name="got_it">Got it</string>
     <string name="pause">Pause</string>
-    <string name="shuffle_on">Shuffle on</string>
-    <string name="shuffle_off">Shuffle off</string>
     <string name="audio_pipeline">Audio Pipeline</string>
     <string name="cast_dialog_title">Cast</string>
     <string name="cast_dialog_subtitle">Play on a Chromecast or Google Cast speaker</string>
@@ -650,7 +643,6 @@
     <string name="quality_per_track">%1$s · %2$s per track</string>
     <string name="queued">Queued</string>
     <string name="remove">Remove</string>
-    <string name="remove_from_liked">Remove from Liked Music</string>
     <string name="remove_from_playlist">Remove from this playlist</string>
     <string name="rename_playlist">Rename playlist</string>
     <string name="reorder_songs">Reorder songs</string>
@@ -803,7 +795,6 @@
     <string name="top_song">Top song</string>
     <string name="when_you_listen_the_most">When you listen the most</string>
     <string name="your_biggest_day">Your biggest day: %1$s</string>
-    <string name="your_listening_experience">Your listening experience</string>
     <string name="your_lyrics_card">Your lyrics card</string>
     <string name="your_replay">Your Replay</string>
     <plurals name="replay_artist_count">
@@ -862,7 +853,6 @@
     <string name="smb_disconnect">Disconnect</string>
     <string name="smb_test_failed">Couldn’t reach it: %1$s</string>
     <string name="playlist">playlist</string>
-    <string name="playlist_action">Playlist</string>
     <string name="open">Open</string>
     <string name="open_playlist">Open playlist</string>
     <string name="pin">Pin</string>

@@ -53,12 +53,7 @@
     <string name="songs">שירים</string>
     <string name="artists">אמנים</string>
     <string name="albums">אלבומים</string>
-    <string name="search_empty">חפשו מיליוני שירים ב-YouTube Music.</string>
-    <string name="recent_searches">חיפושים אחרונים</string>
     <string name="clear">ניקוי</string>
-    <string name="search_hint">אמנים, שירים, מילות שיר ועוד</string>
-    <string name="recent_search_edit">עריכת “%1$s”</string>
-    <string name="recent_search_remove">הסרת “%1$s” מהחיפושים האחרונים</string>
     <string name="storage_required_save">נדרשת גישה לאחסון כדי לשמור שירים</string>
     <string name="storage_required_read">נדרש אישור אחסון כדי לקרוא קובצי אודיו מקומיים</string>
     <string name="already_downloaded">כבר הורד</string>
@@ -286,8 +281,6 @@
     <string name="first_button">כפתור ראשון</string>
     <string name="got_it">הבנתי</string>
     <string name="pause">השהה</string>
-    <string name="shuffle_on">ערבוב מופעל</string>
-    <string name="shuffle_off">ערבוב כבוי</string>
     <string name="mono">מונו</string>
     <string name="stereo">סטריאו</string>
     <string name="history">היסטוריה</string>
@@ -359,7 +352,6 @@
     <string name="quality_per_track">%1$s · %2$s לרצועה</string>
     <string name="queued">בתור</string>
     <string name="remove">הסר</string>
-    <string name="remove_from_liked">הסר ממוזיקה שאהבתי</string>
     <string name="remove_from_playlist">הסר מרשימת השמעה זו</string>
     <string name="rename_playlist">שנה שם רשימת ההשמעה</string>
     <string name="reorder_songs">שנה סדר שירים</string>
@@ -503,7 +495,6 @@
     <string name="top_song">שיר מוביל</string>
     <string name="when_you_listen_the_most">מתי אתה מאזין הכי הרבה</string>
     <string name="your_biggest_day">היום הגדול ביותר שלך: %1$s</string>
-    <string name="your_listening_experience">חווית ההאזנה שלך</string>
     <string name="your_lyrics_card">כרטיס המילים שלך</string>
     <string name="your_replay">ה-Replay שלך</string>
     <string name="all_audio_folders">כל תיקיות האודיו</string>
@@ -822,7 +813,6 @@
     <string name="personal">אישי</string>
 
 
-    <string name="playlist_action">פלייליסט</string>
 
     <string name="prefer_usb_dac">העדף USB DAC</string>
     <string name="loudness_normalization">נרמול עוצמה</string>

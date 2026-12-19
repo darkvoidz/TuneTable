@@ -2496,7 +2496,7 @@ class PlaybackService : MediaLibraryService() {
         // A receiver or watch owns the audio path; swapping the local player
         // underneath it would restart/desync the remote stream.
         if (shouldDeferVersionSwap(remoteSpeakerActive = speakers.active)) {
-            TrackLog.d("BitChord", "version swap deferred: remote speaker is active", about = currentItem.mediaId)
+            TrackLog.d("TuneTable", "version swap deferred: remote speaker is active", about = currentItem.mediaId)
             return
         }
 

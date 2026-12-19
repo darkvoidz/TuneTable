@@ -55,12 +55,7 @@
     <string name="songs">Şarkılar</string>
     <string name="artists">Sanatçılar</string>
     <string name="albums">Albümler</string>
-    <string name="search_empty">YouTube Music\'te milyonlarca şarkı arayın.</string>
-    <string name="recent_searches">Son aramalar</string>
     <string name="clear">Temizle</string>
-    <string name="search_hint">Sanatçılar, Şarkılar, Sözler ve Daha Fazlası</string>
-    <string name="recent_search_edit">“%1$s” öğesini düzenle</string>
-    <string name="recent_search_remove">“%1$s” öğesini son aramalardan kaldır</string>
     <string name="storage_required_save">Şarkıları kaydetmek için depolama erişimi gerekiyor</string>
     <string name="storage_required_read">Yerel ses dosyalarını okumak için depolama izni gerekiyor</string>
     <string name="already_downloaded">Zaten indirildi</string>
@@ -302,8 +297,6 @@
     <string name="first_button">İlk düğme</string>
     <string name="got_it">Anladım</string>
     <string name="pause">Duraklat</string>
-    <string name="shuffle_on">Karışık çalma açık</string>
-    <string name="shuffle_off">Karışık çalma kapalı</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
     <string name="history">Geçmiş</string>
@@ -411,7 +404,6 @@
     <string name="quality_per_track">%1$s · parça başına %2$s</string>
     <string name="queued">Sırada</string>
     <string name="remove">Kaldır</string>
-    <string name="remove_from_liked">Beğenilen Müzikten kaldır</string>
     <string name="remove_from_playlist">Bu çalma listesinden kaldır</string>
     <string name="rename_playlist">Çalma listesini yeniden adlandır</string>
     <string name="reorder_songs">Şarkıları yeniden sırala</string>
@@ -556,7 +548,6 @@
     <string name="top_song">En çok dinlenen şarkı</string>
     <string name="when_you_listen_the_most">En çok ne zaman dinlediğin</string>
     <string name="your_biggest_day">En yoğun günün: %1$s</string>
-    <string name="your_listening_experience">Dinleme deneyimin</string>
     <string name="your_lyrics_card">Şarkı sözü kartın</string>
     <string name="your_replay">Replay\'in</string>
     <plurals name="replay_artist_count">
@@ -609,7 +600,6 @@
     <string name="smb_disconnect">Bağlantıyı kes</string>
     <string name="smb_test_failed">Ulaşılamadı: %1$s</string>
     <string name="playlist">çalma listesi</string>
-    <string name="playlist_action">Çalma Listesi</string>
     <string name="open">Aç</string>
     <string name="open_playlist">Çalma listesini aç</string>
     <string name="pin">Sabitle</string>

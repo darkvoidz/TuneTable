@@ -51,12 +51,7 @@
     <string name="songs">गाने</string>
     <string name="artists">कलाकार</string>
     <string name="albums">एल्बम</string>
-    <string name="search_empty">YouTube Music पर लाखों गाने खोजें।</string>
-    <string name="recent_searches">हाल की खोजें</string>
     <string name="clear">साफ़ करें</string>
-    <string name="search_hint">कलाकार, गाने, लिरिक्स और बहुत कुछ</string>
-    <string name="recent_search_edit">“%1$s” संपादित करें</string>
-    <string name="recent_search_remove">हाल की खोजों से “%1$s” हटाएं</string>
     <string name="storage_required_save">गाने सेव करने के लिए स्टोरेज एक्सेस ज़रूरी है</string>
     <string name="storage_required_read">लोकल ऑडियो फ़ाइलें पढ़ने के लिए स्टोरेज अनुमति ज़रूरी है</string>
     <string name="already_downloaded">पहले से डाउनलोड है</string>
@@ -285,8 +280,6 @@
     <string name="first_button">पहला बटन</string>
     <string name="got_it">समझ गए</string>
     <string name="pause">रोकें</string>
-    <string name="shuffle_on">शफ़ल चालू</string>
-    <string name="shuffle_off">शफ़ल बंद</string>
     <string name="mono">मोनो</string>
     <string name="stereo">स्टीरियो</string>
     <string name="history">इतिहास</string>
@@ -390,7 +383,6 @@
     <string name="quality_per_track">%1$s · प्रति ट्रैक %2$s</string>
     <string name="queued">कतार में</string>
     <string name="remove">हटाएं</string>
-    <string name="remove_from_liked">पसंदीदा संगीत से हटाएं</string>
     <string name="remove_from_playlist">इस प्लेलिस्ट से हटाएं</string>
     <string name="rename_playlist">प्लेलिस्ट का नाम बदलें</string>
     <string name="reorder_songs">गानों का क्रम बदलें</string>
@@ -535,7 +527,6 @@
     <string name="top_song">टॉप गाना</string>
     <string name="when_you_listen_the_most">जब आप सबसे ज़्यादा सुनते हैं</string>
     <string name="your_biggest_day">आपका सबसे बड़ा दिन: %1$s</string>
-    <string name="your_listening_experience">आपका सुनने का अनुभव</string>
     <string name="your_lyrics_card">आपका शब्द कार्ड</string>
     <string name="your_replay">आपका Replay</string>
     <plurals name="replay_artist_count">
@@ -813,7 +804,6 @@
     <string name="personal">व्यक्तिगत</string>
 
 
-    <string name="playlist_action">प्लेलिस्ट</string>
 
     <string name="prefer_usb_dac">USB DAC को प्राथमिकता दें</string>
     <string name="loudness_normalization">लाउडनेस नॉर्मलाइज़ेशन</string>

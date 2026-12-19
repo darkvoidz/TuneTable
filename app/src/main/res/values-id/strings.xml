@@ -49,12 +49,7 @@
     <string name="songs">Lagu</string>
     <string name="artists">Artis</string>
     <string name="albums">Album</string>
-    <string name="search_empty">Cari jutaan lagu di YouTube Music.</string>
-    <string name="recent_searches">Pencarian terbaru</string>
     <string name="clear">Hapus</string>
-    <string name="search_hint">Artis, Lagu, Lirik, dan Lainnya</string>
-    <string name="recent_search_edit">Edit “%1$s”</string>
-    <string name="recent_search_remove">Hapus “%1$s” dari pencarian terbaru</string>
     <string name="storage_required_save">Akses penyimpanan diperlukan untuk menyimpan lagu</string>
     <string name="storage_required_read">Izin penyimpanan diperlukan untuk membaca file audio lokal</string>
     <string name="already_downloaded">Sudah diunduh</string>
@@ -282,8 +277,6 @@
     <string name="first_button">Tombol pertama</string>
     <string name="got_it">Mengerti</string>
     <string name="pause">Jeda</string>
-    <string name="shuffle_on">Acak aktif</string>
-    <string name="shuffle_off">Acak nonaktif</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
     <string name="history">Riwayat</string>
@@ -379,7 +372,6 @@
     <string name="quality_per_track">%1$s · %2$s per trek</string>
     <string name="queued">Dalam antrean</string>
     <string name="remove">Hapus</string>
-    <string name="remove_from_liked">Hapus dari Musik yang Disukai</string>
     <string name="remove_from_playlist">Hapus dari playlist ini</string>
     <string name="rename_playlist">Ganti nama playlist</string>
     <string name="reorder_songs">Atur ulang urutan lagu</string>
@@ -522,7 +514,6 @@
     <string name="top_song">Lagu teratas</string>
     <string name="when_you_listen_the_most">Saat Anda paling banyak mendengarkan</string>
     <string name="your_biggest_day">Hari terbesar Anda: %1$s</string>
-    <string name="your_listening_experience">Pengalaman mendengarkan Anda</string>
     <string name="your_lyrics_card">Kartu lirikmu</string>
     <string name="your_replay">Replay Anda</string>
     <plurals name="replay_artist_count">
@@ -795,7 +786,6 @@
     <string name="personal">Pribadi</string>
 
 
-    <string name="playlist_action">Playlist</string>
 
     <string name="prefer_usb_dac">Pilih DAC USB</string>
     <string name="loudness_normalization">Normalisasi kenyaringan</string>

@@ -49,12 +49,7 @@
     <string name="songs">曲</string>
     <string name="artists">アーティスト</string>
     <string name="albums">アルバム</string>
-    <string name="search_empty">YouTube Musicで何百万もの曲を検索できます。</string>
-    <string name="recent_searches">最近の検索</string>
     <string name="clear">消去</string>
-    <string name="search_hint">アーティスト、曲、歌詞など</string>
-    <string name="recent_search_edit">「%1$s」を編集</string>
-    <string name="recent_search_remove">最近の検索から「%1$s」を削除</string>
     <string name="storage_required_save">曲を保存するにはストレージへのアクセスが必要です</string>
     <string name="storage_required_read">ローカルの音声ファイルを読み込むにはストレージの権限が必要です</string>
     <string name="already_downloaded">ダウンロード済み</string>
@@ -282,8 +277,6 @@
     <string name="first_button">1つ目のボタン</string>
     <string name="got_it">了解</string>
     <string name="pause">一時停止</string>
-    <string name="shuffle_on">シャッフル: オン</string>
-    <string name="shuffle_off">シャッフル: オフ</string>
     <string name="mono">モノラル</string>
     <string name="stereo">ステレオ</string>
     <string name="history">履歴</string>
@@ -379,7 +372,6 @@
     <string name="quality_per_track">%1$s · 1トラックあたり%2$s</string>
     <string name="queued">待機中</string>
     <string name="remove">削除</string>
-    <string name="remove_from_liked">高く評価した音楽から削除</string>
     <string name="remove_from_playlist">このプレイリストから削除</string>
     <string name="rename_playlist">プレイリスト名を変更</string>
     <string name="reorder_songs">曲を並べ替え</string>
@@ -522,7 +514,6 @@
     <string name="top_song">トップ曲</string>
     <string name="when_you_listen_the_most">最もよく聴く時間帯</string>
     <string name="your_biggest_day">最も聴いた日：%1$s</string>
-    <string name="your_listening_experience">あなたの再生体験</string>
     <string name="your_lyrics_card">歌詞カード</string>
     <string name="your_replay">あなたのReplay</string>
     <plurals name="replay_artist_count">
@@ -855,7 +846,6 @@
 
 
 
-    <string name="playlist_action">プレイリスト</string>
 
     <string name="radio_started">%1$s ラジオを開始しました</string>
 

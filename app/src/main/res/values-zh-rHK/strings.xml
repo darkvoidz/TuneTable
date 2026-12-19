@@ -49,12 +49,7 @@
     <string name="songs">歌曲</string>
     <string name="artists">藝人</string>
     <string name="albums">專輯</string>
-    <string name="search_empty">在 YouTube Music 上搜尋數百萬首歌曲。</string>
-    <string name="recent_searches">最近搜尋</string>
     <string name="clear">清除</string>
-    <string name="search_hint">藝人、歌曲、歌詞等</string>
-    <string name="recent_search_edit">編輯“%1$s”</string>
-    <string name="recent_search_remove">從最近搜尋中移除“%1$s”</string>
     <string name="storage_required_save">需要儲存訪問許可權才能儲存歌曲</string>
     <string name="storage_required_read">需要儲存許可權才能讀取本地音訊檔案</string>
     <string name="already_downloaded">已下載</string>
@@ -282,8 +277,6 @@
     <string name="first_button">第一個按鈕</string>
     <string name="got_it">知道了</string>
     <string name="pause">暫停</string>
-    <string name="shuffle_on">隨機播放已開啟</string>
-    <string name="shuffle_off">隨機播放已關閉</string>
     <string name="mono">單聲道</string>
     <string name="stereo">立體聲</string>
     <string name="history">歷史記錄</string>
@@ -379,7 +372,6 @@
     <string name="quality_per_track">%1$s · 每首曲目 %2$s</string>
     <string name="queued">已加入佇列</string>
     <string name="remove">移除</string>
-    <string name="remove_from_liked">從喜歡的音樂中移除</string>
     <string name="remove_from_playlist">從此播放列表中移除</string>
     <string name="rename_playlist">重新命名播放列表</string>
     <string name="reorder_songs">重新排序歌曲</string>
@@ -522,7 +514,6 @@
     <string name="top_song">熱門歌曲</string>
     <string name="when_you_listen_the_most">你最常收聽的時段</string>
     <string name="your_biggest_day">你收聽最多的一天：%1$s</string>
-    <string name="your_listening_experience">你的收聽體驗</string>
     <string name="your_lyrics_card">你的歌詞卡片</string>
     <string name="your_replay">你的 Replay</string>
     <plurals name="replay_artist_count">
@@ -795,7 +786,6 @@
     <string name="personal">個人</string>
 
 
-    <string name="playlist_action">播放列表</string>
 
     <string name="prefer_usb_dac">首選 USB DAC</string>
     <string name="loudness_normalization">響度標準化</string>

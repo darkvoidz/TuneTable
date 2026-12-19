@@ -52,12 +52,7 @@
     <string name="songs">Canciones</string>
     <string name="artists">Artistas</string>
     <string name="albums">Álbumes</string>
-    <string name="search_empty">Busca millones de canciones en YouTube Music.</string>
-    <string name="recent_searches">Búsquedas recientes</string>
     <string name="clear">Borrar</string>
-    <string name="search_hint">Artistas, canciones, letras y más</string>
-    <string name="recent_search_edit">Editar “%1$s”</string>
-    <string name="recent_search_remove">Quitar “%1$s” de las búsquedas recientes</string>
     <string name="storage_required_save">Se necesita acceso al almacenamiento para guardar canciones</string>
     <string name="storage_required_read">Se necesita permiso de almacenamiento para leer archivos de audio locales</string>
     <string name="already_downloaded">Ya se descargó</string>
@@ -295,8 +290,6 @@
     <string name="first_button">Primer botón</string>
     <string name="got_it">Entendido</string>
     <string name="pause">Pausar</string>
-    <string name="shuffle_on">Orden aleatorio activado</string>
-    <string name="shuffle_off">Orden aleatorio desactivado</string>
     <string name="mono">Mono</string>
     <string name="stereo">Estéreo</string>
     <string name="history">Historial</string>
@@ -400,7 +393,6 @@
     <string name="quality_per_track">%1$s · %2$s por canción</string>
     <string name="queued">En cola</string>
     <string name="remove">Quitar</string>
-    <string name="remove_from_liked">Quitar de canciones favoritas</string>
     <string name="remove_from_playlist">Quitar de esta playlist</string>
     <string name="rename_playlist">Cambiar nombre de la playlist</string>
     <string name="reorder_songs">Reordenar canciones</string>
@@ -545,7 +537,6 @@
     <string name="top_song">Canción principal</string>
     <string name="when_you_listen_the_most">Cuándo escuchas más</string>
     <string name="your_biggest_day">Tu día con más actividad: %1$s</string>
-    <string name="your_listening_experience">Tu experiencia musical</string>
     <string name="your_lyrics_card">Tu tarjeta de letra</string>
     <string name="your_replay">Tu Replay</string>
     <plurals name="replay_artist_count">
@@ -880,7 +871,6 @@
 
     <string name="unsubscribe">Cancelar suscripción</string>
 
-    <string name="playlist_action">Lista de reproducción</string>
 
 
     <string name="lyrics_offset">Lyrics offset</string>

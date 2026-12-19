@@ -3744,7 +3744,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 authStore.clearTransition()
             } catch (e: Throwable) {
                 // Transition stays recorded; recovery will resume or roll back.
-                android.util.Log.e("BitChord", "account switch to $targetAccountId failed: ${e.message}")
+                android.util.Log.e("TuneTable", "account switch to $targetAccountId failed: ${e.message}")
             } finally {
                 _accountSwitching.value = false
             }

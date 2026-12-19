@@ -51,12 +51,7 @@
     <string name="songs">Songs</string>
     <string name="artists">Künstler</string>
     <string name="albums">Alben</string>
-    <string name="search_empty">Durchsuche Millionen Songs auf YouTube Music.</string>
-    <string name="recent_searches">Letzte Suchanfragen</string>
     <string name="clear">Löschen</string>
-    <string name="search_hint">Künstler, Songs, Songtexte und mehr</string>
-    <string name="recent_search_edit">„%1$s“ bearbeiten</string>
-    <string name="recent_search_remove">„%1$s“ aus letzten Suchanfragen entfernen</string>
     <string name="storage_required_save">Speicherzugriff ist erforderlich, um Songs zu speichern</string>
     <string name="storage_required_read">Speicherberechtigung ist erforderlich, um lokale Audiodateien zu lesen</string>
     <string name="already_downloaded">Bereits heruntergeladen</string>
@@ -285,8 +280,6 @@
     <string name="first_button">Erste Schaltfläche</string>
     <string name="got_it">Verstanden</string>
     <string name="pause">Pause</string>
-    <string name="shuffle_on">Zufallswiedergabe an</string>
-    <string name="shuffle_off">Zufallswiedergabe aus</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
     <string name="history">Verlauf</string>
@@ -390,7 +383,6 @@
     <string name="quality_per_track">%1$s · %2$s pro Track</string>
     <string name="queued">In Warteschlange</string>
     <string name="remove">Entfernen</string>
-    <string name="remove_from_liked">Aus „Gefällt mir“-Musik entfernen</string>
     <string name="remove_from_playlist">Aus dieser Playlist entfernen</string>
     <string name="rename_playlist">Playlist umbenennen</string>
     <string name="reorder_songs">Titel neu anordnen</string>
@@ -535,7 +527,6 @@
     <string name="top_song">Top-Song</string>
     <string name="when_you_listen_the_most">Wann du am meisten hörst</string>
     <string name="your_biggest_day">Dein größter Tag: %1$s</string>
-    <string name="your_listening_experience">Dein Hörerlebnis</string>
     <string name="your_lyrics_card">Deine Textkarte</string>
     <string name="your_replay">Dein Replay</string>
     <plurals name="replay_artist_count">
@@ -813,7 +804,6 @@
     <string name="personal">Persönlich</string>
 
 
-    <string name="playlist_action">Playlist</string>
 
     <string name="prefer_usb_dac">USB-DAC bevorzugen</string>
     <string name="loudness_normalization">Lautstärkenormalisierung</string>

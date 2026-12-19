@@ -52,12 +52,7 @@
     <string name="songs">Chansons</string>
     <string name="artists">Artistes</string>
     <string name="albums">Albums</string>
-    <string name="search_empty">Recherchez des millions de chansons sur YouTube Music.</string>
-    <string name="recent_searches">Recherches récentes</string>
     <string name="clear">Effacer</string>
-    <string name="search_hint">Artistes, chansons, paroles et plus</string>
-    <string name="recent_search_edit">Modifier « %1$s »</string>
-    <string name="recent_search_remove">Retirer « %1$s » des recherches récentes</string>
     <string name="storage_required_save">L\'accès au stockage est nécessaire pour enregistrer les chansons</string>
     <string name="storage_required_read">L\'autorisation de stockage est requise pour lire les fichiers audio locaux</string>
     <string name="already_downloaded">Déjà téléchargé</string>
@@ -286,8 +281,6 @@
     <string name="first_button">Premier bouton</string>
     <string name="got_it">Compris</string>
     <string name="pause">Pause</string>
-    <string name="shuffle_on">Lecture aléatoire activée</string>
-    <string name="shuffle_off">Lecture aléatoire désactivée</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stéréo</string>
     <string name="history">Historique</string>
@@ -391,7 +384,6 @@
     <string name="quality_per_track">%1$s · %2$s par piste</string>
     <string name="queued">En file d\'attente</string>
     <string name="remove">Retirer</string>
-    <string name="remove_from_liked">Retirer de Musique que j\'aime</string>
     <string name="remove_from_playlist">Retirer de cette playlist</string>
     <string name="rename_playlist">Renommer la playlist</string>
     <string name="reorder_songs">Réorganiser les titres</string>
@@ -536,7 +528,6 @@
     <string name="top_song">Meilleure chanson</string>
     <string name="when_you_listen_the_most">Quand vous écoutez le plus</string>
     <string name="your_biggest_day">Votre plus grosse journée : %1$s</string>
-    <string name="your_listening_experience">Votre expérience d\'écoute</string>
     <string name="your_lyrics_card">Votre carte de paroles</string>
     <string name="your_replay">Votre Replay</string>
     <plurals name="replay_artist_count">
@@ -814,7 +805,6 @@
     <string name="personal">Personnel</string>
 
 
-    <string name="playlist_action">Playlist</string>
 
     <string name="prefer_usb_dac">Préférer le DAC USB</string>
     <string name="loudness_normalization">Normalisation du volume</string>

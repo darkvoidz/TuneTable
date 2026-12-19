@@ -55,12 +55,7 @@
     <string name="songs">Песни</string>
     <string name="artists">Исполнители</string>
     <string name="albums">Альбомы</string>
-    <string name="search_empty">Ищите миллионы песен на YouTube Music.</string>
-    <string name="recent_searches">Недавние запросы</string>
     <string name="clear">Очистить</string>
-    <string name="search_hint">Исполнители, песни, тексты и многое другое</string>
-    <string name="recent_search_edit">Изменить «%1$s»</string>
-    <string name="recent_search_remove">Удалить «%1$s» из недавних запросов</string>
     <string name="storage_required_save">Для сохранения песен нужен доступ к хранилищу</string>
     <string name="storage_required_read">Для чтения локальных аудиофайлов нужно разрешение на доступ к хранилищу</string>
     <string name="already_downloaded">Уже загружено</string>
@@ -291,8 +286,6 @@
     <string name="first_button">Первая кнопка</string>
     <string name="got_it">Понятно</string>
     <string name="pause">Пауза</string>
-    <string name="shuffle_on">Перемешивание включено</string>
-    <string name="shuffle_off">Перемешивание выключено</string>
     <string name="mono">Моно</string>
     <string name="stereo">Стерео</string>
     <string name="history">История</string>
@@ -404,7 +397,6 @@
     <string name="quality_per_track">%1$s · %2$s за трек</string>
     <string name="queued">В очереди</string>
     <string name="remove">Удалить</string>
-    <string name="remove_from_liked">Удалить из понравившейся музыки</string>
     <string name="remove_from_playlist">Удалить из этого плейлиста</string>
     <string name="rename_playlist">Переименовать плейлист</string>
     <string name="reorder_songs">Изменить порядок треков</string>
@@ -552,7 +544,6 @@
     <string name="top_song">Топ-песня</string>
     <string name="when_you_listen_the_most">Когда вы слушаете больше всего</string>
     <string name="your_biggest_day">Ваш самый насыщенный день: %1$s</string>
-    <string name="your_listening_experience">Ваш опыт прослушивания</string>
     <string name="your_lyrics_card">Ваша карточка с текстом</string>
     <string name="your_replay">Ваш Replay</string>
     <plurals name="replay_artist_count">
@@ -836,7 +827,6 @@
     <string name="personal">Личный</string>
 
 
-    <string name="playlist_action">Плейлист</string>
 
     <string name="prefer_usb_dac">Предпочитать USB ЦАП</string>
     <string name="loudness_normalization">Нормализация громкости</string>

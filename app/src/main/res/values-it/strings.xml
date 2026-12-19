@@ -73,12 +73,7 @@
     <string name="songs">Brani</string>
     <string name="artists">Artisti</string>
     <string name="albums">Album</string>
-    <string name="search_empty">Cerca milioni di brani su YouTube Music.</string>
-    <string name="recent_searches">Ricerche recenti</string>
     <string name="clear">Cancella</string>
-    <string name="search_hint">Artisti, brani, testi e altro</string>
-    <string name="recent_search_edit">Modifica “%1$s”</string>
-    <string name="recent_search_remove">Rimuovi “%1$s” dalle ricerche recenti</string>
     <string name="storage_required_save">È necessario l\'accesso allo spazio di archiviazione per salvare i brani</string>
     <string name="storage_required_read">È necessaria l\'autorizzazione di archiviazione per leggere i file audio locali</string>
     <string name="already_downloaded">Già scaricato</string>
@@ -320,8 +315,6 @@
     <string name="first_button">Primo pulsante</string>
     <string name="got_it">Capito</string>
     <string name="pause">Pausa</string>
-    <string name="shuffle_on">Casuale attivo</string>
-    <string name="shuffle_off">Casuale disattivo</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
     <string name="history">Cronologia</string>
@@ -429,7 +422,6 @@
     <string name="quality_per_track">%1$s · %2$s per brano</string>
     <string name="queued">In coda</string>
     <string name="remove">Rimuovi</string>
-    <string name="remove_from_liked">Rimuovi da Musica che mi piace</string>
     <string name="remove_from_playlist">Rimuovi da questa playlist</string>
     <string name="rename_playlist">Rinomina playlist</string>
     <string name="reorder_songs">Riordina brani</string>
@@ -574,7 +566,6 @@
     <string name="top_song">Brano più ascoltato</string>
     <string name="when_you_listen_the_most">Quando ascolti di più</string>
     <string name="your_biggest_day">Il tuo giorno più intenso: %1$s</string>
-    <string name="your_listening_experience">La tua esperienza di ascolto</string>
     <string name="your_lyrics_card">La tua scheda di testo</string>
     <string name="your_replay">Il tuo Replay</string>
     <plurals name="replay_artist_count">
@@ -627,7 +618,6 @@
     <string name="smb_disconnect">Disconnetti</string>
     <string name="smb_test_failed">Impossibile raggiungerlo: %1$s</string>
     <string name="playlist">playlist</string>
-    <string name="playlist_action">Playlist</string>
     <string name="open">Apri</string>
     <string name="open_playlist">Apri playlist</string>
     <string name="pin">Fissa</string>
