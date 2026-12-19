@@ -441,12 +441,12 @@ private fun MinimalRecentWall(
     val songs = recent.filter { it.videoId != null && it.browseId == null }
     val albums = recent.filter { it !in artists && it !in songs }
     // "recents" huge over the whole panel, like the other pages' titles; under it
-    // songs, albums, artists, pins and new, each under a medium light title.
+    // pins, songs, albums, artists and new, each under a medium light title.
     val groups = listOf(
+        stringResource(R.string.minimal_pins) to pins,
         stringResource(R.string.songs) to songs,
         stringResource(R.string.albums) to albums,
         stringResource(R.string.artists) to artists,
-        stringResource(R.string.minimal_pins) to pins,
         stringResource(R.string.minimal_new) to newItems,
     ).filter { it.second.isNotEmpty() }
     Box(
