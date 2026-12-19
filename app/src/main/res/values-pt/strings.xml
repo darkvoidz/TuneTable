@@ -1696,4 +1696,5 @@
     <string name="minimal_pins">fixados</string>
     <string name="minimal_recents">recentes</string>
     <string name="minimal_new">novo</string>
+    <string name="minimal_about">Sobre</string>
 </resources>

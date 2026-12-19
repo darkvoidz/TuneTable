@@ -1643,4 +1643,5 @@
     <string name="minimal_pins">sabitler</string>
     <string name="minimal_recents">son çalınanlar</string>
     <string name="minimal_new">yeni</string>
+    <string name="minimal_about">Hakkında</string>
 </resources>

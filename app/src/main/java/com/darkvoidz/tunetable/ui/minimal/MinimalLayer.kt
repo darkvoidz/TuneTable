@@ -1,5 +1,11 @@
 package com.darkvoidz.tunetable.ui.minimal
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Shuffle
 import com.darkvoidz.tunetable.ui.theme.rememberMinimalVisit
 import com.darkvoidz.tunetable.ui.theme.LocalMinimalVisit
 import com.darkvoidz.tunetable.ui.theme.minimalEntrance
@@ -1192,6 +1198,8 @@ private fun PlayRow(
     modifier: Modifier = Modifier,
     /** Pinned to the top of library: a small pin by its line under the name. */
     pinned: Boolean = false,
+    /** The song playing now: its name in the accent colour. */
+    highlight: Boolean = false,
 ) {
     Row(
         modifier
@@ -1212,7 +1220,7 @@ private fun PlayRow(
                 letterSpacing = 0.3.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = if (highlight) com.darkvoidz.tunetable.ui.theme.Accent.Start else MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1261,6 +1269,173 @@ private fun Cover(url: String?, size: Dp, modifier: Modifier = Modifier) {
 @OptIn(ExperimentalFoundationApi::class)
 private fun Modifier.itemClicks(onClick: () -> Unit, onLongPress: () -> Unit): Modifier =
     combinedClickable(onClick = onClick, onLongClick = onLongPress)
+
+// ---- Artist ----
+
+/**
+ * An artist's page in Minimal, laid out like library: the name huge and cut
+ * off at the top, play, shuffle and subscribe as plain words with a small
+ * line icon, then tab words — songs, each of the page's shelves, about — over
+ * rows with a play circle that plays straight away and a name that opens.
+ */
+@Composable
+internal fun MinimalArtistPage(
+    page: com.darkvoidz.tunetable.data.model.DetailPage,
+    songs: List<com.darkvoidz.tunetable.data.model.Song>,
+    currentSong: com.darkvoidz.tunetable.data.model.Song?,
+    isPlaying: Boolean,
+    onBack: (() -> Unit)?,
+    onMenu: (() -> Unit)?,
+    onSongClick: (List<com.darkvoidz.tunetable.data.model.Song>, Int) -> Unit,
+    onSongLongPress: (com.darkvoidz.tunetable.data.model.Song) -> Unit,
+    onPlay: () -> Unit,
+    onTogglePause: () -> Unit,
+    onShuffle: () -> Unit,
+    onToggleSubscription: (() -> Unit)?,
+    onItem: (ShelfItem) -> Unit,
+    onPlayItem: ((ShelfItem) -> Unit)?,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+    bottomPadding: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val coverBehindOn by com.darkvoidz.tunetable.data.settings.AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
+    val glowOn by com.darkvoidz.tunetable.data.settings.AppSettings.minimalGlow.collectAsStateWithLifecycle()
+    val ink = MaterialTheme.colorScheme.onBackground
+    val shelves = page.sections.filter { it.items.isNotEmpty() }
+    val about = page.description?.takeIf { it.isNotBlank() }
+    val labels = buildList {
+        add(stringResource(R.string.songs))
+        shelves.forEach { add(it.title) }
+        if (about != null) add(stringResource(R.string.minimal_about))
+    }
+    var tab by rememberSaveable(page.browseId) { mutableIntStateOf(0) }
+    val selected = tab.coerceIn(0, labels.lastIndex)
+    val shift = rememberMinimalTabShift(selected)
+    val playingHere = currentSong != null && (
+        currentSong.playbackSourceId == page.browseId || songs.any { it.videoId == currentSong.videoId }
+        )
+    LazyColumn(
+        modifier
+            .fillMaxSize()
+            .background(if (coverBehindOn || glowOn) Color.Transparent else MaterialTheme.colorScheme.background)
+            .minimalTabSwipe(labels.size, selected) { tab = it },
+        contentPadding = PaddingValues(bottom = bottomPadding + 24.dp),
+    ) {
+        item(key = "title") { Box(Modifier.minimalEntrance(0)) { PageTitle(page.title) } }
+        // Back, the listeners and ⋯ on one line under the name, as on an album.
+        item(key = "line") {
+            Row(
+                Modifier
+                    .minimalEntrance(1)
+                    .padding(start = INSET - 12.dp, end = 4.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (onBack != null) {
+                    androidx.compose.material3.IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = ink)
+                    }
+                } else {
+                    Spacer(Modifier.width(12.dp))
+                }
+                Text(
+                    (page.monthlyListenerCount ?: page.subscriberCountText ?: page.subtitle).uppercase(),
+                    fontSize = 13.sp,
+                    letterSpacing = 0.6.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                    color = ink.copy(alpha = 0.5f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (onMenu != null) {
+                    androidx.compose.material3.IconButton(onClick = onMenu) {
+                        Icon(Icons.Rounded.MoreHoriz, contentDescription = stringResource(R.string.more), tint = ink)
+                    }
+                }
+            }
+        }
+        // Like library's folders: plain words with a small line icon.
+        var step = 2
+        if (songs.isNotEmpty()) {
+            val playStep = step++
+            item(key = "play") {
+                Box(Modifier.minimalEntrance(playStep)) {
+                    IconRow(
+                        if (playingHere && isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        stringResource(if (playingHere && isPlaying) R.string.pause else R.string.play),
+                    ) { if (playingHere) onTogglePause() else onPlay() }
+                }
+            }
+            val shuffleStep = step++
+            item(key = "shuffle") {
+                Box(Modifier.minimalEntrance(shuffleStep)) {
+                    IconRow(Icons.Rounded.Shuffle, stringResource(R.string.shuffle), onShuffle)
+                }
+            }
+        }
+        val subscription = page.subscription
+        if (subscription != null && onToggleSubscription != null) {
+            val subStep = step++
+            item(key = "subscribe") {
+                Box(Modifier.minimalEntrance(subStep)) {
+                    IconRow(
+                        if (subscription.subscribed) Icons.Rounded.Check else Icons.Rounded.Add,
+                        stringResource(if (subscription.subscribed) R.string.unsubscribe else R.string.subscribe),
+                        onToggleSubscription,
+                    )
+                }
+            }
+        }
+        item(key = "gap") { Spacer(Modifier.height(18.dp)) }
+        item(key = "tabs") { MinimalTabRow(labels, selected) { tab = it } }
+        val shelf = shelves.getOrNull(selected - 1)
+        when {
+            selected == 0 && songs.isEmpty() -> item(key = "songs-empty") {
+                Quiet(if (page.songs is UiState.Error) (page.songs as UiState.Error).message else if (page.songs is UiState.Loading) "…" else "—")
+            }
+            selected == 0 -> itemsIndexed(songs, key = { at, s -> "song:$at:${s.videoId}" }) { at, song ->
+                val row = ShelfItem(song.title, song.albumName?.takeIf { it.isNotBlank() } ?: song.artist, song.thumbnailUrl, song.videoId, null)
+                PlayRow(
+                    row,
+                    modifier = Modifier.minimalEntrance(at).minimalTabShift(shift),
+                    onOpen = { onSongClick(songs, at) },
+                    onPlay = { onSongClick(songs, at) },
+                    onLongPress = { onSongLongPress(song) },
+                    highlight = currentSong?.videoId == song.videoId,
+                )
+            }
+            shelf != null -> itemsIndexed(shelf.items, key = { at, _ -> "shelf:$selected:$at" }) { at, item ->
+                PlayRow(
+                    item,
+                    modifier = Modifier.minimalEntrance(at).minimalTabShift(shift),
+                    onOpen = { onItem(item) },
+                    // A video has nothing to open: tapping it plays it, as its circle does.
+                    onPlay = if (item.browseId != null && onPlayItem != null) {
+                        { onPlayItem(item) }
+                    } else {
+                        { onItem(item) }
+                    },
+                    onLongPress = { onItemLongPress?.invoke(item) },
+                )
+            }
+            about != null -> item(key = "about") {
+                Text(
+                    about,
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    fontWeight = FontWeight.Light,
+                    fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                    color = ink.copy(alpha = 0.85f),
+                    modifier = Modifier
+                        .minimalEntrance(0)
+                        .minimalTabShift(shift)
+                        .padding(horizontal = INSET, vertical = 8.dp),
+                )
+            }
+        }
+    }
+}
 
 // ---- Now playing line ----
 

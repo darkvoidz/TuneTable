@@ -1725,4 +1725,5 @@
     <string name="minimal_pins">закреплённое</string>
     <string name="minimal_recents">недавнее</string>
     <string name="minimal_new">новое</string>
+    <string name="minimal_about">Информация</string>
 </resources>

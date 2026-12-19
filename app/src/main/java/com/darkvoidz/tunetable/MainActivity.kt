@@ -2372,6 +2372,26 @@ private fun TuneTableApp(
         }
     }
 
+    /** Plays an album, playlist or artist card from the top without opening it: Minimal's play circles. */
+    val playShelfItem: (ShelfItem) -> Unit = { item ->
+        item.browseId?.let { id ->
+            val target = BrowseTarget(
+                browseId = id,
+                title = item.title,
+                subtitle = item.subtitle,
+                thumbnailUrl = item.thumbnailUrl,
+                type = viewModel.browseTypeOf(id) ?: BrowseType.OTHER,
+                downloadId = downloadIdFor(id),
+            )
+            withBrowseSongs(target) { songs ->
+                if (songs.isNotEmpty()) {
+                    QueueShuffle.disableForNextQueue()
+                    play(songs, 0)
+                }
+            }
+        }
+    }
+
     // ---- Downloads ----
     // Two permissions, and never both on one device: writing to the shared
     // Music folder needs storage access below API 29 and none at all from
@@ -3977,6 +3997,7 @@ private fun TuneTableApp(
                                     }
                                 },
                                 onSectionItemLongPress = onShelfLongPress,
+                                onPlaySectionItem = playShelfItem,
                                 // Only the page on its way in answers to the bar's
                                 // search button; one fading out keeps its list whole.
                                 searching = detailSearching && page.browseId == detail?.browseId,
@@ -5382,24 +5403,7 @@ private fun TuneTableApp(
                     }
                 },
                 onLibraryItem = onLibraryItemClick,
-                onPlayItem = { item ->
-                    item.browseId?.let { id ->
-                        val target = BrowseTarget(
-                            browseId = id,
-                            title = item.title,
-                            subtitle = item.subtitle,
-                            thumbnailUrl = item.thumbnailUrl,
-                            type = viewModel.browseTypeOf(id) ?: BrowseType.OTHER,
-                            downloadId = downloadIdFor(id),
-                        )
-                        withBrowseSongs(target) { songs ->
-                            if (songs.isNotEmpty()) {
-                                QueueShuffle.disableForNextQueue()
-                                play(songs, 0)
-                            }
-                        }
-                    }
-                },
+                onPlayItem = playShelfItem,
                 onItemLongPress = onShelfLongPress,
                 onOpenPlayer = { showNowPlaying = true },
                 onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },

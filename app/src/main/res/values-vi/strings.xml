@@ -1600,4 +1600,5 @@
     <string name="minimal_pins">đã ghim</string>
     <string name="minimal_recents">gần đây</string>
     <string name="minimal_new">mới</string>
+    <string name="minimal_about">Giới thiệu</string>
 </resources>

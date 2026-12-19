@@ -1661,4 +1661,5 @@
     <string name="minimal_pins">ピン留め</string>
     <string name="minimal_recents">最近</string>
     <string name="minimal_new">新着</string>
+    <string name="minimal_about">概要</string>
 </resources>

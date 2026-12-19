@@ -1696,4 +1696,5 @@
     <string name="minimal_pins">מוצמדים</string>
     <string name="minimal_recents">אחרונים</string>
     <string name="minimal_new">חדש</string>
+    <string name="minimal_about">אודות</string>
 </resources>

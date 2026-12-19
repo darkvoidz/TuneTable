@@ -389,6 +389,8 @@ fun DetailScreen(
      * page whose header never offered the button.
      */
     onToggleSubscription: (() -> Unit)? = null,
+    /** Plays one of the page's album, single or artist cards from the top, without opening it; Minimal's play circles. */
+    onPlaySectionItem: ((ShelfItem) -> Unit)? = null,
     /** Library state of releases shown as cards on this page, by browse id. */
     releaseLibrary: Map<String, LibraryState> = emptyMap(),
     onLoadReleaseLibrary: ((String) -> Unit)? = null,
@@ -588,7 +590,28 @@ fun DetailScreen(
         }
     }
 
-    AnimatedContent(
+    // Minimal: an artist's page in the library's style, with nothing of the photo page.
+    if (isArtist && LocalPanorama.current.minimal) {
+        com.darkvoidz.tunetable.ui.minimal.MinimalArtistPage(
+            page = page,
+            songs = songs,
+            currentSong = currentSong,
+            isPlaying = isPlaying,
+            onBack = onBack,
+            onMenu = onOpenMenu,
+            onSongClick = onSongClick,
+            onSongLongPress = onSongLongPress,
+            onPlay = { onPlay(songs) },
+            onTogglePause = onTogglePause,
+            onShuffle = { onShuffle(songs) },
+            onToggleSubscription = onToggleSubscription,
+            onItem = onSectionItemClick,
+            onPlayItem = onPlaySectionItem,
+            onItemLongPress = onSectionItemLongPress,
+            bottomPadding = contentPadding.calculateBottomPadding(),
+            modifier = modifier,
+        )
+    } else AnimatedContent(
         targetState = activeShelf,
         transitionSpec = {
             fadeIn(animationSpec = tween(220)) togetherWith fadeOut(animationSpec = tween(180))

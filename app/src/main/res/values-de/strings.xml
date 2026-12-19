@@ -1686,4 +1686,5 @@
     <string name="minimal_pins">angeheftet</string>
     <string name="minimal_recents">zuletzt</string>
     <string name="minimal_new">neu</string>
+    <string name="minimal_about">Info</string>
 </resources>

@@ -1736,4 +1736,5 @@
     <string name="minimal_pins">przypięte</string>
     <string name="minimal_recents">ostatnie</string>
     <string name="minimal_new">nowe</string>
+    <string name="minimal_about">Informacje</string>
 </resources>

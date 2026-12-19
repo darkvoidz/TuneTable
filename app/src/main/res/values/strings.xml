@@ -1540,4 +1540,5 @@
     <string name="minimal_pins">pins</string>
     <string name="minimal_recents">recents</string>
     <string name="minimal_new">new</string>
+    <string name="minimal_about">About</string>
 </resources>

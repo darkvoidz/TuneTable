@@ -1660,4 +1660,5 @@
     <string name="minimal_pins">已固定</string>
     <string name="minimal_recents">最近</string>
     <string name="minimal_new">新發行</string>
+    <string name="minimal_about">簡介</string>
 </resources>

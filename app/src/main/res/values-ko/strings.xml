@@ -1521,4 +1521,5 @@
     <string name="minimal_pins">고정</string>
     <string name="minimal_recents">최근</string>
     <string name="minimal_new">새 음악</string>
+    <string name="minimal_about">정보</string>
 </resources>
