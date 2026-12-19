@@ -22,6 +22,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import com.darkvoidz.tunetable.sharedui.resources.mixes_yours
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -161,6 +162,9 @@ fun MinimalLayer(
     // it always has. A release page or route on top handles its own back.
     // The page a regular page was opened from, to come back to when it closes.
     var returnTo by rememberSaveable { mutableStateOf(MinimalPage.START) }
+    // Kept here rather than on the start screen, so the recents panel is still
+    // open on coming back from an album opened off it.
+    val recentOpenState = rememberSaveable { mutableStateOf(false) }
     // YouTube's recently-played shelf is nearly all songs, so the albums and
     // artists in the recent wall come from TuneTable's own play history:
     // this month's, or all time when the month has none yet. Refreshed when
@@ -255,6 +259,7 @@ fun MinimalLayer(
                     },
                 )
                 else -> MinimalStart(
+                    recentOpenState = recentOpenState,
                     playing = song != null,
                     libraryCover = (libraryState as? UiState.Success)?.data?.shelves?.firstOrNull()?.items?.firstOrNull()?.thumbnailUrl,
                     recentTitle = (homeState as? UiState.Success)?.data?.firstOrNull()?.title,
@@ -302,6 +307,7 @@ fun MinimalLayer(
 
 @Composable
 private fun MinimalStart(
+    recentOpenState: androidx.compose.runtime.MutableState<Boolean>,
     playing: Boolean,
     libraryCover: String?,
     recentTitle: String?,
@@ -316,7 +322,7 @@ private fun MinimalStart(
     onItemLongPress: (ShelfItem) -> Unit = {},
 ) {
     // Swipe sideways on the start screen: pins, what you played last, and what's new.
-    var recentOpen by remember { mutableStateOf(false) }
+    var recentOpen by recentOpenState
     BackHandler(enabled = recentOpen) { recentOpen = false }
     val swipe = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
     // The start screen steps aside to the right as the panel comes in from the
@@ -428,13 +434,14 @@ private fun MinimalRecentWall(
     val artists = recent.filter { it.browseId?.startsWith("UC") == true }
     val songs = recent.filter { it.videoId != null && it.browseId == null }
     val albums = recent.filter { it !in artists && it !in songs }
+    // Recents first, then pins, then what's new.
     val sections = listOf(
-        stringResource(R.string.minimal_pins) to listOf("" to pins),
         stringResource(R.string.minimal_recents) to listOf(
             stringResource(R.string.songs) to songs,
             stringResource(R.string.albums) to albums,
             stringResource(R.string.artists) to artists,
         ),
+        stringResource(R.string.minimal_pins) to listOf("" to pins),
         stringResource(R.string.minimal_new) to listOf("" to newItems),
     ).map { (name, parts) -> name to parts.filter { it.second.isNotEmpty() } }
         .filter { it.second.isNotEmpty() }
@@ -457,15 +464,22 @@ private fun MinimalRecentWall(
             var step = 0
             sections.forEachIndexed { at, (name, parts) ->
                 val titleStep = step++
-                // Each group's name huge and cut off at its top, like a page title.
+                // Each group's name in light letters, whole, over its covers.
                 item(key = "title:$name") {
-                    Box(Modifier.minimalEntrance(titleStep)) {
-                        if (at == 0) {
-                            PageTitle(name)
-                        } else {
-                            MinimalPageTitle(name, Modifier.padding(top = 26.dp, bottom = 12.dp))
-                        }
-                    }
+                    Text(
+                        name.lowercase(),
+                        fontSize = 40.sp,
+                        lineHeight = 44.sp,
+                        fontWeight = FontWeight.Light,
+                        letterSpacing = (-0.5).sp,
+                        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .then(if (at == 0) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
+                            .padding(start = INSET - 2.dp, top = if (at == 0) 24.dp else 30.dp, bottom = 6.dp)
+                            .minimalEntrance(titleStep),
+                    )
                 }
                 parts.forEach { (label, list) ->
                 if (label.isNotEmpty()) {
@@ -486,35 +500,25 @@ private fun MinimalRecentWall(
                     val entrance = step++
                     item(key = "row:$name:$label:$row") {
                         Row(
-                            Modifier.padding(start = INSET, bottom = 10.dp).minimalEntrance(entrance),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            Modifier.padding(start = INSET, bottom = 2.dp).minimalEntrance(entrance),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            // Two covers across; the third column stays empty.
+                            // Two covers across, almost touching, with no names;
+                            // the rest of the width stays empty.
                             pair.forEach { item ->
-                                Column(
-                                    Modifier
+                                AsyncImage(
+                                    model = item.thumbnailUrl?.artworkAt(360),
+                                    contentDescription = item.title,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
                                         .weight(1f)
+                                        .aspectRatio(1f)
+                                        .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f))
                                         .itemClicks(onClick = { onOpen(item) }, onLongPress = { onLongPress(item) }),
-                                ) {
-                                    AsyncImage(
-                                        model = item.thumbnailUrl?.artworkAt(360),
-                                        contentDescription = item.title,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-                                    )
-                                    Text(
-                                        item.title.lowercase(),
-                                        fontSize = 13.sp,
-                                        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(top = 5.dp),
-                                    )
-                                }
+                                )
                             }
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
-                            Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.weight(0.9f))
                         }
                     }
                 }
@@ -1355,35 +1359,42 @@ internal fun MinimalArtistPage(
                 }
             }
         }
-        // Like library's folders: plain words with a small line icon.
-        var step = 2
-        if (songs.isNotEmpty()) {
-            val playStep = step++
-            item(key = "play") {
-                Box(Modifier.minimalEntrance(playStep)) {
-                    IconRow(
-                        if (playingHere && isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        stringResource(if (playingHere && isPlaying) R.string.pause else R.string.play),
-                    ) { if (playingHere) onTogglePause() else onPlay() }
-                }
-            }
-            val shuffleStep = step++
-            item(key = "shuffle") {
-                Box(Modifier.minimalEntrance(shuffleStep)) {
-                    IconRow(Icons.Rounded.Shuffle, stringResource(R.string.shuffle), onShuffle)
-                }
-            }
-        }
-        val subscription = page.subscription
-        if (subscription != null && onToggleSubscription != null) {
-            val subStep = step++
-            item(key = "subscribe") {
-                Box(Modifier.minimalEntrance(subStep)) {
-                    IconRow(
-                        if (subscription.subscribed) Icons.Rounded.Check else Icons.Rounded.Add,
-                        stringResource(if (subscription.subscribed) R.string.unsubscribe else R.string.subscribe),
-                        onToggleSubscription,
+        // The artist's photo, with play, shuffle and subscribe beside it as
+        // plain words, the way an album's page shows its cover.
+        item(key = "photo") {
+            val subscription = page.subscription
+            Row(
+                Modifier
+                    .minimalEntrance(2)
+                    .padding(horizontal = INSET, vertical = 6.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Box(Modifier.size(120.dp).background(ink.copy(alpha = 0.08f))) {
+                    AsyncImage(
+                        model = page.thumbnailUrl.artworkAt(480),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize(),
                     )
+                }
+                Spacer(Modifier.width(18.dp))
+                Column {
+                    if (songs.isNotEmpty()) {
+                        ArtistWord(
+                            if (playingHere && isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            stringResource(if (playingHere && isPlaying) R.string.pause else R.string.play),
+                            MaterialTheme.colorScheme.primary,
+                        ) { if (playingHere) onTogglePause() else onPlay() }
+                        ArtistWord(Icons.Rounded.Shuffle, stringResource(R.string.shuffle), ink, onShuffle)
+                    }
+                    if (subscription != null && onToggleSubscription != null) {
+                        ArtistWord(
+                            if (subscription.subscribed) Icons.Rounded.Check else Icons.Rounded.Add,
+                            stringResource(if (subscription.subscribed) R.string.unsubscribe else R.string.subscribe),
+                            ink.copy(alpha = 0.5f),
+                            onToggleSubscription,
+                        )
+                    }
                 }
             }
         }
@@ -1434,6 +1445,28 @@ internal fun MinimalArtistPage(
                 )
             }
         }
+    }
+}
+
+/** One of an artist's words beside the photo: a small icon and the word. */
+@Composable
+private fun ArtistWord(icon: ImageVector, text: String, color: Color, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .clickable(onClick = onClick)
+            .padding(vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = color.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text.lowercase(),
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Light,
+            fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+            color = color,
+            maxLines = 1,
+        )
     }
 }
 
