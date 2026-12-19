@@ -51,7 +51,8 @@ jobs:
     steps:
       # The whole history, so a short commit (75d1330) works as well as a
       # branch, a tag or a full commit. The notes are kept from the default
-      # branch first, since an older commit being released may predate them.
+      # branch first, since an older commit being released may predate them;
+      # failing that, they are read from the commit being released.
       - name: Checkout
         uses: actions/checkout@v6
         with:
@@ -68,6 +69,11 @@ jobs:
             echo "::error::Could not find the branch or commit '$REF'."
             exit 1
           }
+          # Notes written on the branch being released (a beta cut from a
+          # working branch) count too, when main has none for this tag.
+          if [ ! -f "$RUNNER_TEMP/notes/$TAG.md" ] && [ -f "docs/releases/$TAG.md" ]; then
+            cp "docs/releases/$TAG.md" "$RUNNER_TEMP/notes/"
+          fi
           echo "Building $(git rev-parse HEAD)"
         shell: bash
 
