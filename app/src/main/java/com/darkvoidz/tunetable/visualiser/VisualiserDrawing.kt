@@ -41,6 +41,7 @@ enum class VisualiserStyle(val id: String) {
     EQUALISER("equaliser"),
     STROBE_GRID("strobe_grid"),
     LYRIC_PULSE("lyric_pulse"),
+    LYRIC_TYPE("lyric_type"),
     SHUFFLE("shuffle"),
     ;
 
@@ -209,6 +210,7 @@ fun DrawScope.drawVisualiser(
         VisualiserStyle.STROBE_GRID -> drawStrobeGrid(s, a, b)
         // Its words are drawn by the canvas, which can measure text; this is the glow behind.
         VisualiserStyle.LYRIC_PULSE -> drawLyricGlow(s, a, b)
+        VisualiserStyle.LYRIC_TYPE -> drawLyricBars(s, a)
     }
 }
 
@@ -679,10 +681,37 @@ private fun DrawScope.drawStrobeGrid(s: VisualiserState, a: Color, b: Color) {
 
 private fun DrawScope.drawLyricGlow(s: VisualiserState, a: Color, b: Color) {
     drawRect(Color.Black)
-    val r = size.maxDimension * (0.45f + s.bass * 0.15f + s.beat * 0.08f)
+    // A glow that swells with the bass and flares on the kick.
+    val r = size.maxDimension * (0.42f + s.bass * 0.2f + s.beat * 0.14f)
     drawCircle(
-        Brush.radialGradient(listOf(lerp(Color.Black, b, 0.35f + s.beat * 0.25f), Color.Transparent), center, r),
+        Brush.radialGradient(listOf(lerp(Color.Black, lerp(b, a, s.beat), 0.4f + s.beat * 0.4f), Color.Transparent), center, r),
         r,
         center,
     )
+    // On every kick a ring bursts out from behind the words and fades.
+    if (s.beat > 0.02f) {
+        val grow = 1f - s.beat
+        drawCircle(
+            a.copy(alpha = s.beat * 0.55f),
+            radius = size.minDimension * (0.22f + grow * 0.6f),
+            center = center,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f + s.beat * 10f),
+        )
+    }
+}
+
+/** Lyric type: black, with thin bars at the foot moving with the music. */
+private fun DrawScope.drawLyricBars(s: VisualiserState, a: Color) {
+    drawRect(Color.Black)
+    val n = 12
+    val gap = 6f
+    val side = size.width * 0.05f
+    val bw = (size.width - side * 2 - gap * (n - 1)) / n
+    val floor = size.height * 0.93f
+    val tall = size.height * 0.12f
+    for (i in 0 until n) {
+        val band = s.bands[(i * VisualiserFeed.BANDS / n).coerceAtMost(VisualiserFeed.BANDS - 1)]
+        val h = 4f + band * tall
+        drawRect(a.copy(alpha = 1f - i * 0.06f), Offset(side + i * (bw + gap), floor - h), Size(bw, h))
+    }
 }

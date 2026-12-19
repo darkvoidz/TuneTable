@@ -1541,4 +1541,6 @@
     <string name="minimal_recents">recents</string>
     <string name="minimal_new">new</string>
     <string name="minimal_about">About</string>
+    <string name="visualiser_lyric_type">lyric type</string>
+    <string name="visualiser_lyric_type_desc">the word being sung, huge, a new one with every word</string>
 </resources>

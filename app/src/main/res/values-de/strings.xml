@@ -1687,4 +1687,6 @@
     <string name="minimal_recents">zuletzt</string>
     <string name="minimal_new">neu</string>
     <string name="minimal_about">Info</string>
+    <string name="visualiser_lyric_type">Lyrik-Typo</string>
+    <string name="visualiser_lyric_type_desc">das gesungene Wort riesig, mit jedem Wort ein neues</string>
 </resources>

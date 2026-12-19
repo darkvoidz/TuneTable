@@ -1661,4 +1661,6 @@
     <string name="minimal_recents">最近</string>
     <string name="minimal_new">新发行</string>
     <string name="minimal_about">简介</string>
+    <string name="visualiser_lyric_type">大字歌词</string>
+    <string name="visualiser_lyric_type_desc">正在唱的词放大显示，每个词换一次</string>
 </resources>

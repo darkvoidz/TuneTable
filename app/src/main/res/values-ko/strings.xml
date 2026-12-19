@@ -1522,4 +1522,6 @@
     <string name="minimal_recents">최근</string>
     <string name="minimal_new">새 음악</string>
     <string name="minimal_about">정보</string>
+    <string name="visualiser_lyric_type">큰 가사</string>
+    <string name="visualiser_lyric_type_desc">부르는 단어를 크게, 단어마다 새로</string>
 </resources>

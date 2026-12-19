@@ -58,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -97,6 +98,7 @@ private val VisualiserStyle.nameRes: Int
         VisualiserStyle.EQUALISER -> R.string.visualiser_equaliser
         VisualiserStyle.STROBE_GRID -> R.string.visualiser_strobe_grid
         VisualiserStyle.LYRIC_PULSE -> R.string.visualiser_lyric_pulse
+        VisualiserStyle.LYRIC_TYPE -> R.string.visualiser_lyric_type
         VisualiserStyle.SHUFFLE -> R.string.visualiser_shuffle
     }
 
@@ -117,6 +119,7 @@ private val VisualiserStyle.descRes: Int
         VisualiserStyle.EQUALISER -> R.string.visualiser_equaliser_desc
         VisualiserStyle.STROBE_GRID -> R.string.visualiser_strobe_grid_desc
         VisualiserStyle.LYRIC_PULSE -> R.string.visualiser_lyric_pulse_desc
+        VisualiserStyle.LYRIC_TYPE -> R.string.visualiser_lyric_type_desc
         VisualiserStyle.SHUFFLE -> R.string.visualiser_shuffle_desc
     }
 
@@ -150,19 +153,23 @@ fun VisualiserCanvas(
     val measurer = rememberTextMeasurer()
     val font = MaterialTheme.typography.bodyLarge.fontFamily
     val lines = VisualiserLyrics.lines
+    val motion = remember { LyricMotion() }
     Canvas(modifier) {
         @Suppress("UNUSED_EXPRESSION")
         tick
-        state.step(System.nanoTime(), playing)
+        val now = System.nanoTime()
+        state.step(now, playing)
         val pos = positionMs()
         val line = if (style == VisualiserStyle.LYRIC_PULSE && pos >= 0) VisualiserLyrics.at(lines, pos) else null
-        if (style == VisualiserStyle.LYRIC_PULSE && line == null) {
+        val word = if (style == VisualiserStyle.LYRIC_TYPE && pos >= 0) VisualiserLyrics.wordAt(lines, pos) else null
+        if ((style == VisualiserStyle.LYRIC_PULSE && line == null) || (style == VisualiserStyle.LYRIC_TYPE && word == null)) {
             // No synced lyrics for this song: the spectrum stands in.
             drawVisualiser(VisualiserStyle.SPECTRUM, state, a, b, cover)
         } else {
             drawVisualiser(style, state, a, b, cover)
         }
-        if (line != null) drawLyricWords(measurer, font, line.first, line.second, state, a)
+        if (line != null) drawLyricWords(measurer, font, line.first, line.second, state, a, motion, now)
+        if (word != null) drawLyricType(measurer, font, word, state, a, motion, now)
     }
 }
 
@@ -469,9 +476,70 @@ object VisualiserLyrics {
         val next = lines.drop(i + 1).firstOrNull { it.text.isNotBlank() }?.text ?: ""
         return lines[i].text to next
     }
+
+    /**
+     * The word being sung at [positionMs], with the words of its line before
+     * and after it. Word-synced lyrics say when each word starts; a line synced
+     * only as a whole spreads its words evenly over the time it is sung.
+     */
+    fun wordAt(lines: List<com.darkvoidz.tunetable.data.lyrics.LyricLine>?, positionMs: Long): LyricWordView? {
+        if (lines.isNullOrEmpty() || lines.all { it.timeMs <= 0L }) return null
+        var i = -1
+        for (k in lines.indices) if (lines[k].timeMs <= positionMs) i = k else break
+        if (i < 0) return LyricWordView("", "", lines.first().text, "start")
+        val line = lines[i]
+        val nextText = lines.drop(i + 1).firstOrNull { it.text.isNotBlank() }?.text ?: ""
+        if (line.text.isBlank()) return LyricWordView("", "", nextText, "gap:$i")
+        val timed = line.words.filter { it.text.isNotBlank() }
+        val texts: List<String>
+        val at: Int
+        if (timed.isNotEmpty()) {
+            texts = timed.map { it.text.trim() }
+            at = timed.indexOfLast { it.startMs <= positionMs }.coerceAtLeast(0)
+        } else {
+            texts = line.text.split(Regex("\\s+")).filter { it.isNotBlank() }
+            if (texts.isEmpty()) return LyricWordView("", "", nextText, "gap:$i")
+            val end = line.sungUntilMs ?: lines.getOrNull(i + 1)?.timeMs ?: (line.timeMs + 4_000L)
+            val span = ((end - line.timeMs).coerceIn(800L, 8_000L) * 0.9f)
+            at = ((positionMs - line.timeMs) / span * texts.size).toInt().coerceIn(0, texts.lastIndex)
+        }
+        return LyricWordView(
+            before = texts.take(at).joinToString(" "),
+            word = texts[at],
+            after = texts.drop(at + 1).joinToString(" "),
+            key = "$i:$at",
+        )
+    }
 }
 
-/** The sung line big in the middle, pumping with the kick, the next one dim under it. */
+/** One moment of [VisualiserLyrics.wordAt]: the word being sung, and its line either side. */
+data class LyricWordView(val before: String, val word: String, val after: String, val key: String)
+
+/** What a lyric visualiser shows changing over: the last line or word, and when it changed. */
+private class LyricMotion {
+    var key: String? = null
+    var previous: String = ""
+    var shown: String = ""
+    var changedAt = 0L
+
+    /** Notes [key] showing [text] at [now]; how far, 0 to 1, the change to it has gone. */
+    fun progress(key: String, text: String, now: Long, durationNanos: Long): Float {
+        if (key != this.key) {
+            previous = shown
+            shown = text
+            this.key = key
+            changedAt = now
+        }
+        val p = ((now - changedAt).toFloat() / durationNanos).coerceIn(0f, 1f)
+        return 1f - (1f - p) * (1f - p) * (1f - p)
+    }
+}
+
+/**
+ * The sung line big in the middle, the next one dim under it. The line swells
+ * on every kick and glows in the accent colour as it does; a new line rises
+ * into place as the last one floats up and fades.
+ */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLyricWords(
     measurer: androidx.compose.ui.text.TextMeasurer,
     font: androidx.compose.ui.text.font.FontFamily?,
@@ -479,26 +547,22 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLyricWords(
     next: String,
     s: VisualiserState,
     a: Color,
+    motion: LyricMotion,
+    now: Long,
 ) {
     val width = (size.width * 0.86f).toInt()
-    val scale = 1f + s.beat * 0.06f
-    val big = measurer.measure(
-        line,
-        androidx.compose.ui.text.TextStyle(
-            color = lerp(Color.White, a, 0.35f + s.beat * 0.4f),
-            fontSize = (34f * scale).sp,
-            lineHeight = (40f * scale).sp,
-            fontFamily = font,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        ),
-        constraints = androidx.compose.ui.unit.Constraints(maxWidth = width),
-        maxLines = 4,
+    val p = motion.progress(line, line, now, 320_000_000L)
+    val bigStyle = androidx.compose.ui.text.TextStyle(
+        fontSize = 34.sp,
+        lineHeight = 40.sp,
+        fontFamily = font,
+        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
     )
+    val big = measurer.measure(line, bigStyle, constraints = androidx.compose.ui.unit.Constraints(maxWidth = width), maxLines = 4)
     val small = measurer.measure(
         next,
         androidx.compose.ui.text.TextStyle(
-            color = Color.White.copy(alpha = 0.4f),
             fontSize = 18.sp,
             fontFamily = font,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Light,
@@ -507,8 +571,101 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLyricWords(
         constraints = androidx.compose.ui.unit.Constraints(maxWidth = width),
         maxLines = 2,
     )
-    val total = big.size.height + 24 + small.size.height
+    val gap = 24f
+    val total = big.size.height + gap + small.size.height
     val top = (size.height - total) / 2f
-    drawText(big, topLeft = Offset((size.width - big.size.width) / 2f, top))
-    drawText(small, topLeft = Offset((size.width - small.size.width) / 2f, top + big.size.height + 24))
+    val rise = 48.dp.toPx()
+    // The line that was sung, floating up and away.
+    if (p < 1f && motion.previous.isNotBlank()) {
+        val old = measurer.measure(motion.previous, bigStyle, constraints = androidx.compose.ui.unit.Constraints(maxWidth = width), maxLines = 4)
+        drawText(
+            old,
+            color = Color.White,
+            topLeft = Offset((size.width - old.size.width) / 2f, top - rise * p),
+            alpha = (1f - p) * 0.6f,
+        )
+    }
+    // The sung line: up into place, then a punch on every kick.
+    val punch = 1f + s.beat * 0.16f + s.bass * 0.04f
+    val bigTop = top + rise * (1f - p)
+    val pivot = Offset(size.width / 2f, bigTop + big.size.height / 2f)
+    withTransform({ scale(punch, punch, pivot) }) {
+        drawText(
+            big,
+            color = lerp(Color.White, a, 0.25f + s.beat * 0.55f),
+            topLeft = Offset((size.width - big.size.width) / 2f, bigTop),
+            alpha = p,
+            shadow = androidx.compose.ui.graphics.Shadow(a.copy(alpha = 0.35f + s.beat * 0.65f), Offset.Zero, 12f + s.beat * 48f),
+        )
+    }
+    drawText(
+        small,
+        color = Color.White,
+        topLeft = Offset((size.width - small.size.width) / 2f, top + big.size.height + gap + rise * 0.5f * (1f - p)),
+        alpha = 0.4f * p,
+    )
+}
+
+/**
+ * Lyric type: the word being sung huge and light, running off the edge, with
+ * the words already sung small above it and the rest of the line under it. A
+ * new word slides in from the side as the last one slides away.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLyricType(
+    measurer: androidx.compose.ui.text.TextMeasurer,
+    font: androidx.compose.ui.text.font.FontFamily?,
+    view: LyricWordView,
+    s: VisualiserState,
+    a: Color,
+    motion: LyricMotion,
+    now: Long,
+) {
+    val inset = 22.dp.toPx()
+    val width = (size.width - inset * 2).toInt()
+    val p = motion.progress(view.key, view.word, now, 220_000_000L)
+    val wordStyle = androidx.compose.ui.text.TextStyle(
+        fontSize = 112.sp,
+        lineHeight = 116.sp,
+        letterSpacing = (-4).sp,
+        fontFamily = font,
+        fontWeight = androidx.compose.ui.text.font.FontWeight.Light,
+    )
+    val before = measurer.measure(
+        view.before,
+        androidx.compose.ui.text.TextStyle(fontSize = 20.sp, fontFamily = font, fontWeight = androidx.compose.ui.text.font.FontWeight.Light),
+        constraints = androidx.compose.ui.unit.Constraints(maxWidth = width),
+        maxLines = 2,
+    )
+    val after = measurer.measure(
+        view.after,
+        androidx.compose.ui.text.TextStyle(fontSize = 44.sp, lineHeight = 52.sp, fontFamily = font, fontWeight = androidx.compose.ui.text.font.FontWeight.Light),
+        constraints = androidx.compose.ui.unit.Constraints(maxWidth = width),
+        maxLines = 3,
+    )
+    val top = size.height * 0.16f
+    drawText(before, color = Color.White, topLeft = Offset(inset, top), alpha = 0.38f)
+    val wordTop = top + before.size.height + 6.dp.toPx()
+    val left = -10.dp.toPx()
+    val slide = size.width * 0.35f
+    // The last word sliding off to the left.
+    if (p < 1f && motion.previous.isNotBlank()) {
+        val old = measurer.measure(motion.previous, wordStyle, softWrap = false, maxLines = 1)
+        drawText(old, color = Color.White, topLeft = Offset(left - slide * p, wordTop), alpha = 1f - p)
+    }
+    if (view.word.isNotBlank()) {
+        val word = measurer.measure(view.word, wordStyle, softWrap = false, maxLines = 1)
+        val punch = 1f + s.beat * 0.07f
+        val x = left + slide * (1f - p)
+        withTransform({ scale(punch, punch, Offset(x, wordTop + word.size.height / 2f)) }) {
+            drawText(
+                word,
+                color = Color.White,
+                topLeft = Offset(x, wordTop),
+                alpha = p,
+                shadow = androidx.compose.ui.graphics.Shadow(a.copy(alpha = s.beat * 0.8f), Offset.Zero, 8f + s.beat * 40f),
+            )
+        }
+    }
+    val afterTop = wordTop + with(this) { 116.sp.toPx() } + 4.dp.toPx()
+    drawText(after, color = Color.White, topLeft = Offset(inset, afterTop), alpha = 0.5f)
 }

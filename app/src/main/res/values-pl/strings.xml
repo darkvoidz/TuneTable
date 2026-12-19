@@ -1737,4 +1737,6 @@
     <string name="minimal_recents">ostatnie</string>
     <string name="minimal_new">nowe</string>
     <string name="minimal_about">Informacje</string>
+    <string name="visualiser_lyric_type">wielki tekst</string>
+    <string name="visualiser_lyric_type_desc">śpiewane słowo, ogromne, nowe z każdym słowem</string>
 </resources>

@@ -1661,4 +1661,6 @@
     <string name="minimal_recents">terbaru</string>
     <string name="minimal_new">baru</string>
     <string name="minimal_about">Tentang</string>
+    <string name="visualiser_lyric_type">lirik besar</string>
+    <string name="visualiser_lyric_type_desc">kata yang dinyanyikan, sangat besar, berganti tiap kata</string>
 </resources>

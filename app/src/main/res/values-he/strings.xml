@@ -1697,4 +1697,6 @@
     <string name="minimal_recents">אחרונים</string>
     <string name="minimal_new">חדש</string>
     <string name="minimal_about">אודות</string>
+    <string name="visualiser_lyric_type">מילים ענקיות</string>
+    <string name="visualiser_lyric_type_desc">המילה המושרת בענק, חדשה עם כל מילה</string>
 </resources>

@@ -1631,4 +1631,6 @@
     <string name="minimal_recents">recenti</string>
     <string name="minimal_new">novità</string>
     <string name="minimal_about">Info</string>
+    <string name="visualiser_lyric_type">testo gigante</string>
+    <string name="visualiser_lyric_type_desc">la parola cantata, enorme, una nuova a ogni parola</string>
 </resources>

@@ -1667,4 +1667,6 @@
     <string name="minimal_recents">ล่าสุด</string>
     <string name="minimal_new">ใหม่</string>
     <string name="minimal_about">เกี่ยวกับ</string>
+    <string name="visualiser_lyric_type">เนื้อเพลงตัวใหญ่</string>
+    <string name="visualiser_lyric_type_desc">คำที่กำลังร้องแบบตัวใหญ่ เปลี่ยนทุกคำ</string>
 </resources>

@@ -1687,4 +1687,6 @@
     <string name="minimal_recents">हाल के</string>
     <string name="minimal_new">नया</string>
     <string name="minimal_about">परिचय</string>
+    <string name="visualiser_lyric_type">बड़े बोल</string>
+    <string name="visualiser_lyric_type_desc">गाया जा रहा शब्द बहुत बड़ा, हर शब्द के साथ नया</string>
 </resources>

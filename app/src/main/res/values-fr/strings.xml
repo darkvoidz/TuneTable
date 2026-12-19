@@ -1693,4 +1693,6 @@
     <string name="minimal_recents">récents</string>
     <string name="minimal_new">nouveau</string>
     <string name="minimal_about">À propos</string>
+    <string name="visualiser_lyric_type">paroles géantes</string>
+    <string name="visualiser_lyric_type_desc">le mot chanté en très grand, un nouveau à chaque mot</string>
 </resources>

@@ -1662,4 +1662,6 @@
     <string name="minimal_recents">最近</string>
     <string name="minimal_new">新着</string>
     <string name="minimal_about">概要</string>
+    <string name="visualiser_lyric_type">ビッグ歌詞</string>
+    <string name="visualiser_lyric_type_desc">歌っている単語を大きく、単語ごとに切り替え</string>
 </resources>

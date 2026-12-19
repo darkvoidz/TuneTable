@@ -1726,4 +1726,6 @@
     <string name="minimal_recents">недавнее</string>
     <string name="minimal_new">новое</string>
     <string name="minimal_about">Информация</string>
+    <string name="visualiser_lyric_type">крупный текст</string>
+    <string name="visualiser_lyric_type_desc">поющееся слово крупно, новое с каждым словом</string>
 </resources>
