@@ -33,7 +33,7 @@ Your colour, your style, your player, and now two whole layouts to choose from.
 
 <br/>
 
-[**Panorama**](#panorama) · [**TuneTable layout**](#tunetable-layout) · [**New in 2.0**](#new-in-2) · [**Features**](#features) · [**Download**](#download) · [**Build**](#build) · [**Credits**](#credits)
+[**Panorama**](#panorama) · [**TuneTable layout**](#tunetable-layout) · [**New in 2.0**](#new-in-2) · [**Features**](#features) · [**Download**](#download) · [**Muzo addon**](#muzo-addon) · [**Build**](#build) · [**Credits**](#credits)
 
 <sub>TuneTable is a modified version of <a href="https://github.com/kushagrasinghx/BitChord"><b>BitChord</b></a> by <a href="https://github.com/kushagrasinghx"><b>kushagrasinghx</b></a>. All the credit for the app itself goes to BitChord's author and contributors. <a href="#credits">Support the original author ↓</a></sub>
 
@@ -311,6 +311,33 @@ The **Wear OS** watch app comes inside the phone app: install it on a paired wat
 
 <div align="center">
 
+<h1><a id="muzo-addon"></a>Muzo addon</h1>
+
+**Lossless FLAC from Muzo Data, as an addon you add yourself.**
+
+</div>
+
+[Muzo Data](https://data.kouzu.in/docs) is a third-party service that serves songs as FLAC, with a 320 kbps AAC fallback. The [`addons/muzo`](addons/muzo) folder holds a small Cloudflare Worker that connects it to TuneTable. Nothing about it is built into the app: you add it on the Sources screen like any other addon, with your own Muzo key.
+
+1. **Get a key.** Make a free account at [data.kouzu.in](https://data.kouzu.in/console) and copy your key. It starts with `muzo_live_`.
+2. **Deploy the Worker.** Make a free [Cloudflare](https://dash.cloudflare.com/sign-up) account, then go to Workers & Pages → Create → Create Worker. Click Deploy, then Edit code. Replace the code with the contents of [`addons/muzo/src/index.js`](addons/muzo/src/index.js) and click Deploy again. Leave "Protect with Cloudflare Access" off, or TuneTable can't reach it. If you prefer the command line, see [`addons/muzo/README.md`](addons/muzo/README.md).
+3. **Add it in TuneTable.** In Sources, add an addon and paste your Worker's address, then your key, then `manifest.json`:
+   ```
+   https://tunetable-muzo.yourname.workers.dev/muzo_live_YOURKEY/manifest.json
+   ```
+4. **Pick the quality.** Set the addon's quality to **Lossless (FLAC)** or **High (AAC 320 kbps)**.
+
+**Your key stays yours.** The Worker stores no key; it reads yours from the address and passes it to Muzo. Without it, the Worker refuses the request. Keep the full address private: don't post it in Discord, a screenshot or an issue. If a key leaks, roll it in the Muzo console and paste the new one into the address.
+
+**Limits.** Muzo's free tier gives 100 credits a day, reset at 00:00 UTC. A search costs 0.25 credit, starting a song costs 1, and the audio itself is free. That's roughly 80 to 100 songs a day. Cloudflare's free plan allows 100,000 Worker requests a day, and the audio doesn't pass through the Worker.
+
+> [!NOTE]
+> Muzo Data is run by a third party. TuneTable isn't affiliated with it and has no control over it: it can change or stop at any time, and where its audio comes from is its responsibility. Use it at your own discretion.
+
+---
+
+<div align="center">
+
 <h1><a id="build"></a>Build from source</h1>
 
 </div>
@@ -352,7 +379,7 @@ If you'd like to support the original BitChord author, you can do so here:
 
 <h1><a id="disclaimer"></a>Disclaimer & Legal Notice</h1>
 
-TuneTable is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
+TuneTable is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, Muzo Data, or any of their parent companies.
 
 * **No Media Hosting:** TuneTable does not host, upload, or store copyrighted music files. It operates strictly as an interface to scan local device storage or stream media directly from public, public-facing, or user-authenticated APIs.
 * **Fair Use & API Usage:** This software is created solely for personal research, educational, and fair-use purposes. The user is entirely responsible for ensuring their usage aligns with their local copyright laws and YouTube Terms of Service.
