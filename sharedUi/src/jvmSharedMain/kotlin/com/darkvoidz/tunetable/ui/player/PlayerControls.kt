@@ -1980,9 +1980,11 @@ internal fun AudioQualityCaption(modifier: Modifier = Modifier) {
     // Stats for nerds already shows the same line over the cover.
     val showNerdStats by PlayerSettings.showNerdStats.collectAsStateWithLifecycle()
     if (showNerdStats) return
-    val quality = rememberAudioQualityLine() ?: return
+    // Empty, not gone, until the decoder says: the line keeps its room so the
+    // player doesn't jump when the song changes.
+    val quality = rememberAudioQualityLine()
     Text(
-        text = quality,
+        text = quality.orEmpty(),
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
         color = chromeWhite(0.55f),
         maxLines = 1,

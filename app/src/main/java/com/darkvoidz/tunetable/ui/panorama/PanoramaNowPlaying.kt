@@ -1393,10 +1393,13 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                         )
                     }
                     // What is playing, on its own line under where it plays,
-                    // lined up with the output name.
-                    com.darkvoidz.tunetable.ui.player.rememberAudioQualityLine()?.let { quality ->
+                    // lined up with the output name. The line keeps its room
+                    // while a new song's decoder hasn't said yet, so nothing
+                    // above it moves when the song changes.
+                    run {
+                        val quality = com.darkvoidz.tunetable.ui.player.rememberAudioQualityLine()
                         Text(
-                            quality.lowercase(),
+                            quality?.lowercase().orEmpty(),
                             fontSize = 12.sp,
                             fontFamily = font,
                             color = ink.copy(alpha = 0.45f),
