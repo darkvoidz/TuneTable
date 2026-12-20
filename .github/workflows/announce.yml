@@ -1,0 +1,64 @@
+name: Announce on Discord
+
+# Posts a release to TuneTable's Discord server: stable releases to
+# #announcements with an @everyone ping, betas to #beta-announcements with a
+# Beta Tester ping, desktop releases without a ping.
+#
+# It runs by itself after the Release workflow publishes a release, and when a
+# release is published by hand on GitHub (a desktop release, say). A release
+# made by the Release workflow doesn't start other workflows (GitHub's rule for
+# its own token), which is why Release calls this one directly. To post one
+# again, run it from the Actions tab: Announce on Discord → Run workflow.
+#
+# Secrets it needs (Settings → Secrets and variables → Actions), each the URL
+# of a webhook made in that channel (Edit Channel → Integrations → Webhooks):
+#   DISCORD_WEBHOOK_ANNOUNCEMENTS  #announcements
+#   DISCORD_WEBHOOK_BETA           #beta-announcements
+# Without one, the run only leaves a warning; the release itself is unaffected.
+
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      DISCORD_WEBHOOK_ANNOUNCEMENTS:
+        required: false
+      DISCORD_WEBHOOK_BETA:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to announce, e.g. v2.1 or v2.1-beta3"
+        required: true
+      ping:
+        description: "Ping @everyone (stable) or Beta Testers (beta)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Post to Discord
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          PING: ${{ github.event_name != 'workflow_dispatch' || inputs.ping }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WEBHOOK_STABLE: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}
+          WEBHOOK_BETA: ${{ secrets.DISCORD_WEBHOOK_BETA }}
+          # Not secret: the Beta Tester role and the #beta-testing channel.
+          BETA_ROLE_ID: ${{ vars.DISCORD_BETA_ROLE_ID || '1583389446613762058' }}
+          BETA_FEEDBACK_CHANNEL_ID: ${{ vars.DISCORD_BETA_FEEDBACK_CHANNEL_ID || '1583389464460398634' }}
+        run: python3 .github/scripts/announce_release.py

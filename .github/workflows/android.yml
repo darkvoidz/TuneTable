@@ -172,3 +172,12 @@ jobs:
       - name: Remove the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks" keystore.properties
+
+  # Releases made with GitHub's own token don't start other workflows, so the
+  # Discord post is called from here rather than on the release event.
+  announce:
+    needs: release
+    uses: ./.github/workflows/announce.yml
+    with:
+      tag: ${{ inputs.tag }}
+    secrets: inherit
