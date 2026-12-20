@@ -1974,9 +1974,12 @@ fun rememberAudioQualityLine(): String? {
     return stats?.describe()
 }
 
-/** The quality line at the foot of the player, under the output row. */
+/** The quality line at the foot of the player, under the output row; not while stats for nerds is on. */
 @Composable
 internal fun AudioQualityCaption(modifier: Modifier = Modifier) {
+    // Stats for nerds already shows the same line over the cover.
+    val showNerdStats by PlayerSettings.showNerdStats.collectAsStateWithLifecycle()
+    if (showNerdStats) return
     val quality = rememberAudioQualityLine() ?: return
     Text(
         text = quality,
