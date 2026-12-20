@@ -1964,6 +1964,31 @@ internal fun OutputCaption(
     }
 }
 
+/**
+ * The stream that is playing, in one line: "FLAC · 16-bit · 44.1 kHz · 149 kbps
+ * · Stereo". Null until the decoder has said what it is.
+ */
+@Composable
+fun rememberAudioQualityLine(): String? {
+    val stats by NerdStats.current.collectAsStateWithLifecycle()
+    return stats?.describe()
+}
+
+/** The quality line at the foot of the player, under the output row. */
+@Composable
+internal fun AudioQualityCaption(modifier: Modifier = Modifier) {
+    val quality = rememberAudioQualityLine() ?: return
+    Text(
+        text = quality,
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+        color = chromeWhite(0.55f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
+        modifier = modifier.fillMaxWidth().additiveChrome(LocalPlayerChrome.current),
+    )
+}
+
 /** The three fields of a party the player draws — see [OutputPartyPill]. */
 private data class PartyBadge(
     val inParty: Boolean,

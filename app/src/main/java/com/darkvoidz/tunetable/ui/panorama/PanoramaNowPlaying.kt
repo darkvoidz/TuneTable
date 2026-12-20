@@ -1390,7 +1390,20 @@ private fun MinimalNowPlaying(model: PanoramaPlayerModel) {
                             color = ink.copy(alpha = 0.6f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
+                        // What is playing, beside where it plays.
+                        com.darkvoidz.tunetable.ui.player.rememberAudioQualityLine()?.let { quality ->
+                            Text(
+                                "  ·  " + quality.lowercase(),
+                                fontSize = 13.sp,
+                                fontFamily = font,
+                                color = ink.copy(alpha = 0.45f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(14.dp))
                 }

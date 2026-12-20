@@ -2012,6 +2012,11 @@ fun NowPlayingScreen(
                 )
             }
         }
+        // What is playing, under everything: codec, depth, rate, bitrate, channels.
+        if (captionRoom) {
+            Spacer(Modifier.height(if (nameInRow) 18.dp else 4.dp))
+            AudioQualityCaption()
+        }
     }
 
     // The drawers and dialogs the player raises over itself. Mounted beside
