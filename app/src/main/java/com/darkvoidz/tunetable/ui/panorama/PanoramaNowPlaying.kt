@@ -280,7 +280,9 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
                                 else -> 0
                             }
                             if (step != 0) {
-                                val next = (pane.ordinal + step).coerceIn(0, PlayerPane.entries.size - 1)
+                                // Round and round: past up next comes now playing again.
+                                val count = PlayerPane.entries.size
+                                val next = (pane.ordinal + step + count) % count
                                 lastPane = pane.ordinal
                                 pane = PlayerPane.entries[next]
                             }
@@ -296,7 +298,10 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
             AnimatedContent(
                 targetState = pane,
                 transitionSpec = {
-                    val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                    // The panes go round, so the way to slide is the short way
+                    // round: up next to now playing moves on, not back.
+                    val count = PlayerPane.entries.size
+                    val dir = if ((targetState.ordinal - initialState.ordinal + count) % count == 1) 1 else -1
                     if (model.motion) {
                         (slideInHorizontally(tween(420, easing = PanoramaEase)) { dir * it / 3 } + fadeIn(tween(240, 40))) togetherWith
                             (slideOutHorizontally(tween(260, easing = PanoramaEase)) { -dir * it / 6 } + fadeOut(tween(110)))
