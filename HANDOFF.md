@@ -282,7 +282,7 @@ Decisions (the user's words in brackets):
 - Later, not in this build: phone A typing another phone's address (today only a PC can dial
   by address); Wi-Fi Direct / Nearby for phones with no shared network.
 
-## Apple Music playlist import (23 Dec, branch `claude/gifted-darwin-qtz9c3`, not on main)
+## Apple Music playlist import (23 Dec, on main via PR #22; not in a release yet)
 - Library → Add from link now takes **Apple Music playlist and album links** too
   (`shared/.../data/apple/AppleMusicImporter.kt`). It reads the public music.apple.com page's
   embedded JSON (`serialized-server-data`): no Apple account, token or key; nothing plays from
