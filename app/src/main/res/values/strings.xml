@@ -1489,4 +1489,29 @@
     <string name="font_footer_panorama">Panorama keeps its thin weights in any font. Custom uses a font file from your phone.</string>
     <string name="panorama_cover_behind_animated">Play the animated cover</string>
     <string name="panorama_cover_behind_animated_subtitle">When the song has one. Pauses on Battery saver.</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">Hide AI-generated music</string>
+    <string name="ai_hide_music_subtitle">Keeps songs by AI artists out of Home, radio and autoplay</string>
+    <string name="ai_use_list">Community list of AI artists</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s artists · updated %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · downloads when you\'re online</string>
+    <string name="ai_use_label">YouTube Music\'s AI label</string>
+    <string name="ai_use_label_subtitle">Songs YouTube marks as AI-generated</string>
+    <string name="ai_hide_own">Hide in your own music too</string>
+    <string name="ai_hide_own_subtitle">Your playlists, likes and search. Off: they stay, with an AI tag</string>
+    <string name="ai_kept_artists">Artists you kept</string>
+    <string name="ai_marked_artists">Artists you hid</string>
+    <string name="ai_about_list">About the list</string>
+    <string name="ai_about_list_subtitle">Made by volunteers at AiSList, shared under CC BY-NC 4.0. It can be wrong: use ⋯ › Not AI to keep an artist</string>
+    <string name="ai_clear_kept_warning">Forget the artists you marked Not AI? The list and YouTube\'s label will decide for them again.</string>
+    <string name="ai_clear_marked_warning">Forget the artists you marked as AI? They\'ll show again unless the list or YouTube\'s label says otherwise.</string>
+    <string name="ai_not_ai">Not AI</string>
+    <string name="ai_not_ai_subtitle">Keep %1$s everywhere</string>
+    <string name="ai_mark_as_ai">Mark as AI</string>
+    <string name="ai_mark_as_ai_subtitle">Hide %1$s from Home, radio and autoplay</string>
+    <plurals name="ai_artists_count">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
+    </plurals>
 </resources>

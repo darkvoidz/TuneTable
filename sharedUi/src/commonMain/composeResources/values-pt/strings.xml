@@ -233,4 +233,5 @@
     <string name="library_sort_title_descending">Alfabética (Z a A)</string>
     <string name="library_view_grid">Grade</string>
     <string name="library_view_list">Lista</string>
+    <string name="ai_generated">Gerada por IA</string>
 </resources>

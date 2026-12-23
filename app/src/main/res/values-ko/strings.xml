@@ -1471,4 +1471,28 @@
     <string name="font_footer_panorama">Panorama는 어떤 글꼴에서도 얇은 굵기를 유지합니다. 사용자 지정은 휴대전화의 글꼴 파일을 사용합니다.</string>
     <string name="panorama_cover_behind_animated">움직이는 커버 재생</string>
     <string name="panorama_cover_behind_animated_subtitle">곡에 있을 때. 절전 모드에서는 일시정지됩니다.</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">AI 생성 음악 숨기기</string>
+    <string name="ai_hide_music_subtitle">AI 아티스트의 곡을 홈, 라디오, 자동 재생에서 제외합니다</string>
+    <string name="ai_use_list">AI 아티스트 커뮤니티 목록</string>
+    <string name="ai_use_list_subtitle">AiSList · 아티스트 %1$s명 · %2$s 업데이트</string>
+    <string name="ai_use_list_not_yet">AiSList · 온라인일 때 다운로드됩니다</string>
+    <string name="ai_use_label">YouTube Music의 AI 라벨</string>
+    <string name="ai_use_label_subtitle">YouTube가 AI 생성으로 표시한 곡</string>
+    <string name="ai_hide_own">내 음악에서도 숨기기</string>
+    <string name="ai_hide_own_subtitle">내 재생목록, 좋아요, 검색. 끄면 AI 태그와 함께 남습니다</string>
+    <string name="ai_kept_artists">유지한 아티스트</string>
+    <string name="ai_marked_artists">숨긴 아티스트</string>
+    <string name="ai_about_list">목록 정보</string>
+    <string name="ai_about_list_subtitle">AiSList 자원봉사자들이 만들고 CC BY-NC 4.0으로 공유합니다. 틀릴 수 있어요: ⋯ › AI 아님으로 아티스트를 유지하세요</string>
+    <string name="ai_clear_kept_warning">\'AI 아님\'으로 표시한 아티스트를 잊을까요? 목록과 YouTube 라벨이 다시 판단합니다.</string>
+    <string name="ai_clear_marked_warning">AI로 표시한 아티스트를 잊을까요? 목록이나 YouTube 라벨이 달리 말하지 않으면 다시 표시됩니다.</string>
+    <string name="ai_not_ai">AI 아님</string>
+    <string name="ai_not_ai_subtitle">%1$s 어디서나 유지</string>
+    <string name="ai_mark_as_ai">AI로 표시</string>
+    <string name="ai_mark_as_ai_subtitle">%1$s 홈, 라디오, 자동 재생에서 숨기기</string>
+    <plurals name="ai_artists_count">
+        <item quantity="other">아티스트 %d명</item>
+    </plurals>
 </resources>

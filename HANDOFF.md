@@ -295,6 +295,33 @@ Decisions (the user's words in brackets):
   Full library import by sign-in would need MusicKit for Android + the user's own Apple Developer
   key ($99/yr) and a token server; not started.
 
+## Hide AI music (built 19 Dec on `claude/elegant-rubin-oy5t4v`; merged into main 23 Dec; in 2.1 beta 3; not yet tried on a phone)
+Idea 3 from the Metrolist comparison. Mockup approved: artifact Ghb2p8f1S4x9UKJgGffhBJ (screens 4–5;
+screens 1–3 are Import, idea 2, still to build). The user chose to use AiSList.
+- Settings › Content preferences › **Hide AI-generated music** (off by default), and while on:
+  Community list (AiSList), YouTube Music's AI label, Hide in your own music too, Artists you
+  kept / hid (tap to clear), About the list (opens github.com/Override92/AiSList).
+- Core: `shared/.../data/ai/AiMusic.kt`. The list (CC BY-NC 4.0, so downloaded, not shipped):
+  both the channel-id and @handle files from raw.githubusercontent.com, at most once a day, kept
+  as sorted 64-bit hashes in `filesDir/ai/aislist.bin` (~180k entries, under 2 MB). Artists match
+  by channel id, or by name as a handle (spaces/punctuation dropped, 5+ characters).
+- YouTube's label: `Innertube.playerBadges` (ANDROID_MUSIC 9.49.51 `next` with a field mask; the
+  badge links support.google.com/youtube/answer/15447836, as Metrolist reads it). Asked only
+  for AutoPlay batches and Top Picks stations (`checkLabels`). **No song came back labelled from
+  this sandbox (US, anonymous), not even The Velvet Sundown**, so it is untested against a real
+  label; it may be region-limited.
+- Hidden from: AutoPlay/radio (`loadAutoplayTracks`), Top Picks (`TopPicks.queue`), Home shelves
+  (`homeShelvesShown`, Recently played excepted), Crate digging (`CrateSources.load`, the Library
+  crate only with Hide in your own music). Search, playlists and likes: an "AI" tag in `SongRow`
+  (`AiTag.kt`), or the row hidden with Hide in your own music. Playing a playlist still plays its
+  AI songs.
+- ⋯ menu: **Not AI** (keeps the artists, by id and name) / **Mark as AI**; saved in AppSettings
+  string sets `ai_kept_artists` / `ai_marked_artists`, so they go into backups.
+- Home cards now carry their artists (`ShelfItem.artists`) for this.
+- Tests: `shared/src/jvmTest/.../data/ai/AiMusicTest.kt`.
+- Next: Import (idea 2). Open question to the user: should liked songs from another app's backup
+  only become likes, or also go into a playlist?
+
 ## Open items
 - **Where we stopped (9 Dec):** Connect phone to phone is built (all of the plan above: Pair a
   device row and panel, Audio pipeline in the ⋯ menu, findable while playing + last address,

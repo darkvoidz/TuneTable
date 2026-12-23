@@ -1610,4 +1610,28 @@
     <string name="font_footer_panorama">Panorama mempertahankan ketebalan tipisnya di font apa pun. Kustom memakai file font dari ponselmu.</string>
     <string name="panorama_cover_behind_animated">Putar sampul animasi</string>
     <string name="panorama_cover_behind_animated_subtitle">Jika lagunya punya. Berhenti saat Penghemat baterai aktif.</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">Sembunyikan musik buatan AI</string>
+    <string name="ai_hide_music_subtitle">Menjauhkan lagu artis AI dari Beranda, radio, dan putar otomatis</string>
+    <string name="ai_use_list">Daftar komunitas artis AI</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s artis · diperbarui %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · diunduh saat kamu online</string>
+    <string name="ai_use_label">Label AI YouTube Music</string>
+    <string name="ai_use_label_subtitle">Lagu yang ditandai YouTube sebagai buatan AI</string>
+    <string name="ai_hide_own">Sembunyikan juga di musikmu</string>
+    <string name="ai_hide_own_subtitle">Playlist, suka, dan pencarianmu. Mati: tetap ada, dengan tag AI</string>
+    <string name="ai_kept_artists">Artis yang kamu simpan</string>
+    <string name="ai_marked_artists">Artis yang kamu sembunyikan</string>
+    <string name="ai_about_list">Tentang daftar ini</string>
+    <string name="ai_about_list_subtitle">Dibuat relawan AiSList, dibagikan dengan CC BY-NC 4.0. Bisa salah: pakai ⋯ › Bukan AI untuk menyimpan artis</string>
+    <string name="ai_clear_kept_warning">Lupakan artis yang kamu tandai Bukan AI? Daftar dan label YouTube akan menentukan lagi.</string>
+    <string name="ai_clear_marked_warning">Lupakan artis yang kamu tandai sebagai AI? Mereka akan muncul lagi kecuali daftar atau label YouTube berkata lain.</string>
+    <string name="ai_not_ai">Bukan AI</string>
+    <string name="ai_not_ai_subtitle">Simpan %1$s di mana saja</string>
+    <string name="ai_mark_as_ai">Tandai sebagai AI</string>
+    <string name="ai_mark_as_ai_subtitle">Sembunyikan %1$s dari Beranda, radio, dan putar otomatis</string>
+    <plurals name="ai_artists_count">
+        <item quantity="other">%d artis</item>
+    </plurals>
 </resources>

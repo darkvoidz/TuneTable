@@ -1686,4 +1686,31 @@
     <string name="font_footer_panorama">Panorama zachowuje cienkie odmiany w każdej czcionce. Własna używa pliku czcionki z telefonu.</string>
     <string name="panorama_cover_behind_animated">Odtwarzaj animowaną okładkę</string>
     <string name="panorama_cover_behind_animated_subtitle">Gdy utwór ją ma. Wstrzymywana w oszczędzaniu baterii.</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">Ukryj muzykę generowaną przez AI</string>
+    <string name="ai_hide_music_subtitle">Nie pokazuje utworów artystów AI na stronie głównej, w radiu i autoodtwarzaniu</string>
+    <string name="ai_use_list">Społecznościowa lista artystów AI</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s artystów · zaktualizowano %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · pobierze się, gdy będziesz online</string>
+    <string name="ai_use_label">Etykieta AI w YouTube Music</string>
+    <string name="ai_use_label_subtitle">Utwory oznaczone przez YouTube jako wygenerowane przez AI</string>
+    <string name="ai_hide_own">Ukryj też w swojej muzyce</string>
+    <string name="ai_hide_own_subtitle">Twoje playlisty, polubienia i wyszukiwanie. Wył.: zostają, z oznaczeniem AI</string>
+    <string name="ai_kept_artists">Zachowani artyści</string>
+    <string name="ai_marked_artists">Ukryci artyści</string>
+    <string name="ai_about_list">O liście</string>
+    <string name="ai_about_list_subtitle">Tworzona przez wolontariuszy AiSList, udostępniana na CC BY-NC 4.0. Może się mylić: ⋯ › To nie AI, by zachować artystę</string>
+    <string name="ai_clear_kept_warning">Zapomnieć artystów oznaczonych „To nie AI”? Znowu zdecyduje lista i etykieta YouTube.</string>
+    <string name="ai_clear_marked_warning">Zapomnieć artystów oznaczonych jako AI? Znów się pojawią, chyba że lista lub etykieta YouTube mówi inaczej.</string>
+    <string name="ai_not_ai">To nie AI</string>
+    <string name="ai_not_ai_subtitle">Zachowaj %1$s wszędzie</string>
+    <string name="ai_mark_as_ai">Oznacz jako AI</string>
+    <string name="ai_mark_as_ai_subtitle">Ukryj %1$s na stronie głównej, w radiu i autoodtwarzaniu</string>
+    <plurals name="ai_artists_count">
+        <item quantity="one">%d artysta</item>
+        <item quantity="few">%d artyści</item>
+        <item quantity="many">%d artystów</item>
+        <item quantity="other">%d artysty</item>
+    </plurals>
 </resources>

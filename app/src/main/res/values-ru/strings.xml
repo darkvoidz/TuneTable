@@ -1675,4 +1675,31 @@
     <string name="font_footer_panorama">Panorama сохраняет тонкие начертания в любом шрифте. «Своя» использует файл шрифта с телефона.</string>
     <string name="panorama_cover_behind_animated">Воспроизводить анимированную обложку</string>
     <string name="panorama_cover_behind_animated_subtitle">Если она есть у трека. Останавливается в режиме энергосбережения.</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">Скрывать музыку, созданную ИИ</string>
+    <string name="ai_hide_music_subtitle">Убирает песни ИИ-исполнителей из Главной, радио и автовоспроизведения</string>
+    <string name="ai_use_list">Список ИИ-исполнителей от сообщества</string>
+    <string name="ai_use_list_subtitle">AiSList · исполнителей: %1$s · обновлён %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · загрузится, когда будет интернет</string>
+    <string name="ai_use_label">Метка ИИ в YouTube Music</string>
+    <string name="ai_use_label_subtitle">Песни, которые YouTube отмечает как созданные ИИ</string>
+    <string name="ai_hide_own">Скрывать и в вашей музыке</string>
+    <string name="ai_hide_own_subtitle">Ваши плейлисты, лайки и поиск. Выкл.: остаются с меткой ИИ</string>
+    <string name="ai_kept_artists">Оставленные исполнители</string>
+    <string name="ai_marked_artists">Скрытые исполнители</string>
+    <string name="ai_about_list">О списке</string>
+    <string name="ai_about_list_subtitle">Составлен волонтёрами AiSList, распространяется по CC BY-NC 4.0. Может ошибаться: ⋯ › Не ИИ, чтобы оставить исполнителя</string>
+    <string name="ai_clear_kept_warning">Забыть исполнителей с отметкой «Не ИИ»? Снова будут решать список и метка YouTube.</string>
+    <string name="ai_clear_marked_warning">Забыть исполнителей, отмеченных как ИИ? Они снова появятся, если список или метка YouTube не скажут иначе.</string>
+    <string name="ai_not_ai">Не ИИ</string>
+    <string name="ai_not_ai_subtitle">Оставить %1$s везде</string>
+    <string name="ai_mark_as_ai">Отметить как ИИ</string>
+    <string name="ai_mark_as_ai_subtitle">Скрыть %1$s из Главной, радио и автовоспроизведения</string>
+    <plurals name="ai_artists_count">
+        <item quantity="one">%d исполнитель</item>
+        <item quantity="few">%d исполнителя</item>
+        <item quantity="many">%d исполнителей</item>
+        <item quantity="other">%d исполнителя</item>
+    </plurals>
 </resources>

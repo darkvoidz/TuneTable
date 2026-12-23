@@ -233,4 +233,5 @@
     <string name="library_sort_title_descending">Alfabetik (Z'den A'ya)</string>
     <string name="library_view_grid">Izgara</string>
     <string name="library_view_list">Liste</string>
+    <string name="ai_generated">Yapay zekâ ile üretildi</string>
 </resources>

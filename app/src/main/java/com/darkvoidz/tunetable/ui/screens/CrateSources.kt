@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import com.darkvoidz.tunetable.data.ai.AiMusic
 import com.darkvoidz.tunetable.data.YtMusicRepository
 import com.darkvoidz.tunetable.data.model.HomeShelf
 import com.darkvoidz.tunetable.data.model.SearchFilter
@@ -24,7 +25,16 @@ enum class CrateSource { FOR_YOU, VINYL, NEW_RELEASES, LIBRARY, ARTISTS, MIXED }
 internal object CrateSources {
     private const val CRATE_SIZE = 40
 
-    suspend fun load(source: CrateSource, forYou: List<ShelfItem>): List<ShelfItem> = when (source) {
+    /**
+     * The crate for [source]. Hide AI music applies as it does on Home: your
+     * own saved albums keep theirs unless Hide in your own music is on too.
+     */
+    suspend fun load(source: CrateSource, forYou: List<ShelfItem>): List<ShelfItem> =
+        loadAll(source, forYou).filterNot { item ->
+            (source != CrateSource.LIBRARY || AiMusic.hideInOwnMusic.value) && AiMusic.isAi(item)
+        }
+
+    private suspend fun loadAll(source: CrateSource, forYou: List<ShelfItem>): List<ShelfItem> = when (source) {
         CrateSource.FOR_YOU -> forYou
         CrateSource.VINYL -> madeForVinyl(VinylSettings.preset.value)
         CrateSource.NEW_RELEASES -> newReleases()

@@ -4,6 +4,7 @@ import com.darkvoidz.tunetable.auth.normalizeDataSyncId
 import com.darkvoidz.tunetable.data.model.Account
 import com.darkvoidz.tunetable.data.model.AccountChannel
 import com.darkvoidz.tunetable.data.model.ArtistNameIndex
+import com.darkvoidz.tunetable.data.model.creditedArtists
 import com.darkvoidz.tunetable.data.model.ArtistPage
 import com.darkvoidz.tunetable.data.model.ArtistRef
 import com.darkvoidz.tunetable.data.model.completeArtistCredits
@@ -301,7 +302,7 @@ object InnertubeParser {
             parseTwoRowItem(item.o("musicTwoRowItemRenderer"))
                 ?: parseResponsiveListItem(item.o("musicResponsiveListItemRenderer"))
                     ?.let { song ->
-                        ShelfItem(song.title, song.artist, song.thumbnailUrl, song.videoId, null, isVideo = song.isVideo)
+                        ShelfItem(song.title, song.artist, song.thumbnailUrl, song.videoId, null, isVideo = song.isVideo, artists = song.creditedArtists())
                     }
                 // A chart row with nothing to play — "Top artists" lists the
                 // artist alone, no track — falls through parseResponsiveListItem
@@ -322,7 +323,7 @@ object InnertubeParser {
         val title = shelf.o("title").runs()
         val items = shelf.a("contents").orEmpty().mapNotNull {
             parseResponsiveListItem(it.o("musicResponsiveListItemRenderer"))
-        }.map { ShelfItem(it.title, it.artist, it.thumbnailUrl, it.videoId, null, isVideo = it.isVideo) }
+        }.map { ShelfItem(it.title, it.artist, it.thumbnailUrl, it.videoId, null, isVideo = it.isVideo, artists = it.creditedArtists()) }
         if (items.isEmpty()) return null
         val shelfTitle = title.ifBlank { "For you" }
         return HomeShelf(shelfTitle, items, layout = shelfLayoutFor(shelfTitle, items, fromList = true))
@@ -1680,6 +1681,7 @@ object InnertubeParser {
         val thumbnails = renderer.o("thumbnailRenderer").o("musicThumbnailRenderer")
             .o("thumbnail").a("thumbnails")
         val subtitle = renderer.o("subtitle").runs()
+        val credited = creditsOf(renderer.o("subtitle").a("runs").orEmpty()).artists
         // A card with no browse target is a playable track, not an album,
         // playlist or artist; widescreen art on one of those means it's a
         // music-video upload rather than the catalogue track, which the
@@ -1709,6 +1711,7 @@ object InnertubeParser {
             videoId = videoId,
             browseId = resolvedBrowseId,
             isVideo = isVideo,
+            artists = credited,
         )
     }
 

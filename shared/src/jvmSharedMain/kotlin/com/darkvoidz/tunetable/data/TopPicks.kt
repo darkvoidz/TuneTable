@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.data
 
+import com.darkvoidz.tunetable.data.ai.AiMusic
 import com.darkvoidz.tunetable.data.DebugLog as Log
 import com.darkvoidz.tunetable.data.model.ArtistPage
 import com.darkvoidz.tunetable.data.model.ArtistRef
@@ -137,8 +138,19 @@ object TopPicks {
         return picked
     }
 
-    /** The queue a card starts. Never called for [TopPickKind.LATEST_RELEASE], which opens a page. */
-    suspend fun queue(pick: TopPick): Result<List<Song>> {
+    /**
+     * The queue a card starts. Never called for [TopPickKind.LATEST_RELEASE], which opens a page.
+     * Top Picks are the app choosing for you, so Hide AI music applies.
+     */
+    suspend fun queue(pick: TopPick): Result<List<Song>> = builtQueue(pick).map { songs ->
+        AiMusic.checkLabels(songs, max = AI_LABEL_CHECKS)
+        AiMusic.picked(songs)
+    }
+
+    /** How many of a station's songs are asked about YouTube's AI label before it starts. */
+    private const val AI_LABEL_CHECKS = 20
+
+    private suspend fun builtQueue(pick: TopPick): Result<List<Song>> {
         if (pick.kind == TopPickKind.MOOD) return moodQueue(pick)
         val target = pick.watch ?: return Result.failure(IllegalStateException("no queue behind ${pick.kind}"))
         if (pick.kind == TopPickKind.PERSONAL_STATION || pick.kind == TopPickKind.DISCOVERY_STATION) {

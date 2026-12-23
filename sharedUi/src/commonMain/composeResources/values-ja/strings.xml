@@ -233,4 +233,5 @@
     <string name="library_sort_title_descending">アルファベット順（Z→A）</string>
     <string name="library_view_grid">グリッド</string>
     <string name="library_view_list">リスト</string>
+    <string name="ai_generated">AI 生成</string>
 </resources>
