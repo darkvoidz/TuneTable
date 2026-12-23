@@ -23,10 +23,17 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Single track metadata extracted from a Spotify playlist. */
+/**
+ * One track read from a pasted playlist link — Spotify's, or Apple Music's
+ * (see [com.darkvoidz.tunetable.data.apple.AppleMusicImporter]), which also
+ * knows the album, length and explicit flag, so its matches can be stricter.
+ */
 data class SpotifyImportTrack(
     val title: String,
     val artist: String,
+    val album: String? = null,
+    val durationSec: Int? = null,
+    val isExplicit: Boolean? = null,
 )
 
 object SpotifyImporter {
@@ -270,6 +277,9 @@ object SpotifyImporter {
                     val target = TrackMatcher.Target(
                         title = track.title,
                         artist = track.artist,
+                        durationSec = track.durationSec,
+                        album = track.album,
+                        isExplicit = track.isExplicit,
                     )
                     val bestMatch = TrackMatcher.best(candidates, target) ?: candidates.firstOrNull()
 

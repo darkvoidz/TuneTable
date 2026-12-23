@@ -264,6 +264,7 @@ The same app on your PC, with Panorama, lyrics and downloads. Your phone can be 
 #### Connectivity & Accounts
 - **Sign in with your Google account** for personalized content.
 - **Spotify integration** — connect your account to play your playlists and Liked Songs.
+- **Bring playlists over by link** — paste a shared Spotify or Apple Music playlist (or album) link and its songs are matched on YouTube Music.
 - **Discord Rich Presence** — sign in with Discord's own Authorize screen (no account token), live track/artist/album and progress.
 - **Scrobbling** to Last.fm and ListenBrainz.
 - **Pluggable sources** — add, edit, test and health-check module sources.

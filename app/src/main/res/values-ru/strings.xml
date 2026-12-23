@@ -1205,12 +1205,14 @@
     <string name="spotify_disconnect">Отключить</string>
     <string name="spotify_empty_tracks">В этом плейлисте нет треков</string>
     <string name="spotify_import_button">Импорт</string>
-    <string name="spotify_import_description">Вставьте ссылку на плейлист из Spotify, YouTube Music или YouTube. Треки из Spotify ищутся в YouTube Music.</string>
-    <string name="spotify_import_description_local">Вставьте ссылку на плейлист из Spotify, YouTube Music или YouTube. Треки из Spotify ищутся в YouTube Music и сохраняются на этом устройстве.</string>
+    <string name="spotify_import_description">Вставьте ссылку на плейлист из Spotify, Apple Music, YouTube Music или YouTube. Треки из Spotify и Apple Music ищутся в YouTube Music.</string>
+    <string name="spotify_import_description_local">Вставьте ссылку на плейлист из Spotify, Apple Music, YouTube Music или YouTube. Треки из Spotify и Apple Music ищутся в YouTube Music и сохраняются на этом устройстве.</string>
     <string name="spotify_import_done">Импортирован «%1$s»</string>
     <string name="spotify_import_empty_playlist">В этом плейлисте нет треков</string>
     <string name="spotify_import_failed">Не удалось импортировать плейлист: %1$s</string>
     <string name="spotify_import_fetching">Читаем плейлист Spotify…</string>
+    <string name="apple_import_fetching">Читаем плейлист Apple Music…</string>
+    <string name="apple_import_not_listed">Страница Apple Music показала только часть треков, поэтому %1$d не импортировано.</string>
     <string name="spotify_import_hint">Ссылка на плейлист</string>
     <string name="spotify_import_invalid">Это не ссылка на плейлист.</string>
     <string name="spotify_import_local_fallback">Не удалось создать её на YouTube Music, поэтому «%1$s» сохранена на этом устройстве.</string>
