@@ -1593,4 +1593,8 @@
     <string name="minimal_about">Giới thiệu</string>
     <string name="visualiser_lyric_type">lời to</string>
     <string name="visualiser_lyric_type_desc">từ đang hát thật lớn, đổi theo từng từ</string>
+    <string name="merge_history">Thêm lịch sử nghe</string>
+    <string name="merge_history_subtitle">Thêm Replay từ bản sao lưu TuneTable hoặc BitChord vào dữ liệu hiện có. Cài đặt giữ nguyên.</string>
+    <string name="merge_history_succeeded">Đã thêm %1$s phút nghe</string>
+    <string name="merge_history_nothing">Không có gì mới: những ngày đó đã có ở đây</string>
 </resources>

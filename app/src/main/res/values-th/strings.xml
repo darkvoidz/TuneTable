@@ -1659,4 +1659,8 @@
     <string name="minimal_about">เกี่ยวกับ</string>
     <string name="visualiser_lyric_type">เนื้อเพลงตัวใหญ่</string>
     <string name="visualiser_lyric_type_desc">คำที่กำลังร้องแบบตัวใหญ่ เปลี่ยนทุกคำ</string>
+    <string name="merge_history">เพิ่มประวัติการฟัง</string>
+    <string name="merge_history_subtitle">เพิ่ม Replay จากข้อมูลสำรองของ TuneTable หรือ BitChord เข้ากับที่มีอยู่ การตั้งค่าไม่เปลี่ยน</string>
+    <string name="merge_history_succeeded">เพิ่มการฟัง %1$s นาทีแล้ว</string>
+    <string name="merge_history_nothing">ไม่มีอะไรใหม่: วันเหล่านั้นมีอยู่แล้ว</string>
 </resources>

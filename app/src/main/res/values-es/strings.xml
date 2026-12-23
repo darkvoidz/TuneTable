@@ -1656,4 +1656,8 @@
     <string name="minimal_about">Acerca de</string>
     <string name="visualiser_lyric_type">letra gigante</string>
     <string name="visualiser_lyric_type_desc">la palabra que se canta, enorme, una nueva con cada palabra</string>
+    <string name="merge_history">Añadir historial de escucha</string>
+    <string name="merge_history_subtitle">Añade Replay de una copia de TuneTable o BitChord a lo que ya hay. Los ajustes no cambian.</string>
+    <string name="merge_history_succeeded">Se añadieron %1$s minutos de escucha</string>
+    <string name="merge_history_nothing">Nada nuevo que añadir: esos días ya están aquí</string>
 </resources>

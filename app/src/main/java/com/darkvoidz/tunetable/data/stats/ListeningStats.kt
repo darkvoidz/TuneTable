@@ -281,6 +281,11 @@ object ListeningStats {
      * month rather than a truncated one.
      */
     private suspend fun write(key: String, snapshot: StoredBucket) = writeLock.withLock {
+        writeNow(key, snapshot)
+    }
+
+    /** [write]'s body, for a caller that already holds [writeLock]. */
+    private fun writeNow(key: String, snapshot: StoredBucket) {
         runCatching {
             directory.mkdirs()
             val file = File(directory, "$key.json")
@@ -549,6 +554,116 @@ object ListeningStats {
                 }.onFailure { Log.w(TAG, "Could not import bucket $key", it) }
             }
         }
+    }
+
+    /** What [mergeAll] added: how much listening, and how many days it left out. */
+    data class MergeResult(val months: Int, val addedMs: Long, val skippedDays: Int)
+
+    /**
+     * Adds [buckets] to what is held, for "add listening history from a backup".
+     *
+     * Unlike [importAll], nothing here is replaced. A day this device already has
+     * listening for keeps its own, and the backup's listening on that day is left
+     * out, so plays that are in both (the same backup added twice, or a backup
+     * taken after switching) are never counted twice.
+     *
+     * Entries that carry a per-day breakdown lose exactly the days left out. Ones
+     * from older builds that don't are scaled by the share of the month's
+     * listening that was kept: the closest there is to the same rule.
+     */
+    suspend fun mergeAll(buckets: List<StoredBucket>): MergeResult = withContext(Dispatchers.IO) {
+        if (!ready) return@withContext MergeResult(0, 0L, 0)
+        flushAndAwait()
+        var months = 0
+        var addedMs = 0L
+        var skippedDays = 0
+        writeLock.withLock {
+            synchronized(lock) {
+                // Anything played since the flush reaches disk first, then the
+                // open month is dropped so the next sample reloads the merged one.
+                if (dirty) open?.let { writeNow(it.key, it.snapshot()) }
+                open = null
+                dirty = false
+                buckets.forEach { incoming ->
+                    val key = runCatching { YearMonth.parse(incoming.month).toString() }.getOrNull()
+                        ?: return@forEach
+                    val local = read(key)
+                    val here = local?.days.orEmpty().filterValues { it > 0 }.keys
+                    val keep: (Int) -> Boolean = { it !in here }
+                    val keepDate: (String) -> Boolean = { date ->
+                        date.takeLast(2).toIntOrNull()?.let(keep) ?: true
+                    }
+                    val total = incoming.days.values.sum()
+                    val kept = incoming.days.filter { keep(it.key) }.values.sum()
+                    skippedDays += incoming.days.count { it.value > 0 && !keep(it.key) }
+                    val share = when {
+                        total > 0 -> kept.toDouble() / total
+                        // No day breakdown at all: only safe into an empty month.
+                        here.isEmpty() -> 1.0
+                        else -> 0.0
+                    }
+                    if (share <= 0.0) return@forEach
+
+                    fun trimDays(days: Map<String, DayStats>) =
+                        days.filterKeys(keepDate).mapValues { DayStats(it.value.ms, it.value.plays) }.toMutableMap()
+
+                    fun scaledPlays(plays: Int) = Math.round(plays * share).toInt()
+
+                    val bucket = OpenBucket.of(key, local ?: StoredBucket(month = key))
+                    incoming.tracks.forEach { entry ->
+                        val trimmed = if (entry.days.isNotEmpty()) {
+                            val days = trimDays(entry.days)
+                            if (days.isEmpty()) return@forEach
+                            entry.copy(ms = days.values.sumOf { it.ms }, plays = days.values.sumOf { it.plays }, days = days)
+                        } else {
+                            entry.copy(ms = (entry.ms * share).toLong(), plays = scaledPlays(entry.plays), days = mutableMapOf())
+                        }
+                        if (trimmed.ms <= 0 && trimmed.plays <= 0) return@forEach
+                        bucket.tracks.merge(trimmed.id, trimmed) { a, b -> a.also { it.absorb(b) } }
+                    }
+                    fun trimName(entry: NameEntry): NameEntry? {
+                        val trimmed = if (entry.days.isNotEmpty()) {
+                            val days = trimDays(entry.days)
+                            if (days.isEmpty()) return null
+                            entry.copy(ms = days.values.sumOf { it.ms }, plays = days.values.sumOf { it.plays }, days = days)
+                        } else {
+                            entry.copy(ms = (entry.ms * share).toLong(), plays = scaledPlays(entry.plays), days = mutableMapOf())
+                        }
+                        return trimmed.takeIf { it.ms > 0 || it.plays > 0 }
+                    }
+                    incoming.artists.forEach { entry ->
+                        val trimmed = trimName(entry) ?: return@forEach
+                        val lead = trimmed.copy(name = primaryArtist(trimmed.name) ?: trimmed.name)
+                        bucket.artists.merge(lead.name.lowercase(Locale.ROOT), lead) { a, b -> a.also { it.absorb(b) } }
+                    }
+                    incoming.albums.forEach { entry ->
+                        val trimmed = trimName(entry) ?: return@forEach
+                        bucket.albums.merge(albumKey(trimmed.id, trimmed.name, trimmed.sub.orEmpty()), trimmed) { a, b -> a.also { it.absorb(b) } }
+                    }
+                    repeat(24) { bucket.hours[it] += (incoming.hours.getOrElse(it) { 0L } * share).toLong() }
+                    incoming.days.forEach { (day, ms) ->
+                        if (keep(day)) bucket.days[day] = (bucket.days[day] ?: 0L) + ms
+                    }
+                    fun mergeSubs(into: MutableMap<String, DayStats>, from: Map<String, DayStats>?) {
+                        from?.filterKeys(keepDate)?.forEach { (date, stats) ->
+                            into.merge(date, DayStats(stats.ms, stats.plays)) { a, b -> DayStats(a.ms + b.ms, a.plays + b.plays) }
+                        }
+                    }
+                    mergeSubs(bucket.trackDays, incoming.trackDays)
+                    mergeSubs(bucket.artistDays, incoming.artistDays)
+                    mergeSubs(bucket.albumDays, incoming.albumDays)
+                    bucket.tracks.trimTo(MAX_TRACKS) { it.ms }
+                    bucket.artists.trimTo(MAX_NAMES) { it.ms }
+                    bucket.albums.trimTo(MAX_NAMES) { it.ms }
+                    writeNow(key, bucket.snapshot())
+                    months++
+                    addedMs += if (total > 0) kept else incoming.hours.sum()
+                }
+                cached = null
+                version++
+            }
+        }
+        MergeResult(months, addedMs, skippedDays)
     }
 
     // ── Shapes ──────────────────────────────────────────────────────────────

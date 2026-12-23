@@ -1653,4 +1653,8 @@
     <string name="minimal_about">簡介</string>
     <string name="visualiser_lyric_type">大字歌詞</string>
     <string name="visualiser_lyric_type_desc">正在唱的詞放大顯示，每個詞換一次</string>
+    <string name="merge_history">加入收聽紀錄</string>
+    <string name="merge_history_subtitle">將 TuneTable 或 BitChord 備份中的 Replay 加入現有紀錄。設定保持不變。</string>
+    <string name="merge_history_succeeded">已加入 %1$s 分鐘的收聽</string>
+    <string name="merge_history_nothing">沒有新內容:這些日期已經在這裡</string>
 </resources>

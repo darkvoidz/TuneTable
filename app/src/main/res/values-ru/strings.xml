@@ -1718,4 +1718,8 @@
     <string name="minimal_about">Информация</string>
     <string name="visualiser_lyric_type">крупный текст</string>
     <string name="visualiser_lyric_type_desc">поющееся слово крупно, новое с каждым словом</string>
+    <string name="merge_history">Добавить историю прослушивания</string>
+    <string name="merge_history_subtitle">Добавляет Replay из резервной копии TuneTable или BitChord к имеющемуся. Настройки не меняются.</string>
+    <string name="merge_history_succeeded">Добавлено %1$s мин прослушивания</string>
+    <string name="merge_history_nothing">Нечего добавить: эти дни уже есть</string>
 </resources>

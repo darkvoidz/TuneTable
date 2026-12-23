@@ -1623,4 +1623,8 @@
     <string name="minimal_about">Info</string>
     <string name="visualiser_lyric_type">testo gigante</string>
     <string name="visualiser_lyric_type_desc">la parola cantata, enorme, una nuova a ogni parola</string>
+    <string name="merge_history">Aggiungi cronologia d’ascolto</string>
+    <string name="merge_history_subtitle">Aggiunge il Replay di un backup TuneTable o BitChord a quello presente. Le impostazioni restano invariate.</string>
+    <string name="merge_history_succeeded">Aggiunti %1$s minuti di ascolto</string>
+    <string name="merge_history_nothing">Niente di nuovo: quei giorni ci sono già</string>
 </resources>

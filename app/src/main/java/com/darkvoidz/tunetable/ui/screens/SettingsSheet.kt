@@ -447,6 +447,31 @@ fun SettingsScreen(
             )
         }
     }
+    // Adds a backup's listening history to this device's, settings untouched.
+    var mergeStatus by remember { mutableStateOf<String?>(null) }
+    val mergePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { source ->
+        if (source == null) return@rememberLauncherForActivityResult
+        backupScope.launch {
+            mergeStatus = Backup.mergeListeningFrom(context, source).fold(
+                onSuccess = { result ->
+                    val minutes = result.addedMs / 60_000L
+                    if (minutes <= 0L) {
+                        context.getString(R.string.merge_history_nothing)
+                    } else {
+                        context.getString(
+                            R.string.merge_history_succeeded,
+                            java.text.NumberFormat.getIntegerInstance().format(minutes),
+                        )
+                    }
+                },
+                onFailure = {
+                    context.getString(R.string.import_failed, it.message ?: context.getString(R.string.unknown_error))
+                },
+            )
+        }
+    }
     var showListenBrainzTokenDialog by remember { mutableStateOf(false) }
     var showLastfmLoginDialog by remember { mutableStateOf(false) }
     val scrobbleScope = rememberCoroutineScope()
@@ -2040,6 +2065,15 @@ fun SettingsScreen(
                     title = importDataTitle,
                     subtitle = importStatus ?: stringResource(R.string.import_data_subtitle),
                     onClick = { confirmImport = true },
+                )
+            }
+            val mergeHistoryTitle = stringResource(R.string.merge_history)
+            row(mergeHistoryTitle, "backup", "replay", "history", "bitchord", "merge") {
+                SettingsRow(
+                    icon = SfIcons.FileDownload,
+                    title = mergeHistoryTitle,
+                    subtitle = mergeStatus ?: stringResource(R.string.merge_history_subtitle),
+                    onClick = { mergePicker.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 )
             }
             val driveBackupTitle = stringResource(R.string.drive_backup_title)

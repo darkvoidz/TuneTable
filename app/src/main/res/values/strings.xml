@@ -1533,4 +1533,8 @@
     <string name="minimal_about">About</string>
     <string name="visualiser_lyric_type">lyric type</string>
     <string name="visualiser_lyric_type_desc">the word being sung, huge, a new one with every word</string>
+    <string name="merge_history">Add listening history</string>
+    <string name="merge_history_subtitle">Adds Replay from a TuneTable or BitChord backup to what’s here. Settings stay as they are.</string>
+    <string name="merge_history_succeeded">Added %1$s minutes of listening</string>
+    <string name="merge_history_nothing">Nothing new to add: those days are already here</string>
 </resources>

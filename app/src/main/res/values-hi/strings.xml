@@ -1679,4 +1679,8 @@
     <string name="minimal_about">परिचय</string>
     <string name="visualiser_lyric_type">बड़े बोल</string>
     <string name="visualiser_lyric_type_desc">गाया जा रहा शब्द बहुत बड़ा, हर शब्द के साथ नया</string>
+    <string name="merge_history">सुनने का इतिहास जोड़ें</string>
+    <string name="merge_history_subtitle">TuneTable या BitChord बैकअप का Replay यहाँ मौजूद डेटा में जोड़ता है। सेटिंग्स नहीं बदलतीं।</string>
+    <string name="merge_history_succeeded">%1$s मिनट सुनना जोड़ा गया</string>
+    <string name="merge_history_nothing">जोड़ने को कुछ नया नहीं: वे दिन पहले से यहाँ हैं</string>
 </resources>

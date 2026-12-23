@@ -1636,4 +1636,8 @@
     <string name="minimal_about">Hakkında</string>
     <string name="visualiser_lyric_type">dev sözler</string>
     <string name="visualiser_lyric_type_desc">söylenen kelime kocaman, her kelimede yenisi</string>
+    <string name="merge_history">Dinleme geçmişi ekle</string>
+    <string name="merge_history_subtitle">TuneTable veya BitChord yedeğindeki Replay’i buradakine ekler. Ayarlar değişmez.</string>
+    <string name="merge_history_succeeded">%1$s dakika dinleme eklendi</string>
+    <string name="merge_history_nothing">Eklenecek yeni bir şey yok: o günler zaten burada</string>
 </resources>

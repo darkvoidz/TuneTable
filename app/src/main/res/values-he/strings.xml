@@ -1689,4 +1689,8 @@
     <string name="minimal_about">אודות</string>
     <string name="visualiser_lyric_type">מילים ענקיות</string>
     <string name="visualiser_lyric_type_desc">המילה המושרת בענק, חדשה עם כל מילה</string>
+    <string name="merge_history">הוספת היסטוריית האזנה</string>
+    <string name="merge_history_subtitle">מוסיף את Replay מגיבוי של TuneTable או BitChord למה שכבר קיים. ההגדרות לא משתנות.</string>
+    <string name="merge_history_succeeded">נוספו %1$s דקות האזנה</string>
+    <string name="merge_history_nothing">אין מה להוסיף: הימים האלה כבר כאן</string>
 </resources>

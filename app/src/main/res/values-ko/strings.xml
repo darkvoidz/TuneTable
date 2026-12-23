@@ -1514,4 +1514,8 @@
     <string name="minimal_about">정보</string>
     <string name="visualiser_lyric_type">큰 가사</string>
     <string name="visualiser_lyric_type_desc">부르는 단어를 크게, 단어마다 새로</string>
+    <string name="merge_history">청취 기록 추가</string>
+    <string name="merge_history_subtitle">TuneTable 또는 BitChord 백업의 Replay를 지금 데이터에 더합니다. 설정은 그대로입니다.</string>
+    <string name="merge_history_succeeded">%1$s분의 청취를 추가했습니다</string>
+    <string name="merge_history_nothing">추가할 새 기록이 없습니다: 그 날짜는 이미 있습니다</string>
 </resources>

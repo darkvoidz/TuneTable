@@ -1654,4 +1654,8 @@
     <string name="minimal_about">概要</string>
     <string name="visualiser_lyric_type">ビッグ歌詞</string>
     <string name="visualiser_lyric_type_desc">歌っている単語を大きく、単語ごとに切り替え</string>
+    <string name="merge_history">再生履歴を追加</string>
+    <string name="merge_history_subtitle">TuneTable または BitChord のバックアップの Replay を今のデータに追加します。設定は変わりません。</string>
+    <string name="merge_history_succeeded">%1$s 分の再生を追加しました</string>
+    <string name="merge_history_nothing">追加するものはありません:その日はすでにあります</string>
 </resources>

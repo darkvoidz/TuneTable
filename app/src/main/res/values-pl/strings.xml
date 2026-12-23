@@ -1729,4 +1729,8 @@
     <string name="minimal_about">Informacje</string>
     <string name="visualiser_lyric_type">wielki tekst</string>
     <string name="visualiser_lyric_type_desc">śpiewane słowo, ogromne, nowe z każdym słowem</string>
+    <string name="merge_history">Dodaj historię słuchania</string>
+    <string name="merge_history_subtitle">Dodaje Replay z kopii TuneTable lub BitChord do tego, co już jest. Ustawienia się nie zmieniają.</string>
+    <string name="merge_history_succeeded">Dodano %1$s min słuchania</string>
+    <string name="merge_history_nothing">Nic nowego: te dni już tu są</string>
 </resources>

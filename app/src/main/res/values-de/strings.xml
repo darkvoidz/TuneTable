@@ -1679,4 +1679,8 @@
     <string name="minimal_about">Info</string>
     <string name="visualiser_lyric_type">Lyrik-Typo</string>
     <string name="visualiser_lyric_type_desc">das gesungene Wort riesig, mit jedem Wort ein neues</string>
+    <string name="merge_history">Hörverlauf hinzufügen</string>
+    <string name="merge_history_subtitle">Fügt Replay aus einem TuneTable- oder BitChord-Backup zum Vorhandenen hinzu. Einstellungen bleiben unverändert.</string>
+    <string name="merge_history_succeeded">%1$s Minuten Hören hinzugefügt</string>
+    <string name="merge_history_nothing">Nichts Neues: Diese Tage sind schon da</string>
 </resources>
