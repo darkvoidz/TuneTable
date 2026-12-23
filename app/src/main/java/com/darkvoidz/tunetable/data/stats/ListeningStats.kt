@@ -139,9 +139,22 @@ object ListeningStats {
         if (song.videoId.isBlank()) return
         val now = System.currentTimeMillis()
         val at = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
-        val dayKey = "${at.year}-${"%02d".format(at.monthValue)}-${"%02d".format(at.dayOfMonth)}"
         synchronized(lock) {
-            val bucket = bucketFor(YearMonth.from(at))
+            bucketFor(YearMonth.from(at)).add(song, playedMs, countsAsPlay, now)
+            dirty = true
+        }
+    }
+
+    /**
+     * Adds [playedMs] of [song], heard at [atMillis], to this bucket: the one
+     * piece of bookkeeping both a live sample and an imported play do.
+     */
+    private fun OpenBucket.add(song: Song, playedMs: Long, countsAsPlay: Boolean, atMillis: Long) {
+        val bucket = this
+        val now = atMillis
+        val at = Instant.ofEpochMilli(atMillis).atZone(ZoneId.systemDefault())
+        val dayKey = "${at.year}-${"%02d".format(at.monthValue)}-${"%02d".format(at.dayOfMonth)}"
+        run {
             val track = bucket.tracks.getOrPut(song.videoId) {
                 TrackEntry(
                     id = song.videoId,
@@ -154,7 +167,7 @@ object ListeningStats {
                 )
             }
             track.ms += playedMs
-            track.last = now
+            track.last = maxOf(track.last, now)
             // Filled in as it becomes known: a track queued from search reaches
             // the player with no album, and the lookup that finds one lands
             // while it is already playing. The entry was created without it.
@@ -237,7 +250,6 @@ object ListeningStats {
             bucket.hours[at.hour] += playedMs
             val day = at.dayOfMonth
             bucket.days[day] = (bucket.days[day] ?: 0L) + playedMs
-            dirty = true
         }
     }
 
@@ -549,6 +561,71 @@ object ListeningStats {
                 }.onFailure { Log.w(TAG, "Could not import bucket $key", it) }
             }
         }
+    }
+
+    // ── Another app's listening ─────────────────────────────────────────────
+
+    /** A play read out of another app's backup. [key] names it, so it is only ever added once. */
+    class ImportedPlay(val song: Song, val atMillis: Long, val playedMs: Long, val key: Long)
+
+    /**
+     * Adds [plays] to the months they happened in, and returns how many were
+     * new. Unlike [importAll] this adds rather than replaces: it is listening
+     * this device never heard, from another app.
+     *
+     * Each play is remembered by its [ImportedPlay.key], so importing the same
+     * backup again, or a later one that overlaps it, adds nothing twice. Plays
+     * older than the months kept here are skipped, as [prune] would drop them.
+     */
+    suspend fun importPlays(plays: List<ImportedPlay>): Int = withContext(Dispatchers.IO) {
+        if (!ready || plays.isEmpty()) return@withContext 0
+        flushAndAwait()
+        val oldest = YearMonth.now().minusMonths(KEEP_MONTHS.toLong() - 1)
+        val seen = importedKeys()
+        val fresh = plays.filter { it.atMillis > 0 && it.key !in seen && it.song.videoId.isNotBlank() }
+            .filter { YearMonth.from(Instant.ofEpochMilli(it.atMillis).atZone(ZoneId.systemDefault())) >= oldest }
+            .distinctBy { it.key }
+        val byMonth = fresh.groupBy { YearMonth.from(Instant.ofEpochMilli(it.atMillis).atZone(ZoneId.systemDefault())) }
+        for ((month, monthPlays) in byMonth) {
+            val key = month.toString()
+            val snapshot = synchronized(lock) {
+                val target = open?.takeIf { it.key == key }
+                    ?: OpenBucket.of(key, read(key) ?: StoredBucket(month = key))
+                monthPlays.forEach { target.add(it.song, it.playedMs, countsAsPlay = true, atMillis = it.atMillis) }
+                target.tracks.trimTo(MAX_TRACKS) { it.ms }
+                target.artists.trimTo(MAX_NAMES) { it.ms }
+                target.albums.trimTo(MAX_NAMES) { it.ms }
+                if (target === open) dirty = false
+                target.snapshot()
+            }
+            write(key, snapshot)
+        }
+        saveImportedKeys(seen + fresh.map { it.key })
+        cached = null
+        version++
+        fresh.size
+    }
+
+    private fun importedKeysFile() = File(directory, IMPORTED_KEYS)
+
+    private fun importedKeys(): Set<Long> = runCatching {
+        val bytes = importedKeysFile().takeIf { it.exists() }?.readBytes() ?: return emptySet()
+        val buffer = java.nio.ByteBuffer.wrap(bytes)
+        buildSet { while (buffer.remaining() >= 8) add(buffer.getLong()) }
+    }.getOrDefault(emptySet())
+
+    private fun saveImportedKeys(keys: Set<Long>) {
+        runCatching {
+            directory.mkdirs()
+            val buffer = java.nio.ByteBuffer.allocate(keys.size * 8)
+            keys.forEach { buffer.putLong(it) }
+            val temporary = File(directory, "$IMPORTED_KEYS.tmp")
+            temporary.writeBytes(buffer.array())
+            if (!temporary.renameTo(importedKeysFile())) {
+                importedKeysFile().delete()
+                temporary.renameTo(importedKeysFile())
+            }
+        }.onFailure { Log.w(TAG, "Could not remember imported plays", it) }
     }
 
     // ── Shapes ──────────────────────────────────────────────────────────────
@@ -957,6 +1034,9 @@ object ListeningStats {
 
     private const val TAG = "TuneTableListening"
     private const val DIRECTORY = "listening"
+
+    /** Which imported plays are already in; see [importPlays]. Not a month, so [months] skips it. */
+    private const val IMPORTED_KEYS = "imported-plays.bin"
 
     /** How far down the artist chart a page opening will send lookups for. */
     private const val ARTISTS_TO_RESOLVE = 15

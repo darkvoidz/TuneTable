@@ -1665,4 +1665,52 @@
         <item quantity="one">%d artiste</item>
         <item quantity="other">%d artistes</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">Importer</string>
+    <string name="import_intro">Récupérez votre musique depuis d\'autres apps et services.</string>
+    <string name="import_link_header">Une playlist</string>
+    <string name="import_link_hint">Collez un lien de playlist ou d\'album</string>
+    <string name="import_link_go">OK</string>
+    <string name="import_link_services">Fonctionne avec les liens Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal.</string>
+    <string name="import_file">Ouvrir un fichier de playlist</string>
+    <string name="import_file_subtitle">CSV, M3U ou une simple liste de titres</string>
+    <string name="import_library_header">Toute votre bibliothèque d\'une autre app</string>
+    <string name="import_backup">Ouvrir une sauvegarde</string>
+    <string name="import_backup_subtitle">Playlists, titres aimés et écoutes. TuneTable reconnaît l\'app d\'origine.</string>
+    <string name="import_backup_footer">Fonctionne avec les sauvegardes de Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord. Pour restaurer une sauvegarde TuneTable, utilisez Importer les données.</string>
+    <string name="import_reading_backup">Lecture de la sauvegarde…</string>
+    <string name="import_unsupported">TuneTable ne sait pas lire cette sauvegarde.</string>
+    <string name="import_file_failed">Impossible de lire le fichier : %1$s</string>
+    <string name="import_file_empty">Aucun titre dans ce fichier.</string>
+    <string name="import_backup_from">Sauvegarde de %1$s</string>
+    <string name="import_choose_header">Que récupérer</string>
+    <string name="import_playlists">Playlists</string>
+    <string name="import_playlists_count">%1$d playlists · %2$d titres</string>
+    <string name="import_likes">Titres aimés</string>
+    <string name="import_likes_account">%1$d titres, aimés sur votre compte et réunis dans « %2$s »</string>
+    <string name="import_likes_device">%1$d titres, réunis dans « %2$s » sur cet appareil</string>
+    <string name="import_liked_from">Aimés dans %1$s</string>
+    <string name="import_plays">Écoutes, pour Replay</string>
+    <string name="import_plays_since">%1$d écoutes depuis le %2$s</string>
+    <string name="import_saved">Albums et artistes enregistrés</string>
+    <string name="import_saved_count">%1$d albums · %2$d artistes</string>
+    <string name="import_and_more">et %1$d de plus</string>
+    <string name="import_goes_account">Va sur votre compte YouTube Music. Rien dans votre bibliothèque n\'est modifié ni supprimé.</string>
+    <string name="import_goes_device">Reste sur cet appareil, car vous n\'êtes pas connecté. Rien n\'est modifié ni supprimé.</string>
+    <string name="import_nothing">Rien à importer</string>
+    <string name="import_step_playlists">Création des playlists %1$d sur %2$d</string>
+    <string name="import_step_likes">Ajout des J\'aime %1$d sur %2$d</string>
+    <string name="import_step_plays">Ajout des écoutes à Replay…</string>
+    <string name="import_step_saved">Enregistrement des albums et artistes %1$d sur %2$d</string>
+    <string name="import_done_title">Votre bibliothèque %1$s est là</string>
+    <string name="import_done_plays">Écoutes ajoutées à Replay</string>
+    <string name="import_done_saved">Albums et artistes enregistrés</string>
+    <string name="import_missing_title">Titres introuvables : %1$d</string>
+    <string name="import_missing_subtitle">C\'étaient des fichiers de l\'autre téléphone ou ils ne sont pas sur YouTube Music. Tout le reste est arrivé.</string>
+    <string name="import_see_all">Tout voir (%1$d)</string>
+    <string name="import_kept_locally">%1$d playlists n\'ont pas pu être créées sur YouTube Music et ont été enregistrées sur cet appareil.</string>
+    <string name="import_reading_from">Lecture depuis %1$s…</string>
+    <string name="import_tidal_partial">Tidal ne partage que les %1$d premiers titres d\'une playlist ; le reste n\'a pas été importé.</string>
+    <string name="import_settings_subtitle">Playlists depuis des liens et fichiers, et sauvegardes d\'autres apps</string>
 </resources>

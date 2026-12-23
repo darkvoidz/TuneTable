@@ -1632,4 +1632,52 @@
     <plurals name="ai_artists_count">
         <item quantity="other">%d artis</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">Impor</string>
+    <string name="import_intro">Bawa musikmu dari aplikasi dan layanan lain.</string>
+    <string name="import_link_header">Sebuah playlist</string>
+    <string name="import_link_hint">Tempel tautan playlist atau album</string>
+    <string name="import_link_go">Buka</string>
+    <string name="import_link_services">Bisa dengan tautan dari Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal.</string>
+    <string name="import_file">Buka file playlist</string>
+    <string name="import_file_subtitle">CSV, M3U, atau daftar lagu biasa</string>
+    <string name="import_library_header">Seluruh koleksimu dari aplikasi lain</string>
+    <string name="import_backup">Buka cadangan</string>
+    <string name="import_backup_subtitle">Playlist, lagu yang disukai, dan putaran. TuneTable mengenali dari aplikasi mana asalnya.</string>
+    <string name="import_backup_footer">Bisa dengan cadangan dari Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord. Untuk memulihkan cadangan TuneTable sendiri, pakai Impor data.</string>
+    <string name="import_reading_backup">Membaca cadangan…</string>
+    <string name="import_unsupported">TuneTable tidak bisa membaca cadangan itu.</string>
+    <string name="import_file_failed">Tidak bisa membaca file: %1$s</string>
+    <string name="import_file_empty">Tidak ada lagu di file itu.</string>
+    <string name="import_backup_from">Cadangan dari %1$s</string>
+    <string name="import_choose_header">Yang dibawa</string>
+    <string name="import_playlists">Playlist</string>
+    <string name="import_playlists_count">%1$d playlist · %2$d lagu</string>
+    <string name="import_likes">Lagu yang disukai</string>
+    <string name="import_likes_account">%1$d lagu, disukai di akunmu dan dikumpulkan di “%2$s”</string>
+    <string name="import_likes_device">%1$d lagu, dikumpulkan di “%2$s” di perangkat ini</string>
+    <string name="import_liked_from">Disukai di %1$s</string>
+    <string name="import_plays">Putaran, untuk Replay</string>
+    <string name="import_plays_since">%1$d putaran sejak %2$s</string>
+    <string name="import_saved">Album dan artis tersimpan</string>
+    <string name="import_saved_count">%1$d album · %2$d artis</string>
+    <string name="import_and_more">dan %1$d lagi</string>
+    <string name="import_goes_account">Masuk ke akun YouTube Music-mu. Tidak ada isi koleksimu yang diubah atau dihapus.</string>
+    <string name="import_goes_device">Disimpan di perangkat ini karena kamu belum masuk. Tidak ada yang diubah atau dihapus.</string>
+    <string name="import_nothing">Tidak ada yang diimpor</string>
+    <string name="import_step_playlists">Membuat playlist %1$d dari %2$d</string>
+    <string name="import_step_likes">Menyukai lagu %1$d dari %2$d</string>
+    <string name="import_step_plays">Menambahkan putaran ke Replay…</string>
+    <string name="import_step_saved">Menyimpan album dan artis %1$d dari %2$d</string>
+    <string name="import_done_title">Koleksi %1$s-mu sudah masuk</string>
+    <string name="import_done_plays">Putaran ditambahkan ke Replay</string>
+    <string name="import_done_saved">Album dan artis disimpan</string>
+    <string name="import_missing_title">Lagu tidak ditemukan: %1$d</string>
+    <string name="import_missing_subtitle">Itu file di ponsel lain atau tidak ada di YouTube Music. Sisanya sudah masuk.</string>
+    <string name="import_see_all">Lihat semua %1$d</string>
+    <string name="import_kept_locally">%1$d playlist tidak bisa dibuat di YouTube Music, jadi disimpan di perangkat ini.</string>
+    <string name="import_reading_from">Membaca dari %1$s…</string>
+    <string name="import_tidal_partial">Tidal hanya membagikan %1$d lagu pertama sebuah playlist, jadi sisanya tidak dibawa.</string>
+    <string name="import_settings_subtitle">Playlist dari tautan dan file, serta cadangan aplikasi lain</string>
 </resources>

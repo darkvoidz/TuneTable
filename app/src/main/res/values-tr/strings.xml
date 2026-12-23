@@ -1616,4 +1616,52 @@
         <item quantity="one">%d sanatçı</item>
         <item quantity="other">%d sanatçı</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">İçe aktar</string>
+    <string name="import_intro">Müziğini başka uygulama ve hizmetlerden getir.</string>
+    <string name="import_link_header">Bir çalma listesi</string>
+    <string name="import_link_hint">Çalma listesi veya albüm bağlantısı yapıştır</string>
+    <string name="import_link_go">Git</string>
+    <string name="import_link_services">Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal bağlantılarıyla çalışır.</string>
+    <string name="import_file">Çalma listesi dosyası aç</string>
+    <string name="import_file_subtitle">CSV, M3U veya düz şarkı listesi</string>
+    <string name="import_library_header">Başka bir uygulamadaki tüm kitaplığın</string>
+    <string name="import_backup">Yedek aç</string>
+    <string name="import_backup_subtitle">Çalma listeleri, beğenilen şarkılar ve dinlemeler. TuneTable hangi uygulamadan geldiğini anlar.</string>
+    <string name="import_backup_footer">Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord yedekleriyle çalışır. TuneTable\'ın kendi yedeğini geri yüklemek için Verileri içe aktar\'ı kullan.</string>
+    <string name="import_reading_backup">Yedek okunuyor…</string>
+    <string name="import_unsupported">TuneTable bu yedeği okuyamıyor.</string>
+    <string name="import_file_failed">Dosya okunamadı: %1$s</string>
+    <string name="import_file_empty">Bu dosyada şarkı yok.</string>
+    <string name="import_backup_from">%1$s yedeği</string>
+    <string name="import_choose_header">Ne getirilecek</string>
+    <string name="import_playlists">Çalma listeleri</string>
+    <string name="import_playlists_count">%1$d çalma listesi · %2$d şarkı</string>
+    <string name="import_likes">Beğenilen şarkılar</string>
+    <string name="import_likes_account">%1$d şarkı, hesabında beğenilip “%2$s” içinde toplanır</string>
+    <string name="import_likes_device">%1$d şarkı, bu cihazda “%2$s” içinde toplanır</string>
+    <string name="import_liked_from">%1$s\'te beğenilenler</string>
+    <string name="import_plays">Dinlemeler, Replay için</string>
+    <string name="import_plays_since">%2$s tarihinden beri %1$d dinleme</string>
+    <string name="import_saved">Kayıtlı albümler ve sanatçılar</string>
+    <string name="import_saved_count">%1$d albüm · %2$d sanatçı</string>
+    <string name="import_and_more">ve %1$d tane daha</string>
+    <string name="import_goes_account">YouTube Music hesabına gider. Kitaplığındaki hiçbir şey değişmez ya da silinmez.</string>
+    <string name="import_goes_device">Oturum açmadığın için bu cihazda kalır. Hiçbir şey değişmez ya da silinmez.</string>
+    <string name="import_nothing">İçe aktarılacak bir şey yok</string>
+    <string name="import_step_playlists">Çalma listeleri oluşturuluyor %1$d/%2$d</string>
+    <string name="import_step_likes">Şarkılar beğeniliyor %1$d/%2$d</string>
+    <string name="import_step_plays">Dinlemeler Replay\'e ekleniyor…</string>
+    <string name="import_step_saved">Albüm ve sanatçılar kaydediliyor %1$d/%2$d</string>
+    <string name="import_done_title">%1$s kitaplığın geldi</string>
+    <string name="import_done_plays">Replay\'e eklenen dinlemeler</string>
+    <string name="import_done_saved">Kaydedilen albüm ve sanatçılar</string>
+    <string name="import_missing_title">Bulunamayan şarkılar: %1$d</string>
+    <string name="import_missing_subtitle">Diğer telefondaki dosyalardı ya da YouTube Music\'te yoklar. Geri kalan her şey geldi.</string>
+    <string name="import_see_all">%1$d tanesinin tümünü gör</string>
+    <string name="import_kept_locally">%1$d çalma listesi YouTube Music\'te oluşturulamadı, bu yüzden bu cihaza kaydedildi.</string>
+    <string name="import_reading_from">%1$s okunuyor…</string>
+    <string name="import_tidal_partial">Tidal bir çalma listesinin yalnızca ilk %1$d şarkısını paylaşıyor, geri kalanı getirilmedi.</string>
+    <string name="import_settings_subtitle">Bağlantı ve dosyalardan çalma listeleri, diğer uygulamaların yedekleri</string>
 </resources>

@@ -228,6 +228,8 @@ fun SettingsScreen(
     onOpenReplay: () -> Unit,
     /** Opens [DriveBackupScreen], under Backup and Restore. */
     onDriveBackup: () -> Unit,
+    /** Opens [ImportPage]: playlists and libraries from other apps. */
+    onOpenImport: () -> Unit = {},
     onLyricsSources: () -> Unit,
     onTranslationLanguage: () -> Unit,
     onSources: () -> Unit,
@@ -1866,6 +1868,15 @@ fun SettingsScreen(
                     title = importDataTitle,
                     subtitle = importStatus ?: stringResource(R.string.import_data_subtitle),
                     onClick = { confirmImport = true },
+                )
+            }
+            val importTitle = stringResource(R.string.import_title)
+            row(importTitle, "import", "spotify", "metrolist", "vimusic", "playlist", "csv") {
+                SettingsRow(
+                    icon = SfIcons.PlaylistPlay,
+                    title = importTitle,
+                    subtitle = stringResource(R.string.import_settings_subtitle),
+                    onClick = onOpenImport,
                 )
             }
             val driveBackupTitle = stringResource(R.string.drive_backup_title)
