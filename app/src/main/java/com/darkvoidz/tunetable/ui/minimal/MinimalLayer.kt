@@ -1192,7 +1192,19 @@ private fun PlayRow(
     pinned: Boolean = false,
     /** The song playing now: its name in the accent colour. */
     highlight: Boolean = false,
+    /** The song this row is, when it is one: for the AI tag, matched on all its artists. */
+    song: Song? = null,
 ) {
+    // Hide AI music: an "AI" tag ahead of the line under the name, as the
+    // other layouts' rows wear it; a song row is left out altogether with
+    // "Hide in your own music too".
+    val aiTagged = if (song != null) {
+        com.darkvoidz.tunetable.ui.components.rememberAiTagged(song)
+    } else {
+        com.darkvoidz.tunetable.ui.components.rememberAiTagged(item)
+    }
+    val hideAi by com.darkvoidz.tunetable.data.ai.AiMusic.hideInOwnMusic.collectAsStateWithLifecycle()
+    if (song != null && aiTagged && hideAi) return
     Row(
         modifier
             .fillMaxWidth()
@@ -1216,8 +1228,14 @@ private fun PlayRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (item.subtitle.isNotBlank() || pinned) {
+            if (item.subtitle.isNotBlank() || pinned || aiTagged) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (aiTagged) {
+                        com.darkvoidz.tunetable.ui.components.AiTag(
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
                     if (pinned) {
                         Icon(
                             com.darkvoidz.tunetable.ui.icons.TuneTableIcons.Pin,
@@ -1402,6 +1420,7 @@ internal fun MinimalArtistPage(
                     onPlay = { onSongClick(songs, at) },
                     onLongPress = { onSongLongPress(song) },
                     highlight = currentSong?.videoId == song.videoId,
+                    song = song,
                 )
             }
             shelf != null -> itemsIndexed(shelf.items, key = { at, _ -> "shelf:$selected:$at" }) { at, item ->

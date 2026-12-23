@@ -36,6 +36,17 @@ fun rememberAiTagged(song: Song): Boolean {
     return remember(song, version, kept, marked) { AiMusic.tagged(song) }
 }
 
+/** As [rememberAiTagged], for a card or list row that isn't a song: see [AiMusic.isAi]. */
+@Composable
+fun rememberAiTagged(item: com.darkvoidz.tunetable.data.model.ShelfItem): Boolean {
+    val enabled by AiMusic.enabled.collectAsStateWithLifecycle()
+    if (!enabled) return false
+    val version by AiMusic.version.collectAsStateWithLifecycle()
+    val kept by AiMusic.keptArtists.collectAsStateWithLifecycle()
+    val marked by AiMusic.markedArtists.collectAsStateWithLifecycle()
+    return remember(item, version, kept, marked) { AiMusic.isAi(item) }
+}
+
 /** The small outlined "AI" ahead of a row's artist line. */
 @Composable
 fun AiTag(color: Color, modifier: Modifier = Modifier) {
