@@ -1169,12 +1169,14 @@
     <string name="spotify_disconnect">Déconnecter</string>
     <string name="spotify_empty_tracks">Cette playlist ne contient aucun titre</string>
     <string name="spotify_import_button">Importer</string>
-    <string name="spotify_import_description">Collez le lien d\'une playlist Spotify, YouTube Music ou YouTube. Les titres Spotify sont recherchés sur YouTube Music.</string>
-    <string name="spotify_import_description_local">Collez le lien d\'une playlist Spotify, YouTube Music ou YouTube. Les titres Spotify sont recherchés sur YouTube Music et enregistrés sur cet appareil.</string>
+    <string name="spotify_import_description">Collez le lien d\'une playlist Spotify, Apple Music, YouTube Music ou YouTube. Les titres Spotify et Apple Music sont recherchés sur YouTube Music.</string>
+    <string name="spotify_import_description_local">Collez le lien d\'une playlist Spotify, Apple Music, YouTube Music ou YouTube. Les titres Spotify et Apple Music sont recherchés sur YouTube Music et enregistrés sur cet appareil.</string>
     <string name="spotify_import_done">« %1$s » importée</string>
     <string name="spotify_import_empty_playlist">Aucun titre dans cette playlist</string>
     <string name="spotify_import_failed">Impossible d\'importer la playlist : %1$s</string>
     <string name="spotify_import_fetching">Lecture de la playlist Spotify…</string>
+    <string name="apple_import_fetching">Lecture de la playlist Apple Music…</string>
+    <string name="apple_import_not_listed">La page Apple Music n\'affichait qu\'une partie des titres, donc %1$d n\'ont pas été importés.</string>
     <string name="spotify_import_hint">Lien de la playlist</string>
     <string name="spotify_import_invalid">Ce n\'est pas un lien de playlist.</string>
     <string name="spotify_import_local_fallback">Impossible de la créer sur YouTube Music ; « %1$s » a donc été enregistrée sur cet appareil.</string>

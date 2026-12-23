@@ -1148,12 +1148,14 @@
     <string name="spotify_disconnect">Putuskan</string>
     <string name="spotify_empty_tracks">Playlist ini tidak punya lagu</string>
     <string name="spotify_import_button">Impor</string>
-    <string name="spotify_import_description">Tempel tautan playlist Spotify, YouTube Music, atau YouTube. Lagu Spotify dicocokkan di YouTube Music.</string>
-    <string name="spotify_import_description_local">Tempel tautan playlist Spotify, YouTube Music, atau YouTube. Lagu Spotify dicocokkan di YouTube Music dan disimpan di perangkat ini.</string>
+    <string name="spotify_import_description">Tempel tautan playlist Spotify, Apple Music, YouTube Music, atau YouTube. Lagu Spotify dan Apple Music dicocokkan di YouTube Music.</string>
+    <string name="spotify_import_description_local">Tempel tautan playlist Spotify, Apple Music, YouTube Music, atau YouTube. Lagu Spotify dan Apple Music dicocokkan di YouTube Music dan disimpan di perangkat ini.</string>
     <string name="spotify_import_done">‘%1$s’ diimpor</string>
     <string name="spotify_import_empty_playlist">Tidak ada lagu di playlist ini</string>
     <string name="spotify_import_failed">Gagal mengimpor playlist: %1$s</string>
     <string name="spotify_import_fetching">Membaca playlist Spotify…</string>
+    <string name="apple_import_fetching">Membaca playlist Apple Music…</string>
+    <string name="apple_import_not_listed">Halaman Apple Music hanya menampilkan sebagian lagu, jadi %1$d lagu tidak diimpor.</string>
     <string name="spotify_import_hint">Tautan playlist</string>
     <string name="spotify_import_invalid">Itu bukan tautan playlist.</string>
     <string name="spotify_import_local_fallback">Tidak bisa dibuat di YouTube Music, jadi ‘%1$s’ disimpan di perangkat ini.</string>

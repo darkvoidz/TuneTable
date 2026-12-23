@@ -1177,12 +1177,14 @@
     <string name="spotify_disconnect">התנתקות</string>
     <string name="spotify_empty_tracks">לפלייליסט זה אין שירים</string>
     <string name="spotify_import_button">ייבוא</string>
-    <string name="spotify_import_description">הדביקו קישור לפלייליסט מ-Spotify,‏ YouTube Music או YouTube. שירי Spotify מותאמים ב-YouTube Music.</string>
-    <string name="spotify_import_description_local">הדביקו קישור לפלייליסט מ-Spotify,‏ YouTube Music או YouTube. שירי Spotify מותאמים ב-YouTube Music ונשמרים במכשיר הזה.</string>
+    <string name="spotify_import_description">הדביקו קישור לפלייליסט מ-Spotify,‏ Apple Music,‏ YouTube Music או YouTube. שירי Spotify ו-Apple Music מותאמים ב-YouTube Music.</string>
+    <string name="spotify_import_description_local">הדביקו קישור לפלייליסט מ-Spotify,‏ Apple Music,‏ YouTube Music או YouTube. שירי Spotify ו-Apple Music מותאמים ב-YouTube Music ונשמרים במכשיר הזה.</string>
     <string name="spotify_import_done">„%1$s” יובאה</string>
     <string name="spotify_import_empty_playlist">אין שירים בפלייליסט זה</string>
     <string name="spotify_import_failed">ייבוא הפלייליסט נכשל: %1$s</string>
     <string name="spotify_import_fetching">קורא את הפלייליסט של Spotify…</string>
+    <string name="apple_import_fetching">קורא את הפלייליסט של Apple Music…</string>
+    <string name="apple_import_not_listed">הדף של Apple Music הציג רק חלק מהשירים, ולכן %1$d לא יובאו.</string>
     <string name="spotify_import_hint">קישור לפלייליסט</string>
     <string name="spotify_import_invalid">זה לא קישור לפלייליסט.</string>
     <string name="spotify_import_local_fallback">לא ניתן היה ליצור אותה ב-YouTube Music, ולכן „%1$s” נשמרה במכשיר זה.</string>

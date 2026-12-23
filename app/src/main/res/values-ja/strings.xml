@@ -1149,12 +1149,14 @@
     <string name="spotify_disconnect">切断</string>
     <string name="spotify_empty_tracks">このプレイリストには曲がありません</string>
     <string name="spotify_import_button">インポート</string>
-    <string name="spotify_import_description">Spotify、YouTube Music、YouTube のプレイリストのリンクを貼り付けてください。Spotify の曲は YouTube Music で照合されます。</string>
-    <string name="spotify_import_description_local">Spotify、YouTube Music、YouTube のプレイリストのリンクを貼り付けてください。Spotify の曲は YouTube Music で照合され、この端末に保存されます。</string>
+    <string name="spotify_import_description">Spotify、Apple Music、YouTube Music、YouTube のプレイリストのリンクを貼り付けてください。Spotify と Apple Music の曲は YouTube Music で照合されます。</string>
+    <string name="spotify_import_description_local">Spotify、Apple Music、YouTube Music、YouTube のプレイリストのリンクを貼り付けてください。Spotify と Apple Music の曲は YouTube Music で照合され、この端末に保存されます。</string>
     <string name="spotify_import_done">「%1$s」をインポートしました</string>
     <string name="spotify_import_empty_playlist">このプレイリストに曲はありません</string>
     <string name="spotify_import_failed">プレイリストをインポートできませんでした: %1$s</string>
     <string name="spotify_import_fetching">Spotify のプレイリストを読み込んでいます…</string>
+    <string name="apple_import_fetching">Apple Music のプレイリストを読み込んでいます…</string>
+    <string name="apple_import_not_listed">Apple Music のページに一部の曲しか表示されなかったため、%1$d 曲は取り込まれませんでした。</string>
     <string name="spotify_import_hint">プレイリストのリンク</string>
     <string name="spotify_import_invalid">プレイリストのリンクではありません。</string>
     <string name="spotify_import_local_fallback">YouTube Music に作成できなかったため、「%1$s」をこの端末に保存しました。</string>

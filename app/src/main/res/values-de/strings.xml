@@ -1168,12 +1168,14 @@
     <string name="spotify_disconnect">Trennen</string>
     <string name="spotify_empty_tracks">Diese Playlist enthält keine Titel</string>
     <string name="spotify_import_button">Importieren</string>
-    <string name="spotify_import_description">Füge einen Playlist-Link von Spotify, YouTube Music oder YouTube ein. Spotify-Titel werden auf YouTube Music gesucht.</string>
-    <string name="spotify_import_description_local">Füge einen Playlist-Link von Spotify, YouTube Music oder YouTube ein. Spotify-Titel werden auf YouTube Music gesucht und auf diesem Gerät gespeichert.</string>
+    <string name="spotify_import_description">Füge einen Playlist-Link von Spotify, Apple Music, YouTube Music oder YouTube ein. Titel von Spotify und Apple Music werden auf YouTube Music gesucht.</string>
+    <string name="spotify_import_description_local">Füge einen Playlist-Link von Spotify, Apple Music, YouTube Music oder YouTube ein. Titel von Spotify und Apple Music werden auf YouTube Music gesucht und auf diesem Gerät gespeichert.</string>
     <string name="spotify_import_done">„%1$s“ importiert</string>
     <string name="spotify_import_empty_playlist">Keine Titel in dieser Playlist</string>
     <string name="spotify_import_failed">Playlist konnte nicht importiert werden: %1$s</string>
     <string name="spotify_import_fetching">Spotify-Playlist wird gelesen…</string>
+    <string name="apple_import_fetching">Apple-Music-Playlist wird gelesen…</string>
+    <string name="apple_import_not_listed">Die Apple-Music-Seite zeigte nur einen Teil der Titel, daher wurden %1$d nicht importiert.</string>
     <string name="spotify_import_hint">Playlist-Link</string>
     <string name="spotify_import_invalid">Das ist kein Playlist-Link.</string>
     <string name="spotify_import_local_fallback">Konnte sie nicht auf YouTube Music anlegen, darum wurde „%1$s“ auf diesem Gerät gespeichert.</string>

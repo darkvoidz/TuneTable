@@ -1148,12 +1148,14 @@
     <string name="spotify_disconnect">断开连接</string>
     <string name="spotify_empty_tracks">此播放列表没有歌曲</string>
     <string name="spotify_import_button">导入</string>
-    <string name="spotify_import_description">粘贴 Spotify、YouTube Music 或 YouTube 的歌单链接。Spotify 歌曲会在 YouTube Music 上匹配。</string>
-    <string name="spotify_import_description_local">粘贴 Spotify、YouTube Music 或 YouTube 的歌单链接。Spotify 歌曲会在 YouTube Music 上匹配并保存在此设备上。</string>
+    <string name="spotify_import_description">粘贴 Spotify、Apple Music、YouTube Music 或 YouTube 的歌单链接。Spotify 和 Apple Music 的歌曲会在 YouTube Music 上匹配。</string>
+    <string name="spotify_import_description_local">粘贴 Spotify、Apple Music、YouTube Music 或 YouTube 的歌单链接。Spotify 和 Apple Music 的歌曲会在 YouTube Music 上匹配并保存在此设备上。</string>
     <string name="spotify_import_done">已导入“%1$s”</string>
     <string name="spotify_import_empty_playlist">此播放列表中没有歌曲</string>
     <string name="spotify_import_failed">无法导入播放列表：%1$s</string>
     <string name="spotify_import_fetching">正在读取 Spotify 播放列表…</string>
+    <string name="apple_import_fetching">正在读取 Apple Music 歌单…</string>
+    <string name="apple_import_not_listed">Apple Music 页面只列出了部分歌曲，因此有 %1$d 首未导入。</string>
     <string name="spotify_import_hint">歌单链接</string>
     <string name="spotify_import_invalid">这不是歌单链接。</string>
     <string name="spotify_import_local_fallback">无法在 YouTube Music 上创建，因此“%1$s”已保存到本设备。</string>

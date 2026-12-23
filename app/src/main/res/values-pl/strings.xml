@@ -1206,12 +1206,14 @@
     <string name="spotify_disconnect">Rozłącz</string>
     <string name="spotify_empty_tracks">Ta playlista nie ma utworów</string>
     <string name="spotify_import_button">Importuj</string>
-    <string name="spotify_import_description">Wklej link do playlisty ze Spotify, YouTube Music lub YouTube. Utwory ze Spotify są wyszukiwane w YouTube Music.</string>
-    <string name="spotify_import_description_local">Wklej link do playlisty ze Spotify, YouTube Music lub YouTube. Utwory ze Spotify są wyszukiwane w YouTube Music i zapisywane na tym urządzeniu.</string>
+    <string name="spotify_import_description">Wklej link do playlisty ze Spotify, Apple Music, YouTube Music lub YouTube. Utwory ze Spotify i Apple Music są wyszukiwane w YouTube Music.</string>
+    <string name="spotify_import_description_local">Wklej link do playlisty ze Spotify, Apple Music, YouTube Music lub YouTube. Utwory ze Spotify i Apple Music są wyszukiwane w YouTube Music i zapisywane na tym urządzeniu.</string>
     <string name="spotify_import_done">Zaimportowano „%1$s”</string>
     <string name="spotify_import_empty_playlist">Brak utworów w tej playliście</string>
     <string name="spotify_import_failed">Nie udało się zaimportować playlisty: %1$s</string>
     <string name="spotify_import_fetching">Odczytywanie playlisty Spotify…</string>
+    <string name="apple_import_fetching">Odczytywanie playlisty Apple Music…</string>
+    <string name="apple_import_not_listed">Strona Apple Music pokazała tylko część utworów, więc nie zaimportowano %1$d.</string>
     <string name="spotify_import_hint">Link do playlisty</string>
     <string name="spotify_import_invalid">To nie jest link do playlisty.</string>
     <string name="spotify_import_local_fallback">Nie udało się utworzyć jej w YouTube Music, więc „%1$s” zapisano na tym urządzeniu.</string>

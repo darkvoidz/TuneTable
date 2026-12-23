@@ -1168,12 +1168,14 @@
     <string name="spotify_disconnect">डिस्कनेक्ट</string>
     <string name="spotify_empty_tracks">इस प्लेलिस्ट में कोई गाना नहीं</string>
     <string name="spotify_import_button">आयात</string>
-    <string name="spotify_import_description">Spotify, YouTube Music या YouTube प्लेलिस्ट का लिंक पेस्ट करें। Spotify के गाने YouTube Music पर ढूँढे जाते हैं।</string>
-    <string name="spotify_import_description_local">Spotify, YouTube Music या YouTube प्लेलिस्ट का लिंक पेस्ट करें। Spotify के गाने YouTube Music पर ढूँढे जाते हैं और इस डिवाइस पर सेव होते हैं।</string>
+    <string name="spotify_import_description">Spotify, Apple Music, YouTube Music या YouTube प्लेलिस्ट का लिंक पेस्ट करें। Spotify और Apple Music के गाने YouTube Music पर ढूँढे जाते हैं।</string>
+    <string name="spotify_import_description_local">Spotify, Apple Music, YouTube Music या YouTube प्लेलिस्ट का लिंक पेस्ट करें। Spotify और Apple Music के गाने YouTube Music पर ढूँढे जाते हैं और इस डिवाइस पर सेव होते हैं।</string>
     <string name="spotify_import_done">‘%1$s’ आयात हुई</string>
     <string name="spotify_import_empty_playlist">इस प्लेलिस्ट में कोई गाना नहीं</string>
     <string name="spotify_import_failed">प्लेलिस्ट आयात नहीं हो सकी: %1$s</string>
     <string name="spotify_import_fetching">Spotify प्लेलिस्ट पढ़ी जा रही है…</string>
+    <string name="apple_import_fetching">Apple Music प्लेलिस्ट पढ़ी जा रही है…</string>
+    <string name="apple_import_not_listed">Apple Music के पेज पर कुछ ही गाने दिखे, इसलिए %1$d गाने इंपोर्ट नहीं हुए।</string>
     <string name="spotify_import_hint">प्लेलिस्ट लिंक</string>
     <string name="spotify_import_invalid">यह प्लेलिस्ट लिंक नहीं है।</string>
     <string name="spotify_import_local_fallback">इसे YouTube Music पर नहीं बनाया जा सका, इसलिए ‘%1$s’ इस डिवाइस पर सहेज ली गई.</string>

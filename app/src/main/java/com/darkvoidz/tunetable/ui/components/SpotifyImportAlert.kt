@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.size
 import android.net.Uri
 import com.darkvoidz.tunetable.data.model.PlaylistPrivacy
 import com.darkvoidz.tunetable.data.model.Song
+import com.darkvoidz.tunetable.data.apple.AppleMusicImporter
 import com.darkvoidz.tunetable.data.spotify.SpotifyImportTrack
 import com.darkvoidz.tunetable.data.spotify.SpotifyImporter
 import dev.chrisbanes.haze.HazeState
@@ -66,7 +67,9 @@ private val IMPORT_LANGUAGES = listOf(
 )
 
 /**
- * Paste a Spotify playlist link, match its songs on YouTube Music, keep the result.
+ * Paste a Spotify or Apple Music playlist link, match its songs on YouTube
+ * Music, keep the result. An Apple Music link is read from its public page
+ * ([AppleMusicImporter]): no Apple sign-in, and nothing plays from Apple.
  *
  * The same frosted card as the addon editor, rather than a Material dialog.
  * The "who can see it" row exists only for [signedIn]: it is a YouTube Music
@@ -97,9 +100,56 @@ fun SpotifyImportAlert(
     var status by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     var unmatched by remember { mutableStateOf<List<SpotifyImportTrack>?>(null) }
+    /** Songs an Apple Music page counted but didn't list, so they couldn't be imported. */
+    var notListed by remember { mutableStateOf(0) }
     var found by remember { mutableStateOf<LinkedRelease?>(null) }
 
+    fun language(): String? = if (selectedLanguage == "Manual / Other") {
+        customLanguageInput.trim().ifBlank { null }
+    } else {
+        selectedLanguage
+    }
+
+    /**
+     * Matches [tracks] on YouTube Music and keeps them as [name]. Closes when
+     * every song made it; otherwise lists what didn't ([skipped] counts songs
+     * the link's page never listed).
+     */
+    suspend fun matchAndKeep(name: String, tracks: List<SpotifyImportTrack>, skipped: Int) {
+        val (songs, missed) = SpotifyImporter.resolveToSongs(tracks, language()) { done, total ->
+            status = context.getString(R.string.spotify_import_matching, done, total)
+        }
+        if (songs.isEmpty()) error(context.getString(R.string.spotify_import_none))
+        onImported(name, privacy, songs)
+        if (missed.isEmpty() && skipped == 0) {
+            onDismiss()
+        } else {
+            notListed = skipped
+            unmatched = missed
+        }
+    }
+
     fun start() {
+        val apple = AppleMusicImporter.parse(link)
+        if (apple != null) {
+            working = true
+            failed = false
+            status = context.getString(R.string.apple_import_fetching)
+            scope.launch {
+                try {
+                    val page = AppleMusicImporter.fetch(apple)
+                    if (page.tracks.isEmpty()) error(context.getString(R.string.spotify_import_empty_playlist))
+                    matchAndKeep(page.title, page.tracks, page.notListed)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    status = context.getString(R.string.spotify_import_failed, e.message.orEmpty())
+                    failed = true
+                }
+                working = false
+            }
+            return
+        }
         val albumId = SpotifyImporter.extractAlbumId(link)
         val id = SpotifyImporter.extractPlaylistId(link) ?: albumId
         if (id == null) {
@@ -135,23 +185,13 @@ fun SpotifyImportAlert(
             }
             return
         }
-        val effectiveLanguage = if (selectedLanguage == "Manual / Other") {
-            customLanguageInput.trim().ifBlank { null }
-        } else {
-            selectedLanguage
-        }
         working = true
         failed = false
         status = context.getString(R.string.spotify_import_fetching)
         scope.launch {
             try {
                 val (name, tracks) = SpotifyImporter.fetchPlaylistTracks(id, if (id == albumId) "album" else "playlist")
-                val (songs, missed) = SpotifyImporter.resolveToSongs(tracks, effectiveLanguage) { done, total ->
-                    status = context.getString(R.string.spotify_import_matching, done, total)
-                }
-                if (songs.isEmpty()) error(context.getString(R.string.spotify_import_none))
-                onImported(name, privacy, songs)
-                if (missed.isEmpty()) onDismiss() else unmatched = missed
+                matchAndKeep(name, tracks, skipped = 0)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -222,14 +262,23 @@ fun SpotifyImportAlert(
                     )
                 }
             } else if (missed != null) {
-                Text(
+                if (notListed > 0) {
+                    Text(
+                        text = stringResource(R.string.apple_import_not_listed, notListed),
+                        modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                if (missed.isNotEmpty()) Text(
                     text = stringResource(R.string.spotify_import_unmatched, missed.size),
                     modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                 )
-                Column(
+                if (missed.isNotEmpty()) Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 200.dp)

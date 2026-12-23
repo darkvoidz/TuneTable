@@ -1107,12 +1107,14 @@
     <string name="spotify_disconnect">Disconnetti</string>
     <string name="spotify_empty_tracks">Questa playlist non ha brani</string>
     <string name="spotify_import_button">Importa</string>
-    <string name="spotify_import_description">Incolla il link di una playlist di Spotify, YouTube Music o YouTube. I brani di Spotify vengono cercati su YouTube Music.</string>
-    <string name="spotify_import_description_local">Incolla il link di una playlist di Spotify, YouTube Music o YouTube. I brani di Spotify vengono cercati su YouTube Music e salvati su questo dispositivo.</string>
+    <string name="spotify_import_description">Incolla il link di una playlist di Spotify, Apple Music, YouTube Music o YouTube. I brani di Spotify e Apple Music vengono cercati su YouTube Music.</string>
+    <string name="spotify_import_description_local">Incolla il link di una playlist di Spotify, Apple Music, YouTube Music o YouTube. I brani di Spotify e Apple Music vengono cercati su YouTube Music e salvati su questo dispositivo.</string>
     <string name="spotify_import_done">«%1$s» importata</string>
     <string name="spotify_import_empty_playlist">Nessun brano in questa playlist</string>
     <string name="spotify_import_failed">Impossibile importare la playlist: %1$s</string>
     <string name="spotify_import_fetching">Lettura della playlist Spotify…</string>
+    <string name="apple_import_fetching">Lettura della playlist Apple Music…</string>
+    <string name="apple_import_not_listed">La pagina di Apple Music mostrava solo una parte dei brani, quindi %1$d non sono stati importati.</string>
     <string name="spotify_import_hint">Link della playlist</string>
     <string name="spotify_import_invalid">Questo non è il link di una playlist.</string>
     <string name="spotify_import_local_fallback">Impossibile crearla su YouTube Music, quindi «%1$s» è stata salvata su questo dispositivo.</string>

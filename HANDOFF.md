@@ -282,7 +282,20 @@ Decisions (the user's words in brackets):
 - Later, not in this build: phone A typing another phone's address (today only a PC can dial
   by address); Wi-Fi Direct / Nearby for phones with no shared network.
 
-## Hide AI music (built 19 Dec, branch `claude/elegant-rubin-oy5t4v`, not yet tried on a phone)
+## Apple Music playlist import (23 Dec, on main via PR #22; not in a release yet)
+- Library → Add from link now takes **Apple Music playlist and album links** too
+  (`shared/.../data/apple/AppleMusicImporter.kt`). It reads the public music.apple.com page's
+  embedded JSON (`serialized-server-data`): no Apple account, token or key; nothing plays from
+  Apple. A person's own playlist works once shared (Share → Copy link gives `pl.u-…`);
+  `music.apple.com/library/…` links are private and refused. Songs are matched on YouTube Music
+  with the Spotify path (`SpotifyImporter.resolveToSongs`), now also by album, length and explicit.
+  If Apple's page lists fewer songs than its count, the dialog says how many weren't imported
+  (186-song playlists were listed in full in testing).
+- Decided against: Qtide-style FairPlay/DRM bridges and the web player's scraped token for sign-in.
+  Full library import by sign-in would need MusicKit for Android + the user's own Apple Developer
+  key ($99/yr) and a token server; not started.
+
+## Hide AI music (built 19 Dec on `claude/elegant-rubin-oy5t4v`; merged into main 23 Dec; in 2.1 beta 3; not yet tried on a phone)
 Idea 3 from the Metrolist comparison. Mockup approved: artifact Ghb2p8f1S4x9UKJgGffhBJ (screens 4–5;
 screens 1–3 are Import, idea 2, still to build). The user chose to use AiSList.
 - Settings › Content preferences › **Hide AI-generated music** (off by default), and while on:
