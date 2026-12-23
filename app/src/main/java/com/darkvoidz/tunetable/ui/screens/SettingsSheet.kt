@@ -1157,6 +1157,12 @@ fun SettingsScreen(
                     onClick = { AppSettings.setHideHomeMoods(!hideHomeMoods) },
                 )
             }
+            row(
+                stringResource(R.string.ai_hide_music), "ai", "artificial", "generated", "suno", "slop",
+                "aislist", "content", "filter", "block",
+            ) {
+                AiMusicSettings()
+            }
             val squareVideoThumbnailsTitle = stringResource(R.string.square_video_thumbnails)
             row(squareVideoThumbnailsTitle, "video", "thumbnail", "cover", "artwork", "player") {
                 SettingsRow(

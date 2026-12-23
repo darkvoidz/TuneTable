@@ -1660,4 +1660,29 @@
     <string name="merge_history_subtitle">Añade Replay de una copia de TuneTable o BitChord a lo que ya hay. Los ajustes no cambian.</string>
     <string name="merge_history_succeeded">Se añadieron %1$s minutos de escucha</string>
     <string name="merge_history_nothing">Nada nuevo que añadir: esos días ya están aquí</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">Ocultar música generada por IA</string>
+    <string name="ai_hide_music_subtitle">Mantiene las canciones de artistas de IA fuera de Inicio, la radio y la reproducción automática</string>
+    <string name="ai_use_list">Lista comunitaria de artistas de IA</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s artistas · actualizada %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · se descarga cuando estés en línea</string>
+    <string name="ai_use_label">Etiqueta de IA de YouTube Music</string>
+    <string name="ai_use_label_subtitle">Canciones que YouTube marca como generadas por IA</string>
+    <string name="ai_hide_own">Ocultar también en tu música</string>
+    <string name="ai_hide_own_subtitle">Tus playlists, Me gusta y búsqueda. Desactivado: se quedan, con una etiqueta IA</string>
+    <string name="ai_kept_artists">Artistas que conservaste</string>
+    <string name="ai_marked_artists">Artistas que ocultaste</string>
+    <string name="ai_about_list">Sobre la lista</string>
+    <string name="ai_about_list_subtitle">Creada por voluntarios de AiSList, compartida bajo CC BY-NC 4.0. Puede equivocarse: usa ⋯ › No es IA para conservar a un artista</string>
+    <string name="ai_clear_kept_warning">¿Olvidar los artistas que marcaste como No es IA? La lista y la etiqueta de YouTube volverán a decidir.</string>
+    <string name="ai_clear_marked_warning">¿Olvidar los artistas que marcaste como IA? Volverán a aparecer salvo que la lista o la etiqueta de YouTube digan lo contrario.</string>
+    <string name="ai_not_ai">No es IA</string>
+    <string name="ai_not_ai_subtitle">Conservar a %1$s en todas partes</string>
+    <string name="ai_mark_as_ai">Marcar como IA</string>
+    <string name="ai_mark_as_ai_subtitle">Ocultar a %1$s de Inicio, la radio y la reproducción automática</string>
+    <plurals name="ai_artists_count">
+        <item quantity="one">%d artista</item>
+        <item quantity="other">%d artistas</item>
+    </plurals>
 </resources>

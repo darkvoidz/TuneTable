@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.components
 
+import com.darkvoidz.tunetable.data.ai.AiMusic
 import com.darkvoidz.tunetable.ui.theme.Accent
 import com.darkvoidz.tunetable.ui.icons.BrokenHeart
 import com.darkvoidz.tunetable.ui.icons.SfIcons
@@ -365,6 +366,7 @@ fun SongActionsMenu(
                 onClick = it,
             )
         }
+        if (!isOffline) AiArtistRow(song, palette.accent)
 
         if (startsGroup()) IosMenuSeparator()
         // Names where each one leads under it, as a menu's "Go to" does.
@@ -1065,3 +1067,30 @@ internal val SleepTimerEnding.label: Int
         SleepTimerEnding.SPIN -> R.string.sleep_timer_ending_spin
         SleepTimerEnding.STOP -> R.string.sleep_timer_ending_stop
     }
+
+/**
+ * Hide AI music's correction, offered only while the filter is on: Not AI on
+ * a song that counts as AI keeps its artists everywhere; Mark as AI on any
+ * other song hides its artists from what the app picks.
+ */
+@Composable
+private fun AiArtistRow(song: Song, accent: Color) {
+    val enabled by AiMusic.enabled.collectAsStateWithLifecycle()
+    if (!enabled) return
+    val tagged = rememberAiTagged(song)
+    if (tagged) {
+        ActionRow(
+            icon = SfIcons.Check,
+            label = stringResource(R.string.ai_not_ai),
+            accent = accent,
+            description = stringResource(R.string.ai_not_ai_subtitle, song.artist),
+        ) { AppSettings.keepAiArtist(song) }
+    } else {
+        ActionRow(
+            icon = SfIcons.VisibilityOff,
+            label = stringResource(R.string.ai_mark_as_ai),
+            accent = accent,
+            description = stringResource(R.string.ai_mark_as_ai_subtitle, song.artist),
+        ) { AppSettings.markAiArtist(song) }
+    }
+}

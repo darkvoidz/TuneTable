@@ -1683,4 +1683,29 @@
     <string name="merge_history_subtitle">Fügt Replay aus einem TuneTable- oder BitChord-Backup zum Vorhandenen hinzu. Einstellungen bleiben unverändert.</string>
     <string name="merge_history_succeeded">%1$s Minuten Hören hinzugefügt</string>
     <string name="merge_history_nothing">Nichts Neues: Diese Tage sind schon da</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">KI-generierte Musik ausblenden</string>
+    <string name="ai_hide_music_subtitle">Hält Songs von KI-Künstlern aus Startseite, Radio und Autoplay heraus</string>
+    <string name="ai_use_list">Community-Liste von KI-Künstlern</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s Künstler · aktualisiert %2$s</string>
+    <string name="ai_use_list_not_yet">AiSList · wird geladen, sobald du online bist</string>
+    <string name="ai_use_label">KI-Label von YouTube Music</string>
+    <string name="ai_use_label_subtitle">Songs, die YouTube als KI-generiert kennzeichnet</string>
+    <string name="ai_hide_own">Auch in deiner eigenen Musik ausblenden</string>
+    <string name="ai_hide_own_subtitle">Deine Playlists, Likes und Suche. Aus: Sie bleiben, mit KI-Markierung</string>
+    <string name="ai_kept_artists">Behaltene Künstler</string>
+    <string name="ai_marked_artists">Ausgeblendete Künstler</string>
+    <string name="ai_about_list">Über die Liste</string>
+    <string name="ai_about_list_subtitle">Von Freiwilligen bei AiSList erstellt, unter CC BY-NC 4.0 geteilt. Sie kann irren: Mit ⋯ › Keine KI behältst du einen Künstler</string>
+    <string name="ai_clear_kept_warning">Die als „Keine KI“ markierten Künstler vergessen? Dann entscheiden wieder die Liste und YouTubes Label.</string>
+    <string name="ai_clear_marked_warning">Die als KI markierten Künstler vergessen? Sie erscheinen wieder, außer die Liste oder YouTubes Label sagt etwas anderes.</string>
+    <string name="ai_not_ai">Keine KI</string>
+    <string name="ai_not_ai_subtitle">%1$s überall behalten</string>
+    <string name="ai_mark_as_ai">Als KI markieren</string>
+    <string name="ai_mark_as_ai_subtitle">%1$s aus Startseite, Radio und Autoplay ausblenden</string>
+    <plurals name="ai_artists_count">
+        <item quantity="one">%d Künstler</item>
+        <item quantity="other">%d Künstler</item>
+    </plurals>
 </resources>

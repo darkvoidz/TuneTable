@@ -326,4 +326,5 @@
     <string name="library_sort_title_descending">Alphabetical (Z to A)</string>
     <string name="library_view_grid">Grid</string>
     <string name="library_view_list">List</string>
+    <string name="ai_generated">AI-generated</string>
 </resources>

@@ -1657,4 +1657,28 @@
     <string name="merge_history_subtitle">将 TuneTable 或 BitChord 备份中的 Replay 添加到现有记录。设置保持不变。</string>
     <string name="merge_history_succeeded">已添加 %1$s 分钟的收听</string>
     <string name="merge_history_nothing">没有新内容:这些日期已在此处</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">隐藏 AI 生成的音乐</string>
+    <string name="ai_hide_music_subtitle">不在首页、电台和自动播放中出现 AI 艺人的歌曲</string>
+    <string name="ai_use_list">社区维护的 AI 艺人名单</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s 位艺人 · %2$s 更新</string>
+    <string name="ai_use_list_not_yet">AiSList · 联网后下载</string>
+    <string name="ai_use_label">YouTube Music 的 AI 标签</string>
+    <string name="ai_use_label_subtitle">YouTube 标记为 AI 生成的歌曲</string>
+    <string name="ai_hide_own">在你自己的音乐中也隐藏</string>
+    <string name="ai_hide_own_subtitle">你的歌单、喜欢和搜索。关闭时：保留并显示 AI 标记</string>
+    <string name="ai_kept_artists">你保留的艺人</string>
+    <string name="ai_marked_artists">你隐藏的艺人</string>
+    <string name="ai_about_list">关于名单</string>
+    <string name="ai_about_list_subtitle">由 AiSList 志愿者整理，按 CC BY-NC 4.0 共享。可能有误：用 ⋯ › 不是 AI 保留艺人</string>
+    <string name="ai_clear_kept_warning">忘记你标为“不是 AI”的艺人？名单和 YouTube 标签将重新判断。</string>
+    <string name="ai_clear_marked_warning">忘记你标为 AI 的艺人？除非名单或 YouTube 标签另有判断，他们会重新出现。</string>
+    <string name="ai_not_ai">不是 AI</string>
+    <string name="ai_not_ai_subtitle">在所有地方保留 %1$s</string>
+    <string name="ai_mark_as_ai">标为 AI</string>
+    <string name="ai_mark_as_ai_subtitle">在首页、电台和自动播放中隐藏 %1$s</string>
+    <plurals name="ai_artists_count">
+        <item quantity="other">%d 位艺人</item>
+    </plurals>
 </resources>

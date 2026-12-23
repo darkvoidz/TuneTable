@@ -1640,4 +1640,29 @@
     <string name="merge_history_subtitle">TuneTable veya BitChord yedeğindeki Replay’i buradakine ekler. Ayarlar değişmez.</string>
     <string name="merge_history_succeeded">%1$s dakika dinleme eklendi</string>
     <string name="merge_history_nothing">Eklenecek yeni bir şey yok: o günler zaten burada</string>
+
+    <!-- Hide AI music -->
+    <string name="ai_hide_music">Yapay zekâ müziğini gizle</string>
+    <string name="ai_hide_music_subtitle">Yapay zekâ sanatçılarının şarkılarını Ana Sayfa, radyo ve otomatik oynatmadan uzak tutar</string>
+    <string name="ai_use_list">Topluluğun yapay zekâ sanatçıları listesi</string>
+    <string name="ai_use_list_subtitle">AiSList · %1$s sanatçı · %2$s güncellendi</string>
+    <string name="ai_use_list_not_yet">AiSList · çevrimiçi olduğunda indirilir</string>
+    <string name="ai_use_label">YouTube Music\'in yapay zekâ etiketi</string>
+    <string name="ai_use_label_subtitle">YouTube\'un yapay zekâ ile üretildi olarak işaretlediği şarkılar</string>
+    <string name="ai_hide_own">Kendi müziğinde de gizle</string>
+    <string name="ai_hide_own_subtitle">Çalma listelerin, beğenilerin ve arama. Kapalı: yapay zekâ etiketiyle kalırlar</string>
+    <string name="ai_kept_artists">Tuttuğun sanatçılar</string>
+    <string name="ai_marked_artists">Gizlediğin sanatçılar</string>
+    <string name="ai_about_list">Liste hakkında</string>
+    <string name="ai_about_list_subtitle">AiSList gönüllüleri hazırlar, CC BY-NC 4.0 ile paylaşılır. Yanılabilir: bir sanatçıyı tutmak için ⋯ › Yapay zekâ değil</string>
+    <string name="ai_clear_kept_warning">Yapay zekâ değil olarak işaretlediğin sanatçılar unutulsun mu? Liste ve YouTube etiketi yeniden karar verir.</string>
+    <string name="ai_clear_marked_warning">Yapay zekâ olarak işaretlediğin sanatçılar unutulsun mu? Liste ya da YouTube etiketi aksini söylemedikçe yeniden görünürler.</string>
+    <string name="ai_not_ai">Yapay zekâ değil</string>
+    <string name="ai_not_ai_subtitle">%1$s her yerde kalsın</string>
+    <string name="ai_mark_as_ai">Yapay zekâ olarak işaretle</string>
+    <string name="ai_mark_as_ai_subtitle">%1$s Ana Sayfa, radyo ve otomatik oynatmadan gizlensin</string>
+    <plurals name="ai_artists_count">
+        <item quantity="one">%d sanatçı</item>
+        <item quantity="other">%d sanatçı</item>
+    </plurals>
 </resources>

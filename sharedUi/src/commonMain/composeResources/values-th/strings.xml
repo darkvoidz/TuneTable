@@ -233,4 +233,5 @@
     <string name="library_sort_title_descending">ตามตัวอักษร (ฮ ถึง ก)</string>
     <string name="library_view_grid">ตาราง</string>
     <string name="library_view_list">รายการ</string>
+    <string name="ai_generated">สร้างด้วย AI</string>
 </resources>

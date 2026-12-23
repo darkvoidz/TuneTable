@@ -233,4 +233,5 @@
     <string name="library_sort_title_descending">Alfabet (Z ke A)</string>
     <string name="library_view_grid">Kisi</string>
     <string name="library_view_list">Daftar</string>
+    <string name="ai_generated">Buatan AI</string>
 </resources>

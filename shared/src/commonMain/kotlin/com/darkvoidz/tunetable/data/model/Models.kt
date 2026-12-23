@@ -481,6 +481,12 @@ data class ShelfItem(
      * picture the player can show. Drawn as a 16:9 card, as the web player does.
      */
     val isVideo: Boolean = false,
+    /**
+     * The artists the card's subtitle links, each with their channel. Read by
+     * Hide AI music; empty where the card names none, which most cards for
+     * playlists and mixes do.
+     */
+    val artists: List<ArtistRef> = emptyList(),
 )
 
 /**
@@ -548,6 +554,10 @@ data class HomeShelf(
     val moreParams: String? = null,
     val layout: ShelfLayout = ShelfLayout.CARDS,
 )
+
+/** Every artist [Song] credits with a channel: [Song.artists], or the lead alone. */
+fun Song.creditedArtists(): List<ArtistRef> =
+    artists.ifEmpty { artistId?.let { listOf(ArtistRef(artist, it)) } ?: emptyList() }
 
 /** These shelves without their music videos, and without any shelf that leaves empty. */
 fun List<HomeShelf>.withoutVideos(): List<HomeShelf> = mapNotNull { shelf ->

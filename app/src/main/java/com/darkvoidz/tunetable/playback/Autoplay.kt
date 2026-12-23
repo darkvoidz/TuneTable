@@ -1,6 +1,7 @@
 package com.darkvoidz.tunetable.playback
 
 import com.darkvoidz.tunetable.data.YtMusicRepository
+import com.darkvoidz.tunetable.data.ai.AiMusic
 import com.darkvoidz.tunetable.data.listentogether.ListenTogether
 import com.darkvoidz.tunetable.data.model.SearchFilter
 import com.darkvoidz.tunetable.data.model.SearchResult
@@ -105,7 +106,12 @@ suspend fun loadAutoplayTracks(
     // A music video plays on with music videos, as YouTube Music does — unless
     // they would only be converted again, when the station's songs are the answer.
     val videos = seedSong.isVideo && seed == seedSong.videoId && !MusicOnlyPlayback.isActive()
-    val related = YtMusicRepository.radio(seed, preferVideo = videos).getOrElse { return Result.failure(it) }
+    val station = YtMusicRepository.radio(seed, preferVideo = videos).getOrElse { return Result.failure(it) }
+    // Hide AI music: AutoPlay is the app choosing for you, so AI songs stay out.
+    // Only the songs that could be queued are asked about YouTube's label.
+    val queued = existing.mapTo(HashSet()) { it.videoId }
+    AiMusic.checkLabels(station.filterNot { it.videoId in queued }, max = limit + 4)
+    val related = AiMusic.picked(station)
     val extra = QueueBuilder.extend(existing, related, limit, preferVideos = videos)
     if (extra.isEmpty()) return Result.success(emptyList())
 
