@@ -1164,12 +1164,14 @@
     <string name="spotify_disconnect">ยกเลิกการเชื่อมต่อ</string>
     <string name="spotify_empty_tracks">เพลย์ลิสต์นี้ไม่มีเพลง</string>
     <string name="spotify_import_button">นำเข้า</string>
-    <string name="spotify_import_description">วางลิงก์เพลย์ลิสต์จาก Spotify, YouTube Music หรือ YouTube เพลงจาก Spotify จะถูกจับคู่ใน YouTube Music</string>
-    <string name="spotify_import_description_local">วางลิงก์เพลย์ลิสต์จาก Spotify, YouTube Music หรือ YouTube เพลงจาก Spotify จะถูกจับคู่ใน YouTube Music และบันทึกไว้ในอุปกรณ์นี้</string>
+    <string name="spotify_import_description">วางลิงก์เพลย์ลิสต์จาก Spotify, Apple Music, YouTube Music หรือ YouTube เพลงจาก Spotify และ Apple Music จะถูกจับคู่ใน YouTube Music</string>
+    <string name="spotify_import_description_local">วางลิงก์เพลย์ลิสต์จาก Spotify, Apple Music, YouTube Music หรือ YouTube เพลงจาก Spotify และ Apple Music จะถูกจับคู่ใน YouTube Music และบันทึกไว้ในอุปกรณ์นี้</string>
     <string name="spotify_import_done">นำเข้า ‘%1$s’ แล้ว</string>
     <string name="spotify_import_empty_playlist">ไม่มีเพลงในเพลย์ลิสต์นี้</string>
     <string name="spotify_import_failed">นำเข้าเพลย์ลิสต์ไม่สำเร็จ: %1$s</string>
     <string name="spotify_import_fetching">กำลังอ่านเพลย์ลิสต์ Spotify…</string>
+    <string name="apple_import_fetching">กำลังอ่านเพลย์ลิสต์ Apple Music…</string>
+    <string name="apple_import_not_listed">หน้า Apple Music แสดงเพลงเพียงบางส่วน จึงนำเข้าไม่ได้ %1$d เพลง</string>
     <string name="spotify_import_hint">ลิงก์เพลย์ลิสต์</string>
     <string name="spotify_import_invalid">นี่ไม่ใช่ลิงก์เพลย์ลิสต์</string>
     <string name="spotify_import_local_fallback">สร้างบน YouTube Music ไม่สำเร็จ จึงบันทึก ‘%1$s’ ไว้ในเครื่องนี้แทน</string>

@@ -1157,12 +1157,14 @@
     <string name="spotify_disconnect">斷開連線</string>
     <string name="spotify_empty_tracks">此播放列表沒有歌曲</string>
     <string name="spotify_import_button">匯入</string>
-    <string name="spotify_import_description">貼上 Spotify、YouTube Music 或 YouTube 的播放清單連結。Spotify 歌曲會在 YouTube Music 上配對。</string>
-    <string name="spotify_import_description_local">貼上 Spotify、YouTube Music 或 YouTube 的播放清單連結。Spotify 歌曲會在 YouTube Music 上配對並儲存在此裝置上。</string>
+    <string name="spotify_import_description">貼上 Spotify、Apple Music、YouTube Music 或 YouTube 的播放清單連結。Spotify 和 Apple Music 的歌曲會在 YouTube Music 上配對。</string>
+    <string name="spotify_import_description_local">貼上 Spotify、Apple Music、YouTube Music 或 YouTube 的播放清單連結。Spotify 和 Apple Music 的歌曲會在 YouTube Music 上配對並儲存在此裝置上。</string>
     <string name="spotify_import_done">已匯入“%1$s”</string>
     <string name="spotify_import_empty_playlist">此播放列表中沒有歌曲</string>
     <string name="spotify_import_failed">無法匯入播放列表：%1$s</string>
     <string name="spotify_import_fetching">正在讀取 Spotify 播放列表…</string>
+    <string name="apple_import_fetching">正在讀取 Apple Music 播放清單…</string>
+    <string name="apple_import_not_listed">Apple Music 頁面只列出部分歌曲，因此有 %1$d 首未匯入。</string>
     <string name="spotify_import_hint">播放清單連結</string>
     <string name="spotify_import_invalid">這不是播放清單連結。</string>
     <string name="spotify_import_local_fallback">無法在 YouTube Music 上建立，因此“%1$s”已儲存到本裝置。</string>

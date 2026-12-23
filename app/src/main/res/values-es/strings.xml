@@ -1150,12 +1150,14 @@
     <string name="spotify_disconnect">Desconectar</string>
     <string name="spotify_empty_tracks">Esta playlist no tiene canciones</string>
     <string name="spotify_import_button">Importar</string>
-    <string name="spotify_import_description">Pega el enlace de una lista de Spotify, YouTube Music o YouTube. Las canciones de Spotify se buscan en YouTube Music.</string>
-    <string name="spotify_import_description_local">Pega el enlace de una lista de Spotify, YouTube Music o YouTube. Las canciones de Spotify se buscan en YouTube Music y se guardan en este dispositivo.</string>
+    <string name="spotify_import_description">Pega el enlace de una lista de Spotify, Apple Music, YouTube Music o YouTube. Las canciones de Spotify y Apple Music se buscan en YouTube Music.</string>
+    <string name="spotify_import_description_local">Pega el enlace de una lista de Spotify, Apple Music, YouTube Music o YouTube. Las canciones de Spotify y Apple Music se buscan en YouTube Music y se guardan en este dispositivo.</string>
     <string name="spotify_import_done">Se importó «%1$s»</string>
     <string name="spotify_import_empty_playlist">No hay canciones en esta playlist</string>
     <string name="spotify_import_failed">No se pudo importar la playlist: %1$s</string>
     <string name="spotify_import_fetching">Leyendo la playlist de Spotify…</string>
+    <string name="apple_import_fetching">Leyendo la playlist de Apple Music…</string>
+    <string name="apple_import_not_listed">La página de Apple Music solo mostraba parte de las canciones, así que %1$d no se importaron.</string>
     <string name="spotify_import_hint">Enlace de la lista</string>
     <string name="spotify_import_invalid">Eso no es un enlace de lista.</string>
     <string name="spotify_import_local_fallback">No se pudo crear en YouTube Music, así que «%1$s» se guardó en este dispositivo.</string>
