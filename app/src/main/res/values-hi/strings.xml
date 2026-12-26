@@ -1661,4 +1661,52 @@
         <item quantity="one">%d कलाकार</item>
         <item quantity="other">%d कलाकार</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">इंपोर्ट</string>
+    <string name="import_intro">दूसरे ऐप और सेवाओं से अपना संगीत लाएं।</string>
+    <string name="import_link_header">एक प्लेलिस्ट</string>
+    <string name="import_link_hint">प्लेलिस्ट या एल्बम का लिंक पेस्ट करें</string>
+    <string name="import_link_go">जाएं</string>
+    <string name="import_link_services">Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal के लिंक काम करते हैं।</string>
+    <string name="import_file">प्लेलिस्ट फ़ाइल खोलें</string>
+    <string name="import_file_subtitle">CSV, M3U या गानों की सादी सूची</string>
+    <string name="import_library_header">दूसरे ऐप से आपकी पूरी लाइब्रेरी</string>
+    <string name="import_backup">बैकअप खोलें</string>
+    <string name="import_backup_subtitle">प्लेलिस्ट, पसंद किए गाने और प्ले। TuneTable खुद पहचान लेता है कि यह किस ऐप से है।</string>
+    <string name="import_backup_footer">Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord के बैकअप काम करते हैं। TuneTable का अपना बैकअप वापस लाने के लिए डेटा इंपोर्ट करें इस्तेमाल करें।</string>
+    <string name="import_reading_backup">बैकअप पढ़ा जा रहा है…</string>
+    <string name="import_unsupported">TuneTable यह बैकअप नहीं पढ़ सकता।</string>
+    <string name="import_file_failed">फ़ाइल नहीं पढ़ी जा सकी: %1$s</string>
+    <string name="import_file_empty">उस फ़ाइल में कोई गाना नहीं मिला।</string>
+    <string name="import_backup_from">%1$s का बैकअप</string>
+    <string name="import_choose_header">क्या लाना है</string>
+    <string name="import_playlists">प्लेलिस्ट</string>
+    <string name="import_playlists_count">%1$d प्लेलिस्ट · %2$d गाने</string>
+    <string name="import_likes">पसंद किए गाने</string>
+    <string name="import_likes_account">%1$d गाने, आपके खाते पर पसंद किए और “%2$s” में जोड़े गए</string>
+    <string name="import_likes_device">%1$d गाने, इस डिवाइस पर “%2$s” में जोड़े गए</string>
+    <string name="import_liked_from">%1$s में पसंद किए</string>
+    <string name="import_plays">प्ले, Replay के लिए</string>
+    <string name="import_plays_since">%2$s से %1$d प्ले</string>
+    <string name="import_saved">सेव किए एल्बम और कलाकार</string>
+    <string name="import_saved_count">%1$d एल्बम · %2$d कलाकार</string>
+    <string name="import_and_more">और %1$d</string>
+    <string name="import_goes_account">आपके YouTube Music खाते में जाता है। लाइब्रेरी में पहले से मौजूद कुछ भी बदला या हटाया नहीं जाता।</string>
+    <string name="import_goes_device">इस डिवाइस पर रहता है, क्योंकि आपने साइन इन नहीं किया है। पहले से मौजूद कुछ भी बदला या हटाया नहीं जाता।</string>
+    <string name="import_nothing">इंपोर्ट करने को कुछ नहीं</string>
+    <string name="import_step_playlists">प्लेलिस्ट बन रही हैं %1$d / %2$d</string>
+    <string name="import_step_likes">गाने पसंद किए जा रहे हैं %1$d / %2$d</string>
+    <string name="import_step_plays">Replay में प्ले जोड़े जा रहे हैं…</string>
+    <string name="import_step_saved">एल्बम और कलाकार सेव हो रहे हैं %1$d / %2$d</string>
+    <string name="import_done_title">आपकी %1$s लाइब्रेरी आ गई</string>
+    <string name="import_done_plays">Replay में जोड़े गए प्ले</string>
+    <string name="import_done_saved">सेव किए गए एल्बम और कलाकार</string>
+    <string name="import_missing_title">नहीं मिले गाने: %1$d</string>
+    <string name="import_missing_subtitle">ये दूसरे फ़ोन की फ़ाइलें थीं या YouTube Music पर नहीं हैं। बाकी सब आ गया।</string>
+    <string name="import_see_all">सभी %1$d देखें</string>
+    <string name="import_kept_locally">%1$d प्लेलिस्ट YouTube Music पर नहीं बन सकीं, इसलिए इस डिवाइस पर सेव की गईं।</string>
+    <string name="import_reading_from">%1$s से पढ़ा जा रहा है…</string>
+    <string name="import_tidal_partial">Tidal किसी प्लेलिस्ट के सिर्फ़ पहले %1$d गाने देता है, इसलिए बाकी नहीं आए।</string>
+    <string name="import_settings_subtitle">लिंक और फ़ाइलों से प्लेलिस्ट, और दूसरे ऐप के बैकअप</string>
 </resources>

@@ -1634,4 +1634,52 @@
     <plurals name="ai_artists_count">
         <item quantity="other">%d 位藝人</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">匯入</string>
+    <string name="import_intro">從其他應用程式和服務匯入你的音樂。</string>
+    <string name="import_link_header">播放清單</string>
+    <string name="import_link_hint">貼上播放清單或專輯連結</string>
+    <string name="import_link_go">前往</string>
+    <string name="import_link_services">支援 Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal 的連結。</string>
+    <string name="import_file">開啟播放清單檔案</string>
+    <string name="import_file_subtitle">CSV、M3U 或純文字歌曲清單</string>
+    <string name="import_library_header">來自其他應用程式的整個音樂庫</string>
+    <string name="import_backup">開啟備份</string>
+    <string name="import_backup_subtitle">播放清單、喜歡的歌曲和播放記錄。TuneTable 會辨識它來自哪個應用程式。</string>
+    <string name="import_backup_footer">支援 Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord 的備份。要還原 TuneTable 自己的備份，請使用「匯入資料」。</string>
+    <string name="import_reading_backup">正在讀取備份…</string>
+    <string name="import_unsupported">TuneTable 無法讀取此備份。</string>
+    <string name="import_file_failed">無法讀取檔案：%1$s</string>
+    <string name="import_file_empty">此檔案中沒有歌曲。</string>
+    <string name="import_backup_from">來自 %1$s 的備份</string>
+    <string name="import_choose_header">要匯入的內容</string>
+    <string name="import_playlists">播放清單</string>
+    <string name="import_playlists_count">%1$d 個播放清單 · %2$d 首歌曲</string>
+    <string name="import_likes">喜歡的歌曲</string>
+    <string name="import_likes_account">%1$d 首歌曲，在你的帳戶中標為喜歡並收入「%2$s」</string>
+    <string name="import_likes_device">%1$d 首歌曲，收入此裝置上的「%2$s」</string>
+    <string name="import_liked_from">在 %1$s 中喜歡</string>
+    <string name="import_plays">播放記錄（用於 Replay）</string>
+    <string name="import_plays_since">自 %2$s 起 %1$d 次播放</string>
+    <string name="import_saved">收藏的專輯和藝人</string>
+    <string name="import_saved_count">%1$d 張專輯 · %2$d 位藝人</string>
+    <string name="import_and_more">還有 %1$d 個</string>
+    <string name="import_goes_account">匯入到你的 YouTube Music 帳戶。音樂庫中已有的內容不會被變更或刪除。</string>
+    <string name="import_goes_device">由於你未登入，將儲存在此裝置上。已有內容不會被變更或刪除。</string>
+    <string name="import_nothing">沒有可匯入的內容</string>
+    <string name="import_step_playlists">正在建立播放清單 %1$d/%2$d</string>
+    <string name="import_step_likes">正在標記喜歡 %1$d/%2$d</string>
+    <string name="import_step_plays">正在將播放記錄加入 Replay…</string>
+    <string name="import_step_saved">正在收藏專輯和藝人 %1$d/%2$d</string>
+    <string name="import_done_title">你的 %1$s 音樂庫已匯入</string>
+    <string name="import_done_plays">加入 Replay 的播放</string>
+    <string name="import_done_saved">已收藏的專輯和藝人</string>
+    <string name="import_missing_title">找不到的歌曲：%1$d</string>
+    <string name="import_missing_subtitle">它們是另一支手機上的檔案，或不在 YouTube Music 上。其餘內容均已匯入。</string>
+    <string name="import_see_all">查看全部 %1$d 首</string>
+    <string name="import_kept_locally">有 %1$d 個播放清單無法在 YouTube Music 上建立，已儲存到此裝置。</string>
+    <string name="import_reading_from">正在從 %1$s 讀取…</string>
+    <string name="import_tidal_partial">Tidal 只公開播放清單的前 %1$d 首歌曲，其餘未匯入。</string>
+    <string name="import_settings_subtitle">來自連結和檔案的播放清單，以及其他應用程式的備份</string>
 </resources>

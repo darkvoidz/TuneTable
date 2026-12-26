@@ -34,6 +34,8 @@ data class SpotifyImportTrack(
     val album: String? = null,
     val durationSec: Int? = null,
     val isExplicit: Boolean? = null,
+    /** Set when the source already named the YouTube video: no search is needed. */
+    val videoId: String? = null,
 )
 
 object SpotifyImporter {
@@ -265,6 +267,18 @@ object SpotifyImporter {
         val deferredResults = tracks.map { track ->
             async(Dispatchers.IO) {
                 semaphore.withPermit {
+                    track.videoId?.let { id ->
+                        onProgress(completedCount.incrementAndGet(), total)
+                        return@withPermit Pair<Song?, SpotifyImportTrack?>(
+                            Song(
+                                videoId = id,
+                                title = track.title.ifBlank { id },
+                                artist = track.artist,
+                                thumbnailUrl = "https://i.ytimg.com/vi/$id/hqdefault.jpg",
+                            ),
+                            null,
+                        )
+                    }
                     val query = if (cleanLang != null) {
                         "${track.title} ${track.artist} $cleanLang".trim()
                     } else {
@@ -304,9 +318,9 @@ object SpotifyImporter {
                     onProgress(done, total)
 
                     if (matchedSong != null) {
-                        Pair(matchedSong, null)
+                        Pair<Song?, SpotifyImportTrack?>(matchedSong, null)
                     } else {
-                        Pair(null, track)
+                        Pair<Song?, SpotifyImportTrack?>(null, track)
                     }
                 }
             }

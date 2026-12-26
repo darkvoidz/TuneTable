@@ -1635,4 +1635,52 @@
     <plurals name="ai_artists_count">
         <item quantity="other">%d アーティスト</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">インポート</string>
+    <string name="import_intro">他のアプリやサービスから音楽を取り込みます。</string>
+    <string name="import_link_header">プレイリスト</string>
+    <string name="import_link_hint">プレイリストかアルバムのリンクを貼り付け</string>
+    <string name="import_link_go">移動</string>
+    <string name="import_link_services">Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal のリンクに対応しています。</string>
+    <string name="import_file">プレイリストファイルを開く</string>
+    <string name="import_file_subtitle">CSV、M3U、または曲名のリスト</string>
+    <string name="import_library_header">別アプリのライブラリ全体</string>
+    <string name="import_backup">バックアップを開く</string>
+    <string name="import_backup_subtitle">プレイリスト、高評価した曲、再生履歴。どのアプリのものか TuneTable が判断します。</string>
+    <string name="import_backup_footer">Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord のバックアップに対応しています。TuneTable 自身のバックアップは「データをインポート」で復元してください。</string>
+    <string name="import_reading_backup">バックアップを読み込み中…</string>
+    <string name="import_unsupported">このバックアップは TuneTable で読み込めません。</string>
+    <string name="import_file_failed">ファイルを読み込めません: %1$s</string>
+    <string name="import_file_empty">このファイルに曲がありません。</string>
+    <string name="import_backup_from">%1$s のバックアップ</string>
+    <string name="import_choose_header">取り込む内容</string>
+    <string name="import_playlists">プレイリスト</string>
+    <string name="import_playlists_count">%1$d 件のプレイリスト · %2$d 曲</string>
+    <string name="import_likes">高評価した曲</string>
+    <string name="import_likes_account">%1$d 曲。アカウントで高評価し、「%2$s」にまとめます</string>
+    <string name="import_likes_device">%1$d 曲。この端末の「%2$s」にまとめます</string>
+    <string name="import_liked_from">%1$s で高評価</string>
+    <string name="import_plays">再生履歴（Replay 用）</string>
+    <string name="import_plays_since">%2$s 以降の %1$d 回の再生</string>
+    <string name="import_saved">保存したアルバムとアーティスト</string>
+    <string name="import_saved_count">アルバム %1$d · アーティスト %2$d</string>
+    <string name="import_and_more">ほか %1$d 件</string>
+    <string name="import_goes_account">YouTube Music アカウントに追加されます。ライブラリの既存の内容は変更・削除されません。</string>
+    <string name="import_goes_device">ログインしていないため、この端末に保存されます。既存の内容は変更・削除されません。</string>
+    <string name="import_nothing">取り込むものがありません</string>
+    <string name="import_step_playlists">プレイリストを作成中 %1$d / %2$d</string>
+    <string name="import_step_likes">曲を高評価中 %1$d / %2$d</string>
+    <string name="import_step_plays">Replay に再生履歴を追加中…</string>
+    <string name="import_step_saved">アルバムとアーティストを保存中 %1$d / %2$d</string>
+    <string name="import_done_title">%1$s のライブラリを取り込みました</string>
+    <string name="import_done_plays">Replay に追加した再生</string>
+    <string name="import_done_saved">保存したアルバムとアーティスト</string>
+    <string name="import_missing_title">見つからなかった曲: %1$d</string>
+    <string name="import_missing_subtitle">別の端末のファイルか、YouTube Music にない曲です。それ以外はすべて取り込みました。</string>
+    <string name="import_see_all">%1$d 件すべて表示</string>
+    <string name="import_kept_locally">%1$d 件のプレイリストを YouTube Music に作成できなかったため、この端末に保存しました。</string>
+    <string name="import_reading_from">%1$s から読み込み中…</string>
+    <string name="import_tidal_partial">Tidal はプレイリストの最初の %1$d 曲しか公開しないため、残りは取り込まれていません。</string>
+    <string name="import_settings_subtitle">リンクやファイルからのプレイリスト、他アプリのバックアップ</string>
 </resources>

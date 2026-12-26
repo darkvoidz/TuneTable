@@ -1495,4 +1495,52 @@
     <plurals name="ai_artists_count">
         <item quantity="other">아티스트 %d명</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">가져오기</string>
+    <string name="import_intro">다른 앱과 서비스에서 음악을 가져옵니다.</string>
+    <string name="import_link_header">재생목록</string>
+    <string name="import_link_hint">재생목록 또는 앨범 링크 붙여넣기</string>
+    <string name="import_link_go">이동</string>
+    <string name="import_link_services">Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal 링크를 지원합니다.</string>
+    <string name="import_file">재생목록 파일 열기</string>
+    <string name="import_file_subtitle">CSV, M3U 또는 곡 목록</string>
+    <string name="import_library_header">다른 앱의 전체 보관함</string>
+    <string name="import_backup">백업 열기</string>
+    <string name="import_backup_subtitle">재생목록, 좋아요한 곡, 재생 기록. 어느 앱에서 왔는지 TuneTable이 알아냅니다.</string>
+    <string name="import_backup_footer">Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord 백업을 지원합니다. TuneTable 자체 백업은 데이터 가져오기로 복원하세요.</string>
+    <string name="import_reading_backup">백업 읽는 중…</string>
+    <string name="import_unsupported">TuneTable이 읽을 수 없는 백업입니다.</string>
+    <string name="import_file_failed">파일을 읽을 수 없음: %1$s</string>
+    <string name="import_file_empty">파일에 곡이 없습니다.</string>
+    <string name="import_backup_from">%1$s 백업</string>
+    <string name="import_choose_header">가져올 항목</string>
+    <string name="import_playlists">재생목록</string>
+    <string name="import_playlists_count">재생목록 %1$d개 · %2$d곡</string>
+    <string name="import_likes">좋아요한 곡</string>
+    <string name="import_likes_account">%1$d곡, 계정에 좋아요 표시하고 “%2$s”에 모음</string>
+    <string name="import_likes_device">%1$d곡, 이 기기의 “%2$s”에 모음</string>
+    <string name="import_liked_from">%1$s에서 좋아요</string>
+    <string name="import_plays">재생 기록 (Replay용)</string>
+    <string name="import_plays_since">%2$s 이후 %1$d회 재생</string>
+    <string name="import_saved">저장한 앨범과 아티스트</string>
+    <string name="import_saved_count">앨범 %1$d개 · 아티스트 %2$d명</string>
+    <string name="import_and_more">외 %1$d개</string>
+    <string name="import_goes_account">YouTube Music 계정에 추가됩니다. 보관함의 기존 항목은 바뀌거나 삭제되지 않습니다.</string>
+    <string name="import_goes_device">로그인하지 않아 이 기기에 저장됩니다. 기존 항목은 바뀌거나 삭제되지 않습니다.</string>
+    <string name="import_nothing">가져올 항목 없음</string>
+    <string name="import_step_playlists">재생목록 만드는 중 %1$d/%2$d</string>
+    <string name="import_step_likes">곡 좋아요 표시 중 %1$d/%2$d</string>
+    <string name="import_step_plays">Replay에 재생 기록 추가 중…</string>
+    <string name="import_step_saved">앨범과 아티스트 저장 중 %1$d/%2$d</string>
+    <string name="import_done_title">%1$s 보관함을 가져왔습니다</string>
+    <string name="import_done_plays">Replay에 추가된 재생</string>
+    <string name="import_done_saved">저장된 앨범과 아티스트</string>
+    <string name="import_missing_title">찾지 못한 곡: %1$d</string>
+    <string name="import_missing_subtitle">다른 휴대전화의 파일이거나 YouTube Music에 없는 곡입니다. 나머지는 모두 가져왔습니다.</string>
+    <string name="import_see_all">%1$d개 모두 보기</string>
+    <string name="import_kept_locally">재생목록 %1$d개를 YouTube Music에 만들 수 없어 이 기기에 저장했습니다.</string>
+    <string name="import_reading_from">%1$s에서 읽는 중…</string>
+    <string name="import_tidal_partial">Tidal은 재생목록의 처음 %1$d곡만 공유하므로 나머지는 가져오지 못했습니다.</string>
+    <string name="import_settings_subtitle">링크와 파일의 재생목록, 다른 앱의 백업</string>
 </resources>

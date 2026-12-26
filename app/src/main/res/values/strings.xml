@@ -1514,4 +1514,52 @@
         <item quantity="one">%d artist</item>
         <item quantity="other">%d artists</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">Import</string>
+    <string name="import_intro">Bring your music in from other apps and services.</string>
+    <string name="import_link_header">A playlist</string>
+    <string name="import_link_hint">Paste a playlist or album link</string>
+    <string name="import_link_go">Go</string>
+    <string name="import_link_services">Works with links from Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal.</string>
+    <string name="import_file">Open a playlist file</string>
+    <string name="import_file_subtitle">CSV, M3U or a plain list of songs</string>
+    <string name="import_library_header">Your whole library from another app</string>
+    <string name="import_backup">Open a backup</string>
+    <string name="import_backup_subtitle">Playlists, liked songs and plays. TuneTable works out which app it came from.</string>
+    <string name="import_backup_footer">Works with backups from Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord. To restore TuneTable\'s own backup, use Import data.</string>
+    <string name="import_reading_backup">Reading the backup…</string>
+    <string name="import_unsupported">That isn\'t a backup TuneTable can read.</string>
+    <string name="import_file_failed">Couldn\'t read that file: %1$s</string>
+    <string name="import_file_empty">No songs found in that file.</string>
+    <string name="import_backup_from">Backup from %1$s</string>
+    <string name="import_choose_header">What to bring in</string>
+    <string name="import_playlists">Playlists</string>
+    <string name="import_playlists_count">%1$d playlists · %2$d songs</string>
+    <string name="import_likes">Liked songs</string>
+    <string name="import_likes_account">%1$d songs, liked on your account and gathered in “%2$s”</string>
+    <string name="import_likes_device">%1$d songs, gathered in “%2$s” on this device</string>
+    <string name="import_liked_from">Liked from %1$s</string>
+    <string name="import_plays">Plays, for Replay</string>
+    <string name="import_plays_since">%1$d plays since %2$s</string>
+    <string name="import_saved">Saved albums and artists</string>
+    <string name="import_saved_count">%1$d albums · %2$d artists</string>
+    <string name="import_and_more">and %1$d more</string>
+    <string name="import_goes_account">Goes to your YouTube Music account. Nothing already in your library is changed or removed.</string>
+    <string name="import_goes_device">Kept on this device, since you aren\'t signed in. Nothing already here is changed or removed.</string>
+    <string name="import_nothing">Nothing to import</string>
+    <string name="import_step_playlists">Making playlists %1$d of %2$d</string>
+    <string name="import_step_likes">Liking songs %1$d of %2$d</string>
+    <string name="import_step_plays">Adding plays to Replay…</string>
+    <string name="import_step_saved">Saving albums and artists %1$d of %2$d</string>
+    <string name="import_done_title">Your %1$s library is in</string>
+    <string name="import_done_plays">Plays added to Replay</string>
+    <string name="import_done_saved">Albums and artists saved</string>
+    <string name="import_missing_title">Songs not found: %1$d</string>
+    <string name="import_missing_subtitle">They were files on the other phone, or they aren\'t on YouTube Music. Everything else came in.</string>
+    <string name="import_see_all">See all %1$d</string>
+    <string name="import_kept_locally">%1$d playlists couldn\'t be made on YouTube Music, so they were saved on this device.</string>
+    <string name="import_reading_from">Reading from %1$s…</string>
+    <string name="import_tidal_partial">Tidal only shares the first %1$d songs of a playlist, so the rest weren\'t brought in.</string>
+    <string name="import_settings_subtitle">Playlists from links and files, and other apps\' backups</string>
 </resources>

@@ -49,6 +49,8 @@ import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.data.apple.AppleMusicImporter
 import com.darkvoidz.tunetable.data.spotify.SpotifyImportTrack
 import com.darkvoidz.tunetable.data.spotify.SpotifyImporter
+import com.darkvoidz.tunetable.data.importer.PlaylistFile
+import com.darkvoidz.tunetable.data.importer.PlaylistLinks
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import kotlinx.coroutines.CancellationException
@@ -89,10 +91,14 @@ fun SpotifyImportAlert(
     onOpen: (browseId: String, title: String) -> Unit = { _, _ -> },
     /** A YouTube Music playlist or album saved to the library, by its playlist id. */
     onSaveToLibrary: (playlistId: String, title: String) -> Unit = { _, _ -> },
+    /** A link pasted on the Import page: filled in and started at once. */
+    initialLink: String? = null,
+    /** A playlist file read on the Import page: its songs are matched at once. */
+    preloaded: PlaylistFile.Parsed? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var link by remember { mutableStateOf("") }
+    var link by remember { mutableStateOf(initialLink.orEmpty()) }
     var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
     var selectedLanguage by remember { mutableStateOf("No Preference") }
     var customLanguageInput by remember { mutableStateOf("") }
@@ -115,16 +121,17 @@ fun SpotifyImportAlert(
      * every song made it; otherwise lists what didn't ([skipped] counts songs
      * the link's page never listed).
      */
-    suspend fun matchAndKeep(name: String, tracks: List<SpotifyImportTrack>, skipped: Int) {
+    suspend fun matchAndKeep(name: String, tracks: List<SpotifyImportTrack>, skipped: Int, note: String? = null) {
         val (songs, missed) = SpotifyImporter.resolveToSongs(tracks, language()) { done, total ->
             status = context.getString(R.string.spotify_import_matching, done, total)
         }
         if (songs.isEmpty()) error(context.getString(R.string.spotify_import_none))
         onImported(name, privacy, songs)
-        if (missed.isEmpty() && skipped == 0) {
+        if (missed.isEmpty() && skipped == 0 && note == null) {
             onDismiss()
         } else {
             notListed = skipped
+            status = note
             unmatched = missed
         }
     }
@@ -140,6 +147,31 @@ fun SpotifyImportAlert(
                     val page = AppleMusicImporter.fetch(apple)
                     if (page.tracks.isEmpty()) error(context.getString(R.string.spotify_import_empty_playlist))
                     matchAndKeep(page.title, page.tracks, page.notListed)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    status = context.getString(R.string.spotify_import_failed, e.message.orEmpty())
+                    failed = true
+                }
+                working = false
+            }
+            return
+        }
+        // Deezer and Tidal: their song names, then matched as Spotify's are.
+        PlaylistLinks.serviceOf(link)?.let { service ->
+            working = true
+            failed = false
+            status = context.getString(R.string.import_reading_from, service)
+            scope.launch {
+                try {
+                    val linked = PlaylistLinks.fetch(link)
+                    if (linked.tracks.isEmpty()) error(context.getString(R.string.spotify_import_empty_playlist))
+                    matchAndKeep(
+                        linked.title,
+                        linked.tracks,
+                        skipped = 0,
+                        note = if (linked.partial) context.getString(R.string.import_tidal_partial, linked.tracks.size) else null,
+                    )
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -199,6 +231,27 @@ fun SpotifyImportAlert(
                 failed = true
             }
             working = false
+        }
+    }
+
+    // Opened from the Import page with a link or a file already in hand.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        when {
+            preloaded != null -> {
+                status = context.getString(R.string.spotify_import_matching, 0, preloaded.tracks.size)
+                working = true
+                failed = false
+                try {
+                    matchAndKeep(preloaded.title, preloaded.tracks, skipped = 0)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    status = context.getString(R.string.spotify_import_failed, e.message.orEmpty())
+                    failed = true
+                }
+                working = false
+            }
+            !initialLink.isNullOrBlank() -> start()
         }
     }
 
@@ -268,6 +321,15 @@ fun SpotifyImportAlert(
                         modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
                         color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                status?.let {
+                    Text(
+                        text = it,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
+                        color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center,
                     )
                 }

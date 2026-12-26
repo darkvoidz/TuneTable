@@ -1672,4 +1672,52 @@
         <item quantity="two">%d אמנים</item>
         <item quantity="other">%d אמנים</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">ייבוא</string>
+    <string name="import_intro">הביאו את המוזיקה שלכם מאפליקציות ושירותים אחרים.</string>
+    <string name="import_link_header">פלייליסט</string>
+    <string name="import_link_hint">הדביקו קישור לפלייליסט או לאלבום</string>
+    <string name="import_link_go">קדימה</string>
+    <string name="import_link_services">עובד עם קישורים מ-Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal.</string>
+    <string name="import_file">פתיחת קובץ פלייליסט</string>
+    <string name="import_file_subtitle">CSV, M3U או רשימת שירים פשוטה</string>
+    <string name="import_library_header">כל הספרייה שלכם מאפליקציה אחרת</string>
+    <string name="import_backup">פתיחת גיבוי</string>
+    <string name="import_backup_subtitle">פלייליסטים, שירים שאהבתם והשמעות. TuneTable מזהה מאיזו אפליקציה הגיע.</string>
+    <string name="import_backup_footer">עובד עם גיבויים מ-Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord. לשחזור גיבוי של TuneTable השתמשו ב\'ייבוא נתונים\'.</string>
+    <string name="import_reading_backup">קורא את הגיבוי…</string>
+    <string name="import_unsupported">TuneTable לא יכול לקרוא את הגיבוי הזה.</string>
+    <string name="import_file_failed">לא ניתן לקרוא את הקובץ: %1$s</string>
+    <string name="import_file_empty">לא נמצאו שירים בקובץ.</string>
+    <string name="import_backup_from">גיבוי מ-%1$s</string>
+    <string name="import_choose_header">מה להביא</string>
+    <string name="import_playlists">פלייליסטים</string>
+    <string name="import_playlists_count">%1$d פלייליסטים · %2$d שירים</string>
+    <string name="import_likes">שירים שאהבתם</string>
+    <string name="import_likes_account">%1$d שירים, מסומנים באהבתי בחשבון ונאספים ב-“%2$s”</string>
+    <string name="import_likes_device">%1$d שירים, נאספים ב-“%2$s” במכשיר הזה</string>
+    <string name="import_liked_from">אהבתי ב-%1$s</string>
+    <string name="import_plays">השמעות, עבור Replay</string>
+    <string name="import_plays_since">%1$d השמעות מאז %2$s</string>
+    <string name="import_saved">אלבומים ואמנים שמורים</string>
+    <string name="import_saved_count">%1$d אלבומים · %2$d אמנים</string>
+    <string name="import_and_more">ועוד %1$d</string>
+    <string name="import_goes_account">עובר לחשבון YouTube Music שלכם. שום דבר בספרייה לא משתנה או נמחק.</string>
+    <string name="import_goes_device">נשמר במכשיר הזה, כי לא התחברתם. שום דבר קיים לא משתנה או נמחק.</string>
+    <string name="import_nothing">אין מה לייבא</string>
+    <string name="import_step_playlists">יוצר פלייליסטים %1$d מתוך %2$d</string>
+    <string name="import_step_likes">מסמן שירים %1$d מתוך %2$d</string>
+    <string name="import_step_plays">מוסיף השמעות ל-Replay…</string>
+    <string name="import_step_saved">שומר אלבומים ואמנים %1$d מתוך %2$d</string>
+    <string name="import_done_title">ספריית %1$s שלכם כאן</string>
+    <string name="import_done_plays">השמעות שנוספו ל-Replay</string>
+    <string name="import_done_saved">אלבומים ואמנים שנשמרו</string>
+    <string name="import_missing_title">שירים שלא נמצאו: %1$d</string>
+    <string name="import_missing_subtitle">הם היו קבצים בטלפון השני או שאינם ב-YouTube Music. כל השאר הגיע.</string>
+    <string name="import_see_all">הצגת כל %1$d</string>
+    <string name="import_kept_locally">לא ניתן היה ליצור %1$d פלייליסטים ב-YouTube Music, ולכן הם נשמרו במכשיר.</string>
+    <string name="import_reading_from">קורא מ-%1$s…</string>
+    <string name="import_tidal_partial">Tidal משתף רק את %1$d השירים הראשונים בפלייליסט, ולכן השאר לא יובאו.</string>
+    <string name="import_settings_subtitle">פלייליסטים מקישורים וקבצים, וגיבויים של אפליקציות אחרות</string>
 </resources>

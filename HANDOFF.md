@@ -319,8 +319,38 @@ screens 1–3 are Import, idea 2, still to build). The user chose to use AiSList
   string sets `ai_kept_artists` / `ai_marked_artists`, so they go into backups.
 - Home cards now carry their artists (`ShelfItem.artists`) for this.
 - Tests: `shared/src/jvmTest/.../data/ai/AiMusicTest.kt`.
-- Next: Import (idea 2). Open question to the user: should liked songs from another app's backup
-  only become likes, or also go into a playlist?
+- Next: Import (idea 2). Settled below.
+
+## Import (built 23 Dec, same branch, not yet tried on a phone)
+
+From the mockup (artifact Ghb2p8f1S4x9UKJgGffhBJ, screens 1-3). One page, `AppRoute.Import`
+(`ui/screens/ImportPage.kt`), opened from Settings › Your data › Import and from the Library's
+playlist card (renamed "Import"; the old "Add from link" dialog now opens from inside the page).
+
+- **Links:** `SpotifyImportAlert` also takes Apple Music, Deezer and Tidal (`data/importer/PlaylistLinks.kt`,
+  shared). Apple: catalogue API with the token from music.apple.com's own JS bundle. Deezer: its
+  public API. Tidal: the embed page, which shows only the first 50 songs (the user is told).
+  **Amazon Music was left out**: its pages give no song list to any client tried (desktop UA,
+  Googlebot, facebookexternalhit). Checked live 23 Dec: Apple, Deezer, Tidal all worked.
+- **Files:** `PlaylistFile.kt` reads CSV (Exportify, TuneMyMusic, Soundiiz, `,` `;` or tab), M3U/M3U8
+  and plain text ("Artist - Title" lines, YouTube links). A YouTube link skips the search
+  (`SpotifyImportTrack.videoId`, new); album and length now reach `TrackMatcher`.
+- **Backups:** `BackupArchive` (zip / raw SQLite / JSON, by the first bytes) and
+  `ForeignBackupReader` (shared): Metrolist/InnerTune/OuterTune, ViMusic, Kreate (old and v3
+  profiles), SimpMusic, Prism (database only, not its JSON playlists), BitChord-family and
+  TuneTable JSON. Table knowledge adapted from Metrolist's ForeignLibraryImport (GPL-3.0, credited
+  in the file). Android reads the staged database with its own SQLite (`AndroidSqlDatabase` in
+  `app/.../data/importer/LibraryImport.kt`); tests use sqlite-jdbc (jvmTest only).
+- **Bringing it in** (`LibraryImport.apply`): playlists via `createPlaylistAndWait` (account when
+  signed in, this device otherwise, same fallback as Add from link). **Liked songs: liked on the
+  account AND gathered in a playlist "Liked from <app>"** (user's choice, 23 Dec); signed out, only
+  the playlist. Plays go into Replay through `ListeningStats.importPlays`, which adds (never
+  replaces) and remembers each play's key in `listening/imported-plays.bin`, so a second import
+  adds nothing twice; plays under 30 s and older than the 36 kept months are skipped. TuneTable /
+  BitChord months become their counted plays at the track's last listen. Saved albums and
+  followed artists: signed in only, off by default.
+- Tests: `shared/src/jvmTest/.../data/importer/` (readers, archive, files) and
+  `app/src/test/.../LibraryImportTest.kt`.
 
 ## Open items
 - **Where we stopped (9 Dec):** Connect phone to phone is built (all of the plan above: Pair a

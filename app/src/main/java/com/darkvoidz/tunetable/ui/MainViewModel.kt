@@ -1222,6 +1222,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * As [createPlaylistWithVideoIds], waited for: Import makes its playlists
+     * one after another rather than all at once. Returns the new playlist's
+     * browse id (null if it could not be made) and whether it was kept on
+     * this device rather than on YouTube Music.
+     */
+    suspend fun createPlaylistAndWait(title: String, songs: List<Song>): Pair<String?, Boolean> {
+        val done = kotlinx.coroutines.CompletableDeferred<Pair<String?, Boolean>>()
+        createPlaylistWithVideoIds(title, PlaylistPrivacy.PRIVATE, songs.map { it.videoId }, songs) { id, _, local ->
+            done.complete(id to local)
+        }
+        return done.await()
+    }
+
     fun createPlaylistWithVideoIds(
         title: String,
         privacy: PlaylistPrivacy,

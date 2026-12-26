@@ -1661,4 +1661,52 @@
         <item quantity="one">%d Künstler</item>
         <item quantity="other">%d Künstler</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">Importieren</string>
+    <string name="import_intro">Hol deine Musik aus anderen Apps und Diensten.</string>
+    <string name="import_link_header">Eine Playlist</string>
+    <string name="import_link_hint">Playlist- oder Album-Link einfügen</string>
+    <string name="import_link_go">Los</string>
+    <string name="import_link_services">Funktioniert mit Links von Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal.</string>
+    <string name="import_file">Playlist-Datei öffnen</string>
+    <string name="import_file_subtitle">CSV, M3U oder eine einfache Songliste</string>
+    <string name="import_library_header">Deine ganze Mediathek aus einer anderen App</string>
+    <string name="import_backup">Backup öffnen</string>
+    <string name="import_backup_subtitle">Playlists, Lieblingssongs und Wiedergaben. TuneTable erkennt, aus welcher App es stammt.</string>
+    <string name="import_backup_footer">Funktioniert mit Backups von Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord. Ein eigenes TuneTable-Backup stellst du mit „Daten importieren“ wieder her.</string>
+    <string name="import_reading_backup">Backup wird gelesen…</string>
+    <string name="import_unsupported">Dieses Backup kann TuneTable nicht lesen.</string>
+    <string name="import_file_failed">Datei konnte nicht gelesen werden: %1$s</string>
+    <string name="import_file_empty">In dieser Datei wurden keine Songs gefunden.</string>
+    <string name="import_backup_from">Backup aus %1$s</string>
+    <string name="import_choose_header">Was übernommen wird</string>
+    <string name="import_playlists">Playlists</string>
+    <string name="import_playlists_count">%1$d Playlists · %2$d Songs</string>
+    <string name="import_likes">Lieblingssongs</string>
+    <string name="import_likes_account">%1$d Songs, in deinem Konto geliked und in „%2$s“ gesammelt</string>
+    <string name="import_likes_device">%1$d Songs, auf diesem Gerät in „%2$s“ gesammelt</string>
+    <string name="import_liked_from">Geliked in %1$s</string>
+    <string name="import_plays">Wiedergaben für Replay</string>
+    <string name="import_plays_since">%1$d Wiedergaben seit %2$s</string>
+    <string name="import_saved">Gespeicherte Alben und Künstler</string>
+    <string name="import_saved_count">%1$d Alben · %2$d Künstler</string>
+    <string name="import_and_more">und %1$d weitere</string>
+    <string name="import_goes_account">Landet in deinem YouTube-Music-Konto. Nichts in deiner Mediathek wird geändert oder entfernt.</string>
+    <string name="import_goes_device">Bleibt auf diesem Gerät, da du nicht angemeldet bist. Nichts Vorhandenes wird geändert oder entfernt.</string>
+    <string name="import_nothing">Nichts zu importieren</string>
+    <string name="import_step_playlists">Playlists werden erstellt: %1$d von %2$d</string>
+    <string name="import_step_likes">Songs werden geliked: %1$d von %2$d</string>
+    <string name="import_step_plays">Wiedergaben werden zu Replay hinzugefügt…</string>
+    <string name="import_step_saved">Alben und Künstler werden gespeichert: %1$d von %2$d</string>
+    <string name="import_done_title">Deine %1$s-Mediathek ist da</string>
+    <string name="import_done_plays">Zu Replay hinzugefügte Wiedergaben</string>
+    <string name="import_done_saved">Gespeicherte Alben und Künstler</string>
+    <string name="import_missing_title">Nicht gefundene Songs: %1$d</string>
+    <string name="import_missing_subtitle">Es waren Dateien auf dem anderen Handy oder sie sind nicht auf YouTube Music. Alles andere ist da.</string>
+    <string name="import_see_all">Alle %1$d ansehen</string>
+    <string name="import_kept_locally">%1$d Playlists konnten nicht auf YouTube Music erstellt werden und wurden auf diesem Gerät gespeichert.</string>
+    <string name="import_reading_from">Wird von %1$s gelesen…</string>
+    <string name="import_tidal_partial">Tidal teilt nur die ersten %1$d Songs einer Playlist, der Rest wurde nicht übernommen.</string>
+    <string name="import_settings_subtitle">Playlists aus Links und Dateien sowie Backups anderer Apps</string>
 </resources>

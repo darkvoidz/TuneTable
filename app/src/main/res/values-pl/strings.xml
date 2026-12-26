@@ -1713,4 +1713,52 @@
         <item quantity="many">%d artystów</item>
         <item quantity="other">%d artysty</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">Importuj</string>
+    <string name="import_intro">Przenieś muzykę z innych aplikacji i serwisów.</string>
+    <string name="import_link_header">Playlista</string>
+    <string name="import_link_hint">Wklej link do playlisty lub albumu</string>
+    <string name="import_link_go">Dalej</string>
+    <string name="import_link_services">Działa z linkami z Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal.</string>
+    <string name="import_file">Otwórz plik playlisty</string>
+    <string name="import_file_subtitle">CSV, M3U lub zwykła lista utworów</string>
+    <string name="import_library_header">Cała biblioteka z innej aplikacji</string>
+    <string name="import_backup">Otwórz kopię zapasową</string>
+    <string name="import_backup_subtitle">Playlisty, polubione utwory i odtworzenia. TuneTable rozpozna, z której aplikacji pochodzi.</string>
+    <string name="import_backup_footer">Działa z kopiami z Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord. Własną kopię TuneTable przywrócisz przez Importuj dane.</string>
+    <string name="import_reading_backup">Czytanie kopii…</string>
+    <string name="import_unsupported">TuneTable nie potrafi odczytać tej kopii.</string>
+    <string name="import_file_failed">Nie udało się odczytać pliku: %1$s</string>
+    <string name="import_file_empty">W tym pliku nie ma utworów.</string>
+    <string name="import_backup_from">Kopia z %1$s</string>
+    <string name="import_choose_header">Co przenieść</string>
+    <string name="import_playlists">Playlisty</string>
+    <string name="import_playlists_count">Playlisty: %1$d · utwory: %2$d</string>
+    <string name="import_likes">Polubione utwory</string>
+    <string name="import_likes_account">Utwory: %1$d, polubione na koncie i zebrane w „%2$s”</string>
+    <string name="import_likes_device">Utwory: %1$d, zebrane w „%2$s” na tym urządzeniu</string>
+    <string name="import_liked_from">Polubione w %1$s</string>
+    <string name="import_plays">Odtworzenia, do Replay</string>
+    <string name="import_plays_since">Odtworzenia: %1$d od %2$s</string>
+    <string name="import_saved">Zapisane albumy i wykonawcy</string>
+    <string name="import_saved_count">Albumy: %1$d · wykonawcy: %2$d</string>
+    <string name="import_and_more">i %1$d więcej</string>
+    <string name="import_goes_account">Trafia na Twoje konto YouTube Music. Nic w bibliotece nie zostanie zmienione ani usunięte.</string>
+    <string name="import_goes_device">Zostaje na tym urządzeniu, bo nie jesteś zalogowany. Nic nie zostanie zmienione ani usunięte.</string>
+    <string name="import_nothing">Nic do zaimportowania</string>
+    <string name="import_step_playlists">Tworzenie playlist %1$d z %2$d</string>
+    <string name="import_step_likes">Polubianie utworów %1$d z %2$d</string>
+    <string name="import_step_plays">Dodawanie odtworzeń do Replay…</string>
+    <string name="import_step_saved">Zapisywanie albumów i wykonawców %1$d z %2$d</string>
+    <string name="import_done_title">Twoja biblioteka z %1$s jest już tutaj</string>
+    <string name="import_done_plays">Odtworzenia dodane do Replay</string>
+    <string name="import_done_saved">Zapisane albumy i wykonawcy</string>
+    <string name="import_missing_title">Nie znaleziono utworów: %1$d</string>
+    <string name="import_missing_subtitle">To były pliki z drugiego telefonu albo nie ma ich w YouTube Music. Cała reszta jest.</string>
+    <string name="import_see_all">Pokaż wszystkie (%1$d)</string>
+    <string name="import_kept_locally">Nie udało się utworzyć %1$d playlist w YouTube Music, więc zapisano je na tym urządzeniu.</string>
+    <string name="import_reading_from">Czytanie z %1$s…</string>
+    <string name="import_tidal_partial">Tidal udostępnia tylko pierwsze %1$d utworów playlisty, więc reszty nie przeniesiono.</string>
+    <string name="import_settings_subtitle">Playlisty z linków i plików oraz kopie innych aplikacji</string>
 </resources>

@@ -1640,4 +1640,52 @@
     <plurals name="ai_artists_count">
         <item quantity="other">%d ศิลปิน</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">นำเข้า</string>
+    <string name="import_intro">นำเพลงของคุณมาจากแอปและบริการอื่น</string>
+    <string name="import_link_header">เพลย์ลิสต์</string>
+    <string name="import_link_hint">วางลิงก์เพลย์ลิสต์หรืออัลบั้ม</string>
+    <string name="import_link_go">ไป</string>
+    <string name="import_link_services">รองรับลิงก์จาก Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal</string>
+    <string name="import_file">เปิดไฟล์เพลย์ลิสต์</string>
+    <string name="import_file_subtitle">CSV, M3U หรือรายชื่อเพลงธรรมดา</string>
+    <string name="import_library_header">คลังเพลงทั้งหมดจากแอปอื่น</string>
+    <string name="import_backup">เปิดข้อมูลสำรอง</string>
+    <string name="import_backup_subtitle">เพลย์ลิสต์ เพลงที่ชอบ และการเล่น TuneTable จะรู้เองว่ามาจากแอปไหน</string>
+    <string name="import_backup_footer">รองรับข้อมูลสำรองจาก Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord หากต้องการกู้คืนข้อมูลสำรองของ TuneTable เอง ให้ใช้ นำเข้าข้อมูล</string>
+    <string name="import_reading_backup">กำลังอ่านข้อมูลสำรอง…</string>
+    <string name="import_unsupported">TuneTable อ่านข้อมูลสำรองนี้ไม่ได้</string>
+    <string name="import_file_failed">อ่านไฟล์ไม่ได้: %1$s</string>
+    <string name="import_file_empty">ไม่พบเพลงในไฟล์นี้</string>
+    <string name="import_backup_from">ข้อมูลสำรองจาก %1$s</string>
+    <string name="import_choose_header">สิ่งที่จะนำเข้า</string>
+    <string name="import_playlists">เพลย์ลิสต์</string>
+    <string name="import_playlists_count">%1$d เพลย์ลิสต์ · %2$d เพลง</string>
+    <string name="import_likes">เพลงที่ชอบ</string>
+    <string name="import_likes_account">%1$d เพลง กดชอบในบัญชีและรวมไว้ใน “%2$s”</string>
+    <string name="import_likes_device">%1$d เพลง รวมไว้ใน “%2$s” ในอุปกรณ์นี้</string>
+    <string name="import_liked_from">ที่ชอบใน %1$s</string>
+    <string name="import_plays">การเล่น สำหรับ Replay</string>
+    <string name="import_plays_since">%1$d ครั้งตั้งแต่ %2$s</string>
+    <string name="import_saved">อัลบั้มและศิลปินที่บันทึกไว้</string>
+    <string name="import_saved_count">%1$d อัลบั้ม · %2$d ศิลปิน</string>
+    <string name="import_and_more">และอีก %1$d</string>
+    <string name="import_goes_account">ไปที่บัญชี YouTube Music ของคุณ ไม่มีสิ่งใดในคลังถูกเปลี่ยนหรือลบ</string>
+    <string name="import_goes_device">เก็บไว้ในอุปกรณ์นี้เพราะคุณยังไม่ได้ลงชื่อเข้าใช้ ไม่มีสิ่งใดถูกเปลี่ยนหรือลบ</string>
+    <string name="import_nothing">ไม่มีอะไรให้นำเข้า</string>
+    <string name="import_step_playlists">กำลังสร้างเพลย์ลิสต์ %1$d จาก %2$d</string>
+    <string name="import_step_likes">กำลังกดชอบเพลง %1$d จาก %2$d</string>
+    <string name="import_step_plays">กำลังเพิ่มการเล่นลงใน Replay…</string>
+    <string name="import_step_saved">กำลังบันทึกอัลบั้มและศิลปิน %1$d จาก %2$d</string>
+    <string name="import_done_title">คลังเพลง %1$s ของคุณมาแล้ว</string>
+    <string name="import_done_plays">การเล่นที่เพิ่มใน Replay</string>
+    <string name="import_done_saved">อัลบั้มและศิลปินที่บันทึก</string>
+    <string name="import_missing_title">ไม่พบเพลง: %1$d</string>
+    <string name="import_missing_subtitle">เป็นไฟล์ในโทรศัพท์อีกเครื่อง หรือไม่มีใน YouTube Music ที่เหลือนำเข้าครบแล้ว</string>
+    <string name="import_see_all">ดูทั้งหมด %1$d</string>
+    <string name="import_kept_locally">สร้าง %1$d เพลย์ลิสต์บน YouTube Music ไม่ได้ จึงบันทึกไว้ในอุปกรณ์นี้</string>
+    <string name="import_reading_from">กำลังอ่านจาก %1$s…</string>
+    <string name="import_tidal_partial">Tidal แชร์เฉพาะ %1$d เพลงแรกของเพลย์ลิสต์ ที่เหลือจึงไม่ได้นำเข้า</string>
+    <string name="import_settings_subtitle">เพลย์ลิสต์จากลิงก์และไฟล์ และข้อมูลสำรองของแอปอื่น</string>
 </resources>
