@@ -67,10 +67,17 @@ class ConnectServer(
 
     fun start(scope: CoroutineScope) {
         if (job != null) return
-        val socket = ServerSocket().apply {
-            reuseAddress = true
-            bind(InetSocketAddress(port))
-        }
+        // The usual port, or one the system picks if something already holds
+        // it (another TuneTable build on this phone, say), so Connect still
+        // starts instead of failing quietly. [localPort] says which.
+        val socket = listOf(port, 0).distinct().firstNotNullOfOrNull { candidate ->
+            runCatching {
+                ServerSocket().apply {
+                    reuseAddress = true
+                    bind(InetSocketAddress(candidate))
+                }
+            }.getOrNull()
+        } ?: error("Connect couldn't listen on any port")
         server = socket
         job = scope.launch(Dispatchers.IO) {
             while (isActive) {

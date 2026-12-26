@@ -81,7 +81,8 @@ object PhoneConnect {
 
     private val keys: StoredConnectKeys by lazy { StoredConnectKeys(app) }
     private val server by lazy { ConnectServer(me, keys, CONNECT_PORT) { adopt(it) } }
-    private val discovery by lazy { ConnectDiscovery(me, CONNECT_PORT) }
+    // Made after the server has started, so it advertises the port really listened on.
+    private val discovery by lazy { ConnectDiscovery(me, server.localPort) }
     private var multicastLock: WifiManager.MulticastLock? = null
 
     /** TuneTable is on screen. */
