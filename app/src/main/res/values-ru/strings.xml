@@ -1720,10 +1720,6 @@
     <string name="minimal_about">Информация</string>
     <string name="visualiser_lyric_type">крупный текст</string>
     <string name="visualiser_lyric_type_desc">поющееся слово крупно, новое с каждым словом</string>
-    <string name="merge_history">Добавить историю прослушивания</string>
-    <string name="merge_history_subtitle">Добавляет Replay из резервной копии TuneTable или BitChord к имеющемуся. Настройки не меняются.</string>
-    <string name="merge_history_succeeded">Добавлено %1$s мин прослушивания</string>
-    <string name="merge_history_nothing">Нечего добавить: эти дни уже есть</string>
 
     <!-- Hide AI music -->
     <string name="ai_hide_music">Скрывать музыку, созданную ИИ</string>
@@ -1751,4 +1747,52 @@
         <item quantity="many">%d исполнителей</item>
         <item quantity="other">%d исполнителя</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">Импорт</string>
+    <string name="import_intro">Перенесите музыку из других приложений и сервисов.</string>
+    <string name="import_link_header">Плейлист</string>
+    <string name="import_link_hint">Вставьте ссылку на плейлист или альбом</string>
+    <string name="import_link_go">Далее</string>
+    <string name="import_link_services">Работает со ссылками Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal.</string>
+    <string name="import_file">Открыть файл плейлиста</string>
+    <string name="import_file_subtitle">CSV, M3U или простой список песен</string>
+    <string name="import_library_header">Вся медиатека из другого приложения</string>
+    <string name="import_backup">Открыть резервную копию</string>
+    <string name="import_backup_subtitle">Плейлисты, понравившиеся песни и прослушивания. TuneTable сам определит приложение.</string>
+    <string name="import_backup_footer">Работает с копиями Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord. Собственную копию TuneTable восстанавливайте через «Импорт данных».</string>
+    <string name="import_reading_backup">Чтение копии…</string>
+    <string name="import_unsupported">TuneTable не может прочитать эту копию.</string>
+    <string name="import_file_failed">Не удалось прочитать файл: %1$s</string>
+    <string name="import_file_empty">В файле нет песен.</string>
+    <string name="import_backup_from">Копия из %1$s</string>
+    <string name="import_choose_header">Что перенести</string>
+    <string name="import_playlists">Плейлисты</string>
+    <string name="import_playlists_count">Плейлистов: %1$d · песен: %2$d</string>
+    <string name="import_likes">Понравившиеся песни</string>
+    <string name="import_likes_account">Песен: %1$d, с лайком в аккаунте и собраны в «%2$s»</string>
+    <string name="import_likes_device">Песен: %1$d, собраны в «%2$s» на этом устройстве</string>
+    <string name="import_liked_from">Понравилось в %1$s</string>
+    <string name="import_plays">Прослушивания для Replay</string>
+    <string name="import_plays_since">Прослушиваний: %1$d с %2$s</string>
+    <string name="import_saved">Сохранённые альбомы и исполнители</string>
+    <string name="import_saved_count">Альбомов: %1$d · исполнителей: %2$d</string>
+    <string name="import_and_more">и ещё %1$d</string>
+    <string name="import_goes_account">Попадёт в ваш аккаунт YouTube Music. Ничего в медиатеке не изменится и не удалится.</string>
+    <string name="import_goes_device">Останется на этом устройстве, так как вы не вошли. Ничего не изменится и не удалится.</string>
+    <string name="import_nothing">Нечего импортировать</string>
+    <string name="import_step_playlists">Создание плейлистов: %1$d из %2$d</string>
+    <string name="import_step_likes">Лайки песням: %1$d из %2$d</string>
+    <string name="import_step_plays">Добавление прослушиваний в Replay…</string>
+    <string name="import_step_saved">Сохранение альбомов и исполнителей: %1$d из %2$d</string>
+    <string name="import_done_title">Ваша медиатека из %1$s перенесена</string>
+    <string name="import_done_plays">Прослушивания в Replay</string>
+    <string name="import_done_saved">Сохранённые альбомы и исполнители</string>
+    <string name="import_missing_title">Не найдено песен: %1$d</string>
+    <string name="import_missing_subtitle">Это были файлы на другом телефоне или их нет в YouTube Music. Всё остальное перенесено.</string>
+    <string name="import_see_all">Показать все (%1$d)</string>
+    <string name="import_kept_locally">Не удалось создать плейлисты в YouTube Music (%1$d), поэтому они сохранены на этом устройстве.</string>
+    <string name="import_reading_from">Чтение из %1$s…</string>
+    <string name="import_tidal_partial">Tidal показывает только первые %1$d песен плейлиста, поэтому остальные не перенесены.</string>
+    <string name="import_settings_subtitle">Плейлисты из ссылок и файлов, копии других приложений</string>
 </resources>

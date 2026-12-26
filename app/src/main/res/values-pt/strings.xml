@@ -1691,10 +1691,6 @@
     <string name="minimal_about">Sobre</string>
     <string name="visualiser_lyric_type">letra gigante</string>
     <string name="visualiser_lyric_type_desc">a palavra cantada, enorme, uma nova a cada palavra</string>
-    <string name="merge_history">Adicionar histórico de audição</string>
-    <string name="merge_history_subtitle">Adiciona o Replay de um backup do TuneTable ou BitChord ao que já existe. As definições não mudam.</string>
-    <string name="merge_history_succeeded">Adicionados %1$s minutos de audição</string>
-    <string name="merge_history_nothing">Nada de novo: esses dias já estão aqui</string>
 
     <!-- Hide AI music -->
     <string name="ai_hide_music">Ocultar música gerada por IA</string>
@@ -1720,4 +1716,52 @@
         <item quantity="one">%d artista</item>
         <item quantity="other">%d artistas</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">Importar</string>
+    <string name="import_intro">Traga sua música de outros apps e serviços.</string>
+    <string name="import_link_header">Uma playlist</string>
+    <string name="import_link_hint">Cole o link de uma playlist ou álbum</string>
+    <string name="import_link_go">Ir</string>
+    <string name="import_link_services">Funciona com links de Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal.</string>
+    <string name="import_file">Abrir um arquivo de playlist</string>
+    <string name="import_file_subtitle">CSV, M3U ou uma lista simples de músicas</string>
+    <string name="import_library_header">Sua biblioteca inteira de outro app</string>
+    <string name="import_backup">Abrir um backup</string>
+    <string name="import_backup_subtitle">Playlists, músicas curtidas e reproduções. O TuneTable descobre de qual app veio.</string>
+    <string name="import_backup_footer">Funciona com backups de Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord. Para restaurar um backup do próprio TuneTable, use Importar dados.</string>
+    <string name="import_reading_backup">Lendo o backup…</string>
+    <string name="import_unsupported">O TuneTable não consegue ler esse backup.</string>
+    <string name="import_file_failed">Não foi possível ler o arquivo: %1$s</string>
+    <string name="import_file_empty">Nenhuma música nesse arquivo.</string>
+    <string name="import_backup_from">Backup do %1$s</string>
+    <string name="import_choose_header">O que trazer</string>
+    <string name="import_playlists">Playlists</string>
+    <string name="import_playlists_count">%1$d playlists · %2$d músicas</string>
+    <string name="import_likes">Músicas curtidas</string>
+    <string name="import_likes_account">%1$d músicas, curtidas na sua conta e reunidas em “%2$s”</string>
+    <string name="import_likes_device">%1$d músicas, reunidas em “%2$s” neste aparelho</string>
+    <string name="import_liked_from">Curtidas no %1$s</string>
+    <string name="import_plays">Reproduções, para o Replay</string>
+    <string name="import_plays_since">%1$d reproduções desde %2$s</string>
+    <string name="import_saved">Álbuns e artistas salvos</string>
+    <string name="import_saved_count">%1$d álbuns · %2$d artistas</string>
+    <string name="import_and_more">e mais %1$d</string>
+    <string name="import_goes_account">Vai para sua conta do YouTube Music. Nada na sua biblioteca é alterado ou removido.</string>
+    <string name="import_goes_device">Fica neste aparelho, já que você não entrou. Nada é alterado ou removido.</string>
+    <string name="import_nothing">Nada para importar</string>
+    <string name="import_step_playlists">Criando playlists %1$d de %2$d</string>
+    <string name="import_step_likes">Curtindo músicas %1$d de %2$d</string>
+    <string name="import_step_plays">Adicionando reproduções ao Replay…</string>
+    <string name="import_step_saved">Salvando álbuns e artistas %1$d de %2$d</string>
+    <string name="import_done_title">Sua biblioteca do %1$s chegou</string>
+    <string name="import_done_plays">Reproduções adicionadas ao Replay</string>
+    <string name="import_done_saved">Álbuns e artistas salvos</string>
+    <string name="import_missing_title">Músicas não encontradas: %1$d</string>
+    <string name="import_missing_subtitle">Eram arquivos do outro celular ou não estão no YouTube Music. Todo o resto chegou.</string>
+    <string name="import_see_all">Ver todas as %1$d</string>
+    <string name="import_kept_locally">%1$d playlists não puderam ser criadas no YouTube Music, então foram salvas neste aparelho.</string>
+    <string name="import_reading_from">Lendo do %1$s…</string>
+    <string name="import_tidal_partial">O Tidal só compartilha as primeiras %1$d músicas de uma playlist, então o resto não veio.</string>
+    <string name="import_settings_subtitle">Playlists de links e arquivos, e backups de outros apps</string>
 </resources>

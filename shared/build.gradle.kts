@@ -59,6 +59,8 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation("com.squareup.okhttp3:mockwebserver:5.3.2")
+            // Real SQLite files for the foreign-backup readers' tests.
+            implementation("org.xerial:sqlite-jdbc:3.47.1.0")
         }
     }
 }

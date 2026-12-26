@@ -237,6 +237,8 @@ fun SettingsScreen(
     onOpenReplay: () -> Unit,
     /** Opens [DriveBackupScreen], under Backup and Restore. */
     onDriveBackup: () -> Unit,
+    /** Opens [ImportPage]: playlists and libraries from other apps. */
+    onOpenImport: () -> Unit = {},
     onLyricsSources: () -> Unit,
     onTranslationLanguage: () -> Unit,
     onSources: () -> Unit,
@@ -440,31 +442,6 @@ fun SettingsScreen(
             importStatus = Backup.importFrom(context, source).fold(
                 onSuccess = {
                     context.getString(R.string.import_succeeded, context.countOfMonths(it.months), it.from)
-                },
-                onFailure = {
-                    context.getString(R.string.import_failed, it.message ?: context.getString(R.string.unknown_error))
-                },
-            )
-        }
-    }
-    // Adds a backup's listening history to this device's, settings untouched.
-    var mergeStatus by remember { mutableStateOf<String?>(null) }
-    val mergePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { source ->
-        if (source == null) return@rememberLauncherForActivityResult
-        backupScope.launch {
-            mergeStatus = Backup.mergeListeningFrom(context, source).fold(
-                onSuccess = { result ->
-                    val minutes = result.addedMs / 60_000L
-                    if (minutes <= 0L) {
-                        context.getString(R.string.merge_history_nothing)
-                    } else {
-                        context.getString(
-                            R.string.merge_history_succeeded,
-                            java.text.NumberFormat.getIntegerInstance().format(minutes),
-                        )
-                    }
                 },
                 onFailure = {
                     context.getString(R.string.import_failed, it.message ?: context.getString(R.string.unknown_error))
@@ -2073,13 +2050,13 @@ fun SettingsScreen(
                     onClick = { confirmImport = true },
                 )
             }
-            val mergeHistoryTitle = stringResource(R.string.merge_history)
-            row(mergeHistoryTitle, "backup", "replay", "history", "bitchord", "merge") {
+            val importTitle = stringResource(R.string.import_title)
+            row(importTitle, "import", "spotify", "metrolist", "vimusic", "playlist", "csv") {
                 SettingsRow(
-                    icon = SfIcons.FileDownload,
-                    title = mergeHistoryTitle,
-                    subtitle = mergeStatus ?: stringResource(R.string.merge_history_subtitle),
-                    onClick = { mergePicker.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                    icon = SfIcons.PlaylistPlay,
+                    title = importTitle,
+                    subtitle = stringResource(R.string.import_settings_subtitle),
+                    onClick = onOpenImport,
                 )
             }
             val driveBackupTitle = stringResource(R.string.drive_backup_title)

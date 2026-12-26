@@ -40,6 +40,9 @@ sealed interface AppRoute {
     /** Settings → Backup and Restore → Google Drive backup. */
     data object DriveBackup : AppRoute
 
+    /** Import: playlists from links and files, and other apps' backups. */
+    data object Import : AppRoute
+
     /** Google Drive backup → which device this phone backs up or restores as. */
     data object DriveDevices : AppRoute
 

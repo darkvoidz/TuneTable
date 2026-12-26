@@ -1595,10 +1595,6 @@
     <string name="minimal_about">Giới thiệu</string>
     <string name="visualiser_lyric_type">lời to</string>
     <string name="visualiser_lyric_type_desc">từ đang hát thật lớn, đổi theo từng từ</string>
-    <string name="merge_history">Thêm lịch sử nghe</string>
-    <string name="merge_history_subtitle">Thêm Replay từ bản sao lưu TuneTable hoặc BitChord vào dữ liệu hiện có. Cài đặt giữ nguyên.</string>
-    <string name="merge_history_succeeded">Đã thêm %1$s phút nghe</string>
-    <string name="merge_history_nothing">Không có gì mới: những ngày đó đã có ở đây</string>
 
     <!-- Hide AI music -->
     <string name="ai_hide_music">Ẩn nhạc do AI tạo</string>
@@ -1623,4 +1619,52 @@
     <plurals name="ai_artists_count">
         <item quantity="other">%d nghệ sĩ</item>
     </plurals>
+
+    <!-- Import -->
+    <string name="import_title">Nhập</string>
+    <string name="import_intro">Mang nhạc của bạn từ các ứng dụng và dịch vụ khác.</string>
+    <string name="import_link_header">Một danh sách phát</string>
+    <string name="import_link_hint">Dán liên kết danh sách phát hoặc album</string>
+    <string name="import_link_go">Đi</string>
+    <string name="import_link_services">Hỗ trợ liên kết từ Spotify, Apple Music, YouTube Music, YouTube, Deezer, Tidal.</string>
+    <string name="import_file">Mở tệp danh sách phát</string>
+    <string name="import_file_subtitle">CSV, M3U hoặc danh sách bài hát thường</string>
+    <string name="import_library_header">Toàn bộ thư viện từ ứng dụng khác</string>
+    <string name="import_backup">Mở bản sao lưu</string>
+    <string name="import_backup_subtitle">Danh sách phát, bài hát đã thích và lượt nghe. TuneTable tự nhận ra ứng dụng nguồn.</string>
+    <string name="import_backup_footer">Hỗ trợ bản sao lưu từ Metrolist, InnerTune, OuterTune, ViMusic, Kreate, SimpMusic, Prism, BitChord. Để khôi phục bản sao lưu của TuneTable, hãy dùng Nhập dữ liệu.</string>
+    <string name="import_reading_backup">Đang đọc bản sao lưu…</string>
+    <string name="import_unsupported">TuneTable không đọc được bản sao lưu này.</string>
+    <string name="import_file_failed">Không đọc được tệp: %1$s</string>
+    <string name="import_file_empty">Không có bài hát nào trong tệp.</string>
+    <string name="import_backup_from">Sao lưu từ %1$s</string>
+    <string name="import_choose_header">Mang theo gì</string>
+    <string name="import_playlists">Danh sách phát</string>
+    <string name="import_playlists_count">%1$d danh sách phát · %2$d bài hát</string>
+    <string name="import_likes">Bài hát đã thích</string>
+    <string name="import_likes_account">%1$d bài hát, được thích trên tài khoản và gom vào “%2$s”</string>
+    <string name="import_likes_device">%1$d bài hát, gom vào “%2$s” trên thiết bị này</string>
+    <string name="import_liked_from">Đã thích trên %1$s</string>
+    <string name="import_plays">Lượt nghe, cho Replay</string>
+    <string name="import_plays_since">%1$d lượt nghe từ %2$s</string>
+    <string name="import_saved">Album và nghệ sĩ đã lưu</string>
+    <string name="import_saved_count">%1$d album · %2$d nghệ sĩ</string>
+    <string name="import_and_more">và %1$d mục khác</string>
+    <string name="import_goes_account">Vào tài khoản YouTube Music của bạn. Không có gì trong thư viện bị thay đổi hay xóa.</string>
+    <string name="import_goes_device">Lưu trên thiết bị này vì bạn chưa đăng nhập. Không có gì bị thay đổi hay xóa.</string>
+    <string name="import_nothing">Không có gì để nhập</string>
+    <string name="import_step_playlists">Đang tạo danh sách phát %1$d/%2$d</string>
+    <string name="import_step_likes">Đang thích bài hát %1$d/%2$d</string>
+    <string name="import_step_plays">Đang thêm lượt nghe vào Replay…</string>
+    <string name="import_step_saved">Đang lưu album và nghệ sĩ %1$d/%2$d</string>
+    <string name="import_done_title">Thư viện %1$s của bạn đã vào</string>
+    <string name="import_done_plays">Lượt nghe đã thêm vào Replay</string>
+    <string name="import_done_saved">Album và nghệ sĩ đã lưu</string>
+    <string name="import_missing_title">Bài hát không tìm thấy: %1$d</string>
+    <string name="import_missing_subtitle">Đó là tệp trên điện thoại kia hoặc không có trên YouTube Music. Mọi thứ khác đã vào.</string>
+    <string name="import_see_all">Xem tất cả %1$d</string>
+    <string name="import_kept_locally">Không tạo được %1$d danh sách phát trên YouTube Music nên đã lưu trên thiết bị này.</string>
+    <string name="import_reading_from">Đang đọc từ %1$s…</string>
+    <string name="import_tidal_partial">Tidal chỉ chia sẻ %1$d bài đầu tiên của danh sách phát, phần còn lại không được nhập.</string>
+    <string name="import_settings_subtitle">Danh sách phát từ liên kết và tệp, và bản sao lưu của ứng dụng khác</string>
 </resources>

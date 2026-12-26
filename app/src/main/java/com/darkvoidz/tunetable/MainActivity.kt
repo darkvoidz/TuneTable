@@ -239,6 +239,7 @@ import com.darkvoidz.tunetable.ui.screens.SettingsChoicePage
 import com.darkvoidz.tunetable.ui.components.SpotifyImportAlert
 import com.darkvoidz.tunetable.ui.screens.WearOsScreen
 import com.darkvoidz.tunetable.ui.screens.DriveBackupScreen
+import com.darkvoidz.tunetable.ui.screens.ImportPage
 import com.darkvoidz.tunetable.ui.screens.DriveDevicesScreen
 import com.darkvoidz.tunetable.ui.screens.DriveBackupAlerts
 import com.darkvoidz.tunetable.ui.screens.DriveBackupAlertsHost
@@ -915,7 +916,6 @@ private fun TuneTableApp(
     // file on it, and for "New playlist" on Local Music's Playlists tab.
     var offlinePlaylistTarget by remember { mutableStateOf<Song?>(null) }
     var creatingOfflinePlaylist by remember { mutableStateOf(false) }
-    var showSpotifyImportDialog by remember { mutableStateOf(false) }
     // Which album or playlist the collection menu is open on, or null when it
     // is shut. One slot for every surface that can open it — the shelves on
     // three tabs, the search rows, the artist page's carousels, the release
@@ -3611,7 +3611,7 @@ private fun TuneTableApp(
                                         null
                                     },
                                     onAddFromLink = if (shelf.title == YtMusicRepository.PLAYLISTS_SHELF) {
-                                        { showSpotifyImportDialog = true }
+                                        { navigator.push(AppRoute.Import) }
                                     } else {
                                         null
                                     },
@@ -3731,6 +3731,8 @@ private fun TuneTableApp(
                             )
                         } else if (pageRoute == AppRoute.WearOs) {
                             WearOsScreen(contentPadding = listPadding)
+                        } else if (pageRoute == AppRoute.Import) {
+                            ImportPage(viewModel, hazeState, signedIn, listPadding, showQueueNotice, onDone = { navigator.pop() })
                         } else if (pageRoute == AppRoute.DriveBackup) {
                             DriveBackupScreen(
                                 contentPadding = listPadding,
@@ -3801,6 +3803,7 @@ private fun TuneTableApp(
                                     navigator.push(AppRoute.Replay)
                                 },
                                 onDriveBackup = { navigator.push(AppRoute.DriveBackup) },
+                                onOpenImport = { navigator.push(AppRoute.Import) },
                                 onLyricsSources = { showLyricsSources = true },
                                 onTranslationLanguage = { showTranslationLanguage = true },
                                 onSources = { navigator.push(AppRoute.Sources) },
@@ -4473,7 +4476,7 @@ private fun TuneTableApp(
                                 // does nothing; see [onBrowseLongPress].
                                 onShelfItemLongPress = onBrowseLongPress,
                                 onNewPlaylist = { creatingPlaylist = true },
-                                onImportSpotifyPlaylist = { showSpotifyImportDialog = true },
+                                onImportSpotifyPlaylist = { navigator.push(AppRoute.Import) },
                                 onShowAll = { shelf -> navigator.push(AppRoute.LibraryShowAll(shelf)) },
                                 replay = {
                                     LibraryReplayEntry(
@@ -4646,6 +4649,7 @@ private fun TuneTableApp(
                     AppRoute.ListenTogether -> stringResource(R.string.listen_together)
                     AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
                     AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
+                    AppRoute.Import -> stringResource(R.string.import_title)
                     AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
                     AppRoute.Equalizer -> stringResource(R.string.equalizer)
                     AppRoute.Settings -> stringResource(R.string.settings)
@@ -6313,16 +6317,6 @@ private fun TuneTableApp(
             )
         }
 
-        if (showSpotifyImportDialog) {
-            BackHandler { showSpotifyImportDialog = false }
-            LinkImportRoute(
-                viewModel = viewModel,
-                hazeState = hazeState,
-                signedIn = signedIn,
-                showNotice = showQueueNotice,
-                onDismiss = { showSpotifyImportDialog = false },
-            )
-        }
         }
 
         // ---- Album / playlist actions ----
@@ -7991,58 +7985,6 @@ private fun playRadioAs(playRadio: (Song, QueueSource) -> Unit, song: Song, sour
         if (asVideo) MusicOnlyPlayback.keep(song.videoId) else MusicOnlyPlayback.letGo(song.videoId)
     }
     playRadio(song, source)
-}
-
-/**
- * Add from link — a Spotify playlist matched and kept, or a YouTube Music or
- * YouTube playlist or album opened or saved. Set up out here rather than
- * inline in [TuneTableApp], whose body is at the JVM's limit for one method.
- */
-@Composable
-private fun LinkImportRoute(
-    viewModel: MainViewModel,
-    hazeState: HazeState,
-    signedIn: Boolean,
-    showNotice: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    SpotifyImportAlert(
-        hazeState = hazeState,
-        signedIn = signedIn,
-        onImported = { title, privacy, songs ->
-            viewModel.createPlaylistWithVideoIds(
-                title,
-                privacy,
-                songs.map { it.videoId },
-                songs,
-            ) { browseId, pTitle, savedLocally ->
-                showNotice(
-                    context.getString(
-                        if (savedLocally && signedIn) R.string.spotify_import_local_fallback
-                        else R.string.spotify_import_done,
-                        pTitle,
-                    ),
-                )
-                browseId?.let { id ->
-                    viewModel.openDetail(id, pTitle, "${songs.size} songs", songs.firstOrNull()?.thumbnailUrl)
-                }
-            }
-        },
-        onOpen = { browseId, title -> viewModel.openDetail(browseId, title) },
-        onSaveToLibrary = { playlistId, title ->
-            scope.launch {
-                val saved = YtMusicRepository.setSaved(playlistId, true).isSuccess
-                showNotice(
-                    if (saved) context.getString(R.string.link_import_added, title)
-                    else context.getString(R.string.spotify_import_failed, ""),
-                )
-                if (saved) viewModel.loadLibrary()
-            }
-        },
-        onDismiss = onDismiss,
-    )
 }
 
 /**

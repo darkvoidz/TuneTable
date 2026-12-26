@@ -146,25 +146,15 @@ object Backup {
     }
 
     /**
-     * Adds the listening history in a TuneTable or BitChord backup to what is
-     * here, without touching any setting: see [ListeningStats.mergeAll].
-     * Checked the same way as [readFrom] before anything is changed.
+     * The whole Replay months in a TuneTable or BitChord backup, day by day, for
+     * the Import page to add with [ListeningStats.mergeAll]. Null for anything
+     * else, which the Import page reads its own way.
      */
     @OptIn(ExperimentalSerializationApi::class)
-    suspend fun mergeListeningFrom(context: Context, source: Uri): Result<ListeningStats.MergeResult> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val file = context.contentResolver.openInputStream(source)?.use { input ->
-                    runCatching { json.decodeFromStream(BackupFile.serializer(), input) }
-                        .getOrElse { error("That doesn't look like a TuneTable backup") }
-                } ?: error("Couldn't open that file")
-                require(file.app == APP_TAG || file.app == LEGACY_APP_TAG) { "That backup is from another app" }
-                require(file.version <= SCHEMA_VERSION) {
-                    "That backup was written by a newer version of TuneTable"
-                }
-                ListeningStats.mergeAll(file.listening)
-            }
-        }
+    fun listeningIn(input: InputStream): List<StoredBucket>? = runCatching {
+        val file = json.decodeFromStream(BackupFile.serializer(), input)
+        file.listening.takeIf { (file.app == APP_TAG || file.app == LEGACY_APP_TAG) && file.version <= SCHEMA_VERSION }
+    }.getOrNull()
 
     /** What an import turned out to contain, for the line shown afterwards. */
     data class Summary(
