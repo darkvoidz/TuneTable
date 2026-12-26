@@ -1766,4 +1766,8 @@
     <string name="import_tidal_partial">Tidal משתף רק את %1$d השירים הראשונים בפלייליסט, ולכן השאר לא יובאו.</string>
     <string name="import_settings_subtitle">פלייליסטים מקישורים וקבצים, וגיבויים של אפליקציות אחרות</string>
     <string name="import_already_here">%1$d פלייליסטים כבר היו כאן מייבוא קודם, ולכן דולגו.</string>
+    <string name="panorama_hint_title">הקישו על המילה הגדולה כדי להגיע לכל מקום</string>
+    <string name="panorama_hint_body">פנורמה שומרת את ההגדרות מחוץ לדפים. הקישו על המילה הגדולה למעלה, של הדף שבו אתם נמצאים, כדי לפתוח את רשימת המעבר.</string>
+    <string name="panorama_hint_places">אתם · ויזואלייזר · היסטוריה · הגדרות</string>
+    <string name="panorama_hint_ok">הבנתי</string>
 </resources>

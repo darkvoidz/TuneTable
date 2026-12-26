@@ -1732,4 +1732,8 @@
     <string name="import_tidal_partial">Tidal solo comparte las primeras %1$d canciones de una playlist; el resto no se trajo.</string>
     <string name="import_settings_subtitle">Playlists desde enlaces y archivos, y copias de otras apps</string>
     <string name="import_already_here">%1$d listas ya estaban aquí de una importación anterior, así que se omitieron.</string>
+    <string name="panorama_hint_title">toca la palabra grande para ir a cualquier sitio</string>
+    <string name="panorama_hint_body">Panorama deja los ajustes fuera de sus páginas. Toca la palabra grande de arriba, la de la página en la que estás, para abrir la lista para ir a.</string>
+    <string name="panorama_hint_places">tú · visualizador · historial · ajustes</string>
+    <string name="panorama_hint_ok">Entendido</string>
 </resources>

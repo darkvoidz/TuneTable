@@ -1589,4 +1589,8 @@
     <string name="import_tidal_partial">Tidal은 재생목록의 처음 %1$d곡만 공유하므로 나머지는 가져오지 못했습니다.</string>
     <string name="import_settings_subtitle">링크와 파일의 재생목록, 다른 앱의 백업</string>
     <string name="import_already_here">%1$d개의 재생목록은 이전 가져오기에서 이미 추가되어 건너뛰었습니다.</string>
+    <string name="panorama_hint_title">큰 글자를 탭해 어디로든 이동하세요</string>
+    <string name="panorama_hint_body">Panorama는 설정을 페이지에 두지 않습니다. 위쪽의 큰 글자(지금 보고 있는 페이지)를 탭하면 이동 목록이 열립니다.</string>
+    <string name="panorama_hint_places">나 · 비주얼라이저 · 기록 · 설정</string>
+    <string name="panorama_hint_ok">확인</string>
 </resources>

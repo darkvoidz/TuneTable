@@ -253,6 +253,8 @@ fun PanoramaJumpList(
     onSettings: () -> Unit,
     onDismiss: () -> Unit,
     onVisualiser: () -> Unit = {},
+    /** Settings in the accent colour: the first time the list is opened, after the hint. */
+    markSettings: Boolean = false,
 ) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Pages, then you, visualiser, history, settings: one entrance each.
@@ -381,19 +383,23 @@ fun PanoramaJumpList(
             Spacer(Modifier.height(10.dp))
             JumpSmallWord(stringResource(R.string.visualiser), { items[words.size + 1].value }) { close(onVisualiser) }
             JumpSmallWord(stringResource(R.string.history), { items[words.size + 2].value }) { close(onHistory) }
-            JumpSmallWord(stringResource(R.string.settings), { items[words.size + 3].value }) { close(onSettings) }
+            JumpSmallWord(
+                stringResource(R.string.settings),
+                { items[words.size + 3].value },
+                color = if (markSettings) MaterialTheme.colorScheme.primary else null,
+            ) { close(onSettings) }
         }
     }
 }
 
 @Composable
-private fun JumpSmallWord(word: String, shown: () -> Float, onClick: () -> Unit) {
+private fun JumpSmallWord(word: String, shown: () -> Float, color: Color? = null, onClick: () -> Unit) {
     Text(
         word.lowercase(),
         fontSize = 30.sp,
         lineHeight = 40.sp,
         fontWeight = FontWeight.W200,
-        color = Color.White.copy(alpha = 0.75f),
+        color = color ?: Color.White.copy(alpha = 0.75f),
         modifier = Modifier
             .jumpSwing(shown)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
@@ -468,3 +474,71 @@ fun rememberPanoramaHomeState(
 }
 
 private const val PANORAMA_TOP_ARTISTS = 10
+
+/**
+ * Shown once, the first time Panorama is on: everything under the big words
+ * at the top dims, an arrow points up at them, and a few lines say that the
+ * word opens the go-to list, where settings, history and the rest live. The
+ * words themselves stay uncovered, so tapping one opens the list as usual.
+ * [topClear] is how much of the top stays clear: the status bar and the words.
+ */
+@Composable
+fun PanoramaFirstHint(topClear: androidx.compose.ui.unit.Dp, motion: Boolean, onDone: () -> Unit) {
+    val shown = remember { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(Unit) { if (motion) shown.animateTo(1f, tween(320)) }
+    BackHandler(onBack = onDone)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(top = topClear)
+            .graphicsLayer { alpha = shown.value }
+            .background(Color(0xE6050410))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
+            .padding(horizontal = 24.dp),
+    ) {
+        // The arrow, up at the word.
+        androidx.compose.foundation.Canvas(Modifier.padding(start = 34.dp, top = 6.dp).size(width = 16.dp, height = 40.dp)) {
+            val x = size.width / 2
+            drawLine(Color.White, androidx.compose.ui.geometry.Offset(x, 6.dp.toPx()), androidx.compose.ui.geometry.Offset(x, size.height), 2.dp.toPx())
+            val head = androidx.compose.ui.graphics.Path().apply {
+                moveTo(x, 0f); lineTo(0f, 12.dp.toPx()); lineTo(size.width, 12.dp.toPx()); close()
+            }
+            drawPath(head, Color.White)
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            stringResource(R.string.panorama_hint_title),
+            fontSize = 38.sp,
+            lineHeight = 42.sp,
+            fontWeight = FontWeight.W300,
+            letterSpacing = (-1).sp,
+            color = Color.White,
+        )
+        Spacer(Modifier.height(14.dp))
+        Text(
+            stringResource(R.string.panorama_hint_body),
+            fontSize = 16.sp,
+            lineHeight = 22.sp,
+            color = Color.White.copy(alpha = 0.85f),
+        )
+        Spacer(Modifier.height(18.dp))
+        Text(
+            stringResource(R.string.panorama_hint_places),
+            fontSize = 22.sp,
+            lineHeight = 30.sp,
+            fontWeight = FontWeight.W300,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.height(26.dp))
+        Text(
+            stringResource(R.string.panorama_hint_ok).uppercase(),
+            fontSize = 16.sp,
+            letterSpacing = 1.sp,
+            color = Color.White,
+            modifier = Modifier
+                .border(2.dp, Color.White)
+                .clickable(onClick = onDone)
+                .padding(horizontal = 22.dp, vertical = 8.dp),
+        )
+    }
+}

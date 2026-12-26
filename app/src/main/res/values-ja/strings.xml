@@ -1729,4 +1729,8 @@
     <string name="import_tidal_partial">Tidal はプレイリストの最初の %1$d 曲しか公開しないため、残りは取り込まれていません。</string>
     <string name="import_settings_subtitle">リンクやファイルからのプレイリスト、他アプリのバックアップ</string>
     <string name="import_already_here">%1$d 件のプレイリストは以前のインポートで追加済みのため、スキップしました。</string>
+    <string name="panorama_hint_title">大きな文字をタップしてどこへでも移動</string>
+    <string name="panorama_hint_body">Panorama ではページに設定を置いていません。上の大きな文字（今いるページ名）をタップすると移動先の一覧が開きます。</string>
+    <string name="panorama_hint_places">あなた · ビジュアライザー · 履歴 · 設定</string>
+    <string name="panorama_hint_ok">OK</string>
 </resources>

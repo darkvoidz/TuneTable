@@ -1712,4 +1712,8 @@
     <string name="import_tidal_partial">Tidal bir çalma listesinin yalnızca ilk %1$d şarkısını paylaşıyor, geri kalanı getirilmedi.</string>
     <string name="import_settings_subtitle">Bağlantı ve dosyalardan çalma listeleri, diğer uygulamaların yedekleri</string>
     <string name="import_already_here">%1$d çalma listesi önceki bir içe aktarmadan zaten buradaydı, bu yüzden atlandı.</string>
+    <string name="panorama_hint_title">her yere gitmek için büyük kelimeye dokunun</string>
+    <string name="panorama_hint_body">Panorama ayarları sayfalarının dışında tutar. Bulunduğunuz sayfanın üstteki büyük adına dokunarak git listesini açın.</string>
+    <string name="panorama_hint_places">siz · görselleştirici · geçmiş · ayarlar</string>
+    <string name="panorama_hint_ok">Anladım</string>
 </resources>

@@ -1728,4 +1728,8 @@
     <string name="import_tidal_partial">Tidal hanya membagikan %1$d lagu pertama sebuah playlist, jadi sisanya tidak dibawa.</string>
     <string name="import_settings_subtitle">Playlist dari tautan dan file, serta cadangan aplikasi lain</string>
     <string name="import_already_here">%1$d playlist sudah ada dari impor sebelumnya, jadi dilewati.</string>
+    <string name="panorama_hint_title">ketuk kata besar untuk pergi ke mana saja</string>
+    <string name="panorama_hint_body">Panorama menyimpan pengaturan di luar halamannya. Ketuk kata besar di atas, halaman tempat Anda berada, untuk membuka daftar buka.</string>
+    <string name="panorama_hint_places">Anda · visualiser · riwayat · pengaturan</string>
+    <string name="panorama_hint_ok">Mengerti</string>
 </resources>

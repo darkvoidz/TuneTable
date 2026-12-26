@@ -1728,4 +1728,8 @@
     <string name="import_tidal_partial">Tidal 只公開播放清單的前 %1$d 首歌曲，其餘未匯入。</string>
     <string name="import_settings_subtitle">來自連結和檔案的播放清單，以及其他應用程式的備份</string>
     <string name="import_already_here">%1$d 個播放清單在之前的匯入中已加入，因此已略過。</string>
+    <string name="panorama_hint_title">點一下大字即可前往任何地方</string>
+    <string name="panorama_hint_body">Panorama 不把設定放在頁面上。點一下頂部的大字（目前頁面名稱）即可開啟前往清單。</string>
+    <string name="panorama_hint_places">你 · 視覺化 · 記錄 · 設定</string>
+    <string name="panorama_hint_ok">知道了</string>
 </resources>

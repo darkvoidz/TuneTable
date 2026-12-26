@@ -1609,4 +1609,8 @@
     <string name="import_tidal_partial">Tidal only shares the first %1$d songs of a playlist, so the rest weren\'t brought in.</string>
     <string name="import_settings_subtitle">Playlists from links and files, and other apps\' backups</string>
     <string name="import_already_here">%1$d playlists were already here from an earlier import, so they were skipped.</string>
+    <string name="panorama_hint_title">tap the big word to go anywhere</string>
+    <string name="panorama_hint_body">Panorama keeps settings off its pages. Tap the big word at the top, the page you\'re on, to open the go-to list.</string>
+    <string name="panorama_hint_places">you · visualiser · history · settings</string>
+    <string name="panorama_hint_ok">Got it</string>
 </resources>

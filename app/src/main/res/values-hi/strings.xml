@@ -1755,4 +1755,8 @@
     <string name="import_tidal_partial">Tidal किसी प्लेलिस्ट के सिर्फ़ पहले %1$d गाने देता है, इसलिए बाकी नहीं आए।</string>
     <string name="import_settings_subtitle">लिंक और फ़ाइलों से प्लेलिस्ट, और दूसरे ऐप के बैकअप</string>
     <string name="import_already_here">%1$d प्लेलिस्ट पिछले इंपोर्ट से पहले से मौजूद थीं, इसलिए छोड़ दी गईं।</string>
+    <string name="panorama_hint_title">कहीं भी जाने के लिए बड़े शब्द पर टैप करें</string>
+    <string name="panorama_hint_body">Panorama सेटिंग्स को अपने पेजों से दूर रखता है। ऊपर बड़े शब्द, यानी जिस पेज पर आप हैं, उस पर टैप करके जाने की सूची खोलें।</string>
+    <string name="panorama_hint_places">आप · विज़ुअलाइज़र · इतिहास · सेटिंग्स</string>
+    <string name="panorama_hint_ok">समझ गया</string>
 </resources>

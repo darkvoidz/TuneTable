@@ -1796,4 +1796,8 @@
     <string name="import_tidal_partial">Tidal показывает только первые %1$d песен плейлиста, поэтому остальные не перенесены.</string>
     <string name="import_settings_subtitle">Плейлисты из ссылок и файлов, копии других приложений</string>
     <string name="import_already_here">%1$d плейлистов уже были здесь после прошлого импорта, поэтому они пропущены.</string>
+    <string name="panorama_hint_title">нажмите на большое слово, чтобы перейти куда угодно</string>
+    <string name="panorama_hint_body">Panorama не держит настройки на своих страницах. Нажмите на большое слово вверху, название текущей страницы, чтобы открыть список переходов.</string>
+    <string name="panorama_hint_places">вы · визуализатор · история · настройки</string>
+    <string name="panorama_hint_ok">Понятно</string>
 </resources>

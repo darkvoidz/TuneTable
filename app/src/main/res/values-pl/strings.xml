@@ -1807,4 +1807,8 @@
     <string name="import_tidal_partial">Tidal udostępnia tylko pierwsze %1$d utworów playlisty, więc reszty nie przeniesiono.</string>
     <string name="import_settings_subtitle">Playlisty z linków i plików oraz kopie innych aplikacji</string>
     <string name="import_already_here">%1$d playlist było już tutaj z wcześniejszego importu, więc je pominięto.</string>
+    <string name="panorama_hint_title">dotknij dużego słowa, aby przejść gdziekolwiek</string>
+    <string name="panorama_hint_body">Panorama trzyma ustawienia poza swoimi stronami. Dotknij dużego słowa u góry, nazwy strony, na której jesteś, aby otworzyć listę przejdź do.</string>
+    <string name="panorama_hint_places">ty · wizualizator · historia · ustawienia</string>
+    <string name="panorama_hint_ok">Rozumiem</string>
 </resources>

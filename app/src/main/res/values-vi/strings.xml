@@ -1668,4 +1668,8 @@
     <string name="import_tidal_partial">Tidal chỉ chia sẻ %1$d bài đầu tiên của danh sách phát, phần còn lại không được nhập.</string>
     <string name="import_settings_subtitle">Danh sách phát từ liên kết và tệp, và bản sao lưu của ứng dụng khác</string>
     <string name="import_already_here">%1$d danh sách phát đã có từ lần nhập trước nên được bỏ qua.</string>
+    <string name="panorama_hint_title">chạm vào chữ lớn để đi bất cứ đâu</string>
+    <string name="panorama_hint_body">Panorama không đặt cài đặt trên các trang. Chạm vào chữ lớn ở trên cùng, tên trang bạn đang xem, để mở danh sách đi tới.</string>
+    <string name="panorama_hint_places">bạn · trình hiển thị · lịch sử · cài đặt</string>
+    <string name="panorama_hint_ok">Đã hiểu</string>
 </resources>

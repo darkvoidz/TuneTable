@@ -7276,6 +7276,23 @@ private fun TuneTableApp(
             )
         }
 
+        // Panorama's first-time hint: the big word at the top opens the go-to list.
+        val panoramaHintSeen by AppSettings.panoramaHintSeen.collectAsStateWithLifecycle()
+        var markSettingsInJump by remember { mutableStateOf(false) }
+        LaunchedEffect(panoramaJumpOpen) {
+            if (panoramaJumpOpen && !panoramaHintSeen) {
+                markSettingsInJump = true
+                AppSettings.setPanoramaHintSeen()
+            }
+        }
+        if (panoramaOn && !minimalLayout && !panoramaHintSeen && !panoramaJumpOpen && navigator.entries.isEmpty() && detailStack.isEmpty() && !showNowPlaying) {
+            com.darkvoidz.tunetable.ui.panorama.PanoramaFirstHint(
+                topClear = statusTop + com.darkvoidz.tunetable.ui.panorama.PANORAMA_HEADER_HEIGHT,
+                motion = !reducePlayerMotion,
+                onDone = { AppSettings.setPanoramaHintSeen() },
+            )
+        }
+
         // Panorama's jump list (tap the page's own big word) and idle screen, over everything.
         if (panoramaOn && panoramaJumpOpen) {
             com.darkvoidz.tunetable.ui.panorama.PanoramaJumpList(
@@ -7308,6 +7325,7 @@ private fun TuneTableApp(
                     navigator.push(AppRoute.Settings)
                 },
                 onDismiss = { panoramaJumpOpen = false },
+                markSettings = markSettingsInJump,
                 onVisualiser = {
                     panoramaJumpOpen = false
                     visualiserOpen = true
