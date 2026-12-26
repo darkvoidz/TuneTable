@@ -48,6 +48,8 @@ object LibraryImport {
         val missing: List<ForeignSong>,
         /** Playlists that went to this device though the person is signed in, because YouTube refused them. */
         val keptLocally: Int,
+        /** Playlists left out because the same one, name and songs, was imported before and is still here. */
+        val alreadyHere: Int = 0,
     )
 
     enum class Step { PLAYLISTS, LIKES, PLAYS, SAVED }
@@ -97,9 +99,22 @@ object LibraryImport {
         likedTitle: String,
         createPlaylist: suspend (title: String, songs: List<Song>) -> Pair<String?, Boolean>,
         onProgress: (Step, done: Int, total: Int) -> Unit,
+        /** Where earlier imports are remembered, so the same playlist isn't made twice. */
+        memory: File? = null,
+        /** Whether a playlist with this name is still in the library. */
+        titleExists: (String) -> Boolean = { false },
     ): Outcome {
         var playlists = 0
         var keptLocally = 0
+        var alreadyHere = 0
+        val made = memory?.let(::readMade).orEmpty().toMutableSet()
+        // The same name and the same songs, imported before and not deleted since.
+        fun isDuplicate(title: String, songs: List<Song>): Boolean =
+            fingerprint(title, songs) in made && titleExists(title)
+        fun remember(title: String, songs: List<Song>) {
+            made += fingerprint(title, songs)
+            memory?.let { writeMade(it, made) }
+        }
         if (choices.playlists) {
             val lists = library.usablePlaylists
             lists.forEachIndexed { index, list ->
@@ -107,8 +122,13 @@ object LibraryImport {
                 val songs = list.songIds.mapNotNull { library.song(it)?.takeIf(ForeignSong::playable)?.toSong() }
                     .distinctBy { it.videoId }
                 if (songs.isEmpty()) return@forEachIndexed
+                if (isDuplicate(list.name.trim(), songs)) {
+                    alreadyHere++
+                    return@forEachIndexed
+                }
                 val (id, local) = createPlaylist(list.name.trim(), songs)
                 if (id != null) {
+                    remember(list.name.trim(), songs)
                     playlists++
                     if (local && signedIn) keptLocally++
                 }
@@ -136,11 +156,16 @@ object LibraryImport {
                         }.awaitAll()
                     }.count { it }.let { likes = it }
                 }
-                val (id, local) = createPlaylist(likedTitle, liked)
-                if (!signedIn && id != null) likes = liked.size
-                if (id != null) {
-                    playlists++
-                    if (local && signedIn) keptLocally++
+                if (isDuplicate(likedTitle, liked)) {
+                    alreadyHere++
+                } else {
+                    val (id, local) = createPlaylist(likedTitle, liked)
+                    if (!signedIn && id != null) likes = liked.size
+                    if (id != null) {
+                        remember(likedTitle, liked)
+                        playlists++
+                        if (local && signedIn) keptLocally++
+                    }
                 }
             }
         }
@@ -183,6 +208,7 @@ object LibraryImport {
             saved = saved,
             missing = library.missing(choices.playlists, choices.likes),
             keptLocally = keptLocally,
+            alreadyHere = alreadyHere,
         )
     }
 
@@ -227,6 +253,18 @@ object LibraryImport {
             }
         }
         return out
+    }
+
+    /** A playlist's name and songs, in any order, as one number. */
+    private fun fingerprint(title: String, songs: List<Song>): Long =
+        key(title.trim().lowercase() + "\n" + songs.map { it.videoId }.sorted().joinToString(","))
+
+    private fun readMade(file: File): Set<Long> = runCatching {
+        file.readLines().mapNotNull { it.trim().toLongOrNull() }.toSet()
+    }.getOrDefault(emptySet())
+
+    private fun writeMade(file: File, made: Set<Long>) {
+        runCatching { file.parentFile?.mkdirs(); file.writeText(made.joinToString("\n")) }
     }
 
     /** FNV-1a, 64-bit: the same play always has the same key. */

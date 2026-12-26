@@ -1764,4 +1764,5 @@
     <string name="import_reading_from">Lendo do %1$s…</string>
     <string name="import_tidal_partial">O Tidal só compartilha as primeiras %1$d músicas de uma playlist, então o resto não veio.</string>
     <string name="import_settings_subtitle">Playlists de links e arquivos, e backups de outros apps</string>
+    <string name="import_already_here">%1$d playlists já estavam aqui de uma importação anterior, por isso foram ignoradas.</string>
 </resources>

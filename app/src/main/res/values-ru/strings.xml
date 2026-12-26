@@ -1795,4 +1795,5 @@
     <string name="import_reading_from">Чтение из %1$s…</string>
     <string name="import_tidal_partial">Tidal показывает только первые %1$d песен плейлиста, поэтому остальные не перенесены.</string>
     <string name="import_settings_subtitle">Плейлисты из ссылок и файлов, копии других приложений</string>
+    <string name="import_already_here">%1$d плейлистов уже были здесь после прошлого импорта, поэтому они пропущены.</string>
 </resources>

@@ -1754,4 +1754,5 @@
     <string name="import_reading_from">%1$s से पढ़ा जा रहा है…</string>
     <string name="import_tidal_partial">Tidal किसी प्लेलिस्ट के सिर्फ़ पहले %1$d गाने देता है, इसलिए बाकी नहीं आए।</string>
     <string name="import_settings_subtitle">लिंक और फ़ाइलों से प्लेलिस्ट, और दूसरे ऐप के बैकअप</string>
+    <string name="import_already_here">%1$d प्लेलिस्ट पिछले इंपोर्ट से पहले से मौजूद थीं, इसलिए छोड़ दी गईं।</string>
 </resources>

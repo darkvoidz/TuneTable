@@ -1754,4 +1754,5 @@
     <string name="import_reading_from">Wird von %1$s gelesen…</string>
     <string name="import_tidal_partial">Tidal teilt nur die ersten %1$d Songs einer Playlist, der Rest wurde nicht übernommen.</string>
     <string name="import_settings_subtitle">Playlists aus Links und Dateien sowie Backups anderer Apps</string>
+    <string name="import_already_here">%1$d Playlists waren schon von einem früheren Import da und wurden übersprungen.</string>
 </resources>

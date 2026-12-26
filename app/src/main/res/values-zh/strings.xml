@@ -1727,4 +1727,5 @@
     <string name="import_reading_from">正在从 %1$s 读取…</string>
     <string name="import_tidal_partial">Tidal 只公开播放列表的前 %1$d 首歌曲，其余未导入。</string>
     <string name="import_settings_subtitle">来自链接和文件的播放列表，以及其他应用的备份</string>
+    <string name="import_already_here">%1$d 个播放列表在之前的导入中已添加，因此已跳过。</string>
 </resources>

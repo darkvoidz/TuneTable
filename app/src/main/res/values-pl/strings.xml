@@ -1806,4 +1806,5 @@
     <string name="import_reading_from">Czytanie z %1$s…</string>
     <string name="import_tidal_partial">Tidal udostępnia tylko pierwsze %1$d utworów playlisty, więc reszty nie przeniesiono.</string>
     <string name="import_settings_subtitle">Playlisty z linków i plików oraz kopie innych aplikacji</string>
+    <string name="import_already_here">%1$d playlist było już tutaj z wcześniejszego importu, więc je pominięto.</string>
 </resources>

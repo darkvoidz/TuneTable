@@ -169,6 +169,11 @@ fun ImportPage(
                                 onProgress = { step, done, total ->
                                     stage = Stage.Working(s.library, progressText(context, step, done, total))
                                 },
+                                memory = java.io.File(context.filesDir, "import/playlists-made.txt"),
+                                titleExists = { title ->
+                                    viewModel.playlists.value.any { it.title.equals(title, ignoreCase = true) } ||
+                                        com.darkvoidz.tunetable.data.OfflinePlaylists.playlists.value.any { it.title.equals(title, ignoreCase = true) }
+                                },
                             )
                         }
                         if (signedIn) viewModel.loadLibrary()
@@ -420,9 +425,9 @@ private fun PreviewContent(
 private fun DoneContent(library: ForeignLibrary, outcome: LibraryImport.Outcome, onDone: () -> Unit) {
     var showAll by remember { mutableStateOf(false) }
     SettingsPageTitle(stringResource(R.string.import_done_title, library.source.appName))
-    SettingsGroup(topSpacing = 0.dp, footer = outcome.keptLocally.takeIf { it > 0 }?.let {
-        stringResource(R.string.import_kept_locally, it)
-    }) {
+    val keptLocallyNote = outcome.keptLocally.takeIf { it > 0 }?.let { stringResource(R.string.import_kept_locally, it) }
+    val alreadyHereNote = outcome.alreadyHere.takeIf { it > 0 }?.let { stringResource(R.string.import_already_here, it) }
+    SettingsGroup(topSpacing = 0.dp, footer = listOfNotNull(alreadyHereNote, keptLocallyNote).joinToString("\n\n").ifEmpty { null }) {
         SettingsRow(icon = SfIcons.LibraryMusic, title = stringResource(R.string.import_playlists), value = outcome.playlists.toString())
         RowDivider()
         SettingsRow(icon = SfIcons.Heart, title = stringResource(R.string.import_likes), value = outcome.likes.toString())

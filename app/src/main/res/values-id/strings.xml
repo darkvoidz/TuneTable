@@ -1727,4 +1727,5 @@
     <string name="import_reading_from">Membaca dari %1$s…</string>
     <string name="import_tidal_partial">Tidal hanya membagikan %1$d lagu pertama sebuah playlist, jadi sisanya tidak dibawa.</string>
     <string name="import_settings_subtitle">Playlist dari tautan dan file, serta cadangan aplikasi lain</string>
+    <string name="import_already_here">%1$d playlist sudah ada dari impor sebelumnya, jadi dilewati.</string>
 </resources>

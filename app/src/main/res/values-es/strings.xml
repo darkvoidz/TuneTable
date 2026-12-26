@@ -1731,4 +1731,5 @@
     <string name="import_reading_from">Leyendo de %1$s…</string>
     <string name="import_tidal_partial">Tidal solo comparte las primeras %1$d canciones de una playlist; el resto no se trajo.</string>
     <string name="import_settings_subtitle">Playlists desde enlaces y archivos, y copias de otras apps</string>
+    <string name="import_already_here">%1$d listas ya estaban aquí de una importación anterior, así que se omitieron.</string>
 </resources>

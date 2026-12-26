@@ -1711,4 +1711,5 @@
     <string name="import_reading_from">%1$s okunuyor…</string>
     <string name="import_tidal_partial">Tidal bir çalma listesinin yalnızca ilk %1$d şarkısını paylaşıyor, geri kalanı getirilmedi.</string>
     <string name="import_settings_subtitle">Bağlantı ve dosyalardan çalma listeleri, diğer uygulamaların yedekleri</string>
+    <string name="import_already_here">%1$d çalma listesi önceki bir içe aktarmadan zaten buradaydı, bu yüzden atlandı.</string>
 </resources>

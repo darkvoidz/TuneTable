@@ -1760,4 +1760,5 @@
     <string name="import_reading_from">Lecture depuis %1$s…</string>
     <string name="import_tidal_partial">Tidal ne partage que les %1$d premiers titres d\'une playlist ; le reste n\'a pas été importé.</string>
     <string name="import_settings_subtitle">Playlists depuis des liens et fichiers, et sauvegardes d\'autres apps</string>
+    <string name="import_already_here">%1$d playlists étaient déjà là depuis une importation précédente, elles ont été ignorées.</string>
 </resources>

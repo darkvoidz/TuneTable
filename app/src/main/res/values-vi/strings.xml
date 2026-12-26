@@ -1667,4 +1667,5 @@
     <string name="import_reading_from">Đang đọc từ %1$s…</string>
     <string name="import_tidal_partial">Tidal chỉ chia sẻ %1$d bài đầu tiên của danh sách phát, phần còn lại không được nhập.</string>
     <string name="import_settings_subtitle">Danh sách phát từ liên kết và tệp, và bản sao lưu của ứng dụng khác</string>
+    <string name="import_already_here">%1$d danh sách phát đã có từ lần nhập trước nên được bỏ qua.</string>
 </resources>

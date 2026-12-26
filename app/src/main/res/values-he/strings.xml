@@ -1765,4 +1765,5 @@
     <string name="import_reading_from">קורא מ-%1$s…</string>
     <string name="import_tidal_partial">Tidal משתף רק את %1$d השירים הראשונים בפלייליסט, ולכן השאר לא יובאו.</string>
     <string name="import_settings_subtitle">פלייליסטים מקישורים וקבצים, וגיבויים של אפליקציות אחרות</string>
+    <string name="import_already_here">%1$d פלייליסטים כבר היו כאן מייבוא קודם, ולכן דולגו.</string>
 </resources>

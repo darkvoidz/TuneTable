@@ -1588,4 +1588,5 @@
     <string name="import_reading_from">%1$s에서 읽는 중…</string>
     <string name="import_tidal_partial">Tidal은 재생목록의 처음 %1$d곡만 공유하므로 나머지는 가져오지 못했습니다.</string>
     <string name="import_settings_subtitle">링크와 파일의 재생목록, 다른 앱의 백업</string>
+    <string name="import_already_here">%1$d개의 재생목록은 이전 가져오기에서 이미 추가되어 건너뛰었습니다.</string>
 </resources>

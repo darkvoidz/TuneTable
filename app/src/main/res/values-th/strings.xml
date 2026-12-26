@@ -1733,4 +1733,5 @@
     <string name="import_reading_from">กำลังอ่านจาก %1$s…</string>
     <string name="import_tidal_partial">Tidal แชร์เฉพาะ %1$d เพลงแรกของเพลย์ลิสต์ ที่เหลือจึงไม่ได้นำเข้า</string>
     <string name="import_settings_subtitle">เพลย์ลิสต์จากลิงก์และไฟล์ และข้อมูลสำรองของแอปอื่น</string>
+    <string name="import_already_here">มี %1$d เพลย์ลิสต์อยู่แล้วจากการนำเข้าครั้งก่อน จึงข้ามไป</string>
 </resources>
