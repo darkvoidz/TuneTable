@@ -352,6 +352,21 @@ playlist card (renamed "Import"; the old "Add from link" dialog now opens from i
 - Tests: `shared/src/jvmTest/.../data/importer/` (readers, archive, files) and
   `app/src/test/.../LibraryImportTest.kt`.
 
+## Material 3 Expressive layout (asked 26 Dec; not started)
+
+A fourth layout beside TuneTable, Panorama and Minimal: Material 3 Expressive,
+with blur and the accent colour. Planned order, as the person asked: first a
+2.1 stable release with everything since 2.0, then this in the first beta after
+it. Mockup before building, as with every design.
+
+## BitChord check (26 Dec, up to v1.12)
+
+Ported: note-only YouTube Music lyric lines are instrumental breaks; Connect
+falls back to a free port. Not needed: "mix in the last quarter" (our planner
+already never skips more than 12 s of music). Left for later: karaoke (offered
+to port), smart track buffering (big and still changing), the Automix
+planner rework (clashes with ours).
+
 ## Open items
 - **Where we stopped (9 Dec):** Connect phone to phone is built (all of the plan above: Pair a
   device row and panel, Audio pipeline in the ⋯ menu, findable while playing + last address,
