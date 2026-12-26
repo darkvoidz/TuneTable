@@ -580,15 +580,24 @@ private fun FlippingMosaicTile(
     if (motion && pool.size > 1) {
         androidx.compose.runtime.LaunchedEffect(pool, lifecycle) {
             lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
-                while (true) {
-                    kotlinx.coroutines.delay(FLIP_EVERY_MS)
-                    turn.animateTo(90f, androidx.compose.animation.core.tween(FLIP_HALF_MS))
-                    index = (index + 1) % pool.size
-                    turn.snapTo(-90f)
-                    turn.animateTo(0f, androidx.compose.animation.core.tween(FLIP_HALF_MS))
+                // A turn cut off halfway (the app left, or the covers changed)
+                // would leave the tile standing on its edge: always settle flat.
+                turn.snapTo(0f)
+                try {
+                    while (true) {
+                        kotlinx.coroutines.delay(FLIP_EVERY_MS)
+                        turn.animateTo(90f, androidx.compose.animation.core.tween(FLIP_HALF_MS))
+                        index = (index + 1) % pool.size
+                        turn.snapTo(-90f)
+                        turn.animateTo(0f, androidx.compose.animation.core.tween(FLIP_HALF_MS))
+                    }
+                } finally {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { turn.snapTo(0f) }
                 }
             }
         }
+    } else {
+        androidx.compose.runtime.LaunchedEffect(Unit) { turn.snapTo(0f) }
     }
     val item = pool[index.coerceIn(0, pool.lastIndex)]
     Box(

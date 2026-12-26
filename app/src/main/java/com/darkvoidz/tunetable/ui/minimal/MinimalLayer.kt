@@ -1582,7 +1582,7 @@ private fun MinimalNowPlayingRow(
 fun MinimalPageTitle(
     text: String,
     modifier: Modifier = Modifier,
-    /** Room above the strip, the status bar's, that the letters run up into and off the screen. */
+    /** The status bar's height: the strip sits under it, and the letters are cut off at its edge. */
     topInset: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     // Only the lower part of the letters shows: the word sits on a baseline
@@ -1622,9 +1622,12 @@ fun MinimalPageTitle(
                     .minimalSharedWord(text),
             )
         },
+        // The strip starts under the status bar, so the cut-off letters end
+        // at its edge instead of running up behind the clock and icons.
         modifier = modifier
+            .padding(top = topInset)
             .fillMaxWidth()
-            .height(MINIMAL_TITLE_SHOWN + topInset)
+            .height(MINIMAL_TITLE_SHOWN)
             .clipToBounds(),
     ) { measurables, constraints ->
         val word = measurables.first().measure(androidx.compose.ui.unit.Constraints(maxWidth = constraints.maxWidth))
