@@ -45,6 +45,11 @@ data class PanoramaLook(
      * only and release pages put one small cover beside their words.
      */
     val minimal: Boolean = false,
+    /**
+     * The Glass layout: the TuneTable layout's pages ([on] stays false) over the
+     * song's colours, blurred, with heavy titles and a player of its own.
+     */
+    val glass: Boolean = false,
 )
 
 val LocalPanorama = staticCompositionLocalOf { PanoramaLook() }

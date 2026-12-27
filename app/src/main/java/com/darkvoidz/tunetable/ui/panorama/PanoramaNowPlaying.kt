@@ -114,6 +114,11 @@ import com.darkvoidz.tunetable.ui.player.rememberPanoramaOutput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import com.darkvoidz.tunetable.ui.glass.glassSurface
 import com.darkvoidz.tunetable.data.lyrics.LyricLine
 import com.darkvoidz.tunetable.data.model.Song
 import com.darkvoidz.tunetable.data.model.artworkAt
@@ -185,6 +190,11 @@ fun PanoramaNowPlaying(model: PanoramaPlayerModel) {
     // The Minimal layout has a player of its own, built from the same model.
     if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.minimal) {
         MinimalNowPlaying(model)
+        return
+    }
+    // So has Glass.
+    if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.glass) {
+        GlassNowPlaying(model)
         return
     }
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -731,7 +741,10 @@ private fun LyricsPane(
     onChooseProvider: () -> Unit,
     /** Minimal: the line being sung in the accent colour. */
     accentLine: Boolean = false,
+    /** Glass: the lines as written and heavier, rather than Panorama's thin lowercase. */
+    bold: Boolean = false,
 ) {
+    fun String.cased() = if (bold) this else lowercase()
     val ink = LocalPlayerInk.current
     val lines = model.lyrics.orEmpty().filter { !it.isGap }
     val canChoose = model.onSelectLyricsProvider != null
@@ -808,10 +821,10 @@ private fun LyricsPane(
                 label = "lineColour",
             )
             Text(
-                line.text.lowercase(),
+                line.text.cased(),
                 fontSize = size.sp,
                 lineHeight = (size * 1.12f).sp,
-                fontWeight = if (distance == 0 && current >= 0) FontWeight.W400 else FontWeight.W300,
+                fontWeight = if (bold) FontWeight.ExtraBold else if (distance == 0 && current >= 0) FontWeight.W400 else FontWeight.W300,
                 color = lineColour.copy(alpha = alpha),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1489,3 +1502,397 @@ private fun Modifier.pullDownToClose(onClose: () -> Unit): Modifier {
 }
 
 private val PULL_TO_CLOSE = 72.dp
+
+
+private enum class GlassView { NOW, LYRICS, NEXT }
+
+/**
+ * The Glass layout's player. The song's colours, blurred, behind everything;
+ * the cover floats as a big rounded card; the name is set huge and heavy with
+ * its last word in the accent. A wavy line that moves while it plays, plain
+ * icons for the controls with play on a frosted rounded square, and Lyrics,
+ * where it is playing and Up next as words on frosted chips underneath.
+ */
+@Composable
+private fun GlassNowPlaying(model: PanoramaPlayerModel) {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        PanoramaBackdropSignals.playersOpen++
+        onDispose { PanoramaBackdropSignals.playersOpen-- }
+    }
+    val ink = Color.White
+    val accent = MaterialTheme.colorScheme.primary
+    var view by remember { mutableStateOf(GlassView.NOW) }
+    val livePosition = rememberLivePosition(model.position, model.isPlaying, model.durationMs)
+    val haze = remember { HazeState() }
+    val output = rememberPanoramaOutput(model.accountName, haze)
+    var choosingProvider by remember { mutableStateOf(false) }
+    val dismiss by rememberUpdatedState(model.onDismiss)
+    val font = MaterialTheme.typography.bodyLarge.fontFamily
+    val roundShape = androidx.compose.foundation.shape.CircleShape
+    androidx.compose.runtime.CompositionLocalProvider(LocalPlayerInk provides ink) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .hazeSource(haze)
+            .background(Color.Black),
+    ) {
+        com.darkvoidz.tunetable.ui.glass.GlassBackdrop(model.song, veil = Color.Black.copy(alpha = 0.38f))
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp),
+        ) {
+            // Down, where it is playing from, and the menu; drag down here to put it away.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .pointerInput(Unit) {
+                        var pulled = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { pulled = 0f },
+                            onDragEnd = { if (pulled > 120f) dismiss() },
+                        ) { change, amount -> change.consume(); pulled += amount }
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassCircle(onClick = { if (view == GlassView.NOW) model.onDismiss() else view = GlassView.NOW }) {
+                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp))
+                }
+                Text(
+                    when (view) {
+                        GlassView.NOW -> model.source?.uppercase().orEmpty()
+                        GlassView.LYRICS -> stringResource(SharedRes.string.open_lyrics).uppercase()
+                        GlassView.NEXT -> stringResource(SharedRes.string.up_next).uppercase()
+                    },
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.6.sp,
+                    fontFamily = font,
+                    color = ink.copy(alpha = 0.7f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                )
+                GlassCircle(onClick = model.onOpenMenu) {
+                    Icon(Icons.Rounded.MoreHoriz, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
+                }
+            }
+            AnimatedContent(
+                targetState = view,
+                transitionSpec = {
+                    (slideInVertically(tween(320)) { it / 8 } + fadeIn(tween(260))) togetherWith fadeOut(tween(160))
+                },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                label = "glass view",
+            ) { shown ->
+                when (shown) {
+                    GlassView.NOW -> BoxWithConstraints(Modifier.fillMaxSize()) {
+                        // The cover takes all the room between the top buttons and the name.
+                        val coverSize = minOf(maxWidth, maxHeight - 20.dp).coerceAtLeast(120.dp)
+                        Column(
+                            Modifier.fillMaxSize().padding(top = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(coverSize)
+                                    .shadow(28.dp, RoundedCornerShape(36.dp), ambientColor = Color.Black, spotColor = Color.Black)
+                                    .clip(RoundedCornerShape(36.dp))
+                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .clickable { view = GlassView.LYRICS },
+                            ) {
+                                AsyncImage(
+                                    model = model.song.artworkAt(PLAYER_ART_PX),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        }
+                    }
+                    GlassView.LYRICS -> Box(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(top = 8.dp)
+                            .pullDownToClose { view = GlassView.NOW },
+                    ) {
+                        LyricsPane(model, livePosition, onChooseProvider = { choosingProvider = true }, accentLine = true, bold = true)
+                    }
+                    GlassView.NEXT -> Box(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(top = 8.dp)
+                            .pullDownToClose { view = GlassView.NOW },
+                    ) { QueuePane(model) }
+                }
+            }
+            // The name, huge, its last word in the accent; the artist and album under it.
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    val title = model.song.title
+                    val split = title.trimEnd().lastIndexOf(' ')
+                    Text(
+                        androidx.compose.ui.text.buildAnnotatedString {
+                            if (split > 0) {
+                                append(title.substring(0, split + 1))
+                                pushStyle(androidx.compose.ui.text.SpanStyle(color = accent))
+                                append(title.substring(split + 1))
+                                pop()
+                            } else {
+                                append(title)
+                            }
+                        },
+                        fontSize = 38.sp,
+                        lineHeight = 38.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = (-1.4).sp,
+                        fontFamily = font,
+                        color = ink,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val sub = listOfNotNull(model.song.artist.takeIf { it.isNotBlank() }, model.song.albumName?.takeIf { it.isNotBlank() })
+                        .joinToString(" · ")
+                    Text(
+                        sub,
+                        fontSize = 15.sp,
+                        fontFamily = font,
+                        color = ink.copy(alpha = 0.7f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 6.dp).clickable(onClick = model.onOpenArtist),
+                    )
+                }
+                Icon(
+                    if (model.liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    contentDescription = null,
+                    tint = if (model.liked) accent else ink.copy(alpha = 0.8f),
+                    modifier = Modifier
+                        .clip(roundShape)
+                        .clickable(onClick = model.onToggleLike)
+                        .padding(8.dp)
+                        .size(26.dp),
+                )
+            }
+            GlassWaveScrubber(model, livePosition, accent, Modifier.padding(top = 14.dp))
+            // Shuffle, back, play, next, repeat: plain icons, play on frosted glass.
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassIcon(Icons.Rounded.Shuffle, tint = if (model.shuffle) accent else ink.copy(alpha = 0.6f), size = 22.dp, onClick = model.onToggleShuffle)
+                GlassIcon(Icons.Rounded.SkipPrevious, tint = ink, size = 36.dp, onClick = model.onPrevious)
+                Box(
+                    Modifier
+                        .size(72.dp)
+                        .glassSurfaceShape(accent, RoundedCornerShape(26.dp))
+                        .clickable(onClick = model.onPlayPause),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (model.isLoading) {
+                        CircularProgressIndicator(color = ink, strokeWidth = 2.dp, modifier = Modifier.size(26.dp))
+                    } else {
+                        Icon(
+                            if (model.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            tint = ink,
+                            modifier = Modifier.size(36.dp),
+                        )
+                    }
+                }
+                GlassIcon(
+                    Icons.Rounded.SkipNext,
+                    tint = ink.copy(alpha = if (model.hasNext) 1f else 0.35f),
+                    size = 36.dp,
+                    onClick = model.onNext,
+                )
+                GlassIcon(
+                    if (model.repeat == 2) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                    tint = if (model.repeat != 0) accent else ink.copy(alpha = 0.6f),
+                    size = 22.dp,
+                    onClick = model.onCycleRepeat,
+                )
+            }
+            // Lyrics, where it is playing, Up next.
+            Row(
+                Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassChip(
+                    Icons.Rounded.Lyrics,
+                    stringResource(SharedRes.string.open_lyrics),
+                    on = view == GlassView.LYRICS,
+                    accent = accent,
+                    onClick = { view = if (view == GlassView.LYRICS) GlassView.NOW else GlassView.LYRICS },
+                )
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .glassSurfaceShape(accent, RoundedCornerShape(50), tinted = false)
+                        .clickable(onClick = output.open)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Box(Modifier.size(7.dp).clip(roundShape).background(accent))
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        output.name,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = font,
+                        color = ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                GlassChip(
+                    Icons.AutoMirrored.Rounded.QueueMusic,
+                    stringResource(SharedRes.string.up_next),
+                    on = view == GlassView.NEXT,
+                    accent = accent,
+                    onClick = { view = if (view == GlassView.NEXT) GlassView.NOW else GlassView.NEXT },
+                )
+            }
+        }
+    }
+    }
+    com.darkvoidz.tunetable.ui.player.PlayerBackHandler(enabled = view != GlassView.NOW) { view = GlassView.NOW }
+    output.Overlays(model.isPlaying)
+    com.darkvoidz.tunetable.ui.player.MixViewOverlay(hazeState = haze)
+    val selectProvider = model.onSelectLyricsProvider
+    if (choosingProvider && selectProvider != null) {
+        com.darkvoidz.tunetable.ui.player.LyricsProviderSheet(
+            hazeState = haze,
+            currentSource = model.lyricsSource,
+            states = model.lyricsProviderStates,
+            onSelect = selectProvider,
+            onDismiss = { choosingProvider = false },
+        )
+    }
+}
+
+private fun Modifier.glassSurfaceShape(accent: Color, shape: androidx.compose.ui.graphics.Shape, tinted: Boolean = true): Modifier =
+    glassSurface(accent, shape, tinted)
+
+@Composable
+private fun GlassCircle(onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .size(42.dp)
+            .glassSurfaceShape(Color.White, androidx.compose.foundation.shape.CircleShape, tinted = false)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+@Composable
+private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+    Icon(
+        icon,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .clickable(onClick = onClick)
+            .padding(8.dp)
+            .size(size),
+    )
+}
+
+@Composable
+private fun GlassChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, accent: Color, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .glassSurfaceShape(accent, RoundedCornerShape(50), tinted = on)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(7.dp))
+        Text(
+            label,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
+            color = Color.White,
+            maxLines = 1,
+        )
+    }
+}
+
+/**
+ * The progress line, wavy up to where the song is and straight after it; the
+ * wave drifts along while it plays and lies still on pause. Tap or drag to seek.
+ */
+@Composable
+private fun GlassWaveScrubber(model: PanoramaPlayerModel, livePosition: State<Long>, accent: Color, modifier: Modifier) {
+    val ink = LocalPlayerInk.current
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    val seek by rememberUpdatedState(model.onSeekFraction)
+    val moving = model.isPlaying && model.motion
+    val phase = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(moving) {
+        if (!moving) return@LaunchedEffect
+        while (true) {
+            phase.animateTo(phase.value + 1f, tween(1400, easing = LinearEasing))
+        }
+    }
+    // The wave flattens out on pause rather than stopping mid-swing.
+    val height by animateFloatAsState(if (moving) 1f else 0f, tween(400), label = "glass wave height")
+    Column(modifier.fillMaxWidth()) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(26.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures { seek((it.x / size.width).coerceIn(0f, 1f)) }
+                }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = { dragging?.let(seek); dragging = null },
+                        onDragCancel = { dragging = null },
+                    ) { change, _ ->
+                        change.consume()
+                        dragging = (change.position.x / size.width).coerceIn(0f, 1f)
+                    }
+                }
+                .drawBehind {
+                    val duration = model.durationMs
+                    val f = (dragging ?: if (duration > 0) livePosition.value.toFloat() / duration else 0f).coerceIn(0f, 1f)
+                    val y = size.height / 2
+                    val stroke = 4.dp.toPx()
+                    val end = size.width * f
+                    drawLine(ink.copy(alpha = 0.25f), Offset(end + stroke, y), Offset(size.width, y), stroke, StrokeCap.Round)
+                    val wavelength = 16.dp.toPx()
+                    val amplitude = 3.dp.toPx() * height
+                    val path = androidx.compose.ui.graphics.Path()
+                    var x = 0f
+                    val step = 2f
+                    val shift = phase.value * wavelength
+                    path.moveTo(0f, y)
+                    while (x <= end) {
+                        val yy = y + amplitude * kotlin.math.sin(((x + shift) / wavelength) * 2f * Math.PI.toFloat())
+                        path.lineTo(x, yy)
+                        x += step
+                    }
+                    drawPath(path, accent, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = StrokeCap.Round))
+                    drawCircle(Color.White, radius = 6.dp.toPx(), center = Offset(end, y))
+                },
+        )
+        Row(Modifier.fillMaxWidth()) {
+            val shownMs = dragging?.let { (it * model.durationMs).toLong() } ?: livePosition.value
+            Text(clock(shownMs), fontSize = 12.sp, color = ink.copy(alpha = 0.65f))
+            Spacer(Modifier.weight(1f))
+            Text(clock(model.durationMs), fontSize = 12.sp, color = ink.copy(alpha = 0.65f))
+        }
+    }
+}

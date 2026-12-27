@@ -177,10 +177,19 @@ enum class AppFont {
  * lowercase words, no turntable) with its own start screen and text lists on top.
  */
 enum class AppLayout {
-    TUNETABLE, PANORAMA, MINIMAL;
+    TUNETABLE, PANORAMA, MINIMAL,
+
+    /**
+     * The TuneTable layout's pages and bars, over the playing song's colours
+     * blurred behind everything, with a player of its own. No turntable.
+     */
+    GLASS;
 
     /** Panorama and Minimal share Panorama's look underneath. */
-    val panoramaLook: Boolean get() = this != TUNETABLE
+    val panoramaLook: Boolean get() = this == PANORAMA || this == MINIMAL
+
+    /** Layouts that bring their own player, so Turntable mode stands down. */
+    val ownPlayer: Boolean get() = this != TUNETABLE
 }
 
 /**
@@ -809,7 +818,7 @@ object AppSettings {
 
     /** Works the features' on/off out again from Turntable mode and their own switches. */
     private fun refreshTurntable() {
-        val on = turntableOnSetting.value && !appLayout.value.panoramaLook
+        val on = turntableOnSetting.value && !appLayout.value.ownPlayer
         turntableOn.value = on
         turntableMode.value = on && turntableRecordSetting.value
         lofiButtonShown.value = on && turntableLofiButtonSetting.value

@@ -470,7 +470,7 @@ fun SettingsScreen(
     val searching = section == null && searchQuery.isNotBlank()
     fun shows(category: SettingsCategory) = section == category || searching
     // Turntable mode stands down in Panorama, so its page and card go with it.
-    val panoramaLayout = AppSettings.appLayout.collectAsStateWithLifecycle().value.panoramaLook
+    val panoramaLayout = AppSettings.appLayout.collectAsStateWithLifecycle().value.ownPlayer
     val watchAvailable = remember { WatchInstaller.available(context) }
 
     // What is left after a keystroke is a different list, and the offset the
@@ -1163,10 +1163,10 @@ fun SettingsScreen(
             // Minimal has no swiping between pages and no Home behind them.
             val minimal = appLayout == AppLayout.MINIMAL
             val layoutTitle = stringResource(R.string.app_layout)
-            row(layoutTitle, "layout", "panorama", "zune", "metro", "tunetable", "minimal") {
+            row(layoutTitle, "layout", "panorama", "zune", "metro", "tunetable", "minimal", "glass", "blur") {
                 SettingsRow(icon = Icons.Rounded.Dashboard, title = layoutTitle, subtitle = stringResource(R.string.app_layout_subtitle))
                 SegmentedControl(
-                    options = listOf("TuneTable", "Panorama", "Minimal"),
+                    options = listOf("TuneTable", "Panorama", "Minimal", "Glass"),
                     selectedIndex = AppLayout.entries.indexOf(appLayout),
                     onSelect = { AppSettings.setAppLayout(AppLayout.entries[it]) },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),

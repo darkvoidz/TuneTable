@@ -596,7 +596,7 @@ class MainActivity : AppCompatActivity() {
                     LocalOverscrollFactory provides iosOverscrollFactory,
                     LocalLiquidGlassEnabled provides (liquidGlassEnabled && !panorama),
                     LocalAppBackdrop provides appBackdrop,
-                    LocalPanorama provides PanoramaLook(on = panorama, headerShown = panorama, motion = !reduceAnimationApp, minimal = appLayout == AppLayout.MINIMAL),
+                    LocalPanorama provides PanoramaLook(on = panorama, headerShown = panorama, motion = !reduceAnimationApp, minimal = appLayout == AppLayout.MINIMAL, glass = appLayout == AppLayout.GLASS),
                 ) {
                 // The window's width, measured rather than asked for.
                 //
@@ -1407,6 +1407,7 @@ private fun TuneTableApp(
     val mixesListState = rememberLazyListState()
     // ---- Panorama ----
     val panoramaOn = LocalPanorama.current.on
+    val glassLayout = LocalPanorama.current.glass
     val panoramaTabBar by AppSettings.panoramaTabBar.collectAsStateWithLifecycle()
     val panoramaSongColours by AppSettings.panoramaSongColours.collectAsStateWithLifecycle()
     val panoramaHomeState = rememberPanoramaHomeState(visibleHomeState, panoramaOn && selectedTab == TAB_HOME, panoramaOn)
@@ -2882,8 +2883,9 @@ private fun TuneTableApp(
                         it.memberId == playback.startedBy
                     }?.displayName?.takeIf(String::isNotBlank)
             }
-        if (panoramaOn) {
+        if (panoramaOn || glassLayout) {
             // Panorama's own player: the cover filling the screen, the name huge over it.
+            // Glass's player is built from the same model.
             PanoramaNowPlaying(
                 PanoramaPlayerModel(
                     glowColour = { panoramaColour },
@@ -3370,6 +3372,8 @@ private fun TuneTableApp(
                 // Panorama: the cover behind the pages, and on Home the song's name
                 // drifting behind it, under everything the pages draw.
                 IsolatedBox {
+                // Glass: the song's colours, blurred, behind every page.
+                if (glassLayout) com.darkvoidz.tunetable.ui.glass.GlassBackdrop(player.song)
                 if (panoramaOn) {
                     val coverBehind by AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
                     val driftingTitle by AppSettings.panoramaDriftingTitle.collectAsStateWithLifecycle()
