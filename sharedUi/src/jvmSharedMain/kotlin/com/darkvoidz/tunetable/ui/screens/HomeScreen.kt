@@ -1,5 +1,8 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.darkvoidz.tunetable.ui.theme.glassCoverShape
 import androidx.compose.runtime.setValue
 import com.darkvoidz.tunetable.ui.theme.panoramaFeather
 import com.darkvoidz.tunetable.ui.theme.panoramaText
@@ -535,7 +538,7 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
             Text(
                 text = displayTitle,
                 // Panorama: the shelf's name in big thin lowercase, the way Zune named a list.
-                style = if (panorama) PanoramaSectionStyle else MaterialTheme.typography.titleMedium,
+                style = if (panorama) PanoramaSectionStyle else if (LocalPanorama.current.glass) MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp) else MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -1006,12 +1009,14 @@ internal fun ShelfCard(
                 icon = Icons.Rounded.Storage,
             )
             else -> {
+                // Glass: each cover one of a few soft shapes, artists round.
+                val coverShape = if (LocalPanorama.current.glass) glassCoverShape(item.browseId ?: item.title, item.isArtistLike()) else panoramaCorners(12.dp)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(panoramaCorners(12.dp))
-                        .thumbnailBorder(panoramaCorners(12.dp))
+                        .clip(coverShape)
+                        .thumbnailBorder(coverShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     AsyncImage(
@@ -1033,7 +1038,7 @@ internal fun ShelfCard(
                 Icon(
                     imageVector = TuneTableIcons.Pin,
                     contentDescription = stringResource(Res.string.pinned),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (LocalPanorama.current.glass) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(14.dp),
                 )
                 Spacer(Modifier.width(4.dp))

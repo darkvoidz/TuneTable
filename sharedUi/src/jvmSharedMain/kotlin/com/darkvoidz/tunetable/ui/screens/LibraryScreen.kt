@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Box
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.Link
@@ -167,7 +169,11 @@ fun LibraryScreen(
                 item {
                     Text(
                         text = stringResource(Res.string.library),
-                        style = MaterialTheme.typography.displayLarge,
+                        style = if (LocalPanorama.current.glass) {
+                            MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Black, letterSpacing = (-1.6).sp)
+                        } else {
+                            MaterialTheme.typography.displayLarge
+                        },
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
                     )

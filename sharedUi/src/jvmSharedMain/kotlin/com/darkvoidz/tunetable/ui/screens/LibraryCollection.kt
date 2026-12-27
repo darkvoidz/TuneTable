@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import com.darkvoidz.tunetable.ui.theme.glassCoverShape
+import com.darkvoidz.tunetable.ui.theme.glassFill
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -90,6 +92,17 @@ internal fun LibraryFilterChips(
                     fontWeight = FontWeight.W300,
                     color = ink.copy(alpha = if (on || selected == null) 1f else 0.35f),
                     modifier = Modifier.clickable(onClick = click),
+                )
+            } else if (LocalPanorama.current.glass) {
+                Text(
+                    filter.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = androidx.compose.ui.graphics.Color.White,
+                    modifier = Modifier
+                        .glassFill(CircleShape, tinted = on)
+                        .clickable(onClick = click)
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
                 )
             } else {
                 Text(
@@ -191,6 +204,7 @@ internal fun ShelfItem.isArtistLike(): Boolean = browseId?.startsWith("UC") == t
 @Composable
 private fun libraryArtShape(item: ShelfItem?, size: Int): Shape = when {
     LocalPanorama.current.on -> RectangleShape
+    LocalPanorama.current.glass -> glassCoverShape(item?.browseId ?: item?.title, item?.isArtistLike() == true)
     item?.isArtistLike() == true -> CircleShape
     else -> RoundedCornerShape(if (size > 80) 10.dp else 6.dp)
 }

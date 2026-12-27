@@ -1,5 +1,9 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.ui.graphics.Color
+import com.darkvoidz.tunetable.ui.theme.glassCoverShape
+import com.darkvoidz.tunetable.ui.theme.glassTitle
+import com.darkvoidz.tunetable.ui.theme.glassFill
 import com.darkvoidz.tunetable.ui.components.WordSafeText
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.getValue
@@ -137,6 +141,25 @@ internal fun HomeGreeting(replayYear: ReplayYearBadge?) {
         }
         return
     }
+    if (panorama.glass) {
+        // Glass: the greeting huge and heavy, its last word in the accent.
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 8.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                glassTitle(stringResource(greeting), MaterialTheme.colorScheme.primary),
+                fontSize = 40.sp,
+                lineHeight = 42.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-1.4).sp,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f),
+            )
+            if (replayYear != null) ReplayYearButton(replayYear, height = 30.dp)
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -215,6 +238,21 @@ private fun HomeChip(icon: ImageVector, label: String, on: Boolean, onClick: () 
                 .clickable(onClick = onClick)
                 .padding(horizontal = 13.dp, vertical = 7.dp),
         )
+        return
+    }
+    if (LocalPanorama.current.glass) {
+        // Glass: a frosted pill, tinted with the accent while on.
+        Row(
+            modifier = Modifier
+                .glassFill(CircleShape, tinted = on)
+                .clickable(onClick = onClick)
+                .padding(start = 11.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(17.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+        }
         return
     }
     val content = if (on) Accent.OnFill else MaterialTheme.colorScheme.onSurface
@@ -437,7 +475,8 @@ private fun RecentTile(
     current: Boolean,
     modifier: Modifier,
 ) {
-    val shape = panoramaCorners(8.dp)
+    val glass = LocalPanorama.current.glass
+    val shape = if (glass) androidx.compose.foundation.shape.RoundedCornerShape(16.dp) else panoramaCorners(8.dp)
     // Neon lights the tile of the song that's on: an accent outline and a
     // soft glow of the same colour.
     val outline = Accent.Outline?.takeIf { current }
@@ -451,8 +490,7 @@ private fun RecentTile(
                     Modifier
                 },
             )
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .then(if (glass) Modifier.glassFill(shape, tinted = current) else Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant))
             .then(if (outline != null) Modifier.border(Accent.OutlineWidth, outline, shape) else Modifier)
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
             .contextClick(onLongPress),

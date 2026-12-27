@@ -948,7 +948,13 @@ private fun QueueRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .then(if (now) Modifier.background(Color.White.copy(alpha = 0.10f)) else Modifier)
+            .then(
+                when {
+                    now && com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.glass -> Modifier.padding(horizontal = 6.dp).glassSurface(MaterialTheme.colorScheme.primary, RoundedCornerShape(20.dp))
+                    now -> Modifier.background(Color.White.copy(alpha = 0.10f))
+                    else -> Modifier
+                },
+            )
             .clickable(enabled = !now) { model.onJumpTo(index) }
             .padding(horizontal = 18.dp, vertical = 9.dp)
             .panoramaArrive(model.motion, order)
