@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.panorama
 
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.basicMarquee
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darkvoidz.tunetable.data.settings.AppSettings
@@ -1548,7 +1549,8 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp),
+                // Room under the chips, so the controls sit a little up from the bottom edge.
+                .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
         ) {
             // Down, where it is playing from, and the menu; drag down here to put it away.
             Row(
@@ -1597,16 +1599,18 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
             ) { shown ->
                 when (shown) {
                     GlassView.NOW -> BoxWithConstraints(Modifier.fillMaxSize()) {
-                        // The cover takes all the room between the top buttons and the name.
-                        val coverSize = minOf(maxWidth, maxHeight - 20.dp).coerceAtLeast(120.dp)
+                        // The cover takes all the room it can, a little wider than the
+                        // words under it, and sits just above the name: any room left
+                        // over goes under the top buttons rather than between the two.
+                        val coverSize = minOf(maxWidth + 16.dp, maxHeight - 8.dp).coerceAtLeast(120.dp)
                         Column(
-                            Modifier.fillMaxSize().padding(top = 20.dp),
+                            Modifier.fillMaxSize().padding(top = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
+                            verticalArrangement = Arrangement.Bottom,
                         ) {
                             Box(
                                 Modifier
-                                    .size(coverSize)
+                                    .requiredSize(coverSize)
                                     .shadow(28.dp, RoundedCornerShape(36.dp), ambientColor = Color.Black, spotColor = Color.Black)
                                     .clip(RoundedCornerShape(36.dp))
                                     .background(Color.White.copy(alpha = 0.08f))
@@ -1638,7 +1642,7 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                 }
             }
             // The name, huge, its last word in the accent; the artist and album under it.
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
                     val title = model.song.title
                     val split = title.trimEnd().lastIndexOf(' ')
@@ -1650,7 +1654,10 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                                 append(title.substring(split + 1))
                                 pop()
                             } else {
+                                // One word: all of it in the accent.
+                                pushStyle(androidx.compose.ui.text.SpanStyle(color = accent))
                                 append(title)
+                                pop()
                             }
                         },
                         fontSize = 38.sp,
@@ -1672,6 +1679,19 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 6.dp).clickable(onClick = model.onOpenArtist),
+                    )
+                    // What is playing: "FLAC · 24-bit · 96 kHz" and the like. The line keeps
+                    // its room while a new song's decoder hasn't said yet, so nothing moves.
+                    Text(
+                        com.darkvoidz.tunetable.ui.player.rememberAudioQualityLine().orEmpty(),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.4.sp,
+                        fontFamily = font,
+                        color = ink.copy(alpha = 0.5f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 3.dp),
                     )
                 }
                 Icon(
