@@ -1645,7 +1645,6 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
                     val title = model.song.title
-                    var titleSize by remember(title) { mutableStateOf(38.sp) }
                     val split = title.trimEnd().lastIndexOf(' ')
                     Text(
                         androidx.compose.ui.text.buildAnnotatedString {
@@ -1664,21 +1663,19 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                                 pop()
                             }
                         },
-                        // One line always, shrinking to fit a long name, so the cover
-                        // above keeps the same size from song to song.
-                        fontSize = titleSize,
-                        lineHeight = titleSize,
+                        // One line always, so the cover above keeps the same size from
+                        // song to song; a name too long for it scrolls through.
+                        fontSize = 38.sp,
+                        lineHeight = 38.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-1.4).sp,
                         fontFamily = font,
                         color = ink,
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        onTextLayout = { layout ->
-                            if (layout.hasVisualOverflow && titleSize > 24.sp) titleSize = (titleSize.value - 2f).sp
-                        },
-                        modifier = Modifier.height(42.dp),
+                        modifier = Modifier
+                            .height(42.dp)
+                            .then(if (model.motion) Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, repeatDelayMillis = 2500) else Modifier),
                     )
                     val sub = listOfNotNull(model.song.artist.takeIf { it.isNotBlank() }, model.song.albumName?.takeIf { it.isNotBlank() })
                         .joinToString(" · ")
