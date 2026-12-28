@@ -38,11 +38,14 @@ fun Modifier.glassFill(shape: Shape, tinted: Boolean): Modifier {
     return this.clip(shape).background(fill).border(1.dp, Color.White.copy(alpha = if (tinted) 0.16f else 0.10f), shape)
 }
 
-/** [text] with its last word in [accent]; a single word stays as it is. */
+/** [text] with its last word in [accent]; a single word has only its last letter in it. */
 fun glassTitle(text: String, accent: Color): AnnotatedString = buildAnnotatedString {
-    val cut = text.trimEnd().lastIndexOf(' ')
+    val word = text.trimEnd()
+    val cut = word.lastIndexOf(' ')
     if (cut <= 0) {
-        append(text)
+        val last = if (word.isEmpty()) 0 else Character.offsetByCodePoints(word, word.length, -1)
+        append(word.substring(0, last))
+        withStyle(SpanStyle(color = accent)) { append(word.substring(last)) }
     } else {
         append(text.substring(0, cut + 1))
         withStyle(SpanStyle(color = accent)) { append(text.substring(cut + 1)) }

@@ -1599,10 +1599,10 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
             ) { shown ->
                 when (shown) {
                     GlassView.NOW -> BoxWithConstraints(Modifier.fillMaxSize()) {
-                        // The cover takes all the room it can, a little wider than the
-                        // words under it, and sits just above the name: any room left
-                        // over goes under the top buttons rather than between the two.
-                        val coverSize = minOf(maxWidth + 16.dp, maxHeight - 8.dp).coerceAtLeast(120.dp)
+                        // The cover at the standard player's size, a little in from the
+                        // words' edges, just above the name: any room left over goes
+                        // under the top buttons rather than between the two.
+                        val coverSize = minOf(maxWidth - 16.dp, maxHeight - 8.dp).coerceAtLeast(120.dp)
                         Column(
                             Modifier.fillMaxSize().padding(top = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,

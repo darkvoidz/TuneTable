@@ -1,5 +1,8 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import com.darkvoidz.tunetable.ui.theme.glassFill
 import com.darkvoidz.tunetable.ui.theme.panoramaFeather
 import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import com.darkvoidz.tunetable.ui.panorama.panoramaWash
@@ -630,7 +633,10 @@ fun DetailScreen(
             val coverBehindOn by com.darkvoidz.tunetable.data.settings.AppSettings.panoramaCoverBehind.collectAsStateWithLifecycle()
             val minimalGlowOn by com.darkvoidz.tunetable.data.settings.AppSettings.minimalGlow.collectAsStateWithLifecycle()
             val minimalBehind = minimalPage && (coverBehindOn || minimalGlowOn)
+            val glassPage = LocalPanorama.current.glass
             val pageColor = when {
+                // Glass: the blurred song colours behind every page show through.
+                glassPage -> Color.Transparent
                 isArtist -> palette.wash
                 minimalBehind -> Color.Transparent
                 minimalPage -> MaterialTheme.colorScheme.background
@@ -644,7 +650,7 @@ fun DetailScreen(
                     // Glow's light across the top, as on every other page. Not behind an
                     // artist's photo: the photo hides it, and it shows again in a line
                     // where the photo has faded into the page colour.
-                    .then(if (isArtist || minimalPage) Modifier else Modifier.accentGlow(dark = pageColor.luminance() < 0.5f))
+                    .then(if (isArtist || minimalPage || glassPage) Modifier else Modifier.accentGlow(dark = pageColor.luminance() < 0.5f))
                     // Panorama: the cover's colour washing in from the top corner, as on its
                     // other pages; an artist's photo is that colour already, for the same reason.
                     .then(if (LocalPanorama.current.on && !isArtist && !minimalPage) Modifier.panoramaWash { palette.accent } else Modifier),
@@ -1012,7 +1018,8 @@ fun DetailScreen(
                             },
                             onLongPress = { onSongLongPress(song) },
                             onSwipeToQueue = { onSongSwipe(song) },
-                            rowBackground = Color.Transparent,
+                            // Glass: the song that's on sits on the accent's tint.
+                            rowBackground = if (isCurrent && LocalPanorama.current.glass) MaterialTheme.colorScheme.primary.copy(alpha = 0.26f) else Color.Transparent,
                             // The track's place on the release, not its place in
                             // what the filter — or a sort — left standing.
                             trackNumber = originalTrackNumbers[song.videoId].takeIf { numbered },
@@ -1167,6 +1174,23 @@ private fun ReleaseHeader(
     sideways: Boolean = false,
 ) {
     val (credit, meta) = page.headerLines(songs.size, songs.playtime())
+    if (LocalPanorama.current.glass && !sideways) {
+        GlassReleaseHeader(
+            page = page,
+            credit = credit,
+            meta = meta,
+            sleeveSize = sleeveSize,
+            hasSongs = songs.isNotEmpty(),
+            playingHere = playingHere,
+            isPlaying = isPlaying,
+            onPlay = if (playingHere) onTogglePause else onPlay,
+            onShuffle = onShuffle,
+            onArtist = songs.firstOrNull()?.let { first -> first.artistId?.let { id -> onArtistClick?.let { open -> { open(id, first.artist) } } } },
+            onToggleLibrary = onToggleLibrary,
+            onDownloadAll = onDownloadAll,
+        )
+        return
+    }
     if (LocalPanorama.current.minimal && !sideways) {
         MinimalReleaseHeader(
             page = page,
@@ -1390,6 +1414,146 @@ private fun ReleaseHeader(
         }
     }
 }
+}
+
+/**
+ * A release as the Glass layout heads it. An album's cover floats in the middle as a
+ * big rounded card; a playlist's sits beside its name as a scalloped cookie. The name
+ * is heavy with its last word in the accent, then the credit and the count, then play
+ * on accent-tinted glass with shuffle, save and download in frosted circles.
+ */
+@Composable
+private fun GlassReleaseHeader(
+    page: DetailPage,
+    credit: String,
+    meta: String,
+    sleeveSize: Dp,
+    hasSongs: Boolean,
+    playingHere: Boolean,
+    isPlaying: Boolean,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    onArtist: (() -> Unit)?,
+    onToggleLibrary: (() -> Unit)?,
+    onDownloadAll: (() -> Unit)?,
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    var artFailed by remember(page.thumbnailUrl) { mutableStateOf(false) }
+    val playlist = page.type != BrowseType.ALBUM
+    @Composable
+    fun Cover(modifier: Modifier, shape: Shape) {
+        Box(modifier.clip(shape).background(Color.White.copy(alpha = 0.08f))) {
+            if (page.thumbnailUrl == null || artFailed) {
+                Icon(page.placeholderIcon(), null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.align(Alignment.Center).size(48.dp))
+            }
+            AsyncImage(
+                model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                onState = { artFailed = it is AsyncImagePainter.State.Error },
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+    }
+    @Composable
+    fun Name(size: androidx.compose.ui.unit.TextUnit) = Text(
+        com.darkvoidz.tunetable.ui.theme.glassTitle(page.title, accent),
+        fontSize = size,
+        lineHeight = size * 1.02f,
+        fontWeight = FontWeight.Black,
+        letterSpacing = (-1.2).sp,
+        color = Color.White,
+        maxLines = 3,
+        overflow = TextOverflow.Ellipsis,
+    )
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = topBarContentPadding() + 4.dp, bottom = 14.dp)
+            .padding(horizontal = 20.dp),
+    ) {
+        if (playlist) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Cover(Modifier.size(150.dp), com.darkvoidz.tunetable.ui.theme.CookieShape())
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    page.type.localizedLabel()?.let { kind ->
+                        Text(kind.uppercase(), fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.62f))
+                        Spacer(Modifier.height(4.dp))
+                    }
+                    Name(30.sp)
+                }
+            }
+        } else {
+            val shape = RoundedCornerShape(36.dp)
+            Cover(
+                Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .size(sleeveSize)
+                    .shadow(28.dp, shape, ambientColor = Color.Black, spotColor = Color.Black),
+                shape,
+            )
+            Spacer(Modifier.height(20.dp))
+            Name(36.sp)
+        }
+        Spacer(Modifier.height(8.dp))
+        if (credit.isNotBlank()) {
+            Text(
+                credit,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White.copy(alpha = 0.72f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (onArtist != null) Modifier.clickable(onClick = onArtist) else Modifier,
+            )
+        }
+        if (meta.isNotBlank()) {
+            Text(meta, fontSize = 12.5.sp, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (hasSongs) {
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                val playShape = RoundedCornerShape(20.dp)
+                Box(
+                    Modifier
+                        .size(58.dp)
+                        .then(Modifier.glassFill(playShape, tinted = true))
+                        .clickable(onClick = onPlay),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (playingHere && isPlaying) Icons.Rounded.Pause else TuneTableIcons.Play,
+                        contentDescription = stringResource(if (playingHere && isPlaying) R.string.pause else R.string.play),
+                        tint = Color.White,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+                GlassRoundButton(Icons.Rounded.Shuffle, stringResource(R.string.shuffle), onShuffle)
+                val library = page.library?.takeIf { onToggleLibrary != null && !page.browseId.startsWith("local:") }
+                if (library != null) {
+                    GlassRoundButton(
+                        if (library.saved) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        stringResource(if (library.saved) R.string.remove_from_library else R.string.add_to_library),
+                        { onToggleLibrary?.invoke() },
+                        tint = if (library.saved) accent else Color.White,
+                    )
+                }
+                onDownloadAll?.let { GlassRoundButton(TuneTableIcons.Download, stringResource(R.string.download), it) }
+            }
+        }
+    }
+}
+
+/** A frosted circle with a plain icon, for the Glass page headers. */
+@Composable
+private fun GlassRoundButton(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = Color.White) {
+    Box(
+        Modifier.size(44.dp).glassFill(CircleShape, tinted = false).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(21.dp))
+    }
 }
 
 /**
@@ -1915,6 +2079,17 @@ private fun ArtistHeader(
                     velocity = 40.dp,
                 )
                 .padding(start = 10.dp, top = 14.dp, bottom = 4.dp),
+        ) else if (!logoShown && LocalPanorama.current.glass) Text(
+            // Glass: the name heavy, its last word in the accent.
+            text = com.darkvoidz.tunetable.ui.theme.glassTitle(page.title, MaterialTheme.colorScheme.primary),
+            style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Black, letterSpacing = (-1.6).sp),
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(start = HEADER_GUTTER, end = HEADER_GUTTER, top = 14.dp, bottom = 7.dp),
         ) else if (!logoShown) Text(
             text = page.title,
             style = MaterialTheme.typography.displayLarge.copy(brush = pageHeadlineBrush(palette)),
@@ -1965,11 +2140,27 @@ private fun PageBackground(
     val art = heroUrl ?: page.thumbnailUrl.artworkAt(HEADER_ART_PX)
 
     Box(modifier.clipToBounds()) {
+        val glassFade = LocalPanorama.current.glass
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(artHeight)
-                .offset { IntOffset(0, listState.headerTop(artHeight.toPx()).roundToInt()) },
+                .offset { IntOffset(0, listState.headerTop(artHeight.toPx()).roundToInt()) }
+                .then(
+                    if (glassFade) {
+                        Modifier
+                            .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                            .drawWithContent {
+                                drawContent()
+                                drawRect(
+                                    Brush.verticalGradient(0.45f to Color.Black, 0.8f to Color.Black.copy(alpha = 0.45f), 1f to Color.Transparent),
+                                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                                )
+                            }
+                    } else {
+                        Modifier
+                    },
+                ),
         ) {
             AsyncImage(
                 model = art,
@@ -2020,7 +2211,8 @@ private fun PageBackground(
             // left where the artwork stops. Eased rather than run straight: a
             // gradient that changes slope at a stop shows a line at that stop,
             // however close the colours either side of it are.
-            Box(
+            // Glass: the photo itself fades out instead, into the blurred colours.
+            if (!LocalPanorama.current.glass) Box(
                 Modifier
                     .matchParentSize()
                     .background(
@@ -3090,6 +3282,8 @@ private fun Modifier.pageCardSegment(first: Boolean, last: Boolean): Modifier {
 
 @Composable
 private fun pageCardColors(): Pair<Color, Color> {
+    // Glass: frosted, over the blurred song colours.
+    if (LocalPanorama.current.glass) return Color.White.copy(alpha = 0.08f) to Color.White.copy(alpha = 0.10f)
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.background.luminance() < 0.5f
     return when (Accent.style) {
