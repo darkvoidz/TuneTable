@@ -1645,6 +1645,7 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
                     val title = model.song.title
+                    var titleSize by remember(title) { mutableStateOf(38.sp) }
                     val split = title.trimEnd().lastIndexOf(' ')
                     Text(
                         androidx.compose.ui.text.buildAnnotatedString {
@@ -1654,20 +1655,30 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                                 append(title.substring(split + 1))
                                 pop()
                             } else {
-                                // One word: all of it in the accent.
+                                // One word: its last letter in the accent.
+                                val word = title.trimEnd()
+                                val last = if (word.isEmpty()) 0 else Character.offsetByCodePoints(word, word.length, -1)
+                                append(word.substring(0, last))
                                 pushStyle(androidx.compose.ui.text.SpanStyle(color = accent))
-                                append(title)
+                                append(word.substring(last))
                                 pop()
                             }
                         },
-                        fontSize = 38.sp,
-                        lineHeight = 38.sp,
+                        // One line always, shrinking to fit a long name, so the cover
+                        // above keeps the same size from song to song.
+                        fontSize = titleSize,
+                        lineHeight = titleSize,
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-1.4).sp,
                         fontFamily = font,
                         color = ink,
-                        maxLines = 2,
+                        maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { layout ->
+                            if (layout.hasVisualOverflow && titleSize > 24.sp) titleSize = (titleSize.value - 2f).sp
+                        },
+                        modifier = Modifier.height(42.dp),
                     )
                     val sub = listOfNotNull(model.song.artist.takeIf { it.isNotBlank() }, model.song.albumName?.takeIf { it.isNotBlank() })
                         .joinToString(" · ")
