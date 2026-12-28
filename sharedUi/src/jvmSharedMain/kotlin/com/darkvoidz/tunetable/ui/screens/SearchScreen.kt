@@ -465,6 +465,28 @@ fun SearchScreen(
                                 }
                             },
                         ) { index, row ->
+                            // Glass: a section's rows sit together on one frosted card,
+                            // rounded at its first and last row.
+                            val glassCard = LocalPanorama.current.glass
+                            val first = section.rows.indexOfFirst { it !is SearchResult.TopTrack }
+                            val last = section.rows.indexOfLast { it !is SearchResult.TopTrack }
+                            Box(
+                                if (glassCard && row !is SearchResult.TopTrack) {
+                                    val shape = androidx.compose.foundation.shape.RoundedCornerShape(
+                                        topStart = if (index == first) 22.dp else 0.dp,
+                                        topEnd = if (index == first) 22.dp else 0.dp,
+                                        bottomStart = if (index == last) 22.dp else 0.dp,
+                                        bottomEnd = if (index == last) 22.dp else 0.dp,
+                                    )
+                                    Modifier
+                                        .padding(horizontal = 12.dp)
+                                        .clip(shape)
+                                        .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.09f))
+                                        .padding(top = if (index == first) 6.dp else 0.dp, bottom = if (index == last) 6.dp else 0.dp)
+                                } else {
+                                    Modifier
+                                },
+                            ) {
                             when (row) {
                                 is SearchResult.TopTrack -> Unit
                                 is SearchResult.Track -> SongRow(
@@ -486,7 +508,8 @@ fun SearchScreen(
                                     onLongPress = onBrowseLongPress?.let { { it(row.item) } },
                                 )
                             }
-                            if (index < section.rows.lastIndex && !LocalPanorama.current.minimal) {
+                            }
+                            if (index < section.rows.lastIndex && !LocalPanorama.current.minimal && !glassCard) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
                                     thickness = 0.5.dp,
