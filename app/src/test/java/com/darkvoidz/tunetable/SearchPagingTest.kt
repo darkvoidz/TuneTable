@@ -675,6 +675,33 @@ class SearchPagingTest {
     }
 
     @Test
+    fun `a mix card naming only a playlist opens that playlist`() {
+        val json = """
+        {
+          "contents": [
+            {
+              "musicTwoRowItemRenderer": {
+                "title": { "runs": [{ "text": "Discovery mix" }] },
+                "subtitle": { "runs": [{ "text": "Mix" }] },
+                "navigationEndpoint": { "watchPlaylistEndpoint": { "playlistId": "RDTMAK5uy_DISCOVER" } },
+                "thumbnailRenderer": {
+                  "musicThumbnailRenderer": {
+                    "thumbnail": { "thumbnails": [{ "url": "https://example.test/mix.jpg" }] }
+                  }
+                }
+              }
+            }
+          ]
+        }
+        """.trimIndent()
+
+        val page = InnertubeParser.parseLibraryItemPage(Json.parseToJsonElement(json).jsonObject)
+
+        assertEquals("VLRDTMAK5uy_DISCOVER", page.items.single().browseId)
+        assertEquals(null, page.items.single().videoId)
+    }
+
+    @Test
     fun `library item page keeps saved cards and next continuation`() {
         val json = """
         {

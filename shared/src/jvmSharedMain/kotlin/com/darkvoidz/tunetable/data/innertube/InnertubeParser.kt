@@ -1677,7 +1677,16 @@ object InnertubeParser {
         // the actual video id, not a real browsable page.
         val videoId = endpoint.o("watchEndpoint").s("videoId")
             ?: browseId?.takeIf { it.startsWith("MPED") }?.removePrefix("MPED")
-        val resolvedBrowseId = browseId?.takeUnless { it.startsWith("MPED") }
+        // Mixes such as "Discovery mix" or "New release mix" name neither a song
+        // nor a page: only a playlist to start playing. Opened as that playlist's
+        // page, or the card would do nothing when tapped.
+        val mixPlaylist = if (browseId == null && videoId == null) {
+            (endpoint.o("watchPlaylistEndpoint").s("playlistId") ?: endpoint.o("watchEndpoint").s("playlistId"))
+                ?.takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+        val resolvedBrowseId = browseId?.takeUnless { it.startsWith("MPED") } ?: mixPlaylist?.let { "VL$it" }
         val thumbnails = renderer.o("thumbnailRenderer").o("musicThumbnailRenderer")
             .o("thumbnail").a("thumbnails")
         val subtitle = renderer.o("subtitle").runs()

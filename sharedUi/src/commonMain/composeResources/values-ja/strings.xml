@@ -234,4 +234,6 @@
     <string name="library_view_grid">グリッド</string>
     <string name="library_view_list">リスト</string>
     <string name="ai_generated">AI 生成</string>
+    <string name="top_result">トップの検索結果</string>
+    <string name="moods_and_genres">ムードとジャンル</string>
 </resources>

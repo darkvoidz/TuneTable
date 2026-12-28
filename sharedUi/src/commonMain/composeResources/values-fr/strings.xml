@@ -234,4 +234,6 @@
     <string name="library_view_grid">Grille</string>
     <string name="library_view_list">Liste</string>
     <string name="ai_generated">Générée par IA</string>
+    <string name="top_result">Meilleur résultat</string>
+    <string name="moods_and_genres">Ambiances et genres</string>
 </resources>

@@ -327,4 +327,6 @@
     <string name="library_view_grid">Grid</string>
     <string name="library_view_list">List</string>
     <string name="ai_generated">AI-generated</string>
+    <string name="top_result">Top result</string>
+    <string name="moods_and_genres">Moods and genres</string>
 </resources>

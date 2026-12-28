@@ -1,5 +1,11 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.sp
 import com.darkvoidz.tunetable.sharedui.resources.*
 import com.darkvoidz.tunetable.ui.theme.LocalPanorama
 import org.jetbrains.compose.resources.stringResource
@@ -79,12 +85,33 @@ fun ExploreScreen(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val columns = moodColumns(maxWidth)
             val panoramaHeader = LocalPanorama.current.headerShown
+            val glassPage = LocalPanorama.current.glass
             LazyColumn(
                 state = listState,
                 contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                if (showTitle && !panoramaHeader) {
+                if (showTitle && !panoramaHeader && glassPage) {
+                    item {
+                        Column(Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 8.dp, bottom = 16.dp)) {
+                            Text(
+                                com.darkvoidz.tunetable.ui.theme.glassTitle(stringResource(Res.string.explore), MaterialTheme.colorScheme.primary),
+                                fontSize = 40.sp,
+                                lineHeight = 42.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = (-1.4).sp,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+                            Text(
+                                stringResource(Res.string.moods_and_genres),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.62f),
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    }
+                } else if (showTitle && !panoramaHeader) {
                     item {
                         Text(
                             text = stringResource(Res.string.explore),
@@ -152,6 +179,10 @@ private fun MoodGenreCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalPanorama.current.glass) {
+        GlassMoodCard(item, onClick, modifier)
+        return
+    }
     MoodGenreSleeve(
         item = item,
         modifier = modifier
@@ -342,5 +373,52 @@ fun MoodGenrePlaylistsScreen(
                 Shelf(shelf = shelf, onItemClick = onItemClick)
             }
         }
+    }
+}
+
+
+/**
+ * Glass's mood or genre: a frosted tile in the mood's own colour, its name heavy in
+ * white, and its cover peeking out of the bottom corner, tilted, in a soft shape.
+ */
+@Composable
+private fun GlassMoodCard(item: MoodGenre, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val tone = remember(item.stripeColor, item.title) { moodTone(item) }
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        modifier
+            .aspectRatio(MOOD_CARD_ASPECT)
+            .clip(shape)
+            .background(tone.stripe.copy(alpha = 0.6f))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+            .clickable(onClick = onClick),
+    ) {
+        item.thumbnailUrl?.let { artwork ->
+            BoxWithConstraints(Modifier.matchParentSize()) {
+                val cover = maxHeight * 0.78f
+                AsyncImage(
+                    model = artwork,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = cover * 0.18f, y = cover * 0.18f)
+                        .size(cover)
+                        .graphicsLayer { rotationZ = 14f }
+                        .shadow(10.dp, com.darkvoidz.tunetable.ui.theme.glassCoverShape(item.title, false))
+                        .clip(com.darkvoidz.tunetable.ui.theme.glassCoverShape(item.title, false)),
+                )
+            }
+        }
+        Text(
+            text = item.title,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Black,
+            letterSpacing = (-0.3).sp,
+            color = Color.White,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.TopStart).padding(horizontal = 14.dp, vertical = 12.dp).fillMaxWidth(0.7f),
+        )
     }
 }

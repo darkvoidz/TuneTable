@@ -234,4 +234,6 @@
     <string name="library_view_grid">Lưới</string>
     <string name="library_view_list">Danh sách</string>
     <string name="ai_generated">Do AI tạo</string>
+    <string name="top_result">Kết quả hàng đầu</string>
+    <string name="moods_and_genres">Tâm trạng và thể loại</string>
 </resources>

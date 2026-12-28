@@ -234,4 +234,6 @@
     <string name="library_view_grid">网格</string>
     <string name="library_view_list">列表</string>
     <string name="ai_generated">AI 生成</string>
+    <string name="top_result">最佳结果</string>
+    <string name="moods_and_genres">心情和流派</string>
 </resources>

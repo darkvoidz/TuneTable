@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.panorama
 
+import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.basicMarquee
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -1522,6 +1523,8 @@ private enum class GlassView { NOW, LYRICS, NEXT }
  */
 @Composable
 private fun GlassNowPlaying(model: PanoramaPlayerModel) {
+    // The cover's size, as laid out: the name under it lines up with and is sized to it.
+    var glassCover by remember { mutableStateOf(0.dp) }
     androidx.compose.runtime.DisposableEffect(Unit) {
         PanoramaBackdropSignals.playersOpen++
         onDispose { PanoramaBackdropSignals.playersOpen-- }
@@ -1603,6 +1606,7 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                         // words' edges, just above the name: any room left over goes
                         // under the top buttons rather than between the two.
                         val coverSize = minOf(maxWidth - 16.dp, maxHeight - 8.dp).coerceAtLeast(120.dp)
+                        SideEffect { glassCover = coverSize }
                         Column(
                             Modifier.fillMaxSize().padding(top = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1642,7 +1646,14 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                 }
             }
             // The name, huge, its last word in the accent; the artist and album under it.
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.Bottom) {
+            // Lined up with the cover's edges, and sized to its width.
+            val titleSize = (glassCover.value * 0.11f).coerceIn(26f, 38f).sp
+            Row(
+                Modifier
+                    .then(if (glassCover > 0.dp) Modifier.width(glassCover).align(Alignment.CenterHorizontally) else Modifier.fillMaxWidth())
+                    .padding(top = 12.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
                 Column(Modifier.weight(1f)) {
                     val title = model.song.title
                     val split = title.trimEnd().lastIndexOf(' ')
@@ -1665,8 +1676,8 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                         },
                         // One line always, so the cover above keeps the same size from
                         // song to song; a name too long for it scrolls through.
-                        fontSize = 38.sp,
-                        lineHeight = 38.sp,
+                        fontSize = titleSize,
+                        lineHeight = titleSize,
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-1.4).sp,
                         fontFamily = font,
@@ -1674,7 +1685,7 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                         maxLines = 1,
                         softWrap = false,
                         modifier = Modifier
-                            .height(42.dp)
+                            .height(with(androidx.compose.ui.platform.LocalDensity.current) { (titleSize * 1.12f).toDp() })
                             .then(if (model.motion) Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, repeatDelayMillis = 2500) else Modifier),
                     )
                     val sub = listOfNotNull(model.song.artist.takeIf { it.isNotBlank() }, model.song.albumName?.takeIf { it.isNotBlank() })
@@ -1713,7 +1724,15 @@ private fun GlassNowPlaying(model: PanoramaPlayerModel) {
                         .size(26.dp),
                 )
             }
-            GlassWaveScrubber(model, livePosition, accent, Modifier.padding(top = 14.dp))
+            GlassWaveScrubber(
+                model,
+                livePosition,
+                accent,
+                // The same edges as the cover and the name above it.
+                Modifier
+                    .then(if (glassCover > 0.dp) Modifier.width(glassCover).align(Alignment.CenterHorizontally) else Modifier)
+                    .padding(top = 14.dp),
+            )
             // Shuffle, back, play, next, repeat: plain icons, play on frosted glass.
             Row(
                 Modifier.fillMaxWidth().padding(top = 8.dp),

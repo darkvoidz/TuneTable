@@ -234,4 +234,6 @@
     <string name="library_view_grid">Kisi</string>
     <string name="library_view_list">Daftar</string>
     <string name="ai_generated">Buatan AI</string>
+    <string name="top_result">Hasil teratas</string>
+    <string name="moods_and_genres">Suasana hati dan genre</string>
 </resources>

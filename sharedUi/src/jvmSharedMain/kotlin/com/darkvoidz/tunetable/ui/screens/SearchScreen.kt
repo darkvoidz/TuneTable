@@ -1,5 +1,7 @@
 package com.darkvoidz.tunetable.ui.screens
 
+import androidx.compose.foundation.rememberScrollState
+import com.darkvoidz.tunetable.ui.theme.glassFill
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.horizontalScroll
@@ -231,6 +233,18 @@ fun SearchScreen(
         // the search field sits cleanly below the bar instead of overlapping it.
         Column(modifier = Modifier.padding(top = topPadding)) {
             header?.invoke()
+            // Glass: the page's name huge and heavy, its last letter in the accent.
+            if (showField && LocalPanorama.current.glass) {
+                Text(
+                    com.darkvoidz.tunetable.ui.theme.glassTitle(stringResource(Res.string.search), MaterialTheme.colorScheme.primary),
+                    fontSize = 40.sp,
+                    lineHeight = 42.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = (-1.4).sp,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 10.dp),
+                )
+            }
             if (showField && minimal) {
                 MinimalSearchLine(
                     query = query,
@@ -284,6 +298,29 @@ fun SearchScreen(
                     selected = filter.ordinal,
                     onSelect = { onFilterChange(SearchFilter.entries[it]) },
                 )
+            } else if (results != null && !suggesting && !searchingLibrary && !searchingAddons && LocalPanorama.current.glass) {
+                // Glass: frosted pills, the chosen one tinted with the accent.
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 6.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SearchFilter.entries.forEach { option ->
+                        Text(
+                            option.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = androidx.compose.ui.graphics.Color.White,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .glassFill(CircleShape, tinted = option == filter)
+                                .clickable { onFilterChange(option) }
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        )
+                    }
+                }
             } else if (results != null && !suggesting && !searchingLibrary && !searchingAddons) {
                 PillSegmentedControl(
                     options = SearchFilter.entries.map { it.label },
@@ -390,7 +427,15 @@ fun SearchScreen(
                         section.title?.let { title ->
                             item(key = "search-section:$title") {
                                 val panorama = LocalPanorama.current.on
-                                if (minimal) Text(
+                                if (LocalPanorama.current.glass) Text(
+                                    // Glass: the section's name small, bold and spaced out.
+                                    text = title.uppercase(),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 1.sp,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.62f),
+                                    modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 18.dp, bottom = 6.dp),
+                                ) else if (minimal) Text(
                                     text = title.uppercase(),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
@@ -660,11 +705,15 @@ private fun TopResultCard(
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalPanorama.current.glass) {
+        GlassTopResult(song, onPlay, onPlaylist, onLongPress, modifier)
+        return
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()
             // Panorama: see-through, so the page's colour shows behind the results.
-            .background(if (LocalPanorama.current.on) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background)
+            .background(if (LocalPanorama.current.on || LocalPanorama.current.glass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background)
             .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 18.dp, bottom = 8.dp)
             .longPressMenuClickable(onClick = onPlay, onLongClick = onLongPress)
             .contextClick(onLongPress),
@@ -901,7 +950,7 @@ private fun TypeaheadSongRow(
             modifier = Modifier
                 .fillMaxWidth()
                 // Panorama: see-through, so the page's colour shows behind the results.
-                .background(if (LocalPanorama.current.on) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background)
+                .background(if (LocalPanorama.current.on || LocalPanorama.current.glass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background)
                 .longPressMenuClickable(
                     onClick = onClick,
                     onLongClick = onLongPress,
@@ -1057,7 +1106,7 @@ private fun RecentSearchEntityRow(
             modifier = Modifier
                 .fillMaxWidth()
                 // Panorama: see-through, so the page's colour shows behind the results.
-                .background(if (LocalPanorama.current.on) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background)
+                .background(if (LocalPanorama.current.on || LocalPanorama.current.glass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background)
                 .longPressMenuClickable(
                     onClick = onClick,
                     onLongClick = onLongPress,
@@ -1213,5 +1262,81 @@ private fun RecentSearchesHeader(onClear: () -> Unit) {
                 .clickable(onClick = onClear)
                 .padding(horizontal = 10.dp, vertical = 4.dp),
         )
+    }
+}
+
+
+/**
+ * Glass's top result: on accent-tinted glass, the cover a scalloped cookie, the name
+ * heavy with its last word in the accent, and play on a frosted rounded square.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun GlassTopResult(
+    song: Song,
+    onPlay: () -> Unit,
+    onPlaylist: () -> Unit,
+    onLongPress: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val white = androidx.compose.ui.graphics.Color.White
+    Column(modifier.fillMaxWidth().padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 14.dp, bottom = 6.dp)) {
+        Text(
+            stringResource(Res.string.top_result).uppercase(),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 1.sp,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.62f),
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+        )
+        val shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .glassFill(shape, tinted = true)
+                .longPressMenuClickable(onClick = onPlay, onLongClick = onLongPress)
+                .contextClick(onLongPress)
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AsyncImage(
+                model = song.thumbnailUrl?.artworkAt(ROW_ART_PX),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(84.dp).clip(com.darkvoidz.tunetable.ui.theme.CookieShape()),
+            )
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    com.darkvoidz.tunetable.ui.theme.glassTitle(song.title, MaterialTheme.colorScheme.primary),
+                    fontSize = 20.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = (-0.5).sp,
+                    color = white,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    song.artist,
+                    fontSize = 13.sp,
+                    color = white.copy(alpha = 0.65f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(
+                Modifier
+                    .size(46.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                    .background(white.copy(alpha = 0.16f))
+                    .clickable(onClick = onPlay),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(androidx.compose.material.icons.Icons.Rounded.PlayArrow, contentDescription = stringResource(Res.string.play), tint = white, modifier = Modifier.size(24.dp))
+            }
+        }
     }
 }

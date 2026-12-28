@@ -234,4 +234,6 @@
     <string name="library_view_grid">Сетка</string>
     <string name="library_view_list">Список</string>
     <string name="ai_generated">Создано ИИ</string>
+    <string name="top_result">Лучший результат</string>
+    <string name="moods_and_genres">Настроения и жанры</string>
 </resources>

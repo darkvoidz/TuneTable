@@ -234,4 +234,6 @@
     <string name="library_view_grid">ตาราง</string>
     <string name="library_view_list">รายการ</string>
     <string name="ai_generated">สร้างด้วย AI</string>
+    <string name="top_result">ผลการค้นหายอดนิยม</string>
+    <string name="moods_and_genres">อารมณ์และแนวเพลง</string>
 </resources>

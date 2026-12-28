@@ -234,4 +234,6 @@
     <string name="library_view_grid">Izgara</string>
     <string name="library_view_list">Liste</string>
     <string name="ai_generated">Yapay zekâ ile üretildi</string>
+    <string name="top_result">En iyi sonuç</string>
+    <string name="moods_and_genres">Ruh halleri ve türler</string>
 </resources>

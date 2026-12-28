@@ -234,4 +234,6 @@
     <string name="library_view_grid">ग्रिड</string>
     <string name="library_view_list">सूची</string>
     <string name="ai_generated">AI से बना</string>
+    <string name="top_result">शीर्ष परिणाम</string>
+    <string name="moods_and_genres">मूड और शैलियाँ</string>
 </resources>

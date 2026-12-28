@@ -234,4 +234,6 @@
     <string name="library_view_grid">Grade</string>
     <string name="library_view_list">Lista</string>
     <string name="ai_generated">Gerada por IA</string>
+    <string name="top_result">Resultado principal</string>
+    <string name="moods_and_genres">Climas e gêneros</string>
 </resources>

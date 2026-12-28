@@ -234,4 +234,6 @@
     <string name="library_view_grid">רשת</string>
     <string name="library_view_list">רשימה</string>
     <string name="ai_generated">נוצר ב-AI</string>
+    <string name="top_result">התוצאה המובילה</string>
+    <string name="moods_and_genres">מצבי רוח וז\'אנרים</string>
 </resources>

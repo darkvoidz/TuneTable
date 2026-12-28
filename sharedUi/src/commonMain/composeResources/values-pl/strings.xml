@@ -234,4 +234,6 @@
     <string name="library_view_grid">Siatka</string>
     <string name="library_view_list">Lista</string>
     <string name="ai_generated">Wygenerowane przez AI</string>
+    <string name="top_result">Najlepszy wynik</string>
+    <string name="moods_and_genres">Nastroje i gatunki</string>
 </resources>

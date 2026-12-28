@@ -234,4 +234,6 @@
     <string name="library_view_grid">Raster</string>
     <string name="library_view_list">Liste</string>
     <string name="ai_generated">KI-generiert</string>
+    <string name="top_result">Top-Ergebnis</string>
+    <string name="moods_and_genres">Stimmungen und Genres</string>
 </resources>

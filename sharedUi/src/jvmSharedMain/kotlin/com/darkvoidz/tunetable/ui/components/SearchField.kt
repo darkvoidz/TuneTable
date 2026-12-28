@@ -1,5 +1,6 @@
 package com.darkvoidz.tunetable.ui.components
 
+import com.darkvoidz.tunetable.ui.theme.glassFill
 import com.darkvoidz.tunetable.sharedui.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
@@ -81,7 +82,14 @@ fun SearchField(
                     // Fixed height prevents the row from growing when text is entered
                     Modifier
                         .height(46.dp)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(11.dp))
+                        .then(
+                            // Glass: a frosted pill.
+                            if (com.darkvoidz.tunetable.ui.theme.LocalPanorama.current.glass) {
+                                Modifier.glassFill(CircleShape, tinted = false)
+                            } else {
+                                Modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(11.dp))
+                            },
+                        )
                 },
             )
             // Asymmetric: the magnifier is a button now and wants a real touch
