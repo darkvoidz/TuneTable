@@ -1759,4 +1759,5 @@
     <string name="panorama_hint_body">Panorama hält die Einstellungen von den Seiten fern. Tippe oben auf das große Wort der Seite, auf der du bist, um die Liste zum Hinspringen zu öffnen.</string>
     <string name="panorama_hint_places">du · Visualizer · Verlauf · Einstellungen</string>
     <string name="panorama_hint_ok">Verstanden</string>
+    <string name="starting_station">%1$s wird gestartet…</string>
 </resources>

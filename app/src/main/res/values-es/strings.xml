@@ -1736,4 +1736,5 @@
     <string name="panorama_hint_body">Panorama deja los ajustes fuera de sus páginas. Toca la palabra grande de arriba, la de la página en la que estás, para abrir la lista para ir a.</string>
     <string name="panorama_hint_places">tú · visualizador · historial · ajustes</string>
     <string name="panorama_hint_ok">Entendido</string>
+    <string name="starting_station">Iniciando %1$s…</string>
 </resources>

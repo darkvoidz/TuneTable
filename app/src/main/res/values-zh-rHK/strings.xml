@@ -1732,4 +1732,5 @@
     <string name="panorama_hint_body">Panorama 不把設定放在頁面上。輕按頂部的大字（目前頁面名稱）即可開啟前往清單。</string>
     <string name="panorama_hint_places">你 · 視覺化 · 記錄 · 設定</string>
     <string name="panorama_hint_ok">知道了</string>
+    <string name="starting_station">正在開始 %1$s…</string>
 </resources>

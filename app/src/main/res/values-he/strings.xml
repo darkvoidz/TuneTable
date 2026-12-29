@@ -1770,4 +1770,5 @@
     <string name="panorama_hint_body">פנורמה שומרת את ההגדרות מחוץ לדפים. הקישו על המילה הגדולה למעלה, של הדף שבו אתם נמצאים, כדי לפתוח את רשימת המעבר.</string>
     <string name="panorama_hint_places">אתם · ויזואלייזר · היסטוריה · הגדרות</string>
     <string name="panorama_hint_ok">הבנתי</string>
+    <string name="starting_station">מפעיל את %1$s…</string>
 </resources>

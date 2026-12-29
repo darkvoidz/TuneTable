@@ -1672,4 +1672,5 @@
     <string name="panorama_hint_body">Panorama không đặt cài đặt trên các trang. Chạm vào chữ lớn ở trên cùng, tên trang bạn đang xem, để mở danh sách đi tới.</string>
     <string name="panorama_hint_places">bạn · trình hiển thị · lịch sử · cài đặt</string>
     <string name="panorama_hint_ok">Đã hiểu</string>
+    <string name="starting_station">Đang bắt đầu %1$s…</string>
 </resources>

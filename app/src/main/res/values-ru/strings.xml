@@ -1800,4 +1800,5 @@
     <string name="panorama_hint_body">Panorama не держит настройки на своих страницах. Нажмите на большое слово вверху, название текущей страницы, чтобы открыть список переходов.</string>
     <string name="panorama_hint_places">вы · визуализатор · история · настройки</string>
     <string name="panorama_hint_ok">Понятно</string>
+    <string name="starting_station">Запуск: %1$s…</string>
 </resources>

@@ -1716,4 +1716,5 @@
     <string name="panorama_hint_body">Panorama ayarları sayfalarının dışında tutar. Bulunduğunuz sayfanın üstteki büyük adına dokunarak git listesini açın.</string>
     <string name="panorama_hint_places">siz · görselleştirici · geçmiş · ayarlar</string>
     <string name="panorama_hint_ok">Anladım</string>
+    <string name="starting_station">%1$s başlatılıyor…</string>
 </resources>

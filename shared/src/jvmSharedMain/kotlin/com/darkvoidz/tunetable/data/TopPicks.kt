@@ -143,9 +143,15 @@ object TopPicks {
      * Top Picks are the app choosing for you, so Hide AI music applies.
      */
     suspend fun queue(pick: TopPick): Result<List<Song>> = builtQueue(pick).map { songs ->
-        AiMusic.checkLabels(songs, max = AI_LABEL_CHECKS)
+        // Asked before the station starts, but never for long: YouTube can be slow to
+        // answer, and a tapped station that sits silent reads as a dead button.
+        // Labels that do come back are remembered, so later plays skip those songs.
+        kotlinx.coroutines.withTimeoutOrNull(AI_LABEL_BUDGET_MS) { AiMusic.checkLabels(songs, max = AI_LABEL_CHECKS) }
         AiMusic.picked(songs)
     }
+
+    /** The longest a station waits on YouTube's AI labels before it starts. */
+    private const val AI_LABEL_BUDGET_MS = 2_500L
 
     /** How many of a station's songs are asked about YouTube's AI label before it starts. */
     private const val AI_LABEL_CHECKS = 20

@@ -1738,4 +1738,5 @@
     <string name="panorama_hint_body">Panorama ไม่ได้วางการตั้งค่าไว้บนหน้า แตะคำใหญ่ด้านบน ซึ่งเป็นชื่อหน้าที่คุณอยู่ เพื่อเปิดรายการไปที่</string>
     <string name="panorama_hint_places">คุณ · วิชวลไลเซอร์ · ประวัติ · การตั้งค่า</string>
     <string name="panorama_hint_ok">เข้าใจแล้ว</string>
+    <string name="starting_station">กำลังเริ่ม %1$s…</string>
 </resources>

@@ -1703,4 +1703,5 @@
     <string name="panorama_hint_body">Panorama tiene le impostazioni fuori dalle sue pagine. Tocca la parola grande in alto, quella della pagina in cui sei, per aprire l\'elenco vai a.</string>
     <string name="panorama_hint_places">tu · visualizzatore · cronologia · impostazioni</string>
     <string name="panorama_hint_ok">Ho capito</string>
+    <string name="starting_station">Avvio di %1$s…</string>
 </resources>

@@ -1811,4 +1811,5 @@
     <string name="panorama_hint_body">Panorama trzyma ustawienia poza swoimi stronami. Dotknij dużego słowa u góry, nazwy strony, na której jesteś, aby otworzyć listę przejdź do.</string>
     <string name="panorama_hint_places">ty · wizualizator · historia · ustawienia</string>
     <string name="panorama_hint_ok">Rozumiem</string>
+    <string name="starting_station">Uruchamianie: %1$s…</string>
 </resources>

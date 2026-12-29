@@ -1732,4 +1732,5 @@
     <string name="panorama_hint_body">Panorama 不把设置放在页面上。点按顶部的大字（当前页面名）即可打开前往列表。</string>
     <string name="panorama_hint_places">你 · 可视化 · 历史记录 · 设置</string>
     <string name="panorama_hint_ok">知道了</string>
+    <string name="starting_station">正在启动 %1$s…</string>
 </resources>

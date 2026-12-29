@@ -1765,4 +1765,5 @@
     <string name="panorama_hint_body">Panorama garde les paramètres hors de ses pages. Touchez le grand mot en haut, celui de la page où vous êtes, pour ouvrir la liste aller à.</string>
     <string name="panorama_hint_places">vous · visualiseur · historique · paramètres</string>
     <string name="panorama_hint_ok">Compris</string>
+    <string name="starting_station">Lancement de %1$s…</string>
 </resources>

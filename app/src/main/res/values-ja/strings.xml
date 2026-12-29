@@ -1733,4 +1733,5 @@
     <string name="panorama_hint_body">Panorama ではページに設定を置いていません。上の大きな文字（今いるページ名）をタップすると移動先の一覧が開きます。</string>
     <string name="panorama_hint_places">あなた · ビジュアライザー · 履歴 · 設定</string>
     <string name="panorama_hint_ok">OK</string>
+    <string name="starting_station">%1$s を開始しています…</string>
 </resources>

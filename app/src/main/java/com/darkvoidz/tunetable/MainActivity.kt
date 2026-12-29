@@ -1948,8 +1948,13 @@ private fun TuneTableApp(
             )
         } else if (controller != null && !refusedByHost()) {
             val request = ++playRequestGeneration
+            // Building a station takes a few requests: say so at once, so the tap
+            // is never met with silence.
+            Toast.makeText(context, context.getString(R.string.starting_station, label), Toast.LENGTH_SHORT).show()
             scope.launch {
-                val songs = TopPicks.queue(pick).getOrNull().orEmpty()
+                val songs = kotlinx.coroutines.withTimeoutOrNull(STATION_TIMEOUT_MS) {
+                    TopPicks.queue(pick).getOrNull()
+                }.orEmpty()
                 if (request != playRequestGeneration) return@launch
                 val activeController = controller ?: return@launch
                 if (songs.isEmpty()) {
@@ -8027,3 +8032,5 @@ private fun homeJumpBackIn(song: Song?): JumpBackIn? {
         ?.let { JumpBackIn(it.playbackSource ?: it.albumName ?: it.title, it.thumbnailUrl) }
 }
 
+/** The longest a tapped station or mood may take to load before it says it couldn't. */
+private const val STATION_TIMEOUT_MS = 30_000L

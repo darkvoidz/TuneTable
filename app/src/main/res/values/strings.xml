@@ -1613,4 +1613,5 @@
     <string name="panorama_hint_body">Panorama keeps settings off its pages. Tap the big word at the top, the page you\'re on, to open the go-to list.</string>
     <string name="panorama_hint_places">you · visualiser · history · settings</string>
     <string name="panorama_hint_ok">Got it</string>
+    <string name="starting_station">Starting %1$s…</string>
 </resources>
