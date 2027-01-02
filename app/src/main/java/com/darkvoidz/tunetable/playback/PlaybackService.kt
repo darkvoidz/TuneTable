@@ -1013,6 +1013,8 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            // On a charger with dock mode on, music starting brings the dock up.
+            visualiserLock.onPlayingChanged(isPlaying)
             // Music playing here keeps this phone findable by other devices.
             com.darkvoidz.tunetable.connect.PhoneConnect.setPlayingHere(isPlaying)
             // The player this fired on, which is by definition the one the

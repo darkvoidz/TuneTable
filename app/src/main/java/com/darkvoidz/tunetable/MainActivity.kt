@@ -967,8 +967,13 @@ private fun TuneTableApp(
     val onboardingComplete by AppSettings.onboardingComplete.collectAsStateWithLifecycle()
     // Held through the slide away as well, so the glyphs don't turn dark over
     // the mesh while it is still on its way off the screen.
-    val onboardingShown = remember { MutableTransitionState(!onboardingComplete) }
-    onboardingShown.targetState = !onboardingComplete
+    // The tour alone: once for people who had the welcome before it had one,
+    // and whenever Settings → About asks for it.
+    val tourSeen by AppSettings.tourSeen.collectAsStateWithLifecycle()
+    val tourAsked by com.darkvoidz.tunetable.ui.onboarding.TourRequest.asked.collectAsStateWithLifecycle()
+    val tourOnly = onboardingComplete && (!tourSeen || tourAsked)
+    val onboardingShown = remember { MutableTransitionState(!onboardingComplete || tourOnly) }
+    onboardingShown.targetState = !onboardingComplete || tourOnly
     val onboardingVisible = onboardingShown.currentState || onboardingShown.targetState
 
     // ---- Navigation ----
@@ -6710,7 +6715,13 @@ private fun TuneTableApp(
                 },
                 onNameChosen = ListenTogether::setNickname,
                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
-                onFinish = AppSettings::setOnboardingComplete,
+                onFinish = { openImport ->
+                    AppSettings.setOnboardingComplete()
+                    AppSettings.setTourSeen()
+                    com.darkvoidz.tunetable.ui.onboarding.TourRequest.asked.value = false
+                    if (openImport) navigator.push(AppRoute.Import)
+                },
+                tourOnly = tourOnly,
             )
         }
 
@@ -6811,6 +6822,40 @@ private fun TuneTableApp(
         // TuneTableApp sits at the JVM's size limit for one method, and code
         // inside an Isolated block is compiled apart from it.
         Isolated {
+        // ---- Dock mode, with the app on screen ----
+        // The phone's own trigger can only open it over the lock screen, or
+        // over other apps with "Display over other apps". While TuneTable is
+        // the app on screen it opens it itself: plugged in while playing, or
+        // playing while plugged in.
+        run {
+            val dockMode by AppSettings.visualiserCharging.collectAsStateWithLifecycle()
+            var charging by remember { mutableStateOf(false) }
+            androidx.compose.runtime.DisposableEffect(dockMode) {
+                charging = com.darkvoidz.tunetable.visualiser.dockCharging(context, dockMode)
+                val receiver = object : android.content.BroadcastReceiver() {
+                    override fun onReceive(c: android.content.Context, i: Intent) {
+                        if (i.action == Intent.ACTION_POWER_CONNECTED) com.darkvoidz.tunetable.visualiser.DockState.dismissed = false
+                        charging = com.darkvoidz.tunetable.visualiser.dockCharging(context, dockMode)
+                    }
+                }
+                val filter = android.content.IntentFilter().apply {
+                    addAction(Intent.ACTION_POWER_CONNECTED)
+                    addAction(Intent.ACTION_POWER_DISCONNECTED)
+                }
+                androidx.core.content.ContextCompat.registerReceiver(context, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+                onDispose { runCatching { context.unregisterReceiver(receiver) } }
+            }
+            val resumed = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+                .currentStateFlow.collectAsStateWithLifecycle().value.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+            LaunchedEffect(dockMode, charging, player.isPlaying, resumed, onboardingComplete, tourOnly) {
+                if (dockMode != "off" && charging && player.isPlaying && resumed && onboardingComplete && !tourOnly) {
+                    // A moment's grace, so plugging in to keep using the app isn't
+                    // met with the dock before the hand is off the phone.
+                    delay(4_000)
+                    com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.openDock(context)
+                }
+            }
+        }
         // ---- Lock screen visualiser lost its permission ----
         // Android can switch off "full-screen notifications" when the app is
         // updated, while Settings still shows the lock screen visualiser on.
@@ -6820,10 +6865,10 @@ private fun TuneTableApp(
             var lockPermissionLost by remember { mutableStateOf(false) }
             var lockPermissionSaid by remember { mutableStateOf(false) }
             androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                lockPermissionLost = lockOn &&
+                lockPermissionLost = (lockOn || AppSettings.visualiserCharging.value != "off") &&
                     !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(context)
             }
-            if (lockPermissionLost && !lockPermissionSaid && onboardingComplete) {
+            if (lockPermissionLost && !lockPermissionSaid && onboardingComplete && !tourOnly) {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { lockPermissionSaid = true },
                     title = { Text(stringResource(R.string.visualiser_permission_lost_title)) },
@@ -6841,7 +6886,7 @@ private fun TuneTableApp(
             }
         }
         // ---- Update available (once per launch; held until the welcome is done) ----
-        if (showUpdateDialog && onboardingComplete) {
+        if (showUpdateDialog && onboardingComplete && !tourOnly) {
             updateNotice?.let { update ->
                 UpdateAvailableDialog(
                     version = update.version,

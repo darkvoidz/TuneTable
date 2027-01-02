@@ -592,6 +592,15 @@ object AppSettings {
      */
     val onboardingComplete = MutableStateFlow(false)
 
+    /** The feature tour after the welcome has been seen (or skipped) once. */
+    val tourSeen = MutableStateFlow(false)
+
+    /** Dock mode, what it shows: "desk" (song and lyrics), "visualiser" or "clock". */
+    val dockShows = MutableStateFlow("desk")
+
+    /** Dock mode dims itself between 22:00 and 07:00. */
+    val dockNightDim = MutableStateFlow(true)
+
     /** Requests a sustained high-refresh UI. Off keeps Android's automatic policy. */
     val highPerformanceMode = MutableStateFlow(false)
 
@@ -1327,6 +1336,9 @@ object AppSettings {
         visualiserStyle.value = prefs.getString(KEY_VISUALISER_STYLE, null) ?: "neon_floor"
         lockClock.value = prefs.getString(KEY_LOCK_CLOCK, null).orEmpty()
         visualiserCharging.value = prefs.getString(KEY_VISUALISER_CHARGING, null) ?: "off"
+        dockShows.value = prefs.getString(KEY_DOCK_SHOWS, null) ?: "desk"
+        dockNightDim.value = prefs.getBoolean(KEY_DOCK_NIGHT_DIM, true)
+        tourSeen.value = prefs.getBoolean(KEY_TOUR_SEEN, false)
         tabOrder.value = parseTabOrder(prefs.getString(KEY_TAB_ORDER, null))
         startPins.value = parseStartPins(prefs.getString(KEY_START_PINS, null))
         hiddenTabs.value = prefs.getString(KEY_HIDDEN_TABS, null).orEmpty().split(',')
@@ -1962,6 +1974,21 @@ object AppSettings {
     fun setPanoramaHintSeen() {
         panoramaHintSeen.value = true
         prefs.edit().putBoolean(KEY_PANORAMA_HINT_SEEN, true).apply()
+    }
+
+    fun setTourSeen() {
+        tourSeen.value = true
+        prefs.edit().putBoolean(KEY_TOUR_SEEN, true).apply()
+    }
+
+    fun setDockShows(value: String) {
+        dockShows.value = value
+        prefs.edit().putString(KEY_DOCK_SHOWS, value).apply()
+    }
+
+    fun setDockNightDim(value: Boolean) {
+        dockNightDim.value = value
+        prefs.edit().putBoolean(KEY_DOCK_NIGHT_DIM, value).apply()
     }
 
     fun setOnboardingComplete() {
@@ -3025,7 +3052,11 @@ object AppSettings {
     private const val KEY_MINIMAL_PLAYER_GLOW = "minimal_player_glow"
     private const val KEY_VISUALISER_STYLE = "visualiser_style"
     private const val KEY_LOCK_CLOCK = "lock_clock"
+    /** Dock mode's chargers: "off", "any" or "wireless". The key is from an earlier name. */
     private const val KEY_VISUALISER_CHARGING = "visualiser_charging"
+    private const val KEY_DOCK_SHOWS = "dock_shows"
+    private const val KEY_DOCK_NIGHT_DIM = "dock_night_dim"
+    private const val KEY_TOUR_SEEN = "tour_seen"
     private const val KEY_TAB_ORDER = "tab_order"
     private const val KEY_START_PINS = "start_pins"
     private const val KEY_HIDDEN_TABS = "hidden_tabs"
