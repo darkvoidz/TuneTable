@@ -6831,7 +6831,7 @@ private fun TuneTableApp(
             var lockPermissionLost by remember { mutableStateOf(false) }
             var lockPermissionSaid by remember { mutableStateOf(false) }
             androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                lockPermissionLost = (lockOn || AppSettings.visualiserCharging.value != "off") &&
+                lockPermissionLost = lockOn &&
                     !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(context)
             }
             if (lockPermissionLost && !lockPermissionSaid && onboardingComplete && !tourOnly) {

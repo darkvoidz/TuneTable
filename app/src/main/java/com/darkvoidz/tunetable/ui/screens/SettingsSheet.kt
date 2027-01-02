@@ -26,7 +26,6 @@ import com.darkvoidz.tunetable.ui.components.AccentColourDialog
 import com.darkvoidz.tunetable.ui.theme.AccentStyle
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Wallpaper
@@ -1789,48 +1788,26 @@ fun SettingsScreen(
                         onClick = { setLock(!on) },
                     )
                 }
-                val dockTitle = stringResource(R.string.dock_mode)
-                row(dockTitle, "visualiser", "dock", "desk", "lock", "always on", "stand", "bedside") {
-                    val mode by AppSettings.visualiserCharging.collectAsStateWithLifecycle()
-                    val dockContext = androidx.compose.ui.platform.LocalContext.current
-                    val setDock: (String) -> Unit = { value ->
-                        AppSettings.setVisualiserCharging(value)
-                        if (value != "off" && !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(dockContext)) {
-                            com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.askFullScreen(dockContext)
-                        }
-                    }
+                val dimTitle = stringResource(R.string.visualiser_dim)
+                row(dimTitle, "visualiser", "dim", "dark", "night", "brightness", "bedside") {
+                    val dim by AppSettings.visualiserDim.collectAsStateWithLifecycle()
                     Column {
                         SettingsRow(
-                            icon = Icons.Rounded.BatteryChargingFull,
-                            title = dockTitle,
-                            subtitle = stringResource(R.string.dock_mode_subtitle),
-                            trailing = { IosSwitch(checked = mode != "off", onCheckedChange = { setDock(if (it) "any" else "off") }) },
-                            onClick = { setDock(if (mode != "off") "off" else "any") },
+                            icon = Icons.Rounded.Bedtime,
+                            title = dimTitle,
+                            subtitle = stringResource(R.string.visualiser_dim_subtitle),
                         )
-                        androidx.compose.animation.AnimatedVisibility(visible = mode != "off") {
-                            Column {
-                                val shows by AppSettings.dockShows.collectAsStateWithLifecycle()
-                                val showsIds = listOf("desk", "visualiser", "clock")
-                                SegmentedControl(
-                                    options = listOf(
-                                        stringResource(R.string.dock_shows_desk),
-                                        stringResource(R.string.dock_shows_visualiser),
-                                        stringResource(R.string.dock_shows_clock),
-                                    ),
-                                    selectedIndex = showsIds.indexOf(shows).coerceAtLeast(0),
-                                    onSelect = { AppSettings.setDockShows(showsIds[it]) },
-                                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp),
-                                )
-                                val dim by AppSettings.dockNightDim.collectAsStateWithLifecycle()
-                                SettingsRow(
-                                    icon = Icons.Rounded.Bedtime,
-                                    title = stringResource(R.string.dock_night_dim),
-                                    subtitle = stringResource(R.string.dock_night_dim_subtitle),
-                                    trailing = { IosSwitch(checked = dim, onCheckedChange = AppSettings::setDockNightDim) },
-                                    onClick = { AppSettings.setDockNightDim(!dim) },
-                                )
-                            }
-                        }
+                        val dimIds = listOf("off", "night", "always")
+                        SegmentedControl(
+                            options = listOf(
+                                stringResource(R.string.off),
+                                stringResource(R.string.visualiser_dim_night),
+                                stringResource(R.string.visualiser_dim_always),
+                            ),
+                            selectedIndex = dimIds.indexOf(dim).coerceAtLeast(0),
+                            onSelect = { AppSettings.setVisualiserDim(dimIds[it]) },
+                            modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp),
+                        )
                     }
                 }
                 val clockTitle = stringResource(R.string.lock_clock)

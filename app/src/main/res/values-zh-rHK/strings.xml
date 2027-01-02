@@ -1781,12 +1781,8 @@
     <string name="tour_asks_permission">會向 Android 要求權限</string>
     <string name="tour_take">查看導覽</string>
     <string name="tour_take_subtitle">TuneTable 歡迎導覽</string>
-    <string name="dock_mode">底座模式</string>
-    <string name="dock_mode_subtitle">播放音樂時鎖定手機，螢幕保持開啟並顯示歌曲</string>
-    <string name="dock_shows_desk">歌曲和歌詞</string>
-    <string name="dock_shows_visualiser">視覺化</string>
-    <string name="dock_shows_clock">僅時鐘</string>
-    <string name="dock_night_dim">夜間調暗</string>
-    <string name="dock_night_dim_subtitle">22:00 至 07:00 更暗</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">調暗</string>
+    <string name="visualiser_dim_subtitle">更暗，適合暗處</string>
+    <string name="visualiser_dim_night">夜間</string>
+    <string name="visualiser_dim_always">一律</string>
 </resources>

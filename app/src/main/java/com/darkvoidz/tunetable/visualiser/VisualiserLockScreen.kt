@@ -57,15 +57,13 @@ class VisualiserLockTrigger(
                 Intent.ACTION_SCREEN_ON -> {
                     noteDirectResult()
                     if (LockPage.visible) return
-                    if (!maybeDock()) maybeShow()
+                    maybeShow()
                 }
                 Intent.ACTION_SCREEN_OFF -> {
                     cancel(context)
                     startOnScreenOff()
                 }
                 Intent.ACTION_USER_PRESENT -> {
-                    // Closed by hand, it stays away until the phone is next unlocked.
-                    DockState.dismissed = false
                     cancel(context)
                 }
             }
@@ -94,19 +92,6 @@ class VisualiserLockTrigger(
     }
 
     /**
-     * Dock mode: when the phone is locked (or its screen turned off) while
-     * music plays, its page comes up over the lock screen and keeps the
-     * screen on. True if it was asked for.
-     */
-    private fun maybeDock(): Boolean {
-        if (AppSettings.visualiserCharging.value == "off") return false
-        if (DockState.open) return true
-        if (DockState.dismissed || !isPlaying()) return false
-        present(dock = true)
-        return true
-    }
-
-    /**
      * BitChord's way: the moment the screen goes off while music plays, open
      * the page straight away ("Display over other apps"), so it's already drawn
      * when the screen comes on, with no frame of the system lock screen first.
@@ -116,11 +101,10 @@ class VisualiserLockTrigger(
      */
     private fun startOnScreenOff() {
         if (!isPlaying() || LockPage.visible) return
-        val dock = AppSettings.visualiserCharging.value != "off" && !DockState.dismissed
-        if (!dock && !AppSettings.visualiserLockScreen.value) return
+        if (!AppSettings.visualiserLockScreen.value) return
         if (!android.provider.Settings.canDrawOverlays(context) || directBlocked(context)) return
         directAttemptAt = System.currentTimeMillis()
-        runCatching { context.startActivity(openIntent(context, dock)) }
+        runCatching { context.startActivity(openIntent(context)) }
             .onFailure { directAttemptAt = 0L }
     }
 
@@ -149,16 +133,16 @@ class VisualiserLockTrigger(
         if (!isPlaying()) return
         val keyguard = context.getSystemService(KeyguardManager::class.java) ?: return
         if (!keyguard.isKeyguardLocked) return
-        present(dock = false)
+        present()
     }
 
-    private fun present(dock: Boolean) {
+    private fun present() {
         val fsi = allowed(context)
         // Without the full-screen permission, try opening the page directly
         // ("Display over other apps"). Newer Android versions usually block that
         // from the background, so the full-screen notification is preferred.
         if (!fsi && android.provider.Settings.canDrawOverlays(context)) {
-            val opened = runCatching { context.startActivity(openIntent(context, dock)) }.isSuccess
+            val opened = runCatching { context.startActivity(openIntent(context)) }.isSuccess
             if (opened) return
         }
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
@@ -178,8 +162,8 @@ class VisualiserLockTrigger(
             )
             val open = PendingIntent.getActivity(
                 context,
-                if (dock) 1 else 0,
-                openIntent(context, dock),
+                0,
+                openIntent(context),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             manager.deleteNotificationChannel(CHANNEL_ID)
@@ -202,8 +186,6 @@ class VisualiserLockTrigger(
     }
 
     companion object {
-        const val EXTRA_DOCK = "dock"
-
         private const val PREFS = "visualiser_lock"
         private const val KEY_DIRECT_MISSES = "direct_start_misses"
 
@@ -218,16 +200,9 @@ class VisualiserLockTrigger(
             return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_DIRECT_MISSES, 0) >= 2
         }
 
-        fun openIntent(context: Context, dock: Boolean): Intent =
+        fun openIntent(context: Context): Intent =
             Intent(context, VisualiserLockActivity::class.java)
-                .putExtra(EXTRA_DOCK, dock)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
-
-        /** Opens dock mode from the app itself, which may open pages while it's on screen. */
-        fun openDock(context: Context) {
-            if (DockState.open || DockState.dismissed) return
-            runCatching { context.startActivity(openIntent(context, dock = true)) }
-        }
 
         /** The first channel; gone, since a channel's settings can't be changed once made. */
         private const val CHANNEL_ID = "visualiser_lock_screen"
@@ -270,15 +245,10 @@ class VisualiserLockTrigger(
  * away closes it to the lock screen, and unlocking closes it too.
  */
 class VisualiserLockActivity : ComponentActivity() {
-    /** Dock mode: stays awake, stays up after unlocking, goes when unplugged. */
-    private var dock = false
-    /** Closed by the dock itself (unplugged, music stopped), not by hand. */
-    private var closedByDock = false
-
     private val unlocked = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_USER_PRESENT -> { closedByDock = true; finish() }
+                Intent.ACTION_USER_PRESENT -> finish()
             }
         }
     }
@@ -286,13 +256,7 @@ class VisualiserLockActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         LockPage.createdAt = System.currentTimeMillis()
-        dock = intent?.getBooleanExtra(VisualiserLockTrigger.EXTRA_DOCK, false) == true
         VisualiserLockTrigger.cancel(this)
-        if (dock) {
-            DockState.open = true
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            // Not woken here: opened as the screen goes off, it waits for the screen to come on.
-        }
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
         } else {
@@ -308,11 +272,7 @@ class VisualiserLockActivity : ComponentActivity() {
         )
         setContent {
             TuneTableTheme(darkTheme = true) {
-                LockContent(
-                    dock = dock,
-                    onClose = ::finish,
-                    onStopped = { closedByDock = true; finish() },
-                )
+                LockContent(onClose = ::finish)
             }
         }
     }
@@ -329,26 +289,19 @@ class VisualiserLockActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Dock mode can open before the phone has locked; only unlocking closes it.
-        if (dock) return
         val keyguard = getSystemService(KeyguardManager::class.java)
-        if (keyguard != null && !keyguard.isKeyguardLocked) { closedByDock = true; finish() }
+        if (keyguard != null && !keyguard.isKeyguardLocked) finish()
     }
 
     override fun onDestroy() {
         LockPage.visible = false
         runCatching { unregisterReceiver(unlocked) }
-        if (dock) {
-            DockState.open = false
-            // Closed by hand: not again until the phone is next plugged in.
-            if (!closedByDock) DockState.dismissed = true
-        }
         super.onDestroy()
     }
 }
 
 @Composable
-private fun LockContent(dock: Boolean, onClose: () -> Unit, onStopped: () -> Unit) {
+private fun LockContent(onClose: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var controller by remember { mutableStateOf<MediaController?>(null) }
     var song by remember { mutableStateOf<Song?>(null) }
@@ -393,30 +346,6 @@ private fun LockContent(dock: Boolean, onClose: () -> Unit, onStopped: () -> Uni
             position = controller?.currentPosition ?: 0L
             delay(500)
         }
-    }
-    // Dock mode goes a minute after the music stops, back to the phone's own sleep.
-    if (dock) {
-        LaunchedEffect(playing, controller) {
-            if (controller != null && !playing) {
-                delay(60_000)
-                onStopped()
-            }
-        }
-    }
-    val shows by AppSettings.dockShows.collectAsStateWithLifecycle()
-    if (dock && shows != "visualiser") {
-        DockScreen(
-            song = song,
-            playing = playing,
-            positionMs = { controller?.currentPosition ?: 0L },
-            durationMs = { duration },
-            onPlayPause = { controller?.let { if (it.isPlaying) it.pause() else it.play() } },
-            onNext = { controller?.seekToNextMediaItem() },
-            onPrevious = { controller?.seekToPrevious() },
-            clockOnly = shows == "clock",
-        )
-        androidx.activity.compose.BackHandler(onBack = onClose)
-        return
     }
     VisualiserScreen(
         song = song,

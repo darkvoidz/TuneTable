@@ -1808,12 +1808,8 @@
     <string name="tour_asks_permission">Fragt Android um Erlaubnis</string>
     <string name="tour_take">Tour starten</string>
     <string name="tour_take_subtitle">Die Willkommenstour durch TuneTable</string>
-    <string name="dock_mode">Dock-Modus</string>
-    <string name="dock_mode_subtitle">Beim Sperren während Musik läuft, bleibt der Bildschirm mit dem Song an</string>
-    <string name="dock_shows_desk">Song und Text</string>
-    <string name="dock_shows_visualiser">Visualiser</string>
-    <string name="dock_shows_clock">Nur Uhr</string>
-    <string name="dock_night_dim">Nachts dimmen</string>
-    <string name="dock_night_dim_subtitle">Dunkler zwischen 22:00 und 07:00</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">Dimmen</string>
+    <string name="visualiser_dim_subtitle">Dunkler, für einen dunklen Raum</string>
+    <string name="visualiser_dim_night">Nachts</string>
+    <string name="visualiser_dim_always">Immer</string>
 </resources>

@@ -12,6 +12,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -258,11 +260,26 @@ fun VisualiserScreen(
     }
     val (a, b) = rememberVisualiserColours(song)
     val cover = rememberCoverBitmap(song?.thumbnailUrl)
+    // Dim: everything drawn darker, always or between 22:00 and 07:00.
+    val dimMode by AppSettings.visualiserDim.collectAsStateWithLifecycle()
+    var nightNow by remember { mutableStateOf(isNight()) }
+    LaunchedEffect(dimMode) {
+        while (dimMode == "night") {
+            nightNow = isNight()
+            delay(60_000)
+        }
+    }
+    val dimmed = dimMode == "always" || (dimMode == "night" && nightNow)
+    val dimAlpha by animateFloatAsState(if (dimmed) DIM_ALPHA else 0f, tween(600), label = "dim")
 
     Box(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .drawWithContent {
+                drawContent()
+                if (dimAlpha > 0f) drawRect(Color.Black.copy(alpha = dimAlpha))
+            }
             .pointerInput(index) {
                 var dragged = 0f
                 detectHorizontalDragGestures(
@@ -998,4 +1015,12 @@ private fun TorchButton() {
             modifier = Modifier.size(20.dp),
         )
     }
+}
+
+/** How much darker the visualiser is drawn when dimmed. */
+private const val DIM_ALPHA = 0.55f
+
+private fun isNight(): Boolean {
+    val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+    return hour >= 22 || hour < 7
 }

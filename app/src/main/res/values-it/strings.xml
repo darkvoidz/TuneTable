@@ -1752,12 +1752,8 @@
     <string name="tour_asks_permission">Chiede il permesso ad Android</string>
     <string name="tour_take">Fai il tour</string>
     <string name="tour_take_subtitle">Il tour di benvenuto di TuneTable</string>
-    <string name="dock_mode">Modalità dock</string>
-    <string name="dock_mode_subtitle">Bloccando il telefono mentre suona la musica, lo schermo resta acceso con il brano</string>
-    <string name="dock_shows_desk">Brano e testo</string>
-    <string name="dock_shows_visualiser">Visualizzatore</string>
-    <string name="dock_shows_clock">Solo orologio</string>
-    <string name="dock_night_dim">Attenua di notte</string>
-    <string name="dock_night_dim_subtitle">Più scuro tra le 22:00 e le 07:00</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">Attenua</string>
+    <string name="visualiser_dim_subtitle">Più scuro, per una stanza al buio</string>
+    <string name="visualiser_dim_night">Di notte</string>
+    <string name="visualiser_dim_always">Sempre</string>
 </resources>

@@ -1849,12 +1849,8 @@
     <string name="tour_asks_permission">Запросит разрешение Android</string>
     <string name="tour_take">Пройти обзор</string>
     <string name="tour_take_subtitle">Приветственный обзор TuneTable</string>
-    <string name="dock_mode">Режим док-станции</string>
-    <string name="dock_mode_subtitle">Если заблокировать телефон во время музыки, экран останется включённым с песней</string>
-    <string name="dock_shows_desk">Песня и текст</string>
-    <string name="dock_shows_visualiser">Визуализатор</string>
-    <string name="dock_shows_clock">Только часы</string>
-    <string name="dock_night_dim">Затемнять ночью</string>
-    <string name="dock_night_dim_subtitle">Темнее с 22:00 до 07:00</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">Затемнение</string>
+    <string name="visualiser_dim_subtitle">Темнее, для тёмной комнаты</string>
+    <string name="visualiser_dim_night">Ночью</string>
+    <string name="visualiser_dim_always">Всегда</string>
 </resources>

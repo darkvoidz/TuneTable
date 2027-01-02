@@ -1818,12 +1818,8 @@
     <string name="tour_asks_permission">Pede permissão ao Android</string>
     <string name="tour_take">Fazer o tour</string>
     <string name="tour_take_subtitle">O tour de boas-vindas do TuneTable</string>
-    <string name="dock_mode">Modo base</string>
-    <string name="dock_mode_subtitle">Ao bloquear o celular com música tocando, a tela fica ligada com a música</string>
-    <string name="dock_shows_desk">Música e letra</string>
-    <string name="dock_shows_visualiser">Visualizador</string>
-    <string name="dock_shows_clock">Só relógio</string>
-    <string name="dock_night_dim">Escurecer à noite</string>
-    <string name="dock_night_dim_subtitle">Mais escuro entre 22:00 e 07:00</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">Escurecer</string>
+    <string name="visualiser_dim_subtitle">Mais escuro, para um quarto escuro</string>
+    <string name="visualiser_dim_night">À noite</string>
+    <string name="visualiser_dim_always">Sempre</string>
 </resources>

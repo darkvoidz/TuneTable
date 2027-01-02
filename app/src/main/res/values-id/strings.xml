@@ -1781,12 +1781,8 @@
     <string name="tour_asks_permission">Meminta izin Android</string>
     <string name="tour_take">Ikuti tur</string>
     <string name="tour_take_subtitle">Tur sambutan TuneTable</string>
-    <string name="dock_mode">Mode dok</string>
-    <string name="dock_mode_subtitle">Saat ponsel dikunci sambil memutar musik, layar tetap menyala dengan lagu</string>
-    <string name="dock_shows_desk">Lagu dan lirik</string>
-    <string name="dock_shows_visualiser">Visualiser</string>
-    <string name="dock_shows_clock">Hanya jam</string>
-    <string name="dock_night_dim">Redupkan malam hari</string>
-    <string name="dock_night_dim_subtitle">Lebih gelap pukul 22:00–07:00</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">Redupkan</string>
+    <string name="visualiser_dim_subtitle">Lebih gelap, untuk ruangan gelap</string>
+    <string name="visualiser_dim_night">Malam hari</string>
+    <string name="visualiser_dim_always">Selalu</string>
 </resources>

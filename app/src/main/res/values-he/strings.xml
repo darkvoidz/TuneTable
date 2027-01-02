@@ -1819,12 +1819,8 @@
     <string name="tour_asks_permission">תבקש הרשאה מ-Android</string>
     <string name="tour_take">לעבור את הסיור</string>
     <string name="tour_take_subtitle">סיור הפתיחה של TuneTable</string>
-    <string name="dock_mode">מצב עגינה</string>
-    <string name="dock_mode_subtitle">נעילת הטלפון בזמן שמוזיקה מתנגנת משאירה את המסך דולק עם השיר</string>
-    <string name="dock_shows_desk">שיר ומילים</string>
-    <string name="dock_shows_visualiser">המחשה</string>
-    <string name="dock_shows_clock">שעון בלבד</string>
-    <string name="dock_night_dim">עמעום בלילה</string>
-    <string name="dock_night_dim_subtitle">כהה יותר בין 22:00 ל-07:00</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">עמעום</string>
+    <string name="visualiser_dim_subtitle">כהה יותר, לחדר חשוך</string>
+    <string name="visualiser_dim_night">בלילה</string>
+    <string name="visualiser_dim_always">תמיד</string>
 </resources>

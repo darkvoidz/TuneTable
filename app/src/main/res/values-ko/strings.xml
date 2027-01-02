@@ -1642,12 +1642,8 @@
     <string name="tour_asks_permission">Android에 권한을 요청해요</string>
     <string name="tour_take">둘러보기</string>
     <string name="tour_take_subtitle">TuneTable 환영 둘러보기</string>
-    <string name="dock_mode">독 모드</string>
-    <string name="dock_mode_subtitle">음악을 듣다 휴대폰을 잠그면 곡과 함께 화면이 켜진 채로 있어요</string>
-    <string name="dock_shows_desk">곡과 가사</string>
-    <string name="dock_shows_visualiser">시각화</string>
-    <string name="dock_shows_clock">시계만</string>
-    <string name="dock_night_dim">밤에 어둡게</string>
-    <string name="dock_night_dim_subtitle">22:00~07:00에 더 어둡게</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">어둡게</string>
+    <string name="visualiser_dim_subtitle">어두운 방에 맞게 더 어둡게</string>
+    <string name="visualiser_dim_night">밤에</string>
+    <string name="visualiser_dim_always">항상</string>
 </resources>

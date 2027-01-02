@@ -1782,12 +1782,8 @@
     <string name="tour_asks_permission">Android に許可を求めます</string>
     <string name="tour_take">ツアーを見る</string>
     <string name="tour_take_subtitle">TuneTable の紹介ツアー</string>
-    <string name="dock_mode">ドックモード</string>
-    <string name="dock_mode_subtitle">音楽の再生中にロックすると、曲を表示したまま画面がつきっぱなしに</string>
-    <string name="dock_shows_desk">曲と歌詞</string>
-    <string name="dock_shows_visualiser">ビジュアライザー</string>
-    <string name="dock_shows_clock">時計のみ</string>
-    <string name="dock_night_dim">夜は暗く</string>
-    <string name="dock_night_dim_subtitle">22:00〜07:00 は暗めに</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">暗くする</string>
+    <string name="visualiser_dim_subtitle">暗い部屋向けに暗めに</string>
+    <string name="visualiser_dim_night">夜間</string>
+    <string name="visualiser_dim_always">常に</string>
 </resources>

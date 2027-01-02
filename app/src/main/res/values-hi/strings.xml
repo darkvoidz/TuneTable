@@ -1808,12 +1808,8 @@
     <string name="tour_asks_permission">Android से अनुमति माँगता है</string>
     <string name="tour_take">टूर देखें</string>
     <string name="tour_take_subtitle">TuneTable का स्वागत टूर</string>
-    <string name="dock_mode">डॉक मोड</string>
-    <string name="dock_mode_subtitle">संगीत चलते समय फ़ोन लॉक करने पर स्क्रीन गाने के साथ चालू रहती है</string>
-    <string name="dock_shows_desk">गाना और बोल</string>
-    <string name="dock_shows_visualiser">विज़ुअलाइज़र</string>
-    <string name="dock_shows_clock">सिर्फ़ घड़ी</string>
-    <string name="dock_night_dim">रात में मंद करें</string>
-    <string name="dock_night_dim_subtitle">22:00 से 07:00 के बीच गहरा</string>
-    <string name="dock_date_battery">%1$s · %2$d%%</string>
+    <string name="visualiser_dim">मंद करें</string>
+    <string name="visualiser_dim_subtitle">अंधेरे कमरे के लिए गहरा</string>
+    <string name="visualiser_dim_night">रात में</string>
+    <string name="visualiser_dim_always">हमेशा</string>
 </resources>

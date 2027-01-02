@@ -50,7 +50,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Groups
@@ -480,7 +479,6 @@ private fun ColumnScope.SwitchesPage() {
     val automix by AppSettings.smartFadeEnabled.collectAsStateWithLifecycle()
     val hideAi by AiMusic.enabled.collectAsStateWithLifecycle()
     val lock by AppSettings.visualiserLockScreen.collectAsStateWithLifecycle()
-    val dock by AppSettings.visualiserCharging.collectAsStateWithLifecycle()
     SwitchRow(Icons.Rounded.AutoAwesome, stringResource(R.string.tour_automix), stringResource(R.string.tour_automix_switch), automix) {
         AppSettings.setSmartFadeEnabled(it)
     }
@@ -489,12 +487,6 @@ private fun ColumnScope.SwitchesPage() {
     }
     SwitchRow(Icons.Rounded.Lock, stringResource(R.string.tour_lock_visualiser), stringResource(R.string.tour_asks_permission), lock) {
         AppSettings.setVisualiserLockScreen(it)
-        if (it && !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(context)) {
-            com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.askFullScreen(context)
-        }
-    }
-    SwitchRow(Icons.Rounded.BatteryChargingFull, stringResource(R.string.dock_mode), stringResource(R.string.dock_mode_subtitle), dock != "off") {
-        AppSettings.setVisualiserCharging(if (it) "any" else "off")
         if (it && !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(context)) {
             com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.askFullScreen(context)
         }
