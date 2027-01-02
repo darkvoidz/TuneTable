@@ -538,6 +538,9 @@ object AppSettings {
     /** The lock screen visualiser's clock style id; empty picks one by layout (see LockClockStyle). */
     val lockClock = MutableStateFlow("")
 
+    /** When charging, show the visualiser over the lock screen: "off", "any" or "wireless". */
+    val visualiserCharging = MutableStateFlow("off")
+
     /**
      * The main tabs (home 0, explore 1, radio 2, library 3, search 4) in the
      * order the bar and Panorama's words show them, and the ones switched off.
@@ -1323,6 +1326,7 @@ object AppSettings {
         minimalPlayerGlow.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_GLOW, true)
         visualiserStyle.value = prefs.getString(KEY_VISUALISER_STYLE, null) ?: "neon_floor"
         lockClock.value = prefs.getString(KEY_LOCK_CLOCK, null).orEmpty()
+        visualiserCharging.value = prefs.getString(KEY_VISUALISER_CHARGING, null) ?: "off"
         tabOrder.value = parseTabOrder(prefs.getString(KEY_TAB_ORDER, null))
         startPins.value = parseStartPins(prefs.getString(KEY_START_PINS, null))
         hiddenTabs.value = prefs.getString(KEY_HIDDEN_TABS, null).orEmpty().split(',')
@@ -1915,6 +1919,11 @@ object AppSettings {
     internal fun parseTabOrder(raw: String?): List<Int> {
         val saved = raw.orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in 0..4 }.distinct()
         return saved + DEFAULT_TAB_ORDER.filter { it !in saved }
+    }
+
+    fun setVisualiserCharging(mode: String) {
+        visualiserCharging.value = mode
+        prefs.edit().putString(KEY_VISUALISER_CHARGING, mode).apply()
     }
 
     fun setLockClock(id: String) {
@@ -3016,6 +3025,7 @@ object AppSettings {
     private const val KEY_MINIMAL_PLAYER_GLOW = "minimal_player_glow"
     private const val KEY_VISUALISER_STYLE = "visualiser_style"
     private const val KEY_LOCK_CLOCK = "lock_clock"
+    private const val KEY_VISUALISER_CHARGING = "visualiser_charging"
     private const val KEY_TAB_ORDER = "tab_order"
     private const val KEY_START_PINS = "start_pins"
     private const val KEY_HIDDEN_TABS = "hidden_tabs"

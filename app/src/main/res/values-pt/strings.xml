@@ -1770,4 +1770,17 @@
     <string name="panorama_hint_places">você · visualizador · histórico · definições</string>
     <string name="panorama_hint_ok">Entendi</string>
     <string name="starting_station">Iniciando %1$s…</string>
+    <string name="visualiser_cover_player">Player de capa</string>
+    <string name="visualiser_cover_player_desc">A capa sobre um desfoque dela mesma, com a música e seus controles</string>
+    <string name="lock_clock_frosted">Fosco</string>
+    <string name="no_synced_lyrics">Sem letra sincronizada para esta música</string>
+    <string name="torch">Lanterna</string>
+    <string name="swipe_up_to_unlock">Deslize para cima para desbloquear</string>
+    <string name="visualiser_charging">Mostrar ao carregar</string>
+    <string name="visualiser_charging_off">Desativado</string>
+    <string name="visualiser_charging_any">Ao carregar</string>
+    <string name="visualiser_charging_wireless">Em um carregador sem fio</string>
+    <string name="visualiser_charging_subtitle">Sobre a tela de bloqueio, enquanto toca música</string>
+    <string name="replay_songs_end_year"> preencheram seu ano.</string>
+    <string name="replay_songs_end_all"> tocaram até agora.</string>
 </resources>

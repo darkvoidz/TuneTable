@@ -1760,4 +1760,17 @@
     <string name="panorama_hint_places">du · Visualizer · Verlauf · Einstellungen</string>
     <string name="panorama_hint_ok">Verstanden</string>
     <string name="starting_station">%1$s wird gestartet…</string>
+    <string name="visualiser_cover_player">Cover-Player</string>
+    <string name="visualiser_cover_player_desc">Das Cover über einer Unschärfe von sich selbst, mit dem Song und seinen Steuerelementen</string>
+    <string name="lock_clock_frosted">Milchglas</string>
+    <string name="no_synced_lyrics">Keine synchronisierten Songtexte für diesen Song</string>
+    <string name="torch">Taschenlampe</string>
+    <string name="swipe_up_to_unlock">Zum Entsperren nach oben wischen</string>
+    <string name="visualiser_charging">Beim Laden anzeigen</string>
+    <string name="visualiser_charging_off">Aus</string>
+    <string name="visualiser_charging_any">Beim Laden</string>
+    <string name="visualiser_charging_wireless">Auf einem kabellosen Ladegerät</string>
+    <string name="visualiser_charging_subtitle">Über dem Sperrbildschirm, während Musik läuft</string>
+    <string name="replay_songs_end_year"> haben dein Jahr gefüllt.</string>
+    <string name="replay_songs_end_all"> liefen bisher.</string>
 </resources>

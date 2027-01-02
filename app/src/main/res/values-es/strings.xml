@@ -1737,4 +1737,17 @@
     <string name="panorama_hint_places">tú · visualizador · historial · ajustes</string>
     <string name="panorama_hint_ok">Entendido</string>
     <string name="starting_station">Iniciando %1$s…</string>
+    <string name="visualiser_cover_player">Reproductor de portada</string>
+    <string name="visualiser_cover_player_desc">La portada sobre un desenfoque de sí misma, con la canción y sus controles</string>
+    <string name="lock_clock_frosted">Esmerilado</string>
+    <string name="no_synced_lyrics">No hay letra sincronizada para esta canción</string>
+    <string name="torch">Linterna</string>
+    <string name="swipe_up_to_unlock">Desliza hacia arriba para desbloquear</string>
+    <string name="visualiser_charging">Mostrar al cargar</string>
+    <string name="visualiser_charging_off">Desactivado</string>
+    <string name="visualiser_charging_any">Al cargar</string>
+    <string name="visualiser_charging_wireless">En un cargador inalámbrico</string>
+    <string name="visualiser_charging_subtitle">Sobre la pantalla de bloqueo, mientras suena música</string>
+    <string name="replay_songs_end_year"> llenaron tu año.</string>
+    <string name="replay_songs_end_all"> han sonado hasta ahora.</string>
 </resources>

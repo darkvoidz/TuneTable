@@ -1733,4 +1733,17 @@
     <string name="panorama_hint_places">Anda · visualiser · riwayat · pengaturan</string>
     <string name="panorama_hint_ok">Mengerti</string>
     <string name="starting_station">Memulai %1$s…</string>
+    <string name="visualiser_cover_player">Pemutar sampul</string>
+    <string name="visualiser_cover_player_desc">Sampul di atas versi buramnya, dengan lagu dan kontrolnya</string>
+    <string name="lock_clock_frosted">Buram</string>
+    <string name="no_synced_lyrics">Tidak ada lirik tersinkron untuk lagu ini</string>
+    <string name="torch">Senter</string>
+    <string name="swipe_up_to_unlock">Geser ke atas untuk membuka</string>
+    <string name="visualiser_charging">Tampilkan saat mengisi daya</string>
+    <string name="visualiser_charging_off">Nonaktif</string>
+    <string name="visualiser_charging_any">Saat mengisi daya</string>
+    <string name="visualiser_charging_wireless">Di pengisi daya nirkabel</string>
+    <string name="visualiser_charging_subtitle">Di atas layar kunci, saat musik diputar</string>
+    <string name="replay_songs_end_year"> mengisi tahun Anda.</string>
+    <string name="replay_songs_end_all"> telah diputar sejauh ini.</string>
 </resources>

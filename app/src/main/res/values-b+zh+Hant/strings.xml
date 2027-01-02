@@ -1733,4 +1733,17 @@
     <string name="panorama_hint_places">你 · 視覺化 · 記錄 · 設定</string>
     <string name="panorama_hint_ok">知道了</string>
     <string name="starting_station">正在開始 %1$s…</string>
+    <string name="visualiser_cover_player">封面播放器</string>
+    <string name="visualiser_cover_player_desc">模糊的封面背景上顯示封面、歌曲和控制按鈕</string>
+    <string name="lock_clock_frosted">霧面</string>
+    <string name="no_synced_lyrics">這首歌沒有同步歌詞</string>
+    <string name="torch">手電筒</string>
+    <string name="swipe_up_to_unlock">向上滑動解鎖</string>
+    <string name="visualiser_charging">充電時顯示</string>
+    <string name="visualiser_charging_off">關閉</string>
+    <string name="visualiser_charging_any">充電時</string>
+    <string name="visualiser_charging_wireless">使用無線充電時</string>
+    <string name="visualiser_charging_subtitle">播放音樂時顯示在螢幕鎖定畫面上</string>
+    <string name="replay_songs_end_year"> 填滿了你的這一年。</string>
+    <string name="replay_songs_end_all"> 至今已播放。</string>
 </resources>

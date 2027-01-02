@@ -1801,4 +1801,17 @@
     <string name="panorama_hint_places">вы · визуализатор · история · настройки</string>
     <string name="panorama_hint_ok">Понятно</string>
     <string name="starting_station">Запуск: %1$s…</string>
+    <string name="visualiser_cover_player">Плеер с обложкой</string>
+    <string name="visualiser_cover_player_desc">Обложка поверх своего размытого фона, с треком и кнопками</string>
+    <string name="lock_clock_frosted">Матовые</string>
+    <string name="no_synced_lyrics">Нет синхронизированного текста для этого трека</string>
+    <string name="torch">Фонарик</string>
+    <string name="swipe_up_to_unlock">Проведите вверх, чтобы разблокировать</string>
+    <string name="visualiser_charging">Показывать при зарядке</string>
+    <string name="visualiser_charging_off">Выкл.</string>
+    <string name="visualiser_charging_any">При зарядке</string>
+    <string name="visualiser_charging_wireless">На беспроводной зарядке</string>
+    <string name="visualiser_charging_subtitle">Поверх экрана блокировки, пока играет музыка</string>
+    <string name="replay_songs_end_year"> заполнили ваш год.</string>
+    <string name="replay_songs_end_all"> прозвучали за всё время.</string>
 </resources>

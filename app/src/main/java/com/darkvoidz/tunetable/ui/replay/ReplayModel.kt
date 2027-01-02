@@ -155,7 +155,14 @@ fun ReplaySummary.storyHeadline(context: Context, page: ReplayStoryPage): List<H
         " " to false,
         context.replayCount(totalPlays, R.plurals.replay_song_count) to true,
         " " to false,
-        (if (period == ReplayPeriod.THIS_WEEK) context.getString(R.string.replay_songs_end_week) else context.getString(R.string.replay_songs_end)) to false,
+        context.getString(
+            when (period) {
+                ReplayPeriod.THIS_WEEK -> R.string.replay_songs_end_week
+                ReplayPeriod.THIS_MONTH -> R.string.replay_songs_end
+                ReplayPeriod.THIS_YEAR -> R.string.replay_songs_end_year
+                ReplayPeriod.ALL_TIME -> R.string.replay_songs_end_all
+            },
+        ) to false,
     )
     ReplayStoryPage.ARTISTS -> runs(
         (if (period == ReplayPeriod.THIS_WEEK) context.getString(R.string.replay_artist_start_week) else context.getString(R.string.replay_artist_start)) to false,

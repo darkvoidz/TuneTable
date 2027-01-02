@@ -33,6 +33,7 @@ enum class LockClockStyle(val id: String, @param:StringRes val nameRes: Int) {
     STACKED("stacked", R.string.lock_clock_stacked),
     CORNER("corner", R.string.lock_clock_corner),
     WORDS("words", R.string.lock_clock_words),
+    FROSTED("frosted", R.string.lock_clock_frosted),
     OFF("off", R.string.lock_clock_off),
     ;
 
@@ -166,6 +167,31 @@ fun LockClock(style: LockClockStyle, now: Long, accent: Color) {
                 fontFamily = font,
             )
             Text(dateShort, color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp, fontFamily = font, modifier = Modifier.padding(top = 12.dp))
+        }
+        // Big, centred and see-through, frosted with a soft glow.
+        LockClockStyle.FROSTED -> Column(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(top = 30.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                remember(now) { SimpleDateFormat("EEEE d MMMM", locale).format(Date(now)) },
+                color = Color.White.copy(alpha = 0.82f),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = font,
+            )
+            Text(
+                bare,
+                color = Color.White.copy(alpha = 0.72f),
+                fontSize = 100.sp,
+                lineHeight = 104.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-3).sp,
+                fontFamily = font,
+                style = androidx.compose.ui.text.TextStyle(
+                    shadow = androidx.compose.ui.graphics.Shadow(Color.White.copy(alpha = 0.35f), blurRadius = 28f),
+                ),
+            )
         }
         LockClockStyle.OFF -> Box(Modifier)
     }

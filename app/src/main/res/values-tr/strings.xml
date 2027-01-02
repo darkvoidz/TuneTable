@@ -1717,4 +1717,17 @@
     <string name="panorama_hint_places">siz · görselleştirici · geçmiş · ayarlar</string>
     <string name="panorama_hint_ok">Anladım</string>
     <string name="starting_station">%1$s başlatılıyor…</string>
+    <string name="visualiser_cover_player">Kapak oynatıcı</string>
+    <string name="visualiser_cover_player_desc">Kapak, kendi bulanık hâlinin üzerinde, şarkı ve kontrolleriyle</string>
+    <string name="lock_clock_frosted">Buzlu</string>
+    <string name="no_synced_lyrics">Bu şarkı için senkronize şarkı sözü yok</string>
+    <string name="torch">Fener</string>
+    <string name="swipe_up_to_unlock">Kilidi açmak için yukarı kaydırın</string>
+    <string name="visualiser_charging">Şarj olurken göster</string>
+    <string name="visualiser_charging_off">Kapalı</string>
+    <string name="visualiser_charging_any">Şarj olurken</string>
+    <string name="visualiser_charging_wireless">Kablosuz şarj cihazında</string>
+    <string name="visualiser_charging_subtitle">Müzik çalarken kilit ekranının üstünde</string>
+    <string name="replay_songs_end_year"> yılını doldurdu.</string>
+    <string name="replay_songs_end_all"> şimdiye kadar çalındı.</string>
 </resources>

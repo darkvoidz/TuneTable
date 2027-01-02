@@ -1734,4 +1734,17 @@
     <string name="panorama_hint_places">あなた · ビジュアライザー · 履歴 · 設定</string>
     <string name="panorama_hint_ok">OK</string>
     <string name="starting_station">%1$s を開始しています…</string>
+    <string name="visualiser_cover_player">カバープレーヤー</string>
+    <string name="visualiser_cover_player_desc">ぼかしたカバーの上にカバー、曲と操作ボタン付き</string>
+    <string name="lock_clock_frosted">すりガラス</string>
+    <string name="no_synced_lyrics">この曲には同期歌詞がありません</string>
+    <string name="torch">ライト</string>
+    <string name="swipe_up_to_unlock">上にスワイプしてロック解除</string>
+    <string name="visualiser_charging">充電中に表示</string>
+    <string name="visualiser_charging_off">オフ</string>
+    <string name="visualiser_charging_any">充電中</string>
+    <string name="visualiser_charging_wireless">ワイヤレス充電中</string>
+    <string name="visualiser_charging_subtitle">音楽の再生中、ロック画面の上に</string>
+    <string name="replay_songs_end_year">があなたの1年を彩りました。</string>
+    <string name="replay_songs_end_all">がこれまでに再生されました。</string>
 </resources>

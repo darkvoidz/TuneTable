@@ -5767,6 +5767,7 @@ private fun TuneTableApp(
                 resolvingLinks = if (fromPlayer && !fromQueue) linksLoading else needsLinks && menuLinksLoading,
                 showSleepTimer = fromPlayer && !fromQueue,
                 onOpenAudioPipeline = if (fromPlayer && !fromQueue) ({ songActions = null; com.darkvoidz.tunetable.ui.player.PlayerRequests.openAudioPipeline() }) else null,
+                onOpenVisualiser = if (fromPlayer && !fromQueue) ({ songActions = null; visualiserOpen = true }) else null,
                 // Offered for every playing track with a YouTube upload
                 // behind it, not only for one an upgrade visibly swapped:
                 // a source ranked above YouTube can be playing its own
@@ -7368,6 +7369,15 @@ private fun TuneTableApp(
                 onNext = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToNextMediaItem() },
                 onPrevious = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToPrevious() },
                 onClose = { visualiserOpen = false },
+                durationMs = { player.durationMs },
+                onSeek = { f ->
+                    if (controlsLocked) showHostOnlyNotice() else controller?.let { c ->
+                        val d = player.durationMs
+                        if (d > 0L) c.seekTo((d * f).toLong())
+                    }
+                },
+                liked = player.song?.let { likeStatuses[it.videoId] == com.darkvoidz.tunetable.data.model.LikeStatus.LIKE } == true,
+                onLike = player.song?.let { s -> { toggleLikeOf(s) } },
             )
         }
         }

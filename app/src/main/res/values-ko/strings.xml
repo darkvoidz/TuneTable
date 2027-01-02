@@ -1594,4 +1594,17 @@
     <string name="panorama_hint_places">나 · 비주얼라이저 · 기록 · 설정</string>
     <string name="panorama_hint_ok">확인</string>
     <string name="starting_station">%1$s 시작 중…</string>
+    <string name="visualiser_cover_player">커버 플레이어</string>
+    <string name="visualiser_cover_player_desc">흐리게 처리한 커버 위에 커버와 곡, 컨트롤 표시</string>
+    <string name="lock_clock_frosted">반투명</string>
+    <string name="no_synced_lyrics">이 곡에는 동기화된 가사가 없습니다</string>
+    <string name="torch">손전등</string>
+    <string name="swipe_up_to_unlock">위로 스와이프하여 잠금 해제</string>
+    <string name="visualiser_charging">충전 중에 표시</string>
+    <string name="visualiser_charging_off">사용 안 함</string>
+    <string name="visualiser_charging_any">충전 중</string>
+    <string name="visualiser_charging_wireless">무선 충전기에서</string>
+    <string name="visualiser_charging_subtitle">음악이 재생되는 동안 잠금 화면 위에</string>
+    <string name="replay_songs_end_year">과 한 해를 함께 했어요.</string>
+    <string name="replay_songs_end_all">이 지금까지 재생됐어요.</string>
 </resources>

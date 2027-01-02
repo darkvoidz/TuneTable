@@ -1704,4 +1704,17 @@
     <string name="panorama_hint_places">tu · visualizzatore · cronologia · impostazioni</string>
     <string name="panorama_hint_ok">Ho capito</string>
     <string name="starting_station">Avvio di %1$s…</string>
+    <string name="visualiser_cover_player">Player copertina</string>
+    <string name="visualiser_cover_player_desc">La copertina su una sfocatura di sé stessa, con il brano e i suoi controlli</string>
+    <string name="lock_clock_frosted">Smerigliato</string>
+    <string name="no_synced_lyrics">Nessun testo sincronizzato per questo brano</string>
+    <string name="torch">Torcia</string>
+    <string name="swipe_up_to_unlock">Scorri verso l’alto per sbloccare</string>
+    <string name="visualiser_charging">Mostra durante la ricarica</string>
+    <string name="visualiser_charging_off">Disattivato</string>
+    <string name="visualiser_charging_any">Durante la ricarica</string>
+    <string name="visualiser_charging_wireless">Su un caricatore wireless</string>
+    <string name="visualiser_charging_subtitle">Sulla schermata di blocco, mentre suona la musica</string>
+    <string name="replay_songs_end_year"> hanno riempito il tuo anno.</string>
+    <string name="replay_songs_end_all"> sono stati ascoltati finora.</string>
 </resources>

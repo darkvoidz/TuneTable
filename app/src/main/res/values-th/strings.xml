@@ -1739,4 +1739,17 @@
     <string name="panorama_hint_places">คุณ · วิชวลไลเซอร์ · ประวัติ · การตั้งค่า</string>
     <string name="panorama_hint_ok">เข้าใจแล้ว</string>
     <string name="starting_station">กำลังเริ่ม %1$s…</string>
+    <string name="visualiser_cover_player">เครื่องเล่นปก</string>
+    <string name="visualiser_cover_player_desc">ปกบนภาพเบลอของตัวเอง พร้อมเพลงและปุ่มควบคุม</string>
+    <string name="lock_clock_frosted">ฝ้า</string>
+    <string name="no_synced_lyrics">ไม่มีเนื้อเพลงที่ซิงค์สำหรับเพลงนี้</string>
+    <string name="torch">ไฟฉาย</string>
+    <string name="swipe_up_to_unlock">ปัดขึ้นเพื่อปลดล็อก</string>
+    <string name="visualiser_charging">แสดงขณะชาร์จ</string>
+    <string name="visualiser_charging_off">ปิด</string>
+    <string name="visualiser_charging_any">ขณะชาร์จ</string>
+    <string name="visualiser_charging_wireless">บนแท่นชาร์จไร้สาย</string>
+    <string name="visualiser_charging_subtitle">บนหน้าจอล็อก ขณะเล่นเพลง</string>
+    <string name="replay_songs_end_year"> เติมเต็มปีของคุณ</string>
+    <string name="replay_songs_end_all"> เล่นไปแล้วจนถึงตอนนี้</string>
 </resources>

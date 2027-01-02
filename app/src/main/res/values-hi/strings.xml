@@ -1760,4 +1760,17 @@
     <string name="panorama_hint_places">आप · विज़ुअलाइज़र · इतिहास · सेटिंग्स</string>
     <string name="panorama_hint_ok">समझ गया</string>
     <string name="starting_station">%1$s शुरू हो रहा है…</string>
+    <string name="visualiser_cover_player">कवर प्लेयर</string>
+    <string name="visualiser_cover_player_desc">कवर अपने ही धुंधले रूप के ऊपर, गाने और उसके कंट्रोल के साथ</string>
+    <string name="lock_clock_frosted">फ्रॉस्टेड</string>
+    <string name="no_synced_lyrics">इस गाने के लिए सिंक किए गए बोल नहीं हैं</string>
+    <string name="torch">टॉर्च</string>
+    <string name="swipe_up_to_unlock">अनलॉक करने के लिए ऊपर स्वाइप करें</string>
+    <string name="visualiser_charging">चार्जिंग के दौरान दिखाएँ</string>
+    <string name="visualiser_charging_off">बंद</string>
+    <string name="visualiser_charging_any">चार्जिंग के दौरान</string>
+    <string name="visualiser_charging_wireless">वायरलेस चार्जर पर</string>
+    <string name="visualiser_charging_subtitle">लॉक स्क्रीन पर, जब संगीत चल रहा हो</string>
+    <string name="replay_songs_end_year"> ने आपका साल भर दिया।</string>
+    <string name="replay_songs_end_all"> अब तक बजे।</string>
 </resources>

@@ -42,12 +42,14 @@ enum class VisualiserStyle(val id: String) {
     STROBE_GRID("strobe_grid"),
     LYRIC_PULSE("lyric_pulse"),
     LYRIC_TYPE("lyric_type"),
+    /** Not drawn: the cover over a blur of itself, with the song and its controls. */
+    COVER_PLAYER("cover_player"),
     SHUFFLE("shuffle"),
     ;
 
     companion object {
         /** The ones that draw something; [SHUFFLE] only picks among these. */
-        val drawn = entries.filter { it != SHUFFLE }
+        val drawn = entries.filter { it != SHUFFLE && it != COVER_PLAYER }
         fun of(id: String?): VisualiserStyle = entries.firstOrNull { it.id == id } ?: NEON_FLOOR
     }
 }
@@ -198,7 +200,7 @@ fun DrawScope.drawVisualiser(
         VisualiserStyle.PIXEL_TUNNEL -> drawPixelTunnel(s, a, b)
         VisualiserStyle.ORBS -> drawOrbs(s, a, b)
         VisualiserStyle.COVER_MELT -> if (cover != null) drawCoverMelt(s, cover, a) else drawSpectrum(s, a, b)
-        VisualiserStyle.SPECTRUM, VisualiserStyle.SHUFFLE -> drawSpectrum(s, a, b)
+        VisualiserStyle.SPECTRUM, VisualiserStyle.SHUFFLE, VisualiserStyle.COVER_PLAYER -> drawSpectrum(s, a, b)
         VisualiserStyle.RING -> drawRing(s, a, b)
         VisualiserStyle.STARFIELD -> drawStarfield(s, a, b)
         VisualiserStyle.KALEIDOSCOPE -> drawKaleidoscope(s, a, b)

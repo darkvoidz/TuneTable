@@ -47,6 +47,7 @@ object ListeningRecorder {
     private var lastSampleAt: Long = 0L
     private var playedThisTrack: Long = 0L
     private var playCounted = false
+    private var lastPositionMs = -1L
     private var samplesSinceFlush = 0
 
     /**
@@ -57,8 +58,18 @@ object ListeningRecorder {
      * clear the thirty-second floor to count as a play.
      */
     @Synchronized
-    fun onSample(song: Song, durationMs: Long) {
+    fun onSample(song: Song, durationMs: Long, positionMs: Long = -1L) {
         val now = System.currentTimeMillis()
+        // The same track starting over — on repeat, or sent back to its start —
+        // is a new play of it, not more of the last one. Without this a song on
+        // loop kept adding minutes while its play count stayed where it was.
+        if (song.videoId == currentId && positionMs >= 0 && lastPositionMs >= 0 &&
+            positionMs + RESTART_JUMP_MS < lastPositionMs && positionMs < RESTART_NEAR_START_MS
+        ) {
+            playedThisTrack = 0L
+            playCounted = false
+        }
+        lastPositionMs = positionMs
         if (song.videoId != currentId) {
             // A new track anchors the clock and contributes nothing yet — see
             // the class note on undercounting.
@@ -97,9 +108,22 @@ object ListeningRecorder {
      * than contribute: without it, a player paused for an afternoon would hand
      * [MAX_STEP_MS] of listening to whatever was on screen when it resumed.
      */
+    /**
+     * The player moved to the same track again (repeat one): the next ticks
+     * count towards a fresh play of it. The clock stays anchored, so no
+     * listening is lost across the change.
+     */
+    @Synchronized
+    fun onRepeated() {
+        playedThisTrack = 0L
+        playCounted = false
+        lastPositionMs = -1L
+    }
+
     @Synchronized
     fun onStopped() {
         currentId = null
+        lastPositionMs = -1L
         playedThisTrack = 0L
         playCounted = false
         samplesSinceFlush = 0
@@ -173,6 +197,12 @@ object ListeningRecorder {
      * full, while the unbounded gap across a pause is not.
      */
     private const val MAX_STEP_MS = 8_000L
+
+    /** How far back the position must jump to count as the track starting over. */
+    private const val RESTART_JUMP_MS = 20_000L
+
+    /** ...and how near its start it must land. */
+    private const val RESTART_NEAR_START_MS = 15_000L
 
     /** Under half a minute is not a listen, however it ended. */
     private const val PLAY_FLOOR_MS = 30_000L

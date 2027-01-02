@@ -1141,6 +1141,8 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            // Repeat one plays the same track again: a new play for Replay.
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) ListeningRecorder.onRepeated()
             invalidateQueueUndo()
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
@@ -7459,7 +7461,7 @@ class PlaybackService : MediaLibraryService() {
                     // that ticks exactly while audio is coming out, which is what
                     // makes it the right place to count from.
                     player.currentMediaItem?.toSong()?.let {
-                        ListeningRecorder.onSample(it, player.duration)
+                        ListeningRecorder.onSample(it, player.duration, player.currentPosition)
                     }
                     // Only two primitive preference values. Queue JSON is
                     // written from onTimelineChanged, never from this loop.

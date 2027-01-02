@@ -46,6 +46,21 @@ import kotlinx.coroutines.delay
  * goes as soon as the page is up. Registered by [PlaybackService] for as long
  * as it runs.
  */
+/**
+ * Whether the "while charging" choice asks for the visualiser now: charging at
+ * all, or on a wireless charger only.
+ */
+internal fun chargingAsked(context: Context): Boolean {
+    val mode = AppSettings.visualiserCharging.value
+    if (mode == "off") return false
+    val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return false
+    val plugged = battery.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0)
+    return when (mode) {
+        "wireless" -> plugged == android.os.BatteryManager.BATTERY_PLUGGED_WIRELESS
+        else -> plugged != 0
+    }
+}
+
 class VisualiserLockTrigger(
     private val context: Context,
     private val isPlaying: () -> Boolean,
@@ -53,7 +68,7 @@ class VisualiserLockTrigger(
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_ON -> maybeShow()
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_POWER_CONNECTED -> maybeShow()
                 Intent.ACTION_USER_PRESENT, Intent.ACTION_SCREEN_OFF -> cancel(context)
             }
         }
@@ -66,6 +81,7 @@ class VisualiserLockTrigger(
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_POWER_CONNECTED)
         }
         runCatching {
             ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -81,7 +97,7 @@ class VisualiserLockTrigger(
     }
 
     private fun maybeShow() {
-        if (!AppSettings.visualiserLockScreen.value) return
+        if (!AppSettings.visualiserLockScreen.value && !chargingAsked(context)) return
         if (!isPlaying()) return
         val keyguard = context.getSystemService(KeyguardManager::class.java) ?: return
         if (!keyguard.isKeyguardLocked) return
@@ -267,6 +283,13 @@ private fun LockContent(onClose: () -> Unit) {
         playing = playing,
         progress = { if (duration > 0L) position.toFloat() / duration else 0f },
         positionMs = { controller?.currentPosition ?: -1L },
+        durationMs = { duration },
+        onSeek = { f -> controller?.let { c -> if (duration > 0L) c.seekTo((duration * f).toLong()) } },
+        onUnlock = {
+            val activity = context as? android.app.Activity
+            val keyguard = context.getSystemService(KeyguardManager::class.java)
+            if (activity != null && keyguard != null && Build.VERSION.SDK_INT >= 26) keyguard.requestDismissKeyguard(activity, null) else onClose()
+        },
         onPlayPause = { controller?.let { if (it.isPlaying) it.pause() else it.play() } },
         onNext = { controller?.seekToNextMediaItem() },
         onPrevious = { controller?.seekToPrevious() },

@@ -1766,4 +1766,17 @@
     <string name="panorama_hint_places">vous · visualiseur · historique · paramètres</string>
     <string name="panorama_hint_ok">Compris</string>
     <string name="starting_station">Lancement de %1$s…</string>
+    <string name="visualiser_cover_player">Lecteur pochette</string>
+    <string name="visualiser_cover_player_desc">La pochette sur un flou d’elle-même, avec le titre et ses commandes</string>
+    <string name="lock_clock_frosted">Givré</string>
+    <string name="no_synced_lyrics">Aucunes paroles synchronisées pour ce titre</string>
+    <string name="torch">Lampe torche</string>
+    <string name="swipe_up_to_unlock">Balayez vers le haut pour déverrouiller</string>
+    <string name="visualiser_charging">Afficher pendant la charge</string>
+    <string name="visualiser_charging_off">Désactivé</string>
+    <string name="visualiser_charging_any">Pendant la charge</string>
+    <string name="visualiser_charging_wireless">Sur un chargeur sans fil</string>
+    <string name="visualiser_charging_subtitle">Sur l’écran de verrouillage, pendant la lecture</string>
+    <string name="replay_songs_end_year"> ont rempli votre année.</string>
+    <string name="replay_songs_end_all"> ont été écoutés jusqu’ici.</string>
 </resources>

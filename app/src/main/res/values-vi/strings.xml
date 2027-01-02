@@ -1673,4 +1673,17 @@
     <string name="panorama_hint_places">bạn · trình hiển thị · lịch sử · cài đặt</string>
     <string name="panorama_hint_ok">Đã hiểu</string>
     <string name="starting_station">Đang bắt đầu %1$s…</string>
+    <string name="visualiser_cover_player">Trình phát bìa</string>
+    <string name="visualiser_cover_player_desc">Ảnh bìa trên nền mờ của chính nó, kèm bài hát và nút điều khiển</string>
+    <string name="lock_clock_frosted">Mờ</string>
+    <string name="no_synced_lyrics">Bài hát này không có lời đồng bộ</string>
+    <string name="torch">Đèn pin</string>
+    <string name="swipe_up_to_unlock">Vuốt lên để mở khóa</string>
+    <string name="visualiser_charging">Hiện khi đang sạc</string>
+    <string name="visualiser_charging_off">Tắt</string>
+    <string name="visualiser_charging_any">Khi đang sạc</string>
+    <string name="visualiser_charging_wireless">Trên sạc không dây</string>
+    <string name="visualiser_charging_subtitle">Trên màn hình khóa, khi đang phát nhạc</string>
+    <string name="replay_songs_end_year"> đã lấp đầy năm của bạn.</string>
+    <string name="replay_songs_end_all"> đã được phát cho đến nay.</string>
 </resources>

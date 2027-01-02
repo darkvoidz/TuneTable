@@ -1,5 +1,13 @@
 package com.darkvoidz.tunetable.visualiser
 
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.blur
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material.icons.rounded.FlashlightOn
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -15,6 +23,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -99,6 +108,7 @@ private val VisualiserStyle.nameRes: Int
         VisualiserStyle.STROBE_GRID -> R.string.visualiser_strobe_grid
         VisualiserStyle.LYRIC_PULSE -> R.string.visualiser_lyric_pulse
         VisualiserStyle.LYRIC_TYPE -> R.string.visualiser_lyric_type
+        VisualiserStyle.COVER_PLAYER -> R.string.visualiser_cover_player
         VisualiserStyle.SHUFFLE -> R.string.visualiser_shuffle
     }
 
@@ -120,6 +130,7 @@ private val VisualiserStyle.descRes: Int
         VisualiserStyle.STROBE_GRID -> R.string.visualiser_strobe_grid_desc
         VisualiserStyle.LYRIC_PULSE -> R.string.visualiser_lyric_pulse_desc
         VisualiserStyle.LYRIC_TYPE -> R.string.visualiser_lyric_type_desc
+        VisualiserStyle.COVER_PLAYER -> R.string.visualiser_cover_player_desc
         VisualiserStyle.SHUFFLE -> R.string.visualiser_shuffle_desc
     }
 
@@ -210,6 +221,11 @@ fun VisualiserScreen(
     onClose: () -> Unit,
     lockScreen: Boolean = false,
     positionMs: () -> Long = { -1L },
+    durationMs: () -> Long = { 0L },
+    onSeek: ((Float) -> Unit)? = null,
+    liked: Boolean = false,
+    onLike: (() -> Unit)? = null,
+    onUnlock: (() -> Unit)? = null,
 ) {
     val chosenId by AppSettings.visualiserStyle.collectAsStateWithLifecycle()
     val chosen = VisualiserStyle.of(chosenId)
@@ -251,7 +267,16 @@ fun VisualiserScreen(
                 var dragged = 0f
                 detectHorizontalDragGestures(
                     onDragStart = { dragged = 0f },
-                    onDragEnd = { if (abs(dragged) > 80f) step(if (dragged < 0) 1 else -1) },
+                    onDragEnd = {
+                        if (abs(dragged) > 80f) {
+                            // The cover player's sideways swipe changes the song, not the visualiser.
+                            if (style == VisualiserStyle.COVER_PLAYER) {
+                                if (dragged < 0) onNext() else onPrevious()
+                            } else {
+                                step(if (dragged < 0) 1 else -1)
+                            }
+                        }
+                    },
                 ) { _, amount -> dragged += amount }
             }
             .pointerInput(Unit) {
@@ -266,10 +291,33 @@ fun VisualiserScreen(
             transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) },
             label = "visualiser",
         ) { shown ->
-            VisualiserCanvas(shown, playing, a, b, cover, Modifier.fillMaxSize(), positionMs)
+            if (shown == VisualiserStyle.COVER_PLAYER) {
+                CoverPlayer(
+                    song = song,
+                    playing = playing,
+                    cover = cover,
+                    accent = a,
+                    progress = progress,
+                    positionMs = positionMs,
+                    durationMs = durationMs,
+                    onSeek = onSeek,
+                    liked = liked,
+                    onLike = onLike,
+                    onPlayPause = onPlayPause,
+                    onNext = onNext,
+                    onPrevious = onPrevious,
+                    onClose = onClose,
+                    lockScreen = lockScreen,
+                    onUnlock = onUnlock,
+                )
+            } else {
+                VisualiserCanvas(shown, playing, a, b, cover, Modifier.fillMaxSize(), positionMs)
+            }
         }
 
-        if (lockScreen) {
+        if (style == VisualiserStyle.COVER_PLAYER) {
+            // The cover player carries its own clock, song and controls.
+        } else if (lockScreen) {
             LockOverlay(song, playing, progress, a, onPlayPause, onNext, onPrevious)
         } else {
             AnimatedVisibility(showing && !listOpen, enter = fadeIn(tween(250)), exit = fadeOut(tween(700))) {
@@ -668,4 +716,286 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLyricType(
     }
     val afterTop = wordTop + with(this) { 116.sp.toPx() } + 4.dp.toPx()
     drawText(after, color = Color.White, topLeft = Offset(inset, afterTop), alpha = 0.5f)
+}
+
+/**
+ * The Cover player: the song's cover over a heavy blur of itself, the song, a
+ * scrubber and its controls on a frosted card. On the lock screen it adds the
+ * chosen clock, a torch, and a swipe up to unlock. "Aa" shows the lyrics over
+ * the blur in place of the cover. Sideways swipes (handled by the page) change
+ * the song.
+ */
+@Composable
+private fun CoverPlayer(
+    song: Song?,
+    playing: Boolean,
+    cover: ImageBitmap?,
+    accent: Color,
+    progress: () -> Float,
+    positionMs: () -> Long,
+    durationMs: () -> Long,
+    onSeek: ((Float) -> Unit)?,
+    liked: Boolean,
+    onLike: (() -> Unit)?,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onClose: () -> Unit,
+    lockScreen: Boolean,
+    onUnlock: (() -> Unit)?,
+) {
+    var lyricsOn by remember { mutableStateOf(false) }
+    var tick by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) { while (true) { delay(250); tick++ } }
+    val white = Color.White
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .then(
+                if (onUnlock != null) {
+                    Modifier.pointerInput(Unit) {
+                        var dragged = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { dragged = 0f },
+                            onDragEnd = { if (dragged < -160f) onUnlock() },
+                        ) { _, amount -> dragged += amount }
+                    }
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        // The cover, blurred and enlarged, as the whole background.
+        if (cover != null) {
+            androidx.compose.foundation.Image(
+                bitmap = cover,
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { scaleX = 1.3f; scaleY = 1.3f }
+                    .blur(60.dp),
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color.Black.copy(alpha = 0.32f), androidx.compose.ui.graphics.BlendMode.Darken),
+            )
+        } else {
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(accent.copy(alpha = 0.5f), Color.Black))))
+        }
+        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.18f), Color.Transparent, Color.Black.copy(alpha = 0.45f)))))
+
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (lockScreen) {
+                var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        delay(60_000L - (System.currentTimeMillis() % 60_000L))
+                        now = System.currentTimeMillis()
+                    }
+                }
+                val clockId by AppSettings.lockClock.collectAsStateWithLifecycle()
+                val layout by AppSettings.appLayout.collectAsStateWithLifecycle()
+                val clock = LockClockStyle.of(clockId, minimal = layout == com.darkvoidz.tunetable.data.settings.AppLayout.MINIMAL)
+                Box(Modifier.fillMaxWidth()) { LockClock(clock, now, accent) }
+            } else {
+                Row(Modifier.fillMaxWidth().padding(start = 18.dp, top = 14.dp)) {
+                    GlassCircle(Icons.AutoMirrored.Rounded.ArrowBack, onClose)
+                }
+            }
+            // The cover, or the lyrics in its place.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 36.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
+                val side = minOf(maxWidth, maxHeight)
+                AnimatedContent(lyricsOn, transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(200)) }, label = "coverLyrics") { showLyrics ->
+                    if (showLyrics) {
+                        @Suppress("UNUSED_EXPRESSION") tick
+                        val pair = VisualiserLyrics.at(VisualiserLyrics.lines, positionMs())
+                        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                            if (pair == null) {
+                                Text(stringResource(R.string.no_synced_lyrics), color = white.copy(alpha = 0.7f), fontSize = 18.sp)
+                            } else {
+                                Text(pair.first, color = white, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
+                                Spacer(Modifier.height(14.dp))
+                                Text(pair.second, color = white.copy(alpha = 0.45f), fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    } else if (cover != null) {
+                        androidx.compose.foundation.Image(
+                            bitmap = cover,
+                            contentDescription = null,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier
+                                .size(side)
+                                .shadow(28.dp, androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)),
+                        )
+                    }
+                }
+            }
+            // The frosted card: the song, the scrubber and the controls.
+            val card = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
+            Column(
+                Modifier
+                    .padding(horizontal = 14.dp)
+                    .fillMaxWidth()
+                    .clip(card)
+                    .background(white.copy(alpha = 0.14f))
+                    .border(1.dp, white.copy(alpha = 0.18f), card)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(song?.title.orEmpty(), color = white, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(song?.artist.orEmpty(), color = white.copy(alpha = 0.65f), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    if (onLike != null) {
+                        Icon(
+                            if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                            contentDescription = stringResource(R.string.like),
+                            tint = if (liked) accent else white,
+                            modifier = Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onLike).padding(8.dp),
+                        )
+                    }
+                }
+                @Suppress("UNUSED_EXPRESSION") tick
+                val fraction = progress().coerceIn(0f, 1f)
+                var barWidth by remember { mutableIntStateOf(1) }
+                Box(
+                    Modifier
+                        .padding(top = 14.dp)
+                        .fillMaxWidth()
+                        .height(20.dp)
+                        .onSizeChanged { barWidth = it.width.coerceAtLeast(1) }
+                        .then(
+                            if (onSeek != null) {
+                                Modifier.pointerInput(Unit) {
+                                    detectTapGestures { onSeek((it.x / barWidth).coerceIn(0f, 1f)) }
+                                }
+                            } else {
+                                Modifier
+                            },
+                        ),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(white.copy(alpha = 0.25f)))
+                    Box(Modifier.fillMaxWidth(fraction).height(4.dp).clip(CircleShape).background(white))
+                }
+                val duration = durationMs()
+                if (duration > 0L) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(clockText(positionMs().coerceAtLeast(0L)), color = white.copy(alpha = 0.6f), fontSize = 11.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text(clockText(duration), color = white.copy(alpha = 0.6f), fontSize = 11.sp)
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PlainControl(Icons.Rounded.SkipPrevious, 34.dp, onPrevious)
+                    PlainControl(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, 46.dp, onPlayPause)
+                    PlainControl(Icons.Rounded.SkipNext, 34.dp, onNext)
+                }
+            }
+            // Under the card: the torch and unlock on the lock screen, and the lyrics.
+            Row(
+                Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (lockScreen) TorchButton() else Spacer(Modifier.size(44.dp))
+                Spacer(Modifier.weight(1f))
+                if (onUnlock != null) {
+                    Text(stringResource(R.string.swipe_up_to_unlock), color = white.copy(alpha = 0.6f), fontSize = 12.sp)
+                }
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(if (lyricsOn) white.copy(alpha = 0.32f) else white.copy(alpha = 0.14f))
+                        .border(1.dp, white.copy(alpha = 0.18f), CircleShape)
+                        .clickable { lyricsOn = !lyricsOn },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("Aa", color = white, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                }
+            }
+        }
+    }
+}
+
+private fun clockText(ms: Long): String {
+    val s = ms / 1000
+    return "%d:%02d".format(s / 60, s % 60)
+}
+
+@Composable
+private fun PlainControl(icon: ImageVector, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+    Box(
+        Modifier.size(size + 18.dp).clip(CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(size))
+    }
+}
+
+@Composable
+private fun GlassCircle(icon: ImageVector, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.14f))
+            .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** The phone's torch, on and off, where it has one. */
+@Composable
+private fun TorchButton() {
+    val context = LocalContext.current
+    val camera = remember { context.getSystemService(android.hardware.camera2.CameraManager::class.java) }
+    val cameraId = remember {
+        runCatching {
+            camera?.cameraIdList?.firstOrNull {
+                camera.getCameraCharacteristics(it).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+        }.getOrNull()
+    }
+    if (camera == null || cameraId == null) {
+        Spacer(Modifier.size(44.dp))
+        return
+    }
+    var on by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) {
+        val callback = object : android.hardware.camera2.CameraManager.TorchCallback() {
+            override fun onTorchModeChanged(id: String, enabled: Boolean) {
+                if (id == cameraId) on = enabled
+            }
+        }
+        runCatching { camera.registerTorchCallback(callback, null) }
+        onDispose { runCatching { camera.unregisterTorchCallback(callback) } }
+    }
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(if (on) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.14f))
+            .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+            .clickable { runCatching { camera.setTorchMode(cameraId, !on) } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Rounded.FlashlightOn,
+            contentDescription = stringResource(R.string.torch),
+            tint = if (on) Color.Black else Color.White,
+            modifier = Modifier.size(20.dp),
+        )
+    }
 }

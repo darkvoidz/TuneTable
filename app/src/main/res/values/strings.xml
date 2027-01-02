@@ -1614,4 +1614,17 @@
     <string name="panorama_hint_places">you · visualiser · history · settings</string>
     <string name="panorama_hint_ok">Got it</string>
     <string name="starting_station">Starting %1$s…</string>
+    <string name="visualiser_cover_player">Cover player</string>
+    <string name="visualiser_cover_player_desc">The cover over a blur of itself, with the song and its controls</string>
+    <string name="lock_clock_frosted">Frosted</string>
+    <string name="no_synced_lyrics">No synced lyrics for this song</string>
+    <string name="torch">Torch</string>
+    <string name="swipe_up_to_unlock">Swipe up to unlock</string>
+    <string name="visualiser_charging">Show while charging</string>
+    <string name="visualiser_charging_off">Off</string>
+    <string name="visualiser_charging_any">While charging</string>
+    <string name="visualiser_charging_wireless">On a wireless charger</string>
+    <string name="visualiser_charging_subtitle">Over the lock screen, while music plays</string>
+    <string name="replay_songs_end_year"> filled your year.</string>
+    <string name="replay_songs_end_all"> have played so far.</string>
 </resources>

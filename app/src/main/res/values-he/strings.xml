@@ -1771,4 +1771,17 @@
     <string name="panorama_hint_places">אתם · ויזואלייזר · היסטוריה · הגדרות</string>
     <string name="panorama_hint_ok">הבנתי</string>
     <string name="starting_station">מפעיל את %1$s…</string>
+    <string name="visualiser_cover_player">נגן עטיפה</string>
+    <string name="visualiser_cover_player_desc">העטיפה מעל טשטוש של עצמה, עם השיר והפקדים שלו</string>
+    <string name="lock_clock_frosted">חלבי</string>
+    <string name="no_synced_lyrics">אין מילים מסונכרנות לשיר הזה</string>
+    <string name="torch">פנס</string>
+    <string name="swipe_up_to_unlock">החלק למעלה כדי לבטל נעילה</string>
+    <string name="visualiser_charging">הצג בזמן טעינה</string>
+    <string name="visualiser_charging_off">כבוי</string>
+    <string name="visualiser_charging_any">בזמן טעינה</string>
+    <string name="visualiser_charging_wireless">במטען אלחוטי</string>
+    <string name="visualiser_charging_subtitle">מעל מסך הנעילה, בזמן שמוזיקה מתנגנת</string>
+    <string name="replay_songs_end_year"> מילאו את השנה שלך.</string>
+    <string name="replay_songs_end_all"> התנגנו עד עכשיו.</string>
 </resources>
