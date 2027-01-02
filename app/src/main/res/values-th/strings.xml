@@ -1763,7 +1763,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">เพลงผสานต่อกันเหมือนดีเจเซ็ต</string>
     <string name="tour_visualisers">วิชวลไลเซอร์</string>
-    <string name="tour_visualisers_body">เต็มจอ บนหน้าจอล็อก หรือตอนชาร์จ</string>
+    <string name="tour_visualisers_body">เต็มจอ หรือบนหน้าจอล็อก</string>
     <string name="tour_lyrics">เนื้อเพลงทีละคำ</string>
     <string name="tour_lyrics_body">เนื้อเพลงซิงก์พร้อมคำแปล และปกเคลื่อนไหว</string>
     <string name="tour_together">ฟังด้วยกัน</string>
@@ -1788,13 +1788,11 @@
     <string name="tour_take">ดูทัวร์</string>
     <string name="tour_take_subtitle">ทัวร์ต้อนรับของ TuneTable</string>
     <string name="dock_mode">โหมดแท่นชาร์จ</string>
-    <string name="dock_mode_subtitle">ขณะชาร์จและเล่นเพลง หน้าจอจะเปิดค้างพร้อมเพลง</string>
-    <string name="dock_any_charger">ที่ชาร์จใดก็ได้</string>
-    <string name="dock_wireless_only">ไร้สายเท่านั้น</string>
+    <string name="dock_mode_subtitle">เมื่อล็อกโทรศัพท์ขณะเล่นเพลง หน้าจอจะเปิดค้างพร้อมเพลง</string>
     <string name="dock_shows_desk">เพลงและเนื้อเพลง</string>
     <string name="dock_shows_visualiser">วิชวลไลเซอร์</string>
     <string name="dock_shows_clock">นาฬิกาเท่านั้น</string>
     <string name="dock_night_dim">หรี่ตอนกลางคืน</string>
     <string name="dock_night_dim_subtitle">มืดลงระหว่าง 22:00 ถึง 07:00</string>
-    <string name="dock_date_charging">%1$s · กำลังชาร์จ %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

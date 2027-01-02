@@ -1741,7 +1741,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">Şarkılar bir DJ seti gibi birbirine karışır.</string>
     <string name="tour_visualisers">Görselleştiriciler</string>
-    <string name="tour_visualisers_body">Tam ekran, kilit ekranında veya şarj olurken.</string>
+    <string name="tour_visualisers_body">Tam ekran veya kilit ekranında.</string>
     <string name="tour_lyrics">Kelime kelime sözler</string>
     <string name="tour_lyrics_body">Çevirili senkron sözler ve hareketli kapaklar.</string>
     <string name="tour_together">Birlikte dinle</string>
@@ -1766,13 +1766,11 @@
     <string name="tour_take">Turu başlat</string>
     <string name="tour_take_subtitle">TuneTable\'ın hoş geldin turu</string>
     <string name="dock_mode">Dok modu</string>
-    <string name="dock_mode_subtitle">Müzik çalarken şarjdayken ekran şarkıyla açık kalır</string>
-    <string name="dock_any_charger">Her şarj cihazı</string>
-    <string name="dock_wireless_only">Yalnızca kablosuz</string>
+    <string name="dock_mode_subtitle">Müzik çalarken telefonu kilitleyince ekran şarkıyla açık kalır</string>
     <string name="dock_shows_desk">Şarkı ve sözler</string>
     <string name="dock_shows_visualiser">Görselleştirici</string>
     <string name="dock_shows_clock">Yalnızca saat</string>
     <string name="dock_night_dim">Gece karart</string>
     <string name="dock_night_dim_subtitle">22:00 ile 07:00 arası daha koyu</string>
-    <string name="dock_date_charging">%1$s · şarj oluyor %%%2$d</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

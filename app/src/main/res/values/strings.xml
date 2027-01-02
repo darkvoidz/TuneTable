@@ -1638,7 +1638,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">Songs blend into each other, like a DJ set.</string>
     <string name="tour_visualisers">Visualisers</string>
-    <string name="tour_visualisers_body">Full screen, on the lock screen, or on a charger.</string>
+    <string name="tour_visualisers_body">Full screen, or on the lock screen.</string>
     <string name="tour_lyrics">Lyrics, word by word</string>
     <string name="tour_lyrics_body">Synced lyrics with translations, and animated covers.</string>
     <string name="tour_together">Listen together</string>
@@ -1663,13 +1663,11 @@
     <string name="tour_take">Take the tour</string>
     <string name="tour_take_subtitle">The welcome tour of what\'s in TuneTable</string>
     <string name="dock_mode">Dock mode</string>
-    <string name="dock_mode_subtitle">On a charger while music plays, the screen stays on with the song</string>
-    <string name="dock_any_charger">Any charger</string>
-    <string name="dock_wireless_only">Wireless only</string>
+    <string name="dock_mode_subtitle">When you lock the phone while music plays, the screen stays on with the song</string>
     <string name="dock_shows_desk">Song and lyrics</string>
     <string name="dock_shows_visualiser">Visualiser</string>
     <string name="dock_shows_clock">Clock only</string>
     <string name="dock_night_dim">Dim at night</string>
     <string name="dock_night_dim_subtitle">Darker between 22:00 and 07:00</string>
-    <string name="dock_date_charging">%1$s · charging %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

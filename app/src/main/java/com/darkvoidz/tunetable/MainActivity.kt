@@ -6822,40 +6822,6 @@ private fun TuneTableApp(
         // TuneTableApp sits at the JVM's size limit for one method, and code
         // inside an Isolated block is compiled apart from it.
         Isolated {
-        // ---- Dock mode, with the app on screen ----
-        // The phone's own trigger can only open it over the lock screen, or
-        // over other apps with "Display over other apps". While TuneTable is
-        // the app on screen it opens it itself: plugged in while playing, or
-        // playing while plugged in.
-        run {
-            val dockMode by AppSettings.visualiserCharging.collectAsStateWithLifecycle()
-            var charging by remember { mutableStateOf(false) }
-            androidx.compose.runtime.DisposableEffect(dockMode) {
-                charging = com.darkvoidz.tunetable.visualiser.dockCharging(context, dockMode)
-                val receiver = object : android.content.BroadcastReceiver() {
-                    override fun onReceive(c: android.content.Context, i: Intent) {
-                        if (i.action == Intent.ACTION_POWER_CONNECTED) com.darkvoidz.tunetable.visualiser.DockState.dismissed = false
-                        charging = com.darkvoidz.tunetable.visualiser.dockCharging(context, dockMode)
-                    }
-                }
-                val filter = android.content.IntentFilter().apply {
-                    addAction(Intent.ACTION_POWER_CONNECTED)
-                    addAction(Intent.ACTION_POWER_DISCONNECTED)
-                }
-                androidx.core.content.ContextCompat.registerReceiver(context, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
-                onDispose { runCatching { context.unregisterReceiver(receiver) } }
-            }
-            val resumed = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-                .currentStateFlow.collectAsStateWithLifecycle().value.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
-            LaunchedEffect(dockMode, charging, player.isPlaying, resumed, onboardingComplete, tourOnly) {
-                if (dockMode != "off" && charging && player.isPlaying && resumed && onboardingComplete && !tourOnly) {
-                    // A moment's grace, so plugging in to keep using the app isn't
-                    // met with the dock before the hand is off the phone.
-                    delay(4_000)
-                    com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.openDock(context)
-                }
-            }
-        }
         // ---- Lock screen visualiser lost its permission ----
         // Android can switch off "full-screen notifications" when the app is
         // updated, while Settings still shows the lock screen visualiser on.

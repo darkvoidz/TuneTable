@@ -1758,7 +1758,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">曲同士が DJ セットのようにつながります。</string>
     <string name="tour_visualisers">ビジュアライザー</string>
-    <string name="tour_visualisers_body">全画面、ロック画面、充電中に。</string>
+    <string name="tour_visualisers_body">全画面やロック画面で。</string>
     <string name="tour_lyrics">一語ずつの歌詞</string>
     <string name="tour_lyrics_body">翻訳つきの同期歌詞と、動くカバー。</string>
     <string name="tour_together">一緒に聴く</string>
@@ -1783,13 +1783,11 @@
     <string name="tour_take">ツアーを見る</string>
     <string name="tour_take_subtitle">TuneTable の紹介ツアー</string>
     <string name="dock_mode">ドックモード</string>
-    <string name="dock_mode_subtitle">充電中に音楽を再生すると、曲を表示したまま画面がつきっぱなしに</string>
-    <string name="dock_any_charger">すべての充電器</string>
-    <string name="dock_wireless_only">ワイヤレスのみ</string>
+    <string name="dock_mode_subtitle">音楽の再生中にロックすると、曲を表示したまま画面がつきっぱなしに</string>
     <string name="dock_shows_desk">曲と歌詞</string>
     <string name="dock_shows_visualiser">ビジュアライザー</string>
     <string name="dock_shows_clock">時計のみ</string>
     <string name="dock_night_dim">夜は暗く</string>
     <string name="dock_night_dim_subtitle">22:00〜07:00 は暗めに</string>
-    <string name="dock_date_charging">%1$s · 充電中 %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

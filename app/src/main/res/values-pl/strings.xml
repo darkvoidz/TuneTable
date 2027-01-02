@@ -1836,7 +1836,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">Utwory przechodzą jeden w drugi, jak w secie DJ-a.</string>
     <string name="tour_visualisers">Wizualizacje</string>
-    <string name="tour_visualisers_body">Na pełnym ekranie, na ekranie blokady lub podczas ładowania.</string>
+    <string name="tour_visualisers_body">Na pełnym ekranie lub na ekranie blokady.</string>
     <string name="tour_lyrics">Teksty słowo po słowie</string>
     <string name="tour_lyrics_body">Zsynchronizowane teksty z tłumaczeniami i animowane okładki.</string>
     <string name="tour_together">Słuchaj razem</string>
@@ -1861,13 +1861,11 @@
     <string name="tour_take">Przejdź przewodnik</string>
     <string name="tour_take_subtitle">Przewodnik powitalny po TuneTable</string>
     <string name="dock_mode">Tryb stacji</string>
-    <string name="dock_mode_subtitle">Podczas ładowania i grania muzyki ekran zostaje włączony z utworem</string>
-    <string name="dock_any_charger">Dowolna ładowarka</string>
-    <string name="dock_wireless_only">Tylko bezprzewodowa</string>
+    <string name="dock_mode_subtitle">Po zablokowaniu telefonu podczas muzyki ekran zostaje włączony z utworem</string>
     <string name="dock_shows_desk">Utwór i tekst</string>
     <string name="dock_shows_visualiser">Wizualizacja</string>
     <string name="dock_shows_clock">Tylko zegar</string>
     <string name="dock_night_dim">Przyciemniaj nocą</string>
     <string name="dock_night_dim_subtitle">Ciemniej między 22:00 a 07:00</string>
-    <string name="dock_date_charging">%1$s · ładowanie %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

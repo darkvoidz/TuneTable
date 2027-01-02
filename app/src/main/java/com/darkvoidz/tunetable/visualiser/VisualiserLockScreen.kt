@@ -55,12 +55,16 @@ class VisualiserLockTrigger(
         override fun onReceive(c: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_ON -> if (!maybeDock()) maybeShow()
-                Intent.ACTION_POWER_CONNECTED -> {
-                    DockState.dismissed = false
+                Intent.ACTION_SCREEN_OFF -> {
+                    cancel(context)
+                    // Locking the phone while music plays brings dock mode up at once.
                     maybeDock()
                 }
-                Intent.ACTION_POWER_DISCONNECTED -> DockState.dismissed = false
-                Intent.ACTION_USER_PRESENT, Intent.ACTION_SCREEN_OFF -> cancel(context)
+                Intent.ACTION_USER_PRESENT -> {
+                    // Closed by hand, it stays away until the phone is next unlocked.
+                    DockState.dismissed = false
+                    cancel(context)
+                }
             }
         }
     }
@@ -72,8 +76,6 @@ class VisualiserLockTrigger(
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
-            addAction(Intent.ACTION_POWER_CONNECTED)
-            addAction(Intent.ACTION_POWER_DISCONNECTED)
         }
         runCatching {
             ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -88,27 +90,17 @@ class VisualiserLockTrigger(
         cancel(context)
     }
 
-    /** Music started or stopped: dock mode may want to come up. */
-    fun onPlayingChanged(playing: Boolean) {
-        if (playing) maybeDock()
-    }
-
     /**
-     * Dock mode: on a charger it's set for, while music plays, its page comes
-     * up and keeps the screen awake. Locked, by the same way as the lock screen
-     * visualiser; unlocked, only with "Display over other apps" allowed (the
-     * app itself opens it while it's on screen). True if it was asked for.
+     * Dock mode: when the phone is locked (or its screen turned off) while
+     * music plays, its page comes up over the lock screen and keeps the
+     * screen on. True if it was asked for.
      */
     private fun maybeDock(): Boolean {
-        if (DockState.open || DockState.dismissed) return DockState.open
-        if (!isPlaying() || !dockCharging(context)) return false
-        val keyguard = context.getSystemService(KeyguardManager::class.java) ?: return false
-        if (keyguard.isKeyguardLocked) {
-            present(dock = true)
-            return true
-        }
-        if (!android.provider.Settings.canDrawOverlays(context)) return false
-        return runCatching { context.startActivity(openIntent(context, dock = true)) }.isSuccess
+        if (AppSettings.visualiserCharging.value == "off") return false
+        if (DockState.open) return true
+        if (DockState.dismissed || !isPlaying()) return false
+        present(dock = true)
+        return true
     }
 
     private fun maybeShow() {
@@ -231,8 +223,7 @@ class VisualiserLockActivity : ComponentActivity() {
     private val unlocked = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_USER_PRESENT -> if (!dock) finish()
-                Intent.ACTION_POWER_DISCONNECTED -> if (dock) { closedByDock = true; finish() }
+                Intent.ACTION_USER_PRESENT -> { closedByDock = true; finish() }
             }
         }
     }
@@ -256,10 +247,7 @@ class VisualiserLockActivity : ComponentActivity() {
         ContextCompat.registerReceiver(
             this,
             unlocked,
-            IntentFilter().apply {
-                addAction(Intent.ACTION_USER_PRESENT)
-                addAction(Intent.ACTION_POWER_DISCONNECTED)
-            },
+            IntentFilter(Intent.ACTION_USER_PRESENT),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         setContent {
@@ -275,9 +263,10 @@ class VisualiserLockActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Dock mode can open before the phone has locked; only unlocking closes it.
         if (dock) return
         val keyguard = getSystemService(KeyguardManager::class.java)
-        if (keyguard != null && !keyguard.isKeyguardLocked) finish()
+        if (keyguard != null && !keyguard.isKeyguardLocked) { closedByDock = true; finish() }
     }
 
     override fun onDestroy() {

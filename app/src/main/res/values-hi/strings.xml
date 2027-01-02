@@ -1784,7 +1784,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">गाने एक-दूसरे में घुल जाते हैं, DJ सेट की तरह।</string>
     <string name="tour_visualisers">विज़ुअलाइज़र</string>
-    <string name="tour_visualisers_body">फ़ुल स्क्रीन, लॉक स्क्रीन पर, या चार्जिंग के समय।</string>
+    <string name="tour_visualisers_body">फ़ुल स्क्रीन, या लॉक स्क्रीन पर।</string>
     <string name="tour_lyrics">शब्द-दर-शब्द बोल</string>
     <string name="tour_lyrics_body">अनुवाद के साथ सिंक किए गए बोल, और एनिमेटेड कवर।</string>
     <string name="tour_together">साथ सुनें</string>
@@ -1809,13 +1809,11 @@
     <string name="tour_take">टूर देखें</string>
     <string name="tour_take_subtitle">TuneTable का स्वागत टूर</string>
     <string name="dock_mode">डॉक मोड</string>
-    <string name="dock_mode_subtitle">चार्जिंग पर संगीत चलते समय स्क्रीन गाने के साथ चालू रहती है</string>
-    <string name="dock_any_charger">कोई भी चार्जर</string>
-    <string name="dock_wireless_only">सिर्फ़ वायरलेस</string>
+    <string name="dock_mode_subtitle">संगीत चलते समय फ़ोन लॉक करने पर स्क्रीन गाने के साथ चालू रहती है</string>
     <string name="dock_shows_desk">गाना और बोल</string>
     <string name="dock_shows_visualiser">विज़ुअलाइज़र</string>
     <string name="dock_shows_clock">सिर्फ़ घड़ी</string>
     <string name="dock_night_dim">रात में मंद करें</string>
     <string name="dock_night_dim_subtitle">22:00 से 07:00 के बीच गहरा</string>
-    <string name="dock_date_charging">%1$s · चार्ज हो रहा %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

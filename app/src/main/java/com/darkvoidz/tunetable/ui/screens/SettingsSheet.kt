@@ -1790,7 +1790,7 @@ fun SettingsScreen(
                     )
                 }
                 val dockTitle = stringResource(R.string.dock_mode)
-                row(dockTitle, "visualiser", "dock", "desk", "charging", "charger", "wireless", "stand", "bedside") {
+                row(dockTitle, "visualiser", "dock", "desk", "lock", "always on", "stand", "bedside") {
                     val mode by AppSettings.visualiserCharging.collectAsStateWithLifecycle()
                     val dockContext = androidx.compose.ui.platform.LocalContext.current
                     val setDock: (String) -> Unit = { value ->
@@ -1809,13 +1809,6 @@ fun SettingsScreen(
                         )
                         androidx.compose.animation.AnimatedVisibility(visible = mode != "off") {
                             Column {
-                                val chargers = listOf("any", "wireless")
-                                SegmentedControl(
-                                    options = listOf(stringResource(R.string.dock_any_charger), stringResource(R.string.dock_wireless_only)),
-                                    selectedIndex = chargers.indexOf(mode).coerceAtLeast(0),
-                                    onSelect = { setDock(chargers[it]) },
-                                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp),
-                                )
                                 val shows by AppSettings.dockShows.collectAsStateWithLifecycle()
                                 val showsIds = listOf("desk", "visualiser", "clock")
                                 SegmentedControl(

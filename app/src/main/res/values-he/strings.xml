@@ -1795,7 +1795,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">השירים מתמזגים זה בזה, כמו סט של די-ג\'יי.</string>
     <string name="tour_visualisers">המחשות</string>
-    <string name="tour_visualisers_body">במסך מלא, במסך הנעילה או בטעינה.</string>
+    <string name="tour_visualisers_body">במסך מלא או במסך הנעילה.</string>
     <string name="tour_lyrics">מילים, מילה אחר מילה</string>
     <string name="tour_lyrics_body">מילים מסונכרנות עם תרגומים, ועטיפות מונפשות.</string>
     <string name="tour_together">להאזין יחד</string>
@@ -1820,13 +1820,11 @@
     <string name="tour_take">לעבור את הסיור</string>
     <string name="tour_take_subtitle">סיור הפתיחה של TuneTable</string>
     <string name="dock_mode">מצב עגינה</string>
-    <string name="dock_mode_subtitle">בטעינה בזמן שמוזיקה מתנגנת, המסך נשאר דולק עם השיר</string>
-    <string name="dock_any_charger">כל מטען</string>
-    <string name="dock_wireless_only">אלחוטי בלבד</string>
+    <string name="dock_mode_subtitle">נעילת הטלפון בזמן שמוזיקה מתנגנת משאירה את המסך דולק עם השיר</string>
     <string name="dock_shows_desk">שיר ומילים</string>
     <string name="dock_shows_visualiser">המחשה</string>
     <string name="dock_shows_clock">שעון בלבד</string>
     <string name="dock_night_dim">עמעום בלילה</string>
     <string name="dock_night_dim_subtitle">כהה יותר בין 22:00 ל-07:00</string>
-    <string name="dock_date_charging">%1$s · בטעינה %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

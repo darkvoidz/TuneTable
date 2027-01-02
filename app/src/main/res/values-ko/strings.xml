@@ -1618,7 +1618,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">곡들이 DJ 세트처럼 자연스럽게 이어져요.</string>
     <string name="tour_visualisers">시각화</string>
-    <string name="tour_visualisers_body">전체 화면, 잠금 화면, 충전 중에.</string>
+    <string name="tour_visualisers_body">전체 화면이나 잠금 화면에서.</string>
     <string name="tour_lyrics">한 단어씩 가사</string>
     <string name="tour_lyrics_body">번역이 있는 싱크 가사와 움직이는 커버.</string>
     <string name="tour_together">함께 듣기</string>
@@ -1643,13 +1643,11 @@
     <string name="tour_take">둘러보기</string>
     <string name="tour_take_subtitle">TuneTable 환영 둘러보기</string>
     <string name="dock_mode">독 모드</string>
-    <string name="dock_mode_subtitle">충전 중 음악이 나오면 곡과 함께 화면이 켜진 채로 있어요</string>
-    <string name="dock_any_charger">모든 충전기</string>
-    <string name="dock_wireless_only">무선만</string>
+    <string name="dock_mode_subtitle">음악을 듣다 휴대폰을 잠그면 곡과 함께 화면이 켜진 채로 있어요</string>
     <string name="dock_shows_desk">곡과 가사</string>
     <string name="dock_shows_visualiser">시각화</string>
     <string name="dock_shows_clock">시계만</string>
     <string name="dock_night_dim">밤에 어둡게</string>
     <string name="dock_night_dim_subtitle">22:00~07:00에 더 어둡게</string>
-    <string name="dock_date_charging">%1$s · 충전 중 %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

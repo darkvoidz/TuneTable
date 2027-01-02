@@ -1757,7 +1757,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">Lagu menyatu satu sama lain, seperti set DJ.</string>
     <string name="tour_visualisers">Visualiser</string>
-    <string name="tour_visualisers_body">Layar penuh, di layar kunci, atau saat mengisi daya.</string>
+    <string name="tour_visualisers_body">Layar penuh, atau di layar kunci.</string>
     <string name="tour_lyrics">Lirik kata demi kata</string>
     <string name="tour_lyrics_body">Lirik tersinkron dengan terjemahan, dan sampul animasi.</string>
     <string name="tour_together">Dengarkan bersama</string>
@@ -1782,13 +1782,11 @@
     <string name="tour_take">Ikuti tur</string>
     <string name="tour_take_subtitle">Tur sambutan TuneTable</string>
     <string name="dock_mode">Mode dok</string>
-    <string name="dock_mode_subtitle">Saat mengisi daya sambil memutar musik, layar tetap menyala dengan lagu</string>
-    <string name="dock_any_charger">Pengisi daya apa saja</string>
-    <string name="dock_wireless_only">Hanya nirkabel</string>
+    <string name="dock_mode_subtitle">Saat ponsel dikunci sambil memutar musik, layar tetap menyala dengan lagu</string>
     <string name="dock_shows_desk">Lagu dan lirik</string>
     <string name="dock_shows_visualiser">Visualiser</string>
     <string name="dock_shows_clock">Hanya jam</string>
     <string name="dock_night_dim">Redupkan malam hari</string>
     <string name="dock_night_dim_subtitle">Lebih gelap pukul 22:00–07:00</string>
-    <string name="dock_date_charging">%1$s · mengisi %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

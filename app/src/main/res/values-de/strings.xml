@@ -1784,7 +1784,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">Songs gehen ineinander über, wie bei einem DJ-Set.</string>
     <string name="tour_visualisers">Visualiser</string>
-    <string name="tour_visualisers_body">Im Vollbild, auf dem Sperrbildschirm oder beim Laden.</string>
+    <string name="tour_visualisers_body">Im Vollbild oder auf dem Sperrbildschirm.</string>
     <string name="tour_lyrics">Songtexte, Wort für Wort</string>
     <string name="tour_lyrics_body">Synchronisierte Songtexte mit Übersetzungen und animierte Cover.</string>
     <string name="tour_together">Zusammen hören</string>
@@ -1809,13 +1809,11 @@
     <string name="tour_take">Tour starten</string>
     <string name="tour_take_subtitle">Die Willkommenstour durch TuneTable</string>
     <string name="dock_mode">Dock-Modus</string>
-    <string name="dock_mode_subtitle">Beim Laden bleibt der Bildschirm mit dem Song an, während Musik läuft</string>
-    <string name="dock_any_charger">Jedes Ladegerät</string>
-    <string name="dock_wireless_only">Nur kabellos</string>
+    <string name="dock_mode_subtitle">Beim Sperren während Musik läuft, bleibt der Bildschirm mit dem Song an</string>
     <string name="dock_shows_desk">Song und Text</string>
     <string name="dock_shows_visualiser">Visualiser</string>
     <string name="dock_shows_clock">Nur Uhr</string>
     <string name="dock_night_dim">Nachts dimmen</string>
     <string name="dock_night_dim_subtitle">Dunkler zwischen 22:00 und 07:00</string>
-    <string name="dock_date_charging">%1$s · lädt %2$d %%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

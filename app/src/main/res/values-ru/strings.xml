@@ -1825,7 +1825,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">Песни перетекают одна в другую, как в DJ-сете.</string>
     <string name="tour_visualisers">Визуализаторы</string>
-    <string name="tour_visualisers_body">На весь экран, на экране блокировки или на зарядке.</string>
+    <string name="tour_visualisers_body">На весь экран или на экране блокировки.</string>
     <string name="tour_lyrics">Тексты по словам</string>
     <string name="tour_lyrics_body">Синхронные тексты с переводами и анимированные обложки.</string>
     <string name="tour_together">Слушать вместе</string>
@@ -1850,13 +1850,11 @@
     <string name="tour_take">Пройти обзор</string>
     <string name="tour_take_subtitle">Приветственный обзор TuneTable</string>
     <string name="dock_mode">Режим док-станции</string>
-    <string name="dock_mode_subtitle">На зарядке во время музыки экран остаётся включённым с песней</string>
-    <string name="dock_any_charger">Любая зарядка</string>
-    <string name="dock_wireless_only">Только беспроводная</string>
+    <string name="dock_mode_subtitle">Если заблокировать телефон во время музыки, экран останется включённым с песней</string>
     <string name="dock_shows_desk">Песня и текст</string>
     <string name="dock_shows_visualiser">Визуализатор</string>
     <string name="dock_shows_clock">Только часы</string>
     <string name="dock_night_dim">Затемнять ночью</string>
     <string name="dock_night_dim_subtitle">Темнее с 22:00 до 07:00</string>
-    <string name="dock_date_charging">%1$s · зарядка %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>

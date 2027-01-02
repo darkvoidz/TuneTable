@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -242,7 +244,10 @@ fun FloatingBottomBar(
     val tabGap = if (slot > TAB_SLOT) 0.dp else TAB_GAP
     // The highlight: a circle on the compact bar, a pill on a wide one, never
     // wider than [WIDE_INDICATOR_MAX] however few tabs share the bar.
-    val indicator = minOf(slot, maxOf(TAB_SLOT, WIDE_INDICATOR_MAX))
+    // With room to spare (a wide bar with few tabs), the selected tab's name
+    // sits beside its icon inside the highlight, which grows to hold it.
+    val sideTitle = wide && !showLabels && slot >= SIDE_TITLE_MIN_SLOT
+    val indicator = if (sideTitle) slot - SIDE_TITLE_SLOT_INSET else minOf(slot, maxOf(TAB_SLOT, WIDE_INDICATOR_MAX))
     val gapPx = with(density) { tabGap.toPx() }
 
     // Every tab is the same fixed circle, [TAB_SLOT] across, [TAB_GAP] apart,
@@ -328,7 +333,9 @@ fun FloatingBottomBar(
             val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
             val f = fold().coerceIn(0f, 1f)
             val slotPx = slot.roundToPx()
-            val ind = indicator.roundToPx()
+            // Folded, the highlight is a circle whatever the wide bar made it,
+            // so it fits the space the mini player leaves it.
+            val ind = TAB_SLOT.roundToPx()
             val step = slotPx + tabGap.roundToPx()
             // Folded, only the highlight is left showing.
             val shown = (placeable.width + (ind - placeable.width) * f).roundToInt()
@@ -340,10 +347,18 @@ fun FloatingBottomBar(
         if (tabWidthPx > 0f) {
             Box(
                 modifier = Modifier
-                    .width(indicator)
-                    .height(with(density) { rowSize.height.toDp() })
+                    // A pill on the open wide bar, shrinking to a circle as it folds.
+                    .layout { measurable, _ ->
+                        val f = fold().coerceIn(0f, 1f)
+                        val w = (indicatorPx + (TAB_SLOT.toPx() - indicatorPx) * f).roundToInt()
+                        val h = rowSize.height
+                        val placeable = measurable.measure(Constraints.fixed(w, h))
+                        layout(w, h) { placeable.place(0, 0) }
+                    }
                     .graphicsLayer {
-                        translationX = animatedPillOffset + (tabWidthPx - indicatorPx) / 2
+                        val f = fold().coerceIn(0f, 1f)
+                        val w = indicatorPx + (TAB_SLOT.toPx() - indicatorPx) * f
+                        translationX = animatedPillOffset + (tabWidthPx - w) / 2
                         // Around its own centre, so the indicator draws out
                         // both ways rather than growing a tail off one edge —
                         // a leading edge that ran ahead of the glyph it is
@@ -428,6 +443,7 @@ fun FloatingBottomBar(
                         onClick = { if (collapsed) onExpand() else onTabSelected(index) },
                         onActiveTabTap = { if (!collapsed) onActiveTabTap() },
                         showLabel = showLabels,
+                        sideTitle = sideTitle && selected && !collapsed,
                         modifier = Modifier
                             .size(width = slot, height = TAB_SLOT)
                             // The others fade as they fold out of sight.
@@ -452,6 +468,8 @@ private fun BottomBarItem(
     unselectedTint: Color? = null,
     /** The tab's name under a smaller glyph, inside the same circle — see [AppSettings.tabLabels]. */
     showLabel: Boolean = false,
+    /** The tab's name beside its glyph, inside the wide bar's highlight. */
+    sideTitle: Boolean = false,
 ) {
     // The same spring the indicator rides, so the glyph arriving and the glass
     // arriving are one movement rather than two that nearly agree.
@@ -517,6 +535,35 @@ private fun BottomBarItem(
                         .width(TAB_LABEL_WIDTH),
                 )
             }
+        } else if (sideTitle) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = tab.icon,
+                    contentDescription = if (sideTitle) null else tab.label,
+                    tint = tint,
+                    modifier = Modifier
+                        .size(TAB_GLYPH)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        },
+                )
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = sideTitle,
+                    enter = androidx.compose.animation.fadeIn(tween(180)) + androidx.compose.animation.expandHorizontally(tween(240)),
+                    exit = androidx.compose.animation.fadeOut(tween(120)) + androidx.compose.animation.shrinkHorizontally(tween(200)),
+                ) {
+                    BasicText(
+                        text = tab.label,
+                        style = tabLabelStyle().copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
+                        color = { tint },
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp, stepSize = 0.5.sp),
+                        modifier = Modifier.padding(start = 8.dp).widthIn(max = SIDE_TITLE_MAX_WIDTH),
+                    )
+                }
+            }
         } else {
             // Icons only: the label is still the icon's description, so TalkBack
             // reads each tab's name.
@@ -549,6 +596,15 @@ val FLOATING_TAB_PILL_HEIGHT: Dp get() = TAB_SLOT + PILL_INSET * 2
 
 /** Each tab's round target, which the accent circle fills when it is selected. */
 private val TAB_SLOT = 48.dp
+
+/** A wide bar's tab must be at least this wide for its name to sit beside the icon. */
+private val SIDE_TITLE_MIN_SLOT = 80.dp
+
+/** The highlight's margin inside its tab's share when it holds the name. */
+private val SIDE_TITLE_SLOT_INSET = 6.dp
+
+/** The most the name may take beside the icon before it shrinks. */
+private val SIDE_TITLE_MAX_WIDTH = 96.dp
 
 /** The widest the highlight grows on a wide bar with few tabs. */
 private val WIDE_INDICATOR_MAX = 84.dp

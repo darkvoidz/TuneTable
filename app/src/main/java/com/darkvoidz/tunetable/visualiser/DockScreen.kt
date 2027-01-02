@@ -93,16 +93,6 @@ object DockState {
 }
 
 /** Whether the phone is on a charger dock mode is set to start on ("any" or "wireless"). */
-fun dockCharging(context: Context, mode: String = AppSettings.visualiserCharging.value): Boolean {
-    if (mode == "off") return false
-    val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return false
-    val plugged = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
-    return when (mode) {
-        "wireless" -> plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS
-        else -> plugged != 0
-    }
-}
-
 private fun batteryPercent(context: Context): Int {
     val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return -1
     val level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
@@ -159,7 +149,7 @@ fun DockScreen(
         if (is24) "%d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
         else "%d:%02d".format(((cal.get(Calendar.HOUR) + 11) % 12) + 1, cal.get(Calendar.MINUTE))
     }
-    val dateLine = if (battery >= 0) context.getString(R.string.dock_date_charging, dayMonth(now), battery) else dayMonth(now)
+    val dateLine = if (battery >= 0) context.getString(R.string.dock_date_battery, dayMonth(now), battery) else dayMonth(now)
     val lyric = if (clockOnly) null else VisualiserLyrics.at(VisualiserLyrics.lines, positionMs())
     val lines: Pair<String, String>? = lyric ?: song?.let { it.albumName?.takeIf(String::isNotBlank)?.let { a -> a to "" } }
 

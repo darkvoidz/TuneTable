@@ -1757,7 +1757,7 @@
     <string name="tour_automix">Automix</string>
     <string name="tour_automix_body">歌曲像 DJ 串燒一樣彼此銜接。</string>
     <string name="tour_visualisers">視覺化</string>
-    <string name="tour_visualisers_body">全螢幕、鎖定畫面或充電時。</string>
+    <string name="tour_visualisers_body">全螢幕或鎖定畫面時。</string>
     <string name="tour_lyrics">逐字歌詞</string>
     <string name="tour_lyrics_body">附翻譯的同步歌詞，以及動態封面。</string>
     <string name="tour_together">一起聽</string>
@@ -1782,13 +1782,11 @@
     <string name="tour_take">查看導覽</string>
     <string name="tour_take_subtitle">TuneTable 歡迎導覽</string>
     <string name="dock_mode">底座模式</string>
-    <string name="dock_mode_subtitle">充電時播放音樂，螢幕保持開啟並顯示歌曲</string>
-    <string name="dock_any_charger">任何充電器</string>
-    <string name="dock_wireless_only">僅無線</string>
+    <string name="dock_mode_subtitle">播放音樂時鎖定手機，螢幕保持開啟並顯示歌曲</string>
     <string name="dock_shows_desk">歌曲和歌詞</string>
     <string name="dock_shows_visualiser">視覺化</string>
     <string name="dock_shows_clock">僅時鐘</string>
     <string name="dock_night_dim">夜間調暗</string>
     <string name="dock_night_dim_subtitle">22:00 至 07:00 更暗</string>
-    <string name="dock_date_charging">%1$s · 充電中 %2$d%%</string>
+    <string name="dock_date_battery">%1$s · %2$d%%</string>
 </resources>
