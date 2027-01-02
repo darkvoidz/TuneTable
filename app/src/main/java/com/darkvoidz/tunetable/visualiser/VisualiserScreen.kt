@@ -229,7 +229,9 @@ fun VisualiserScreen(
     onLike: (() -> Unit)? = null,
     onUnlock: (() -> Unit)? = null,
 ) {
-    val chosenId by AppSettings.visualiserStyle.collectAsStateWithLifecycle()
+    val savedId by AppSettings.visualiserStyle.collectAsStateWithLifecycle()
+    val styleLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
+    val chosenId = AppSettings.visualiserStyleFor(savedId, styleLayout)
     val chosen = VisualiserStyle.of(chosenId)
     val drawn = VisualiserStyle.drawn
     // Shuffle picks one per song; a swipe while shuffling only changes this song's.
@@ -812,17 +814,14 @@ private fun CoverPlayer(
                         now = System.currentTimeMillis()
                     }
                 }
-                val clockId by AppSettings.lockClock.collectAsStateWithLifecycle()
-                val layout by AppSettings.appLayout.collectAsStateWithLifecycle()
-                val clock = LockClockStyle.of(clockId, minimal = layout == com.darkvoidz.tunetable.data.settings.AppLayout.MINIMAL)
-                Box(Modifier.fillMaxWidth()) { LockClock(clock, now, accent) }
+                CompactClock(now, Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 28.dp))
             } else {
                 Row(Modifier.fillMaxWidth().padding(start = 18.dp, top = 14.dp)) {
                     GlassCircle(Icons.AutoMirrored.Rounded.ArrowBack, onClose)
                 }
             }
             // The cover, or the lyrics in its place.
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 36.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
                 val side = minOf(maxWidth, maxHeight)
                 AnimatedContent(lyricsOn, transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(200)) }, label = "coverLyrics") { showLyrics ->
                     if (showLyrics) {
@@ -1023,4 +1022,44 @@ private const val DIM_ALPHA = 0.55f
 private fun isNight(): Boolean {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     return hour >= 22 || hour < 7
+}
+
+/**
+ * The Cover player's clock, as BitChord's lock screen player draws it while
+ * music plays: the time and the date on one line, top left, in the app's font.
+ */
+@Composable
+private fun CompactClock(now: Long, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val locale = java.util.Locale.getDefault()
+    val time = remember(now, locale) {
+        val pattern = if (android.text.format.DateFormat.is24HourFormat(context)) "H:mm" else "h:mm"
+        java.text.SimpleDateFormat(pattern, locale).format(java.util.Date(now))
+    }
+    val date = remember(now, locale) {
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEMMMd")
+        java.text.SimpleDateFormat(pattern, locale).format(java.util.Date(now))
+    }
+    val family = androidx.compose.material3.MaterialTheme.typography.titleLarge.fontFamily
+    Row(modifier, verticalAlignment = Alignment.Bottom) {
+        Text(
+            time,
+            color = Color.White.copy(alpha = 0.9f),
+            fontFamily = family,
+            fontSize = 25.sp,
+            fontWeight = FontWeight.W800,
+            letterSpacing = (-0.2).sp,
+            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
+        )
+        Spacer(Modifier.size(width = 18.dp, height = 1.dp))
+        Text(
+            date,
+            color = Color.White.copy(alpha = 0.62f),
+            fontFamily = family,
+            fontSize = 25.sp,
+            fontWeight = FontWeight.W700,
+            letterSpacing = (-0.2).sp,
+            maxLines = 1,
+        )
+    }
 }

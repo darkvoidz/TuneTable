@@ -533,7 +533,8 @@ object AppSettings {
     val startPins = MutableStateFlow<List<StartPin>>(emptyList())
 
     /** Which visualiser plays: a [com.darkvoidz.tunetable.visualiser.VisualiserStyle] id. */
-    val visualiserStyle = MutableStateFlow("neon_floor")
+    /** The visualiser style id; empty until one is picked (see [visualiserStyleFor]). */
+    val visualiserStyle = MutableStateFlow("")
 
     /** The lock screen visualiser's clock style id; empty picks one by layout (see LockClockStyle). */
     val lockClock = MutableStateFlow("")
@@ -1327,7 +1328,7 @@ object AppSettings {
         minimalGlow.value = prefs.getBoolean(KEY_MINIMAL_GLOW, false)
         minimalPlayerCover.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_COVER, true)
         minimalPlayerGlow.value = prefs.getBoolean(KEY_MINIMAL_PLAYER_GLOW, true)
-        visualiserStyle.value = prefs.getString(KEY_VISUALISER_STYLE, null) ?: "neon_floor"
+        visualiserStyle.value = prefs.getString(KEY_VISUALISER_STYLE, null).orEmpty()
         lockClock.value = prefs.getString(KEY_LOCK_CLOCK, null).orEmpty()
         visualiserDim.value = prefs.getString(KEY_VISUALISER_DIM, null) ?: "off"
         tourSeen.value = prefs.getBoolean(KEY_TOUR_SEEN, false)
@@ -1923,6 +1924,14 @@ object AppSettings {
     internal fun parseTabOrder(raw: String?): List<Int> {
         val saved = raw.orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in 0..4 }.distinct()
         return saved + DEFAULT_TAB_ORDER.filter { it !in saved }
+    }
+
+    /**
+     * The style to show for [id] as saved: until one is picked, the regular
+     * TuneTable layout starts on the Cover player, the others on Neon floor.
+     */
+    fun visualiserStyleFor(id: String, layout: AppLayout): String = id.ifEmpty {
+        if (layout == AppLayout.TUNETABLE) "cover_player" else "neon_floor"
     }
 
     fun setVisualiserDim(mode: String) {

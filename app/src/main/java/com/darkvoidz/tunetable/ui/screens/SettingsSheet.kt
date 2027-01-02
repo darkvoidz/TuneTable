@@ -1739,7 +1739,9 @@ fun SettingsScreen(
             SearchableSettingsGroup(search, header = stringResource(R.string.visualiser), keepHeader = true) {
                 val styleTitle = stringResource(R.string.visualiser_style)
                 row(styleTitle, "visualiser", "visualizer", "spectrum", "music") {
-                    val id by AppSettings.visualiserStyle.collectAsStateWithLifecycle()
+                    val savedStyle by AppSettings.visualiserStyle.collectAsStateWithLifecycle()
+                    val styleLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
+                    val id = AppSettings.visualiserStyleFor(savedStyle, styleLayout)
                     var open by remember { mutableStateOf(false) }
                     SettingsRow(
                         icon = Icons.Rounded.GraphicEq,
