@@ -54,11 +54,14 @@ class VisualiserLockTrigger(
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_ON -> if (!maybeDock()) maybeShow()
+                Intent.ACTION_SCREEN_ON -> {
+                    noteDirectResult()
+                    if (LockPage.visible) return
+                    if (!maybeDock()) maybeShow()
+                }
                 Intent.ACTION_SCREEN_OFF -> {
                     cancel(context)
-                    // Locking the phone while music plays brings dock mode up at once.
-                    maybeDock()
+                    startOnScreenOff()
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     // Closed by hand, it stays away until the phone is next unlocked.
@@ -102,6 +105,44 @@ class VisualiserLockTrigger(
         present(dock = true)
         return true
     }
+
+    /**
+     * BitChord's way: the moment the screen goes off while music plays, open
+     * the page straight away ("Display over other apps"), so it's already drawn
+     * when the screen comes on, with no frame of the system lock screen first.
+     * Android 15 and later, and OnePlus, realme and OPPO phones, often refuse
+     * that start from the background; there the screen-on way below (the
+     * full-screen notification) still brings it up.
+     */
+    private fun startOnScreenOff() {
+        if (!isPlaying() || LockPage.visible) return
+        val dock = AppSettings.visualiserCharging.value != "off" && !DockState.dismissed
+        if (!dock && !AppSettings.visualiserLockScreen.value) return
+        if (!android.provider.Settings.canDrawOverlays(context) || directBlocked(context)) return
+        directAttemptAt = System.currentTimeMillis()
+        runCatching { context.startActivity(openIntent(context, dock)) }
+            .onFailure { directAttemptAt = 0L }
+    }
+
+    /**
+     * Once the screen is back on: did the page opened at screen-off come up?
+     * Two misses in a row and this phone isn't asked that way again; the
+     * screen-on way carries on alone.
+     */
+    private fun noteDirectResult() {
+        val asked = directAttemptAt
+        if (asked == 0L) return
+        directAttemptAt = 0L
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (LockPage.createdAt >= asked) {
+            prefs.edit().putInt(KEY_DIRECT_MISSES, 0).apply()
+        } else {
+            val misses = prefs.getInt(KEY_DIRECT_MISSES, 0) + 1
+            prefs.edit().putInt(KEY_DIRECT_MISSES, misses).apply()
+        }
+    }
+
+    private var directAttemptAt = 0L
 
     private fun maybeShow() {
         if (!AppSettings.visualiserLockScreen.value) return
@@ -162,6 +203,20 @@ class VisualiserLockTrigger(
 
     companion object {
         const val EXTRA_DOCK = "dock"
+
+        private const val PREFS = "visualiser_lock"
+        private const val KEY_DIRECT_MISSES = "direct_start_misses"
+
+        /**
+         * Phones where opening the page at screen-off never works: OnePlus,
+         * realme and OPPO (one family, one system), and any phone where it
+         * has missed twice running.
+         */
+        fun directBlocked(context: Context): Boolean {
+            val maker = (Build.MANUFACTURER + " " + Build.BRAND).lowercase()
+            if (listOf("oneplus", "realme", "oppo").any { it in maker }) return true
+            return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_DIRECT_MISSES, 0) >= 2
+        }
 
         fun openIntent(context: Context, dock: Boolean): Intent =
             Intent(context, VisualiserLockActivity::class.java)
@@ -230,12 +285,13 @@ class VisualiserLockActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LockPage.createdAt = System.currentTimeMillis()
         dock = intent?.getBooleanExtra(VisualiserLockTrigger.EXTRA_DOCK, false) == true
         VisualiserLockTrigger.cancel(this)
         if (dock) {
             DockState.open = true
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            if (Build.VERSION.SDK_INT >= 27) setTurnScreenOn(true)
+            // Not woken here: opened as the screen goes off, it waits for the screen to come on.
         }
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
@@ -261,6 +317,16 @@ class VisualiserLockActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        LockPage.visible = true
+    }
+
+    override fun onStop() {
+        LockPage.visible = false
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         // Dock mode can open before the phone has locked; only unlocking closes it.
@@ -270,6 +336,7 @@ class VisualiserLockActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        LockPage.visible = false
         runCatching { unregisterReceiver(unlocked) }
         if (dock) {
             DockState.open = false
@@ -369,4 +436,10 @@ private fun LockContent(dock: Boolean, onClose: () -> Unit, onStopped: () -> Uni
         onClose = onClose,
         lockScreen = true,
     )
+}
+
+/** Whether the lock screen page is up, and when it last opened. */
+internal object LockPage {
+    @Volatile var visible = false
+    @Volatile var createdAt = 0L
 }
