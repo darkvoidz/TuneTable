@@ -1776,11 +1776,10 @@
     <string name="no_synced_lyrics">Sem letra sincronizada para esta música</string>
     <string name="torch">Lanterna</string>
     <string name="swipe_up_to_unlock">Deslize para cima para desbloquear</string>
-    <string name="visualiser_charging">Mostrar ao carregar</string>
-    <string name="visualiser_charging_off">Desativado</string>
-    <string name="visualiser_charging_any">Ao carregar</string>
-    <string name="visualiser_charging_wireless">Em um carregador sem fio</string>
-    <string name="visualiser_charging_subtitle">Sobre a tela de bloqueio, enquanto toca música</string>
     <string name="replay_songs_end_year"> preencheram seu ano.</string>
     <string name="replay_songs_end_all"> tocaram até agora.</string>
+    <string name="visualiser_permission_lost_title">O visualizador da tela de bloqueio está desligado</string>
+    <string name="visualiser_permission_lost_body">O Android desligou a permissão do TuneTable para notificações em tela cheia, que o visualizador da tela de bloqueio precisa. Isso pode acontecer após uma atualização. Se a chave já parecer ligada, desligue e ligue de novo.</string>
+    <string name="visualiser_permission_lost_fix">Ligar de novo</string>
+    <string name="visualiser_permission_lost_later">Depois</string>
 </resources>

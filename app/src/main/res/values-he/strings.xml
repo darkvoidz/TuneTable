@@ -1777,11 +1777,10 @@
     <string name="no_synced_lyrics">אין מילים מסונכרנות לשיר הזה</string>
     <string name="torch">פנס</string>
     <string name="swipe_up_to_unlock">החלק למעלה כדי לבטל נעילה</string>
-    <string name="visualiser_charging">הצג בזמן טעינה</string>
-    <string name="visualiser_charging_off">כבוי</string>
-    <string name="visualiser_charging_any">בזמן טעינה</string>
-    <string name="visualiser_charging_wireless">במטען אלחוטי</string>
-    <string name="visualiser_charging_subtitle">מעל מסך הנעילה, בזמן שמוזיקה מתנגנת</string>
     <string name="replay_songs_end_year"> מילאו את השנה שלך.</string>
     <string name="replay_songs_end_all"> התנגנו עד עכשיו.</string>
+    <string name="visualiser_permission_lost_title">המחשה במסך הנעילה כבויה</string>
+    <string name="visualiser_permission_lost_body">Android ביטל את ההרשאה של TuneTable להציג התראות במסך מלא, שההמחשה במסך הנעילה צריכה. זה יכול לקרות אחרי עדכון. אם המתג כבר נראה פועל, כבה אותו והפעל שוב.</string>
+    <string name="visualiser_permission_lost_fix">להפעיל שוב</string>
+    <string name="visualiser_permission_lost_later">אחר כך</string>
 </resources>

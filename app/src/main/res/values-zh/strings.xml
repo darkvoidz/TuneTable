@@ -1739,11 +1739,10 @@
     <string name="no_synced_lyrics">这首歌没有同步歌词</string>
     <string name="torch">手电筒</string>
     <string name="swipe_up_to_unlock">向上滑动解锁</string>
-    <string name="visualiser_charging">充电时显示</string>
-    <string name="visualiser_charging_off">关</string>
-    <string name="visualiser_charging_any">充电时</string>
-    <string name="visualiser_charging_wireless">使用无线充电时</string>
-    <string name="visualiser_charging_subtitle">播放音乐时显示在锁屏上</string>
     <string name="replay_songs_end_year"> 填满了你的这一年。</string>
     <string name="replay_songs_end_all"> 至今已播放。</string>
+    <string name="visualiser_permission_lost_title">锁屏可视化已关闭</string>
+    <string name="visualiser_permission_lost_body">Android 关闭了 TuneTable 显示全屏通知的权限，锁屏可视化需要它。更新后可能会这样。如果开关看起来已经打开，请先关闭再打开。</string>
+    <string name="visualiser_permission_lost_fix">重新打开</string>
+    <string name="visualiser_permission_lost_later">稍后</string>
 </resources>

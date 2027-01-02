@@ -1,6 +1,5 @@
 package com.darkvoidz.tunetable.ui.screens
 
-import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
@@ -1785,32 +1784,6 @@ fun SettingsScreen(
                         subtitle = stringResource(R.string.visualiser_lock_screen_subtitle),
                         trailing = { IosSwitch(checked = on, onCheckedChange = setLock) },
                         onClick = { setLock(!on) },
-                    )
-                }
-                val chargingTitle = stringResource(R.string.visualiser_charging)
-                row(chargingTitle, "visualiser", "charging", "dock", "wireless", "charger") {
-                    val mode by AppSettings.visualiserCharging.collectAsStateWithLifecycle()
-                    val chargeContext = androidx.compose.ui.platform.LocalContext.current
-                    SettingsRow(
-                        icon = Icons.Rounded.BatteryChargingFull,
-                        title = chargingTitle,
-                        subtitle = stringResource(R.string.visualiser_charging_subtitle),
-                    )
-                    val modes = listOf("off", "any", "wireless")
-                    SegmentedControl(
-                        options = listOf(
-                            stringResource(R.string.visualiser_charging_off),
-                            stringResource(R.string.visualiser_charging_any),
-                            stringResource(R.string.visualiser_charging_wireless),
-                        ),
-                        selectedIndex = modes.indexOf(mode).coerceAtLeast(0),
-                        onSelect = {
-                            AppSettings.setVisualiserCharging(modes[it])
-                            if (it != 0 && !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(chargeContext)) {
-                                com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.askFullScreen(chargeContext)
-                            }
-                        },
-                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                     )
                 }
                 val clockTitle = stringResource(R.string.lock_clock)

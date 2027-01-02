@@ -1745,11 +1745,10 @@
     <string name="no_synced_lyrics">ไม่มีเนื้อเพลงที่ซิงค์สำหรับเพลงนี้</string>
     <string name="torch">ไฟฉาย</string>
     <string name="swipe_up_to_unlock">ปัดขึ้นเพื่อปลดล็อก</string>
-    <string name="visualiser_charging">แสดงขณะชาร์จ</string>
-    <string name="visualiser_charging_off">ปิด</string>
-    <string name="visualiser_charging_any">ขณะชาร์จ</string>
-    <string name="visualiser_charging_wireless">บนแท่นชาร์จไร้สาย</string>
-    <string name="visualiser_charging_subtitle">บนหน้าจอล็อก ขณะเล่นเพลง</string>
     <string name="replay_songs_end_year"> เติมเต็มปีของคุณ</string>
     <string name="replay_songs_end_all"> เล่นไปแล้วจนถึงตอนนี้</string>
+    <string name="visualiser_permission_lost_title">วิชวลไลเซอร์บนหน้าจอล็อกปิดอยู่</string>
+    <string name="visualiser_permission_lost_body">Android ปิดสิทธิ์ของ TuneTable ในการแสดงการแจ้งเตือนแบบเต็มหน้าจอ ซึ่งวิชวลไลเซอร์บนหน้าจอล็อกต้องใช้ อาจเกิดขึ้นหลังอัปเดต ถ้าสวิตช์ดูเหมือนเปิดอยู่แล้ว ให้ปิดแล้วเปิดใหม่</string>
+    <string name="visualiser_permission_lost_fix">เปิดอีกครั้ง</string>
+    <string name="visualiser_permission_lost_later">ภายหลัง</string>
 </resources>

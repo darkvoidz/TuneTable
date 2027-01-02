@@ -1620,11 +1620,10 @@
     <string name="no_synced_lyrics">No synced lyrics for this song</string>
     <string name="torch">Torch</string>
     <string name="swipe_up_to_unlock">Swipe up to unlock</string>
-    <string name="visualiser_charging">Show while charging</string>
-    <string name="visualiser_charging_off">Off</string>
-    <string name="visualiser_charging_any">While charging</string>
-    <string name="visualiser_charging_wireless">On a wireless charger</string>
-    <string name="visualiser_charging_subtitle">Over the lock screen, while music plays</string>
     <string name="replay_songs_end_year"> filled your year.</string>
     <string name="replay_songs_end_all"> have played so far.</string>
+    <string name="visualiser_permission_lost_title">Lock screen visualiser is off</string>
+    <string name="visualiser_permission_lost_body">Android turned off TuneTable\'s permission to show full-screen notifications, which the lock screen visualiser needs. This can happen after an update. If the switch already looks on, turn it off and on again.</string>
+    <string name="visualiser_permission_lost_fix">Turn it back on</string>
+    <string name="visualiser_permission_lost_later">Later</string>
 </resources>

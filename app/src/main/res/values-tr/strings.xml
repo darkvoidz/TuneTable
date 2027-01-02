@@ -1723,11 +1723,10 @@
     <string name="no_synced_lyrics">Bu şarkı için senkronize şarkı sözü yok</string>
     <string name="torch">Fener</string>
     <string name="swipe_up_to_unlock">Kilidi açmak için yukarı kaydırın</string>
-    <string name="visualiser_charging">Şarj olurken göster</string>
-    <string name="visualiser_charging_off">Kapalı</string>
-    <string name="visualiser_charging_any">Şarj olurken</string>
-    <string name="visualiser_charging_wireless">Kablosuz şarj cihazında</string>
-    <string name="visualiser_charging_subtitle">Müzik çalarken kilit ekranının üstünde</string>
     <string name="replay_songs_end_year"> yılını doldurdu.</string>
     <string name="replay_songs_end_all"> şimdiye kadar çalındı.</string>
+    <string name="visualiser_permission_lost_title">Kilit ekranı görselleştiricisi kapalı</string>
+    <string name="visualiser_permission_lost_body">Android, kilit ekranı görselleştiricisinin ihtiyaç duyduğu tam ekran bildirim iznini TuneTable için kapattı. Bu bir güncellemeden sonra olabilir. Anahtar zaten açık görünüyorsa kapatıp yeniden açın.</string>
+    <string name="visualiser_permission_lost_fix">Yeniden aç</string>
+    <string name="visualiser_permission_lost_later">Sonra</string>
 </resources>

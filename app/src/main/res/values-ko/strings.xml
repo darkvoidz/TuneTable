@@ -1600,11 +1600,10 @@
     <string name="no_synced_lyrics">이 곡에는 동기화된 가사가 없습니다</string>
     <string name="torch">손전등</string>
     <string name="swipe_up_to_unlock">위로 스와이프하여 잠금 해제</string>
-    <string name="visualiser_charging">충전 중에 표시</string>
-    <string name="visualiser_charging_off">사용 안 함</string>
-    <string name="visualiser_charging_any">충전 중</string>
-    <string name="visualiser_charging_wireless">무선 충전기에서</string>
-    <string name="visualiser_charging_subtitle">음악이 재생되는 동안 잠금 화면 위에</string>
     <string name="replay_songs_end_year">과 한 해를 함께 했어요.</string>
     <string name="replay_songs_end_all">이 지금까지 재생됐어요.</string>
+    <string name="visualiser_permission_lost_title">잠금 화면 시각화가 꺼져 있어요</string>
+    <string name="visualiser_permission_lost_body">잠금 화면 시각화에 필요한 전체 화면 알림 권한을 Android가 껐어요. 업데이트 후에 그럴 수 있어요. 스위치가 이미 켜져 보이면 껐다가 다시 켜 주세요.</string>
+    <string name="visualiser_permission_lost_fix">다시 켜기</string>
+    <string name="visualiser_permission_lost_later">나중에</string>
 </resources>

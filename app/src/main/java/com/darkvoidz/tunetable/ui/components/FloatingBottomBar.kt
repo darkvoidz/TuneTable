@@ -229,21 +229,26 @@ fun FloatingBottomBar(
     // The width the bar may take, as its parent offers it: read in layout, so
     // a wide bar can work out the gap that spreads its tabs across it.
     var room by remember { mutableIntStateOf(0) }
-    val tabGap = if (wide && room > 0 && n > 1) {
+    // A wide bar gives every tab an equal share of its width, with no gaps, so
+    // three tabs sit as evenly as five do. The mini player keeps [BAR_GUTTER]
+    // clear at either side inside the same width, so the bar does too.
+    val slot = if (wide && room > 0 && n > 0) {
         with(density) {
-            // The mini player keeps [BAR_GUTTER] clear at either side inside
-            // the same width, so the bar does too, to end where it ends.
-            val spare = room - BAR_GUTTER.toPx() * 2 - PILL_INSET.toPx() * 2 - TAB_SLOT.toPx() * n
-            (spare / (n - 1)).toDp().coerceAtLeast(TAB_GAP)
+            ((room - BAR_GUTTER.toPx() * 2 - PILL_INSET.toPx() * 2) / n).toDp().coerceAtLeast(TAB_SLOT)
         }
     } else {
-        TAB_GAP
+        TAB_SLOT
     }
+    val tabGap = if (slot > TAB_SLOT) 0.dp else TAB_GAP
+    // The highlight: a circle on the compact bar, a pill on a wide one, never
+    // wider than [WIDE_INDICATOR_MAX] however few tabs share the bar.
+    val indicator = minOf(slot, maxOf(TAB_SLOT, WIDE_INDICATOR_MAX))
     val gapPx = with(density) { tabGap.toPx() }
 
     // Every tab is the same fixed circle, [TAB_SLOT] across, [TAB_GAP] apart,
     // so the bar is only as wide as its icons and tab i starts at i steps.
-    val tabWidthPx = if (rowSize.width > 0 && n > 0) with(density) { TAB_SLOT.toPx() } else 0f
+    val tabWidthPx = if (rowSize.width > 0 && n > 0) with(density) { slot.toPx() } else 0f
+    val indicatorPx = with(density) { indicator.toPx() }
     val tabStepPx = if (rowSize.width > 0 && n > 0) tabWidthPx + gapPx else 0f
 
     // The drag below runs in one coroutine for the life of the bar, so it
@@ -322,21 +327,23 @@ fun FloatingBottomBar(
         Modifier.layout { measurable, constraints ->
             val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
             val f = fold().coerceIn(0f, 1f)
-            val slot = TAB_SLOT.roundToPx()
-            val step = slot + tabGap.roundToPx()
-            val shown = (placeable.width + (slot - placeable.width) * f).roundToInt()
+            val slotPx = slot.roundToPx()
+            val ind = indicator.roundToPx()
+            val step = slotPx + tabGap.roundToPx()
+            // Folded, only the highlight is left showing.
+            val shown = (placeable.width + (ind - placeable.width) * f).roundToInt()
             layout(shown, placeable.height) {
-                placeable.place((-selectedIndex * step * f).roundToInt(), 0)
+                placeable.place((-(selectedIndex * step + (slotPx - ind) / 2) * f).roundToInt(), 0)
             }
         },
     ) {
         if (tabWidthPx > 0f) {
             Box(
                 modifier = Modifier
-                    .width(with(density) { tabWidthPx.toDp() })
+                    .width(indicator)
                     .height(with(density) { rowSize.height.toDp() })
                     .graphicsLayer {
-                        translationX = animatedPillOffset
+                        translationX = animatedPillOffset + (tabWidthPx - indicatorPx) / 2
                         // Around its own centre, so the indicator draws out
                         // both ways rather than growing a tail off one edge —
                         // a leading edge that ran ahead of the glyph it is
@@ -422,7 +429,7 @@ fun FloatingBottomBar(
                         onActiveTabTap = { if (!collapsed) onActiveTabTap() },
                         showLabel = showLabels,
                         modifier = Modifier
-                            .size(TAB_SLOT)
+                            .size(width = slot, height = TAB_SLOT)
                             // The others fade as they fold out of sight.
                             .graphicsLayer { alpha = if (selected) 1f else 1f - fold().coerceIn(0f, 1f) },
                     )
@@ -542,6 +549,9 @@ val FLOATING_TAB_PILL_HEIGHT: Dp get() = TAB_SLOT + PILL_INSET * 2
 
 /** Each tab's round target, which the accent circle fills when it is selected. */
 private val TAB_SLOT = 48.dp
+
+/** The widest the highlight grows on a wide bar with few tabs. */
+private val WIDE_INDICATOR_MAX = 84.dp
 
 /** The gap between two tabs' circles. */
 private val TAB_GAP = 6.dp

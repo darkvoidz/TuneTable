@@ -1739,11 +1739,10 @@
     <string name="no_synced_lyrics">Tidak ada lirik tersinkron untuk lagu ini</string>
     <string name="torch">Senter</string>
     <string name="swipe_up_to_unlock">Geser ke atas untuk membuka</string>
-    <string name="visualiser_charging">Tampilkan saat mengisi daya</string>
-    <string name="visualiser_charging_off">Nonaktif</string>
-    <string name="visualiser_charging_any">Saat mengisi daya</string>
-    <string name="visualiser_charging_wireless">Di pengisi daya nirkabel</string>
-    <string name="visualiser_charging_subtitle">Di atas layar kunci, saat musik diputar</string>
     <string name="replay_songs_end_year"> mengisi tahun Anda.</string>
     <string name="replay_songs_end_all"> telah diputar sejauh ini.</string>
+    <string name="visualiser_permission_lost_title">Visualiser layar kunci mati</string>
+    <string name="visualiser_permission_lost_body">Android mematikan izin TuneTable untuk menampilkan notifikasi layar penuh, yang dibutuhkan visualiser layar kunci. Ini bisa terjadi setelah pembaruan. Jika tombolnya sudah terlihat aktif, matikan lalu nyalakan lagi.</string>
+    <string name="visualiser_permission_lost_fix">Nyalakan lagi</string>
+    <string name="visualiser_permission_lost_later">Nanti</string>
 </resources>

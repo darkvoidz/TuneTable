@@ -1766,11 +1766,10 @@
     <string name="no_synced_lyrics">Keine synchronisierten Songtexte für diesen Song</string>
     <string name="torch">Taschenlampe</string>
     <string name="swipe_up_to_unlock">Zum Entsperren nach oben wischen</string>
-    <string name="visualiser_charging">Beim Laden anzeigen</string>
-    <string name="visualiser_charging_off">Aus</string>
-    <string name="visualiser_charging_any">Beim Laden</string>
-    <string name="visualiser_charging_wireless">Auf einem kabellosen Ladegerät</string>
-    <string name="visualiser_charging_subtitle">Über dem Sperrbildschirm, während Musik läuft</string>
     <string name="replay_songs_end_year"> haben dein Jahr gefüllt.</string>
     <string name="replay_songs_end_all"> liefen bisher.</string>
+    <string name="visualiser_permission_lost_title">Sperrbildschirm-Visualiser ist aus</string>
+    <string name="visualiser_permission_lost_body">Android hat TuneTable die Berechtigung für Vollbild-Benachrichtigungen entzogen, die der Sperrbildschirm-Visualiser braucht. Das kann nach einem Update passieren. Wenn der Schalter schon an aussieht, schalte ihn aus und wieder an.</string>
+    <string name="visualiser_permission_lost_fix">Wieder einschalten</string>
+    <string name="visualiser_permission_lost_later">Später</string>
 </resources>

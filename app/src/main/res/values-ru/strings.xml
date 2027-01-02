@@ -1807,11 +1807,10 @@
     <string name="no_synced_lyrics">Нет синхронизированного текста для этого трека</string>
     <string name="torch">Фонарик</string>
     <string name="swipe_up_to_unlock">Проведите вверх, чтобы разблокировать</string>
-    <string name="visualiser_charging">Показывать при зарядке</string>
-    <string name="visualiser_charging_off">Выкл.</string>
-    <string name="visualiser_charging_any">При зарядке</string>
-    <string name="visualiser_charging_wireless">На беспроводной зарядке</string>
-    <string name="visualiser_charging_subtitle">Поверх экрана блокировки, пока играет музыка</string>
     <string name="replay_songs_end_year"> заполнили ваш год.</string>
     <string name="replay_songs_end_all"> прозвучали за всё время.</string>
+    <string name="visualiser_permission_lost_title">Визуализатор на экране блокировки выключен</string>
+    <string name="visualiser_permission_lost_body">Android отключил TuneTable разрешение на полноэкранные уведомления, которое нужно визуализатору на экране блокировки. Такое бывает после обновления. Если переключатель уже выглядит включённым, выключите и снова включите его.</string>
+    <string name="visualiser_permission_lost_fix">Включить снова</string>
+    <string name="visualiser_permission_lost_later">Позже</string>
 </resources>

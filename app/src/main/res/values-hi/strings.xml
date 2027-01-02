@@ -1766,11 +1766,10 @@
     <string name="no_synced_lyrics">इस गाने के लिए सिंक किए गए बोल नहीं हैं</string>
     <string name="torch">टॉर्च</string>
     <string name="swipe_up_to_unlock">अनलॉक करने के लिए ऊपर स्वाइप करें</string>
-    <string name="visualiser_charging">चार्जिंग के दौरान दिखाएँ</string>
-    <string name="visualiser_charging_off">बंद</string>
-    <string name="visualiser_charging_any">चार्जिंग के दौरान</string>
-    <string name="visualiser_charging_wireless">वायरलेस चार्जर पर</string>
-    <string name="visualiser_charging_subtitle">लॉक स्क्रीन पर, जब संगीत चल रहा हो</string>
     <string name="replay_songs_end_year"> ने आपका साल भर दिया।</string>
     <string name="replay_songs_end_all"> अब तक बजे।</string>
+    <string name="visualiser_permission_lost_title">लॉक स्क्रीन विज़ुअलाइज़र बंद है</string>
+    <string name="visualiser_permission_lost_body">Android ने TuneTable की फ़ुल-स्क्रीन सूचनाएँ दिखाने की अनुमति बंद कर दी, जो लॉक स्क्रीन विज़ुअलाइज़र के लिए ज़रूरी है। अपडेट के बाद ऐसा हो सकता है। अगर स्विच पहले से चालू दिखे, तो उसे बंद करके फिर चालू करें।</string>
+    <string name="visualiser_permission_lost_fix">फिर से चालू करें</string>
+    <string name="visualiser_permission_lost_later">बाद में</string>
 </resources>

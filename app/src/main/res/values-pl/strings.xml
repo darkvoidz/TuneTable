@@ -1818,11 +1818,10 @@
     <string name="no_synced_lyrics">Brak zsynchronizowanego tekstu dla tego utworu</string>
     <string name="torch">Latarka</string>
     <string name="swipe_up_to_unlock">Przesuń w górę, aby odblokować</string>
-    <string name="visualiser_charging">Pokazuj podczas ładowania</string>
-    <string name="visualiser_charging_off">Wył.</string>
-    <string name="visualiser_charging_any">Podczas ładowania</string>
-    <string name="visualiser_charging_wireless">Na ładowarce bezprzewodowej</string>
-    <string name="visualiser_charging_subtitle">Na ekranie blokady, gdy gra muzyka</string>
     <string name="replay_songs_end_year"> wypełniły twój rok.</string>
     <string name="replay_songs_end_all"> odtworzono do tej pory.</string>
+    <string name="visualiser_permission_lost_title">Wizualizacja na ekranie blokady jest wyłączona</string>
+    <string name="visualiser_permission_lost_body">Android wyłączył uprawnienie TuneTable do powiadomień pełnoekranowych, którego potrzebuje wizualizacja na ekranie blokady. Może się to zdarzyć po aktualizacji. Jeśli przełącznik wygląda na włączony, wyłącz go i włącz ponownie.</string>
+    <string name="visualiser_permission_lost_fix">Włącz ponownie</string>
+    <string name="visualiser_permission_lost_later">Później</string>
 </resources>

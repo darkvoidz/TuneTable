@@ -1679,11 +1679,10 @@
     <string name="no_synced_lyrics">Bài hát này không có lời đồng bộ</string>
     <string name="torch">Đèn pin</string>
     <string name="swipe_up_to_unlock">Vuốt lên để mở khóa</string>
-    <string name="visualiser_charging">Hiện khi đang sạc</string>
-    <string name="visualiser_charging_off">Tắt</string>
-    <string name="visualiser_charging_any">Khi đang sạc</string>
-    <string name="visualiser_charging_wireless">Trên sạc không dây</string>
-    <string name="visualiser_charging_subtitle">Trên màn hình khóa, khi đang phát nhạc</string>
     <string name="replay_songs_end_year"> đã lấp đầy năm của bạn.</string>
     <string name="replay_songs_end_all"> đã được phát cho đến nay.</string>
+    <string name="visualiser_permission_lost_title">Trình hiển thị trên màn hình khóa đang tắt</string>
+    <string name="visualiser_permission_lost_body">Android đã tắt quyền hiển thị thông báo toàn màn hình của TuneTable, thứ mà trình hiển thị trên màn hình khóa cần. Việc này có thể xảy ra sau khi cập nhật. Nếu công tắc đã trông như đang bật, hãy tắt rồi bật lại.</string>
+    <string name="visualiser_permission_lost_fix">Bật lại</string>
+    <string name="visualiser_permission_lost_later">Để sau</string>
 </resources>

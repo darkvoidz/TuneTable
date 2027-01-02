@@ -6811,6 +6811,35 @@ private fun TuneTableApp(
         // TuneTableApp sits at the JVM's size limit for one method, and code
         // inside an Isolated block is compiled apart from it.
         Isolated {
+        // ---- Lock screen visualiser lost its permission ----
+        // Android can switch off "full-screen notifications" when the app is
+        // updated, while Settings still shows the lock screen visualiser on.
+        // Checked each time the app comes back, said once per launch.
+        run {
+            val lockOn by AppSettings.visualiserLockScreen.collectAsStateWithLifecycle()
+            var lockPermissionLost by remember { mutableStateOf(false) }
+            var lockPermissionSaid by remember { mutableStateOf(false) }
+            androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                lockPermissionLost = lockOn &&
+                    !com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.allowed(context)
+            }
+            if (lockPermissionLost && !lockPermissionSaid && onboardingComplete) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { lockPermissionSaid = true },
+                    title = { Text(stringResource(R.string.visualiser_permission_lost_title)) },
+                    text = { Text(stringResource(R.string.visualiser_permission_lost_body)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            lockPermissionSaid = true
+                            com.darkvoidz.tunetable.visualiser.VisualiserLockTrigger.askFullScreen(context)
+                        }) { Text(stringResource(R.string.visualiser_permission_lost_fix)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { lockPermissionSaid = true }) { Text(stringResource(R.string.visualiser_permission_lost_later)) }
+                    },
+                )
+            }
+        }
         // ---- Update available (once per launch; held until the welcome is done) ----
         if (showUpdateDialog && onboardingComplete) {
             updateNotice?.let { update ->

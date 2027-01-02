@@ -1740,11 +1740,10 @@
     <string name="no_synced_lyrics">この曲には同期歌詞がありません</string>
     <string name="torch">ライト</string>
     <string name="swipe_up_to_unlock">上にスワイプしてロック解除</string>
-    <string name="visualiser_charging">充電中に表示</string>
-    <string name="visualiser_charging_off">オフ</string>
-    <string name="visualiser_charging_any">充電中</string>
-    <string name="visualiser_charging_wireless">ワイヤレス充電中</string>
-    <string name="visualiser_charging_subtitle">音楽の再生中、ロック画面の上に</string>
     <string name="replay_songs_end_year">があなたの1年を彩りました。</string>
     <string name="replay_songs_end_all">がこれまでに再生されました。</string>
+    <string name="visualiser_permission_lost_title">ロック画面のビジュアライザーがオフです</string>
+    <string name="visualiser_permission_lost_body">ロック画面のビジュアライザーに必要な全画面通知の権限を、Android がオフにしました。アップデート後に起きることがあります。スイッチがすでにオンに見える場合は、一度オフにしてからオンにしてください。</string>
+    <string name="visualiser_permission_lost_fix">オンに戻す</string>
+    <string name="visualiser_permission_lost_later">後で</string>
 </resources>

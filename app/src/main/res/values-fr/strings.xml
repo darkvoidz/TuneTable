@@ -1772,11 +1772,10 @@
     <string name="no_synced_lyrics">Aucunes paroles synchronisées pour ce titre</string>
     <string name="torch">Lampe torche</string>
     <string name="swipe_up_to_unlock">Balayez vers le haut pour déverrouiller</string>
-    <string name="visualiser_charging">Afficher pendant la charge</string>
-    <string name="visualiser_charging_off">Désactivé</string>
-    <string name="visualiser_charging_any">Pendant la charge</string>
-    <string name="visualiser_charging_wireless">Sur un chargeur sans fil</string>
-    <string name="visualiser_charging_subtitle">Sur l’écran de verrouillage, pendant la lecture</string>
     <string name="replay_songs_end_year"> ont rempli votre année.</string>
     <string name="replay_songs_end_all"> ont été écoutés jusqu’ici.</string>
+    <string name="visualiser_permission_lost_title">Le visualiseur de l\'écran de verrouillage est désactivé</string>
+    <string name="visualiser_permission_lost_body">Android a retiré à TuneTable l\'autorisation d\'afficher des notifications en plein écran, dont le visualiseur de l\'écran de verrouillage a besoin. Cela peut arriver après une mise à jour. Si l\'interrupteur semble déjà activé, désactivez-le puis réactivez-le.</string>
+    <string name="visualiser_permission_lost_fix">Le réactiver</string>
+    <string name="visualiser_permission_lost_later">Plus tard</string>
 </resources>
