@@ -44,6 +44,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import com.darkvoidz.tunetable.ui.theme.withLightness
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -232,6 +239,9 @@ fun VisualiserScreen(
     val savedId by AppSettings.visualiserStyle.collectAsStateWithLifecycle()
     val styleLayout by AppSettings.appLayout.collectAsStateWithLifecycle()
     val chosenId = AppSettings.visualiserStyleFor(savedId, styleLayout)
+    // The regular layout gets its own player-like controls and menu; Panorama
+    // and Minimal keep their words and outlined circles.
+    val regularLook = styleLayout == com.darkvoidz.tunetable.data.settings.AppLayout.TUNETABLE
     val chosen = VisualiserStyle.of(chosenId)
     val drawn = VisualiserStyle.drawn
     // Shuffle picks one per song; a swipe while shuffling only changes this song's.
@@ -253,6 +263,8 @@ fun VisualiserScreen(
     }
     LaunchedEffect(style) { shownAt = System.currentTimeMillis() }
     BackHandler { if (listOpen) listOpen = false else onClose() }
+    // While the style menu is open, the controls behind it stay put.
+    LaunchedEffect(listOpen) { if (!listOpen) shownAt = System.currentTimeMillis() }
 
     val view = LocalView.current
     DisposableEffect(view) {
@@ -338,6 +350,21 @@ fun VisualiserScreen(
             // The cover player carries its own clock, song and controls.
         } else if (lockScreen) {
             LockOverlay(song, playing, progress, a, onPlayPause, onNext, onPrevious)
+        } else if (regularLook) {
+            AnimatedVisibility(showing && !listOpen, enter = fadeIn(tween(250)), exit = fadeOut(tween(700))) {
+                RegularVisualiserOverlay(
+                    song = song,
+                    cover = cover,
+                    playing = playing,
+                    styleName = stringResource(style.nameRes),
+                    position = "${index + 1} / ${drawn.size}",
+                    onClose = onClose,
+                    onOpenList = { listOpen = true },
+                    onPlayPause = onPlayPause,
+                    onNext = onNext,
+                    onPrevious = onPrevious,
+                )
+            }
         } else {
             AnimatedVisibility(showing && !listOpen, enter = fadeIn(tween(250)), exit = fadeOut(tween(700))) {
                 Box(Modifier.fillMaxSize()) {
@@ -388,7 +415,14 @@ fun VisualiserScreen(
             enter = fadeIn(tween(250)) + slideInVertically(tween(300)) { it / 12 },
             exit = fadeOut(tween(200)) + slideOutVertically(tween(200)) { it / 12 },
         ) {
-            VisualiserList(
+            if (regularLook) RegularVisualiserSheet(
+                current = if (chosen == VisualiserStyle.SHUFFLE) VisualiserStyle.SHUFFLE else style,
+                onPick = {
+                    AppSettings.setVisualiserStyle(it.id)
+                    listOpen = false
+                },
+                onDismiss = { listOpen = false },
+            ) else VisualiserList(
                 current = if (chosen == VisualiserStyle.SHUFFLE) VisualiserStyle.SHUFFLE else style,
                 accent = a,
                 onPick = {
@@ -1061,5 +1095,216 @@ private fun CompactClock(now: Long, modifier: Modifier = Modifier) {
             letterSpacing = (-0.2).sp,
             maxLines = 1,
         )
+    }
+}
+
+/**
+ * The visualiser's controls in the regular TuneTable layout, as its player
+ * draws them: a top bar with the down arrow, the title and the menu, the style
+ * as a glass chip, and the mini player with the accent play disc.
+ */
+@Composable
+private fun RegularVisualiserOverlay(
+    song: Song?,
+    cover: androidx.compose.ui.graphics.ImageBitmap?,
+    playing: Boolean,
+    styleName: String,
+    position: String,
+    onClose: () -> Unit,
+    onOpenList: () -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+) {
+    val type = androidx.compose.material3.MaterialTheme.typography
+    Box(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 6.dp, end = 6.dp, top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            androidx.compose.material3.IconButton(onClick = onClose) {
+                Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.back), tint = Color.White, modifier = Modifier.size(30.dp))
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.visualiser), color = Color.White, style = type.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(styleName, color = Color.White.copy(alpha = 0.6f), style = type.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            androidx.compose.material3.IconButton(onClick = onOpenList) {
+                Icon(Icons.Rounded.MoreVert, stringResource(R.string.visualisers), tint = Color.White)
+            }
+        }
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                Modifier
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.14f))
+                    .clickable(onClick = onOpenList)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.GraphicEq, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.size(8.dp))
+                Text("$styleName · $position", color = Color.White, style = type.labelLarge, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.size(4.dp))
+                Icon(Icons.Rounded.KeyboardArrowDown, null, tint = Color.White, modifier = Modifier.size(16.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.visualiser_hint), color = Color.White.copy(alpha = 0.5f), style = type.bodySmall)
+            if (song != null) {
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(64.dp)
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(Color(0xE6242228))
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (cover != null) {
+                        androidx.compose.foundation.Image(
+                            bitmap = cover,
+                            contentDescription = null,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier.size(44.dp).clip(CircleShape),
+                        )
+                    } else {
+                        Box(Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)))
+                    }
+                    Spacer(Modifier.size(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(song.title, color = Color.White, style = type.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(song.artist, color = Color.White.copy(alpha = 0.65f), style = type.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    PlainGlyph(R.drawable.ic_widget_previous, onPrevious)
+                    Box(
+                        Modifier.size(44.dp).clip(CircleShape).regularPlayDisc().clickable(onClick = onPlayPause),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            androidx.compose.ui.res.painterResource(if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play),
+                            null,
+                            tint = regularDiscInk(),
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                    PlainGlyph(R.drawable.ic_widget_next, onNext)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlainGlyph(icon: Int, onClick: () -> Unit) {
+    Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(androidx.compose.ui.res.painterResource(icon), null, tint = Color.White, modifier = Modifier.size(24.dp))
+    }
+}
+
+/** The play disc as the regular player draws it for the chosen accent style. */
+private fun Modifier.regularPlayDisc(): Modifier {
+    val a = com.darkvoidz.tunetable.ui.theme.PlayerAccent
+    return when (a.style) {
+        com.darkvoidz.tunetable.ui.theme.AccentStyle.NEON -> border(a.OutlineWidth, a.Start, CircleShape)
+        com.darkvoidz.tunetable.ui.theme.AccentStyle.DEEP -> background(a.Start.withLightness(0.42f))
+        com.darkvoidz.tunetable.ui.theme.AccentStyle.GLOW -> background(a.brush)
+        com.darkvoidz.tunetable.ui.theme.AccentStyle.DUOTONE -> background(a.Start)
+        com.darkvoidz.tunetable.ui.theme.AccentStyle.SUBTLE -> background(Color.White)
+    }
+}
+
+private fun regularDiscInk(): Color {
+    val a = com.darkvoidz.tunetable.ui.theme.PlayerAccent
+    return when (a.style) {
+        com.darkvoidz.tunetable.ui.theme.AccentStyle.NEON -> a.Icon
+        com.darkvoidz.tunetable.ui.theme.AccentStyle.DEEP, com.darkvoidz.tunetable.ui.theme.AccentStyle.GLOW -> Color.White
+        com.darkvoidz.tunetable.ui.theme.AccentStyle.DUOTONE -> a.OnSolid
+        com.darkvoidz.tunetable.ui.theme.AccentStyle.SUBTLE -> Color.Black
+    }
+}
+
+/**
+ * The style menu in the regular layout: a bottom sheet like the app's other
+ * menus, each style a row on one rounded card, the one in use ticked.
+ */
+@Composable
+private fun RegularVisualiserSheet(
+    current: VisualiserStyle,
+    onPick: (VisualiserStyle) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val type = androidx.compose.material3.MaterialTheme.typography
+    val accent = com.darkvoidz.tunetable.ui.theme.PlayerAccent.Start
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.45f))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
+    ) {
+        Column(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .fillMaxHeight(0.78f)
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .background(Color(0xFF1C1B20))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp),
+        ) {
+            Box(
+                Modifier.padding(top = 10.dp, bottom = 14.dp).align(Alignment.CenterHorizontally)
+                    .size(width = 36.dp, height = 4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.3f)),
+            )
+            Text(
+                stringResource(R.string.visualisers),
+                color = Color.White,
+                style = type.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
+            )
+            LazyColumn(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFF2A2930)),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 4.dp),
+            ) {
+                itemsIndexed(VisualiserStyle.entries) { i, item ->
+                    val on = item == current
+                    if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.06f)))
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onPick(item) }.padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier.size(34.dp).clip(CircleShape).border(1.5.dp, accent, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                if (item == VisualiserStyle.SHUFFLE) Icons.Rounded.Shuffle else Icons.Rounded.GraphicEq,
+                                null,
+                                tint = accent,
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                        Spacer(Modifier.size(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(item.nameRes), color = Color.White, style = type.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(item.descRes), color = Color.White.copy(alpha = 0.55f), style = type.bodySmall)
+                        }
+                        if (on) {
+                            Box(
+                                Modifier.size(22.dp).clip(CircleShape).regularPlayDisc(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Rounded.Check, null, tint = regularDiscInk(), modifier = Modifier.size(14.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
