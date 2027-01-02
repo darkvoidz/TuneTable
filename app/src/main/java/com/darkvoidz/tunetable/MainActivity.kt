@@ -2741,6 +2741,8 @@ private fun TuneTableApp(
     var panoramaJumpOpen by remember { mutableStateOf(false) }
     // The visualiser, full screen: opened from the start words or the jump list.
     var visualiserOpen by remember { mutableStateOf(false) }
+    // Opened from the player's menu, so drawn inside the player's window.
+    var visualiserInPlayer by remember { mutableStateOf(false) }
     val panoramaStep: (Int) -> Unit = { dir ->
         selectedTab = shownTabs[(tabPos + dir + shownTabs.size) % shownTabs.size]
         navBarScroll.expand()
@@ -2860,6 +2862,47 @@ private fun TuneTableApp(
 
     // The player's whole parameter list, kept apart from the sheet that
     // mounts it so the sheet's own setup reads on its own.
+    // The visualiser, full screen. Drawn in the main window, or inside the player's
+    // sheet when opened from the player's menu: the sheet is a window of its own,
+    // above the main one, and would otherwise hide it.
+    val visualiserLayer: @Composable (Boolean) -> Unit = { visible ->
+        androidx.compose.animation.AnimatedVisibility(
+            visible = visible,
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if (reducePlayerMotion) 0 else 450)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if (reducePlayerMotion) 0 else 300)),
+        ) {
+            com.darkvoidz.tunetable.visualiser.VisualiserScreen(
+                song = player.song,
+                playing = player.isPlaying,
+                progress = {
+                    val duration = player.durationMs
+                    if (duration > 0L) player.position.positionMs.toFloat() / duration else 0f
+                },
+                positionMs = {
+                    // Run on from the last reading while playing, so the words keep time.
+                    val p = player.position
+                    if (player.isPlaying && p.sampledAtNanos > 0L) {
+                        p.positionMs + (System.nanoTime() - p.sampledAtNanos) / 1_000_000L
+                    } else {
+                        p.positionMs
+                    }
+                },
+                onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },
+                onNext = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToNextMediaItem() },
+                onPrevious = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToPrevious() },
+                onClose = { visualiserOpen = false },
+                durationMs = { player.durationMs },
+                onSeek = { f ->
+                    if (controlsLocked) showHostOnlyNotice() else controller?.let { c ->
+                        val d = player.durationMs
+                        if (d > 0L) c.seekTo((d * f).toLong())
+                    }
+                },
+                liked = player.song?.let { likeStatuses[it.videoId] == com.darkvoidz.tunetable.data.model.LikeStatus.LIKE } == true,
+                onLike = player.song?.let { s -> { toggleLikeOf(s) } },
+            )
+        }
+    }
     val nowPlaying: @Composable (Song) -> Unit = { song ->
         val effectiveSong = optimisticVersionSong?.takeIf {
             it.videoId == convertedAudioId || it.videoId == convertedVideoId || it.videoId == keepVideoId ||
@@ -5425,7 +5468,7 @@ private fun TuneTableApp(
                         com.darkvoidz.tunetable.ui.minimal.MinimalJump.SEARCH -> selectedTab = TAB_SEARCH
                         com.darkvoidz.tunetable.ui.minimal.MinimalJump.REPLAY -> navigator.push(AppRoute.Replay)
                         com.darkvoidz.tunetable.ui.minimal.MinimalJump.SETTINGS -> navigator.push(AppRoute.Settings)
-                        com.darkvoidz.tunetable.ui.minimal.MinimalJump.VISUALISER -> visualiserOpen = true
+                        com.darkvoidz.tunetable.ui.minimal.MinimalJump.VISUALISER -> { visualiserInPlayer = false; visualiserOpen = true }
                         com.darkvoidz.tunetable.ui.minimal.MinimalJump.HISTORY -> {
                             navigator.push(AppRoute.History)
                             viewModel.loadHistory()
@@ -5767,7 +5810,7 @@ private fun TuneTableApp(
                 resolvingLinks = if (fromPlayer && !fromQueue) linksLoading else needsLinks && menuLinksLoading,
                 showSleepTimer = fromPlayer && !fromQueue,
                 onOpenAudioPipeline = if (fromPlayer && !fromQueue) ({ songActions = null; com.darkvoidz.tunetable.ui.player.PlayerRequests.openAudioPipeline() }) else null,
-                onOpenVisualiser = if (fromPlayer && !fromQueue) ({ songActions = null; visualiserOpen = true }) else null,
+                onOpenVisualiser = if (fromPlayer && !fromQueue) ({ songActions = null; visualiserInPlayer = true; visualiserOpen = true }) else null,
                 // Offered for every playing track with a YouTube upload
                 // behind it, not only for one an upgrade visibly swapped:
                 // a source ranked above YouTube can be playing its own
@@ -6037,6 +6080,7 @@ private fun TuneTableApp(
                             nowPlaying(playerSong)
                         }
                     }
+                    visualiserLayer(visualiserOpen && visualiserInPlayer)
                     IosMenuPopover(
                         item = songActions?.takeIf { songMenuOrigin == null && menuFromPlayer },
                         anchor = songMenuAnchor,
@@ -7338,48 +7382,13 @@ private fun TuneTableApp(
                 markSettings = markSettingsInJump,
                 onVisualiser = {
                     panoramaJumpOpen = false
-                    visualiserOpen = true
+                    visualiserInPlayer = false; visualiserOpen = true
                 },
             )
         }
         // The visualiser: opened from Minimal's start words or Panorama's jump
         // list, or by itself after a minute untouched while playing (if chosen).
-        androidx.compose.animation.AnimatedVisibility(
-            visible = visualiserOpen,
-            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if (reducePlayerMotion) 0 else 450)),
-            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if (reducePlayerMotion) 0 else 300)),
-        ) {
-            com.darkvoidz.tunetable.visualiser.VisualiserScreen(
-                song = player.song,
-                playing = player.isPlaying,
-                progress = {
-                    val duration = player.durationMs
-                    if (duration > 0L) player.position.positionMs.toFloat() / duration else 0f
-                },
-                positionMs = {
-                    // Run on from the last reading while playing, so the words keep time.
-                    val p = player.position
-                    if (player.isPlaying && p.sampledAtNanos > 0L) {
-                        p.positionMs + (System.nanoTime() - p.sampledAtNanos) / 1_000_000L
-                    } else {
-                        p.positionMs
-                    }
-                },
-                onPlayPause = { if (controlsLocked) showHostOnlyNotice() else togglePlayPause() },
-                onNext = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToNextMediaItem() },
-                onPrevious = { if (controlsLocked) showHostOnlyNotice() else controller?.seekToPrevious() },
-                onClose = { visualiserOpen = false },
-                durationMs = { player.durationMs },
-                onSeek = { f ->
-                    if (controlsLocked) showHostOnlyNotice() else controller?.let { c ->
-                        val d = player.durationMs
-                        if (d > 0L) c.seekTo((d * f).toLong())
-                    }
-                },
-                liked = player.song?.let { likeStatuses[it.videoId] == com.darkvoidz.tunetable.data.model.LikeStatus.LIKE } == true,
-                onLike = player.song?.let { s -> { toggleLikeOf(s) } },
-            )
-        }
+        visualiserLayer(visualiserOpen && !visualiserInPlayer)
         }
     }
 }
